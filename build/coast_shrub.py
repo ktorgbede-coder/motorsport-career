@@ -32,8 +32,8 @@ if K!='rocks':
                     g=N('ShaderNodeNewGeometry');a=N('ShaderNodeVectorMath');a.operation='SUBTRACT';a.inputs[1].default_value=(c[0],c[1],bb[:,2].max()*.35);ln(g.outputs['Position'],a.inputs[0]);nn=N('ShaderNodeVectorMath');nn.operation='NORMALIZE';ln(a.outputs[0],nn.inputs[0]);s=N('ShaderNodeVectorMath');s.operation='SCALE';s.inputs['Scale'].default_value=1.3;ln(nn.outputs[0],s.inputs[0]);ad=N('ShaderNodeVectorMath');ln(s.outputs[0],ad.inputs[0]);ln(g.outputs['Normal'],ad.inputs[1]);n2=N('ShaderNodeVectorMath');n2.operation='NORMALIZE';ln(ad.outputs[0],n2.inputs[0])
                     x=N('ShaderNodeVectorTransform');x.vector_type='NORMAL';x.convert_from='WORLD';x.convert_to='CAMERA';ln(n2.outputs[0],x.inputs[0]);q=N('ShaderNodeVectorMath');q.operation='MULTIPLY_ADD';q.inputs[1].default_value=(.5,.5,-.5);q.inputs[2].default_value=(.5,.5,.5);ln(x.outputs[0],q.inputs[0]);ln(q.outputs[0],e.inputs[0])
                 t=N('ShaderNodeBsdfTransparent');mx=N('ShaderNodeMixShader');al=src[m.name][1]
-                if al:ln(al,mx.inputs[0])
-                elif 'leaves' in m.name or 'twigs' in m.name:gt=N('ShaderNodeMath');gt.operation='GREATER_THAN';gt.inputs[1].default_value=.006;ln(src[m.name][0],gt.inputs[0]);ln(gt.outputs[0],mx.inputs[0])   # the scans keep the space round the leaves black
+                if 'leaves' in m.name or 'twigs' in m.name:gt=N('ShaderNodeMath');gt.operation='GREATER_THAN';gt.inputs[1].default_value=.006;ln(src[m.name][0],gt.inputs[0]);ln(gt.outputs[0],mx.inputs[0])   # the scans keep the space round the leaves black
+                elif al:ln(al,mx.inputs[0])
                 else:mx.inputs[0].default_value=1
                 ln(t.outputs[0],mx.inputs[1]);ln(e.outputs[0],mx.inputs[2]);ln(mx.outputs[0],out.inputs[0])
             for i in range(4):

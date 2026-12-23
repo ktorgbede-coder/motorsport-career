@@ -31,17 +31,21 @@ const U2={deep:uniform(vec3(0)),turq:uniform(vec3(0)),sunC:uniform(vec3(0)),foam
 const seg=(p,a,b)=>{const d=[b[0]-a[0],b[1]-a[1]],l=d[0]*d[0]+d[1]*d[1],e=p.sub(vec2(...a)),t=e.x.mul(d[0]).add(e.y.mul(d[1])).div(l).clamp(0,1);return length(e.sub(vec2(...d).mul(t)))};
 // sand, wet sand, quay, road and rock over whatever grows there. All pictures are scans (see build/coast_scans.py), each laid down at two sizes so that no repeat shows
 const lum=c=>dot(c,vec3(.33)),turn=p=>vec2(p.x.mul(.819).sub(p.y.mul(.574)),p.x.mul(.574).add(p.y.mul(.819)));
+// the eight ground pictures travel as one stack: a ground shader may only use sixteen pictures
+const STACK=['dry','lawn','scrub','hill','sand','beach','ripple','rock'];let stack=null;
+const G=(H,k,q)=>{const{THREE,A}=H;if(!stack){const n=1024,d=new Uint8Array(n*n*4*STACK.length);if(globalThis.document?.createElement){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});if(x?.drawImage&&A.dry?.image?.width)STACK.forEach((k,i)=>{x.drawImage(A[k].image,0,0,n,n);d.set(x.getImageData(0,0,n,n).data,i*n*n*4)})}
+  const t=new THREE.DataArrayTexture(d,n,n,STACK.length);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;stack=t}return texture(stack,q).depth(STACK.indexOf(k)).rgb};
 function cover(H,p,turf){const{A,nz}=H,y=positionWorld.y,ny=normalWorldGeometry.y,n=nz(p,9.7),n2=nz(p,47),q=turn(p);
-  const wide=texture(A.beach,q.div(39)).rgb,sand=texture(A.sand,p.div(12.3)).rgb.mul(mix(1,lum(texture(A.ripple,q.div(2.4)).rgb).div(.31),.75)).mul(lum(wide).div(.31)).mul(vec3(1.06,1,.92));
+  const wide=G(H,'beach',q.div(39)),sand=G(H,'sand',p.div(12.3)).mul(mix(1,lum(G(H,'ripple',q.div(2.4))).div(.31),.75)).mul(lum(wide).div(.31)).mul(vec3(1.06,1,.92));
   const low=smoothstep(-1.0,-1.9,y.add(n.x.mul(.32))),back=smoothstep(172,204,p.y).mul(smoothstep(-20,-70,p.x)).mul(smoothstep(-.05,.6,n2.x.add(n.y.mul(.55)).add(.25)));let c=mix(turf,sand,max(low,back.mul(.9)));
   const wet=smoothstep(SEA+.95,SEA+.40,y.add(n.y.mul(.16)));c=mix(c,c.mul(vec3(.50,.49,.50)),wet);
   const quay=smoothstep(258,266,p.x).mul(smoothstep(396,386,p.x)).mul(smoothstep(-136,-130,p.y)).mul(smoothstep(-34,-48,p.y)).mul(smoothstep(-6.2,-5.9,y)),road=smoothstep(3.6,3.1,min(seg(p,[182,-112],[226,-124]),seg(p,[226,-124],[276,-116])).add(n.y.mul(.12)));
   const slab=smoothstep(.02,.06,abs(fract(p.x.div(5)).sub(.5)).min(abs(fract(p.y.div(5)).sub(.5)))).mul(.3).add(.7);c=mix(c,vec3(.27,.25,.215).mul(lum(sand).div(.31)).mul(slab),quay);c=mix(c,vec3(.12,.115,.105).mul(lum(sand).div(.31)),road);
-  const nx=normalWorldGeometry.x.abs(),nzz=normalWorldGeometry.z.abs(),u=mix(p.x,p.y,step(nzz,nx)),rk=texture(A.rock,vec2(u.div(7.7),y.add(n2.x.mul(.5)).div(5.3))).rgb,rk2=texture(A.rock,vec2(u.div(29).add(.37),y.div(17))).rgb;
+  const nx=normalWorldGeometry.x.abs(),nzz=normalWorldGeometry.z.abs(),u=mix(p.x,p.y,step(nzz,nx)),rk=G(H,'rock',vec2(u.div(7.7),y.add(n2.x.mul(.5)).div(5.3))),rk2=G(H,'rock',vec2(u.div(29).add(.37),y.div(17)));
   const steep=smoothstep(.90,.74,ny.add(n.z.mul(.03))).mul(smoothstep(150,175,length(p))),foot=smoothstep(SEA+1.5,SEA+.4,y.add(n.x.mul(.3)));
   return mix(c,rk.mul(lum(rk2).mul(3.2).add(.25)).mul(mix(1,.34,foot)),steep.mul(quay.oneMinus()))}
 // turf of the plain: bleached grass and short green grass, sorted by the dark and light of an air photograph of dry scrub, so patches have real outlines
-const plain=(H,p,wet)=>{const{A,nz}=H,q=turn(p),d=texture(A.dry,p.div(2.05)).rgb,d2=lum(texture(A.dry,q.div(9.1)).rgb).div(.217),g=texture(A.lawn,q.div(2.7)).rgb,a=lum(texture(A.scrub,q.div(31)).rgb).div(.118),b=lum(texture(A.hill,p.div(113)).rgb).div(.137),n=nz(p,71);
+const plain=(H,p,wet)=>{const{A,nz}=H,q=turn(p),d=G(H,'dry',p.div(2.05)),d2=lum(G(H,'dry',q.div(9.1))).div(.217),g=G(H,'lawn',q.div(2.7)),a=lum(G(H,'scrub',q.div(31))).div(.118),b=lum(G(H,'hill',p.div(113))).div(.137),n=nz(p,71);
   const green=smoothstep(.15,.85,b.mul(.55).add(a.mul(.35)).add(n.x.mul(.22)).add(wet)),c=mix(d.mul(d2.mul(.6).add(.4)),g.mul(d2.mul(.3).add(.7)).mul(1.12),green.oneMinus().mul(.80).add(.05));
   const bare=smoothstep(.74,.52,a.add(n.y.mul(.16)).add(b.mul(.1)));return mix(c,vec3(.27,.195,.115).mul(d2),bare.mul(.55)).mul(b.mul(.30).add(.70))};
 export default {id:'coast',
@@ -64,7 +68,7 @@ export default {id:'coast',
   ground:{road:[.088,.0855,.081],skyline:.055,mow:.09,rough:[1.12,1.04,.90],floor:[.060,.043,.022],earth:[.25,.195,.125],gravel:[[1.45,1.33,1.12],[1.3,1.12,.86]],blades:.8,blade:[.27,.23,.115],
     near(H,p){return cover(H,p,plain(H,p,smoothstep(240,120,length(vec2(p.x.div(1.2),p.y))).mul(-.16)))},
     // hillsides: an air photograph of stony scrubland over the grass, bare earth between the houses
-    far(H,p,n2){const{A,nz}=H,q=turn(p),h=texture(A.hill,p.div(83)).rgb,h2=texture(A.hill,q.div(371)).rgb,s=texture(A.scrub,q.div(19)).rgb,d=lum(texture(A.dry,p.div(3.1)).rgb).div(.217),n=nz(p,310);
+    far(H,p,n2){const{A,nz}=H,q=turn(p),h=G(H,'hill',p.div(83)),h2=G(H,'hill',q.div(371)),s=G(H,'scrub',q.div(19)),d=lum(G(H,'dry',p.div(3.1))).div(.217),n=nz(p,310);
       let c=mix(h.mul(vec3(1.18,1.05,.80)),s.mul(vec3(1.25,1.12,.85)),smoothstep(-.5,.6,n.x)).mul(d.mul(.45).add(.55)).mul(lum(h2).mul(4.4).add(.40));
       const town=smoothstep(.1,.8,exp(length(p.sub(vec2(-50,-400)).div(vec2(215,120))).pow(4).negate()));c=mix(c,vec3(.30,.25,.175).mul(d),town.mul(.6));return cover(H,p,c)}},
   far:land,
