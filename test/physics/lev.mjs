@@ -1,0 +1,10 @@
+// levels: node lev.mjs dir seed wet n kind : heights, meetings at the crossing, walls, parking
+const [,,seed,wet,n,kind]=process.argv;const {Race,makeField}=await import('../../site/js/race.js');const {track:T}=await import('../../site/js/track.js');const {WALLD}=await import('../../site/js/physics.js');const {PIT}=await import('../../site/js/surface.js');
+const r=new Race(+seed,+wet,{entries:makeField(+n,+seed),kind});let f=0,meet=0,over=0,hErr=0,jump=0,out=0,z=0,bad=0,parkLv=0,dyM=0;const C=T.cross,Y=(k)=>T.at(k.s,T.Y),last=new Map();
+while(f++<60*620){r.step(1/60);for(const k of r.karts){const b=k.b;if(!k.rail){const e=Math.abs(b.y0-T.at(b.s,T.Y));hErr=Math.max(hErr,e);if(Math.abs(b.d)>WALLD[b.d>0?0:1][b.fi]+.05)out++;const p=last.get(k.id);if(p!==undefined){const g=Math.abs(((k.s-p[0]+T.L*1.5)%T.L)-T.L/2);if(g>3)jump++;dyM=Math.max(dyM,Math.abs(k.y-p[1]))}last.set(k.id,[k.s,k.y])}else last.delete(k.id)}
+ if(C){const K=r.karts.filter(k=>Math.hypot(k.x-C.x,k.z-C.z)<14&&T.LEVEL[k.b.fi]);for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++)if(T.LEVEL[K[i].b.fi]!==T.LEVEL[K[j].b.fi]){meet++;if(Math.hypot(K[i].b.x-K[j].b.x,K[i].b.z-K[j].b.z)<1.6)over++}}
+ for(;z<r.events.length;z++){const e=r.events[z];if(e.type==='contact'){const a=r.karts.find(k=>k.id===e.id),b=r.karts.find(k=>k.id===e.other);if(C&&Math.abs(a.y-b.y)>1.2)bad++}}
+ if(r.karts.every(k=>k.park||k.stage==='parked'))break}
+for(const k of r.karts)if(k.park&&T.LEVEL?.[k.b.fi])parkLv++;
+const c={};for(const e of r.events)c[e.type]=(c[e.type]||0)+1;
+console.log('L',process.env.VKR_TRACK,kind,'seed',seed,'wet',wet,r.state,'meetings',meet,'one over the other',over,'contacts across levels',bad,'| height err',hErr.toFixed(4),'dy/frame',dyM.toFixed(3),'s jumps',jump,'beyond wall',out,'| parked on level',parkLv,'not parked',r.karts.filter(k=>!(k.park||k.stage==='parked')).map(k=>k.i+':'+k.stage+':'+k.out+':'+k.b.s.toFixed(0)+'/'+k.b.d.toFixed(1)).join(),'| contacts',c.contact||0,'spin',c.spin||0,'off',c.off||0,'out',c.retire||0,'t',r.t.toFixed(0),'fastest',Math.min(...r.karts.map(k=>k.best||99)).toFixed(2))

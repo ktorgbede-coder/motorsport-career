@@ -109,7 +109,7 @@ export function buildKarts(A,scene,drivers){
   const frames=['#b8b9bb','#c8102e','#111318','#d8a400'].map(hex);
   const label=(s,q,i)=>{const f=frames[i%4];for(const k of['hard'])s[k].kc.setXYZ(q,f.r,f.g,f.b),s[k].kc.needsUpdate=true;for(const k of['body','helmet'])s[k].kid.setX(q,i),s[k].kid.needsUpdate=true;};
   for(let i=0;i<NK;i++){label(S[1],i,i);label(S[1].cast,i,i)}
-  const K=Array.from({length:NK},()=>({slot:-1})),slots=new Int8Array(HI).fill(-1);
+  const K=Array.from({length:NK},()=>({slot:-1,empty:false,up:0})),slots=new Int8Array(HI).fill(-1);
   const M=new THREE.Matrix4(),N=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),Q3=new THREE.Quaternion(),E=new THREE.Euler(0,0,0,'YXZ'),p=new V(),one=new V(1,1,1),nil=new V(0,0,0),hp=new V(),fr=new THREE.Frustum(),PM=new THREE.Matrix4(),sph=new THREE.Sphere(new V(),1.4);
   const SWm=new THREE.Matrix4(),SWi=new THREE.Matrix4().makeTranslation(-SW.x,-SW.y,-SW.z),W4=[0,1,2,3].map(()=>new THREE.Matrix4()),HM=new THREE.Matrix4(),HB=new THREE.Matrix4();
   const parts=['hard','wheel','head','F','R','body','helmet','suit'];
@@ -139,10 +139,10 @@ export function buildKarts(A,scene,drivers){
     K.forEach((o,i)=>{if(o.want&&o.slot<0){const q=slots.indexOf(-1);if(q>=0){slots[q]=i;o.slot=q;label(S[0],q,i)}}});
     if(race.karts.length<shown)for(let i=race.karts.length;i<shown;i++){blank(S[1],i);blank(S[1].cast,i);if(K[i].slot>=0){slots[K[i].slot]=-1;blank(S[0],K[i].slot);K[i].slot=-1}}shown=race.karts.length;
     readDamage(race);fly(dt);rig.update(dt,race);
-    for(const k of race.karts){const i=k.id,o=K[i];E.set(-(k.pitch||0),k.yaw||0,k.roll||0,'YXZ');Q.setFromEuler(E);M.compose(p.set(k.x,k.y,k.z),Q,one);
+    for(const k of race.karts){const i=k.id,o=K[i];E.set(-(k.pitch||0),k.yaw||0,k.roll||0,'YXZ');Q.setFromEuler(E);M.compose(p.set(k.x,k.y+(o.up||0),k.z),Q,one);
       const D=rig.D[i];HM.multiplyMatrices(M,D.head);Q2.setFromAxisAngle(SA,D.wheel);SWm.compose(SW,Q2,one).multiply(SWi).premultiply(M);const fs=(k.steer||0)*1.7;
       const w=k.wheels||[];for(let q=0;q<4;q++){const L=q%2===0?1:-1,ang=w[q]?.ang||0;if(q<2){E.set(0,fs,0,'YXZ');Q2.setFromEuler(E);E.set(ang,0,0);Q2.multiply(Q3.setFromEuler(E));p.set(L*.525,.127,1.045)}else{E.set(ang,0,0);Q2.setFromEuler(E);p.set(L*.61,.139,0)}W4[q].compose(p,Q2,one).premultiply(M)}
-      const hide=opt.bare?'all':opt.hide===i;if(o.slot>=0){put(S[0],o.slot,i,hide);blank(S[1],i)}else put(S[1],i,i,hide);put(S[1].cast,i,i,opt.bare?'all':false)}
+      const gone=opt.bare||o.empty,hide=gone?'all':opt.hide===i;if(o.slot>=0){put(S[0],o.slot,i,hide);blank(S[1],i)}else put(S[1],i,i,hide);put(S[1].cast,i,i,gone?'all':false)}
     S[0].n=0;for(const q of slots)if(q>=0)S[0].n++;for(const s of[S[0],S[1],S[1].cast])for(const k of parts){s[k].visible=s!==S[0]||S[0].n>0;s[k].instanceMatrix.needsUpdate=true;if(k==='suit')s[k].kr.needsUpdate=s[k].ku.needsUpdate=true}},
     // used once while loading: everything on, so the graphics chip has every shader ready before the race
     warm(on){for(const k of parts)S[0][k].visible=on}}}

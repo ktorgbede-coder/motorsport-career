@@ -1,0 +1,14 @@
+// strand.mjs dir seed wet: karts put out by force at three places; do others stop, do people get hit?
+const [,,seed,wet,n='30']=process.argv;const {Race,makeField}=await import('../../site/js/race.js');const {track:T}=await import('../../site/js/track.js');const {HALF}=await import('../../site/js/track.js');const L=T.L;
+const r=new Race(+seed,+wet,{entries:makeField(+n),laps:5,kind:'final'});let f=0;const R=(q=>()=>(q=(q*16807)%2147483647)/2147483647)(+seed*7717+3);
+// places: on the road at d, by distance
+const plan=[0,1,2,3].map(i=>({t:32+i*28+R()*8,d:[(R()-.5)*3,(R()<.5?-1:1)*(HALF-.8),(R()<.5?-1:1)*(HALF+2.5),(R()-.5)*(2*HALF-2)][i],hard:i!==2,done:0}));
+let slow=0,stop=new Set(),minP=99,mv=0,ex=[],maxT={},ph={},z=0,near=0;const L0=new Map();
+while(f++<60*700){r.step(1/60);
+ for(const p of plan)if(!p.done&&r.t>p.t&&r.state==='race'){const c=r.order.filter(k=>!k.out&&!k.spin&&!k.fin&&k.pos>3&&k.pos<r.order.length-6);const k=c[Math.floor(R()*c.length)];if(!k)continue;p.done=1;p.k=k;r.retire(k,'crash');if(k.out){const o=T.pos(k.b.s,p.d,{}),b=k.b;b.x=o.x;b.z=o.z;b.locate();b.vx*=.12;b.vz*=.12;b.wa*=.1;p.s=b.s;p.t0=r.t}}
+ for(const k of r.karts){const b=k.b;if(k.out||k.spin||k.rail||k.park||r.t<20||k.still>3)continue;if(b.vf<4){for(const p of plan)if(p.k&&p.k!==k){const g=((p.k.b.s-b.s)%L+L)%L;if(g<60||g>L-10){slow++;if(!stop.has(k.i+'/'+p.k.i)){stop.add(k.i+'/'+p.k.i);if(ex.length<4)ex.push([r.t.toFixed(0),'kart'+k.i,'gap'+g.toFixed(0),'d'+b.d.toFixed(1),'to d'+p.k.b.d.toFixed(1),k.incident||'','v'+b.vf.toFixed(1)].join(' '))}break}}}}
+ for(const k of r.karts)if(k.rec&&k.rec.driver){const c=k.rec;ph[k.i]??={t0:r.t,l:''};const nm=c.phase+'/'+(c.work||'');if(ph[k.i].l!==nm){ph[k.i].l=nm;(ph[k.i].h??=[]).push((r.t-ph[k.i].t0).toFixed(0)+nm)}
+  for(const q of [c.driver,...c.crew]){const o=L0.get(q);if(!(q.x===q.x&&q.z===q.z&&q.yaw===q.yaw))near+=1e6;if(o){const d=Math.hypot(q.x-o[0],q.z-o[1]);mv=Math.max(mv,d*60)}L0.set(q,[q.x,q.z]);for(const o2 of r.karts){if(o2===k||o2.park||Math.abs(o2.v)<3)continue;const d=Math.hypot(o2.x-q.x,o2.z-q.z);if(d<minP)minP=d;if(d<1.5)near++}}}
+ if(r.state==='done'&&r.karts.every(k=>k.out||k.stage==='parked')&&r.karts.every(k=>!k.rec?.driver||k.rec.work==='done'))break}
+for(const e of r.events)if(['yellow','clear','recovered','retire'].includes(e.type))maxT[e.type]=(maxT[e.type]||0)+1;
+console.log('R',process.env.VKR_TRACK,seed,'wet'+wet,r.state,'t',r.t.toFixed(0),'outs',r.outs,'slow frames',slow,'karts slowed <4',stop.size,'| nearest person',minP.toFixed(2),'<1.5m frames',near,'fastest person',mv.toFixed(1),JSON.stringify(maxT),'contacts',r.events.filter(e=>e.type==='contact').length,'finishers',r.done);if(ex.length)console.log('   ',ex.join(' ; '));if(process.env.V)for(const i in ph)console.log('   kart',i,ph[i].h.join(' > '),'d',r.karts[i].b.d.toFixed(1),'dist',T.dist(r.karts[i].x,r.karts[i].z).toFixed(1));

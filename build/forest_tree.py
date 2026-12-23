@@ -88,7 +88,7 @@ def emi(o,k,ao=True):
             x=N('ShaderNodeMixShader');t=N('ShaderNodeTexImage');t.image=AL;nt.links.new(t.outputs[0],x.inputs[0]);nt.links.new(N('ShaderNodeBsdfTransparent').outputs[0],x.inputs[1]);nt.links.new(e.outputs[0],x.inputs[2]);nt.links.new(x.outputs[0],outn.inputs[0])
         else:nt.links.new(e.outputs[0],outn.inputs[0])
 cam=bpy.data.cameras.new('c');cam.type='ORTHO';cam.sensor_fit='VERTICAL';co_=bpy.data.objects.new('c',cam);sc.collection.objects.link(co_);sc.camera=co_;cam.ortho_scale=2*W
-sc.render.engine='CYCLES';sc.cycles.samples=12;sc.cycles.transparent_max_bounces=32;sc.render.use_persistent_data=True;sc.cycles.use_denoising=False;sc.render.film_transparent=True;sc.render.resolution_x=512;sc.render.resolution_y=1024;sc.render.image_settings.color_mode='RGBA';sc.render.threads_mode='FIXED';sc.render.threads=int(os.environ.get('TH','2'))
+sc.render.engine='CYCLES';sc.cycles.samples=12;sc.cycles.transparent_max_bounces=32;sc.render.use_persistent_data=kind!='pi2';sc.cycles.use_denoising=False;sc.render.film_transparent=True;sc.render.resolution_x=512;sc.render.resolution_y=1024;sc.render.image_settings.color_mode='RGBA';sc.render.threads_mode='FIXED';sc.render.threads=int(os.environ.get('TH','2'))
 def bleed(a,al):
     # colour under the transparent parts: the nearest leaves', so that smaller mip levels keep the right edge colour
     s=0;w=0
@@ -139,7 +139,7 @@ while True:
         if all(((z-p)**2).sum()>=rad*rad for dx in(-1,0,1) for dy in(-1,0,1) for dz in(-1,0,1) for z in G.get((c[0]+dx,c[1]+dy,c[2]+dz),())):G.setdefault(c,[]).append(p);pts.append(p)
     if len(pts)<=cap:break
     rad*=1.12
-print('cards',len(pts));json.dump(dict(size=round(cs*1.15,3),H=round(H,2),S=W,p=[[round(float(p[0]),2),round(float(p[2]),2),round(float(-p[1]),2)] for p in pts]),open(OUT+'.json','w'))
+print('cards',len(pts));json.dump(dict(size=.82 if kind=='pin' else .98,H=round(H,2),S=W,p=[[round(float(p[0]),2),round(float(p[2]),2),round(float(-p[1]),2)] for p in pts]),open(OUT+'.json','w'))
 for w,nm in enumerate(names):
     if isleaf(nm):continue
     pk=mi==w

@@ -46,27 +46,27 @@ function cover(H,p,turf){const{A,nz}=H,y=positionWorld.y,ny=normalWorldGeometry.
   return mix(c,rk.mul(lum(rk2).mul(3.2).add(.25)).mul(mix(1,.34,foot)),steep.mul(quay.oneMinus()))}
 // turf of the plain: bleached grass and short green grass, sorted by the dark and light of an air photograph of dry scrub, so patches have real outlines
 const plain=(H,p,wet)=>{const{A,nz}=H,q=turn(p),d=G(H,'dry',p.div(2.05)),d2=lum(G(H,'dry',q.div(9.1))).div(.217),g=G(H,'lawn',q.div(2.7)),a=lum(G(H,'scrub',q.div(31))).div(.118),b=lum(G(H,'hill',p.div(113))).div(.137),n=nz(p,71);
-  const green=smoothstep(.15,.85,b.mul(.55).add(a.mul(.35)).add(n.x.mul(.22)).add(wet)),c=mix(d.mul(d2.mul(.6).add(.4)),g.mul(d2.mul(.3).add(.7)).mul(1.12),green.oneMinus().mul(.80).add(.05));
+  const green=smoothstep(.15,.85,b.mul(.55).add(a.mul(.35)).add(n.x.mul(.22)).add(wet)),c=mix(d.mul(d2.mul(.6).add(.4)),g.mul(d2.mul(.3).add(.7)).mul(vec3(.92,1.16,.86)),green.oneMinus().mul(.80).add(.05));
   const bare=smoothstep(.74,.52,a.add(n.y.mul(.16)).add(b.mul(.1)));return mix(c,vec3(.27,.195,.115).mul(d2),bare.mul(.55)).mul(b.mul(.30).add(.70))};
 export default {id:'coast',
   weather:{
-    day:{sky:'coast_day.hdr',u:.6512,el:29.1,I:10.4,c:0xfff0d8,exp:.62,env:.95,haze:[.78,1.02,1.24],hd:.00013,wet:0,warm:[1.01,1,.985],fx:[1.45,1.38,1.25],lamp:0,wind:1.5},
+    day:{sky:'coast_day.hdr',u:.6512,el:29.1,I:10.6,c:0xfff0d8,exp:.66,env:1.0,haze:[.58,.78,.98],hd:.00010,wet:0,warm:[1.01,1,.985],fx:[1.45,1.38,1.25],lamp:0,wind:1.5},
     gold:{sky:'coast_gold.hdr',u:.683,el:9.9,I:11,c:0xffb878,exp:.80,env:.90,haze:[.86,.76,.62],hd:.00020,wet:0,warm:[1.03,1,.95],fx:[1.3,.98,.70],lamp:.6,wind:.8},
     rain:{sky:'coast_rain.hdr',u:.6512,el:34.7,I:.4,c:0xdbe6ee,exp:.90,env:.95,haze:[.46,.49,.51],hd:.0010,wet:1,warm:[.97,1,1.025],fx:[.78,.84,.92],lamp:.85,wind:2.3}},
   odds:{day:.55,gold:.2,rain:.25},
   textures:[['gr_n','coast_gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['dry','coast_dry_c.jpg',1,1],['lawn','coast_lawn_c.jpg',1,1],['scrub','coast_scrub_c.jpg',1,1],['hill','coast_hill_c.jpg',1,1],['sand','coast_sand_c.jpg',1,1],['beach','coast_beach_c.jpg',1,1],['ripple','coast_ripple_c.jpg',1,1],['rock','coast_rock_c.jpg',1,1],['rock_n','coast_rock_n.jpg',0,1],['roof','coast_roof_c.jpg',1,1],['plas','coast_plas_c.jpg',1,1],['wall','coast_wall_c.jpg',1,1],['front','coast_front_c.webp',1,0],['boul_c','coast_boul_c.jpg',1,1],['boul_n','coast_boul_n.jpg',0,1],['ledge_c','coast_ledge_c.jpg',1,1],['ledge_n','coast_ledge_n.jpg',0,1],['wat','coast_wat.jpg',0,1],['foam','coast_foam.jpg',0,1]],
   models:[['boul','coast_boul.glb'],['ledge','coast_ledge.glb']],
   species:{
-    coast_pin:{size:.95,hue:[1.0,1.0,1.0],leaf:[1.0,1.0,1.0],crown:[5.6,5.6,8.4,12.2,.40]},
-    coast_pi2:{size:.95,hue:[.94,1.0,1.0],leaf:[.95,1.0,1.0],crown:[3.9,3.9,3.4,8.2,.28]},
-    coast_mac:{far:true,height:4.2,size:1,hue:[1,1,1]},
+    coast_pin:{size:.95,hue:[.56,.66,.60],leaf:[.72,.84,.74],crown:[5.6,5.6,8.4,12.2,.40]},
+    coast_pi2:{size:.95,hue:[.52,.66,.62],leaf:[.68,.84,.76],crown:[3.9,3.9,3.4,8.2,.28]},
+    coast_mac:{far:true,height:4.2,size:1,hue:[.80,.90,.80]},
     coast_dry:{far:true,height:1.5,size:1,hue:[1,1,1]}},
   near:{isl:'coast_pin',sml:'coast_pi2'},clear:[[46,94,-141,-110],[262,410,-135,60],[500,560,-150,-90]],
   brands:[['ONDAZUL','#0a6f9c','#fff'],['ARKOS TYRES','#111','#ffd100'],['MAREVIVA','#f2efe6','#c2451c'],['PORTO BRISA','#fff','#0d5f8a'],['SOLFERRO','#f08a1d','#1b1b1b'],['TORMAR','#0d4d52','#ffe9c4'],['CASA LUMEN','#f4e7c6','#1c4f8c'],['VELAMAR','#c8322b','#fff']],
   look:{kerb:[[.02,.17,.36],[.62,.61,.57]],barrier:[[.02,.15,.33],[.60,.59,.55],[.52,.22,.03],[.60,.59,.55]],seats:[[.03,.22,.40],[.60,.58,.52]],roof:[.62,.63,.62],fascia:['#0b4a6b'],wall:0xf0ece0,tents:[0x0e6f9a,0xf2efe6,0xd9791c,0xf2efe6,0x0d4d52,0xe9c46a,0xf2efe6],
     crowd:[[.60,.58,.53],[.03,.16,.32],[.62,.34,.06],[.56,.55,.52],[.10,.36,.42],[.44,.05,.04],[.60,.50,.28],[.20,.30,.40],[.62,.60,.56],[.46,.20,.16],[.12,.13,.15]]},
   ground:{road:[.088,.0855,.081],skyline:.055,mow:.09,rough:[1.12,1.04,.90],floor:[.060,.043,.022],earth:[.25,.195,.125],gravel:[[1.45,1.33,1.12],[1.3,1.12,.86]],blades:.8,blade:[.27,.23,.115],
-    near(H,p){return cover(H,p,plain(H,p,smoothstep(240,120,length(vec2(p.x.div(1.2),p.y))).mul(-.16)))},
+    near(H,p){return cover(H,p,plain(H,p,smoothstep(240,120,length(vec2(p.x.div(1.2),p.y))).mul(-.38)))},
     // hillsides: an air photograph of stony scrubland over the grass, bare earth between the houses
     far(H,p,n2){const{A,nz}=H,q=turn(p),h=G(H,'hill',p.div(83)),h2=G(H,'hill',q.div(371)),s=G(H,'scrub',q.div(19)),d=lum(G(H,'dry',p.div(3.1))).div(.217),n=nz(p,310);
       let c=mix(h.mul(vec3(1.18,1.05,.80)),s.mul(vec3(1.25,1.12,.85)),smoothstep(-.5,.6,n.x)).mul(d.mul(.45).add(.55)).mul(lum(h2).mul(4.4).add(.40));
@@ -107,7 +107,7 @@ function sea(H){const{THREE,A,U,geo,add}=H,pos=[],sh=[],nd=[],idx=[],id=new Map(
   for(let x=-2688;x<2688;x+=384)for(let z=-2688;z<2688;z+=384)cell(x,z,384);
   const a4=attribute('sh','vec4'),q=a4.x,s=a4.y,calm=a4.w,N2=attribute('nd','vec2'),t=time,K=.36,w=.95;
   // swell running in: phase, height of the breakers, their shape
-  const wob=sin(s.mul(.021)).mul(2.1).add(sin(s.mul(.057).add(1.3)).mul(.9)),ph=q.mul(K).add(t.mul(w)).add(wob),set=sin(s.mul(.015).add(ph.mul(.27))).mul(.35).add(.65),am=smoothstep(1,16,q).mul(smoothstep(104,34,q)).mul(set).mul(calm).mul(U2.amp).mul(.62),cr=sin(ph).mul(.5).add(.5),run=sin(t.mul(w).add(wob).add(.5)).mul(.17).mul(smoothstep(15,0,q)).mul(calm);
+  const wob=sin(s.mul(.021)).mul(2.1).add(sin(s.mul(.057).add(1.3)).mul(.9)),ph=q.mul(K).add(t.mul(w)).add(wob),set=sin(s.mul(.015).add(ph.mul(.27))).mul(.35).add(.65),brk=smoothstep(.125,.080,float(SEA).sub(a4.z).div(q.max(4))),am=smoothstep(1,16,q).mul(smoothstep(104,34,q)).mul(brk.mul(.72).add(.28)).mul(set).mul(calm).mul(U2.amp).mul(.62),cr=sin(ph).mul(.5).add(.5),run=sin(t.mul(w).add(wob).add(.5)).mul(.17).mul(smoothstep(15,0,q)).mul(calm);
   const m=new THREE.MeshBasicNodeMaterial();m.lights=false;m.positionNode=positionLocal.add(vec3(0,am.mul(cr.pow(3)).add(run),0));
   const vP=positionWorld,p=vP.xz,to=cameraPosition.sub(vP),D=length(to),V=to.div(D),W2=(d,k,sp)=>{const c=Math.cos(d),n=Math.sin(d);return vec2(p.x.mul(c).add(p.y.mul(n)).div(k).add(t.mul(sp)),p.y.mul(c).sub(p.x.mul(n)).div(k))},back=(v,d)=>{const c=Math.cos(d),n=Math.sin(d);return vec2(v.x.mul(c).sub(v.y.mul(n)),v.x.mul(n).add(v.y.mul(c)))};
   skyTex??=(()=>{const t=new THREE.DataTexture(new Uint16Array(128*64*4),128,64,THREE.RGBAFormat,THREE.HalfFloatType);t.wrapS=THREE.RepeatWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;return t})();const skyAt=d=>texture(skyTex,vec2(atan(d.z,d.x).div(6.28318).add(.5),asin(d.y.clamp(-1,1)).div(3.14159).add(.5))).level(0).rgb;
@@ -125,7 +125,7 @@ function sea(H){const{THREE,A,U,geo,add}=H,pos=[],sh=[],nd=[],idx=[],id=new Map(
   c=c.add(U2.sunC.mul(dd.mul(fh).div(V.y.max(.05).mul(4))).mul(spark).mul(U2.glit).min(vec3(9,7.2,5.4)));
   // foam: rolling front, lace trailing behind it, the edge that runs up the sand, whitecaps further out
   const f1=texture(A.foam,p.div(8.5).add(N2.mul(sin(ph).mul(.03)))).rgb,f2=texture(A.foam,vec2(p.y,p.x).div(23).add(vec2(t.mul(.006),0))).rgb,u=fract(ph.sub(1.5708).div(6.2832)),zone=smoothstep(66,34,q.add(f2.g.sub(.5).mul(46))).mul(set).mul(calm),lace=f1.r.mul(.62).add(f2.g.mul(.38));
-  const trail=zone.mul(exp(u.mul(-3.6)).mul(1.05)).mul(smoothstep(0,.02,u)),front=zone.mul(smoothstep(.985,1,u).add(smoothstep(.085,.02,u))).mul(smoothstep(.22,.55,f2.g.add(f1.b.mul(.25)))),lap=smoothstep(17,3,q).mul(mix(.18,.62,calm)).mul(smoothstep(-6.4,-5.2,bed).mul(.65).add(.35)),cover=trail.max(lap).clamp(0,1);
+  const patch=smoothstep(-.55,.35,H.nz(vec2(s,ph.div(6.2832).floor().mul(31)),83).x.add(f2.g.sub(.5).mul(.8))).mul(brk),trail=zone.mul(patch).mul(exp(u.mul(-3.6)).mul(1.05)).mul(smoothstep(0,.02,u)),front=zone.mul(patch).mul(smoothstep(.99,1,u).add(smoothstep(.07,.0,u))).mul(smoothstep(.30,.62,f2.g.mul(.7).add(f1.b.mul(.45)))),lap=smoothstep(17,3,q).mul(mix(.18,.62,calm)).mul(smoothstep(-6.4,-5.2,bed).mul(.65).add(.35)),cover=trail.max(lap).clamp(0,1);
   let fm=smoothstep(cover.oneMinus().mul(.86).add(.10),cover.oneMinus().mul(.86).add(.34),lace).mul(cover.mul(.75).add(.25)).max(front.clamp(0,1).mul(f1.b.mul(.5).add(.62)));
   const rim=smoothstep(.13,.02,dep.add(f1.r.mul(.05)).sub(.02)),slap=smoothstep(4.5,.5,q.add(sin(t.mul(1.1).add(s.mul(.23))).mul(1.2))).mul(mix(.10,.8,calm)).mul(smoothstep(.30,.75,f1.r.add(f2.g.sub(.5).mul(.7))));fm=fm.max(rim.mul(.9)).max(slap.clamp(0,.9));
   const cap=smoothstep(U2.caps.mul(-.30).add(.40),U2.caps.mul(-.30).add(.52),A1.z.mul(.62).add(A2.z.mul(.62)).add(gust.mul(.10)).add(f2.g.sub(.5).mul(.12))).mul(smoothstep(.12,.55,f1.r.add(f1.b.mul(.35)).add(smoothstep(80,500,D).mul(.4)))).mul(calm).mul(U2.caps.mul(.45).add(.45));fm=fm.max(cap).clamp(0,1);
@@ -167,7 +167,7 @@ function town(H){const{THREE,R,gy,U,A,add,std,geo}=H,W={p:[],u:[],c:[],h:[],i:[]
   {const x=-46,z=-402,o={wc:[1,1,.98],rc:RF[0],chim:false},b=gy(x,z);house(x,z,21,11,8.6,1.5708,{...o,blind:true,base:b});house(x+8,z,18,5,4.4,1.5708,{...o,blind:true,base:b,low:.2});const tw=(X,Z,s,h)=>{for(let k=0;k<4;k++){const a=k*1.5708,c=Math.cos(a),n=Math.sin(a),p=(u,y)=>[X+u*c*s/2+n*s/2,y,Z-u*n*s/2+c*s/2];wall([p(-1,b-2),p(1,b-2),p(1,b+h-5.6),p(-1,b+h-5.6)],6,[.86,.86,.84],.05,.5,.1,.9,[1,1,.98]);wall([p(-1,b+h-5.6),p(1,b+h-5.6),p(1,b+h),p(-1,b+h)],7,[1,1,.98],.02,.98,0,1);const q=u=>[X+u*c*(s/2+.3)+n*(s/2+.3),b+h,Z-u*n*(s/2+.3)+c*(s/2+.3)];tile([q(-1),q(1),[X,b+h+4.2,Z]],[[0,0],[s,0],[s/2,4]],RF[0])}};tw(x+7.6,z+12.6,5,18)}
   H.closeTown=()=>{const v=attribute('vc3','vec3'),t=texture(A.front).rgb,hd=attribute('hid','float'),u=uv(),m=std({roughness:.9,side:THREE.DoubleSide});m.colorNode=t.mul(v).mul(mix(1,.74,U.wet));m.roughnessNode=mix(float(.92),.55,U.wet);
     const glass=smoothstep(.055,.03,lum(t)).mul(smoothstep(.0,.004,t.b.sub(t.r))),on=step(.66,fract(sin(hd.mul(91).add(floor(u.x.mul(12)).mul(3.7)).add(floor(u.y.mul(4)).mul(1.9))).mul(437)));m.emissiveNode=vec3(1.5,.86,.36).mul(glass).mul(on).mul(U.lamp).mul(1.5);add(geo(W.p,W.i,{uv:[W.u,2],vc3:[W.c,3],hid:[W.h,1]}),m,false,true).name='houses';
-    const f=std({roughness:.9,side:THREE.DoubleSide}),big=texture(A.roof,u.mul(.13).add(.3)).rgb;f.colorNode=texture(A.roof).rgb.mul(lum(big).div(.175).mul(.5).add(.5)).mul(attribute('vc3','vec3')).mul(mix(1,.62,U.wet));f.roughnessNode=mix(float(.9),.42,U.wet);add(geo(F.p,F.i,{uv:[F.u,2],vc3:[F.c,3]}),f,false,true).name='roofs';return(W.i.length+F.i.length)/3}}
+    const f=std({roughness:.9,side:THREE.DoubleSide}),big=texture(A.roof,u.mul(.13).add(.3)).rgb;f.colorNode=texture(A.roof).rgb.mul(vec3(.90,.78,.72)).mul(lum(big).div(.175).mul(.5).add(.5)).mul(attribute('vc3','vec3')).mul(mix(1,.62,U.wet));f.roughnessNode=mix(float(.9),.42,U.wet);add(geo(F.p,F.i,{uv:[F.u,2],vc3:[F.c,3]}),f,false,true).name='roofs';return(W.i.length+F.i.length)/3}}
 // ================================================================ everything that stands on shore and hill
 function build(H){const{THREE,R,P3,gy,U,T,HALF,W,scene,add,std,matte,geo,nz,group,flush,box,strut,cyl,paintG,solid,mergeGeometries,A,lit}=H;H.ground0=(x,z)=>H.ground(x,z);
   H.tris={sea:sea(H),strand:strand(H)};town(H);const PL=group();   // PL: whatever is plastered or of stone, drawn with the scanned plaster
@@ -213,8 +213,8 @@ function build(H){const{THREE,R,P3,gy,U,T,HALF,W,scene,add,std,matte,geo,nz,grou
   {const shape=(n,k)=>{const L=[];A[n].scene.updateMatrixWorld(true);A[n].scene.traverse(e=>{if(e.isMesh){const q=e.geometry.clone();q.applyMatrix4(e.matrixWorld);for(const a in q.attributes)if(!['position','normal','uv'].includes(a))q.deleteAttribute(a);L.push(q)}});return L[k%L.length]},
      mat=(c,nn,gain,dv)=>{const m=std({}),y=positionWorld.y,n=nz(positionWorld.xz,2.6),wet=smoothstep(SEA+1.1,SEA+.35,y.add(n.x.mul(.2)));m.colorNode=texture(A[c]).rgb.mul(vec3(...gain)).mul(mix(1,.30,wet)).mul(mix(1,.6,U.wet));m.normalNode=normalMap(texture(A[nn]));m.roughnessNode=mix(float(.92),.36,wet.max(U.wet));return m};
    // the scanned boulders are .55 m long; here they lie about at three to seven times that size
-   for(const l of LINE){if(l[2]<1.8||l[0]<-700||l[0]>620||l[1]<-330||l[0]>255&&l[1]<-20&&l[0]<392)continue;const o=shore(l[0],l[1]),nx=o.nx,nz=o.nz;for(let j=0;j<4;j++){const d=-2+R()*R()*13,w=(R()-.5)*9;rocks.push([l[0]+nx*d-nz*w,SEA-.75-d*.03+R()*.4,l[1]+nz*d+nx*w,.5+R()*R()*1.7])}}
-   const mb=mat('boul_c','boul_n',[1.5,1.25,.95]);for(const k of[0,1]){const f=shape('boul',k);f.computeBoundingBox();const sz_=f.boundingBox.getSize(P3(0,0,0)),big=Math.max(sz_.x,sz_.z);f.scale(1/big,1/big,1/big);field(f,mb,rocks.filter((_,i)=>i%2===k).map(a=>[a[0],a[1]-.35*a[3],a[2],a[3]*2.0,R()*6.28,1.15+R()*.5,(R()-.5)*.6,(R()-.5)*.6])).name='rocks'}
+   for(const l of LINE){if(l[2]<1.8||l[0]<-700||l[0]>620||l[1]<-330||l[0]>255&&l[1]<-20&&l[0]<392)continue;const o=shore(l[0],l[1]),nx=o.nx,nz=o.nz;for(let j=0;j<4;j++){const d=-2+R()*R()*13,w=(R()-.5)*9;rocks.push([l[0]+nx*d-nz*w,SEA-.25-d*.03+R()*.3,l[1]+nz*d+nx*w,.22+R()*R()*1.15])}}
+   const mb=mat('boul_c','boul_n',[2.1,1.75,1.35]);for(const k of[0,1]){const f=shape('boul',k);f.computeBoundingBox();const sz_=f.boundingBox.getSize(P3(0,0,0)),big=Math.max(sz_.x,sz_.z);f.scale(1/big,1/big,1/big);field(f,mb,rocks.filter((_,i)=>i%2===k).map(a=>[a[0],a[1]-.12*a[3],a[2],a[3]*2.0,R()*6.28,1.15+R()*.5,(R()-.5)*.6,(R()-.5)*.6])).name='rocks'}
    // flat ledges of beach rock in the surf and at the foot of the cliffs, a few on the open slopes
    const led=[];for(let k=0;k<400&&led.length<20;k++){const l=LINE[Math.floor(R()*LINE.length)];if(l[0]<-420||l[0]>255||l[1]<-10||led.some(e=>Math.hypot(e[0]-l[0],e[2]-l[1])<19))continue;const o=shore(l[0],l[1]),d=l[2]>2?1+R()*5:-1+R()*6;led.push([l[0]+o.nx*d,SEA-.55-R()*.35,l[1]+o.nz*d,.8+R()*.8,R()*6.28,1.3])}
    field(shape('ledge',0),mat('ledge_c','ledge_n',[1.5,1.32,1.05]),led).name='ledges'}

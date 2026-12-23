@@ -1,0 +1,11 @@
+// circuits: node circuits.mjs seed wet n laps  : one line of racing numbers per race
+const [,,seed,wet,n='36',laps='0']=process.argv;const {Race,makeField}=await import('../../site/js/race.js');const {track:T}=await import('../../site/js/track.js');const L=T.L;
+const o={entries:makeField(+n,+seed),kind:'final'};if(+laps)o.laps=+laps;const r=new Race(+seed,+wet,o);let f=0,any=0,cnt=0,pairs=0,ab3=0,m3=0,on3=new Map(),z=0,near=[];const where={},best=[];const med=a=>a.sort((x,y)=>x-y)[a.length>>1]??0;
+while(r.state!=='done'&&f++<60*900){r.step(1/60);if(r.state!=='race'||r.t<20)continue;
+ for(;z<r.events.length;z++){const e=r.events[z];if(e.type==='overtake'){const k=r.karts.find(k=>k.id===e.id);if(k){const q=Math.floor(k.b.s/50)*50;where[q]=(where[q]||0)+1}}}
+ if(f%6===0){const K=r.order.slice(0,20).filter(k=>!k.out&&!k.spin&&!k.fin);let p=0,t=0;for(let i=0;i<K.length;i++){let a=[K[i]];for(let j=0;j<K.length;j++)if(j!==i){let g=K[j].b.s-K[i].b.s;g-=L*Math.round(g/L);if(Math.abs(g)<1.5){if(j>i)p++;a.push(K[j])}}
+   if(a.length>2){a.sort((x,y)=>x.b.d-y.b.d);let ok=0;for(let q=1;q<a.length;q++)if(a[q].b.d-a[q-1].b.d>1.2)ok++;if(ok>1){t++;const key=a.map(k=>k.i).sort().join();if(r.t-(on3.get(key)??-9)>2)m3++;on3.set(key,r.t)}}}cnt++;any+=p>0;pairs+=p;ab3+=t>0}
+ if(f%60===0&&r.order[0].lap>=3&&r.order[0].lap<=5)near.push(r.order.slice(1).filter(k=>k.gapAhead<.35).length/(n-1))}
+const c={};for(const e of r.events)c[e.type]=(c[e.type]||0)+1;const lp=r.karts.map(k=>k.best||1e9).sort((a,b)=>a-b),mv=r.moves.filter(m=>m.how==='pass'),D=r.stewards?.decisions||[];
+const top=Object.entries(where).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([q,v])=>q+':'+v).join(' ');const T1=r.karts.filter(k=>k.fin).map(k=>k.ft).sort((a,b)=>a-b);
+console.log('C',process.env.VKR_TRACK,'w'+wet,'s'+seed,'pass',c.overtake||0,'moves',mv.length+'/'+r.moves.length,'con',c.contact||0,'hard',r.events.filter(e=>e.type==='contact'&&e.force>1.2).length,'out',c.retire||0,'spin',c.spin||0,'pen',D.length,'sbs%',(100*any/cnt).toFixed(0),'pairs',(pairs/cnt).toFixed(2),'3wide%',(100*ab3/cnt).toFixed(1),'3n',m3,'near',med(near).toFixed(2),'best',lp[0].toFixed(2),'med',lp[lp.length>>1].toFixed(2),'g15',((T1[14]||0)-T1[0]).toFixed(1),'laps',r.laps,'| '+top);

@@ -1,6 +1,6 @@
 // The drivers' bodies: a small skeleton per driver, moved by springs, with arms that hold the steering wheel and reactions to what happens in the race.
 import * as THREE from 'three/webgpu';
-const V=THREE.Vector3,Qt=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI));
+const V=THREE.Vector3,Qt=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI)),lp=(a,b,t)=>a+(b-a)*t;
 const GAIN=15;
 export const BONES=12; // 0 pelvis, 1 chest, 2-4 left arm (upper, fore, hand), 5-7 right arm, 8-9 left leg, 10-11 right leg
 export const SW=new V(0,.455,.505),SA=new V(0,.62,-.78).normalize();
@@ -82,5 +82,5 @@ export class Rig{
       const r1=new Qt().setFromUnitVectors(j.e1,T2.copy(kn).sub(hip).normalize()),r2=new Qt().setFromUnitVectors(T1.copy(j.e2).applyQuaternion(r1),T2.copy(an).sub(kn).normalize()).multiply(r1),lb=8+o*2;this.set(row,lb,r1,j.hip,hip);this.set(row,lb+1,r2,j.kn,kn)}
     // head: looks into the corner, stays level while the body leans, bobs over bumps
     let yaw=cl(wa*.42+g*.10,-.75,.75),nod=.03+straight*-.10+cl(-ax*.010,-.10,.14),tilt=cl(g*.075,-.17,.17);if(d.lookT>0){yaw=d.look;nod+=.03}if(off&&!d.ges){yaw=cl(yaw+Math.sin(t*2.3)*.2,-1,1);nod+=.05}if(spin)yaw=cl(-(k.slip||0)*.8,-1,1);
-    if(mood<0){nod+=.12;yaw+=Math.sin(t*9)*.22*ss(0,.4,d.moodT)}if(mood>0)nod-=.04;if(d.shake>0){yaw+=Math.sin(t*11)*.34*d.shake;nod+=.05*d.shake}if(!racing&&!tense)nod+=.06*Math.sin(t*.9);if(gm==='throw')nod-=.16;
+    if(mood<0){nod+=.12;yaw+=Math.sin(t*9)*.22*ss(0,.4,d.moodT)}if(mood>0)nod-=.04;if(d.shake>0){yaw+=Math.sin(t*11)*.34*d.shake;nod+=.05*d.shake}if(!racing&&!tense)nod+=.06*Math.sin(t*.9);if(gm==='throw')nod-=.16;if(k.rec){d.lookT=0;nod=lp(nod,.46,d.slump=Math.min(1,(d.slump||0)+dt*1.1));yaw*=1-d.slump}else d.slump=0; // it is over: head down, hands still on the wheel
     E.set(d.hp.to(nod,dt)+pitch*.35,d.hy.to(yaw,dt)+twist*.3,-roll*.35+d.hr.to(tilt,dt)*-1,'YXZ');Qc.setFromEuler(E);const nk=chest(NECK);d.head.compose(T1.copy(HEAD).sub(NECK).applyQuaternion(Qc).add(nk),Qc,T2.set(1,1,1))}}
