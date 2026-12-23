@@ -93,7 +93,7 @@ def mesa(rx,rz,h,hs,hc,lobes,rough,sh):
     from scipy.ndimage import binary_fill_holes,grey_closing
     hm=np.maximum(hm,grey_closing(hm,5));ins=binary_fill_holes(hm>h*.9);hm[ins]=np.maximum(hm[ins],h*.97)
     vis=[];sub=2
-    for el in(56,9):
+    for el in(50,7):
         e=np.radians(el);dx,dz=np.cos(SUN),np.sin(SUN);px=X[::sub,::sub]+N[::sub,::sub,0]*3;pz=Z[::sub,::sub]+N[::sub,::sub,2]*3;py=y[::sub,::sub]+N[::sub,::sub,1]*1.5;lim=np.full(px.shape,9.,'f4')
         for q in range(1,70):
             t=2.2*q*(1+q*.035);sx=((px+dx*t)/ext*.5+.5)*(M-1);sz=((pz+dz*t)/ext*.5+.5)*(M-1);hh=map_coordinates(hm,[sz,sx],order=1,mode='constant',cval=-9);lim=np.minimum(lim,(py+np.tan(e)*t-hh)/(1+t*.035))

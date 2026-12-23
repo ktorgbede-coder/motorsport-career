@@ -120,7 +120,7 @@ export class Race{
         noise:0,nG:0,nT:0,lat:0,latG:0,bias:rn()*.10,dv:0,dvv:0,dva:0,lu:0,lg0:0,lg1:0,sd:new Int8Array(n),
         ph:0,tgt:null,side:0,zone:-1,zDone:-1,zN:0,zRoll:0,pT:0,ran:0,hit:0,def:0,defZ:-1,cool:0,atk:0,
         brz:false,err:0,errT:0,spin:0,spinT:-99,still:0,wait:0,incT:0,lockT:0,wideT:0,offT:0,hitT:0,blip:R()*9,lapStart:0,lapMiss:0,ld:[1,1,1,1],times:new Float32Array(Math.ceil((this.end+2)*L/GAPQ)+4).fill(-1),tq:0,look:0,
-        rail:null,l:0,lat:0,rv:0,stage:live?'pit':undefined,sect:[],sec:[],secB:[0,0,0],secT:0,secN:0,qg:0,lapF:0,gesture:0,gest:0,gT:0,gL:0,gQ:0,gC:0,gA:0,tr:new Float32Array(N),tt:new Float32Array(N).fill(-99),tc:b.fi,stat:{},pv:new Float64Array(12),tp:{}};
+        rail:null,l:0,lat:0,rv:0,stage:live?'pit':undefined,sect:[],sec:[],secB:[0,0,0],secT:0,secN:0,qg:0,lapF:0,gesture:0,gest:0,gT:0,gL:0,gQ:0,gC:0,gA:0,tr:new Float32Array(N),tt:new Float32Array(N).fill(-99),tc:b.fi,stat:{},pv:new Float64Array(13),tp:{}};
       k.dv=b.d-at(E1,b.dist);k.slow=0;return k});
     if(live){this.out=4+this.r()*1.5;this.gap0=Math.max(1.3,Math.min(3.2,50/n));this.karts.forEach((k,i)=>{const s=k.drv.stats,x=(s.awareness+s.overtaking)/2+ (this.r()-.5)*40;k.rail='out';k.l=PIT.slots(i,n);k.lat=PIT.lat(i,n);k.qg=x>84?.7+this.r()*.5:Math.min(1.5+this.r()*3,.82*W.wetT/n);k.peak=this.r()<.55?2:3;this.railPose(k)})}
     this.order=this.karts.slice();this.ahead=new Int8Array(n*n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)this.ahead[i*n+j]=i<j?1:0; // indexed by grid slot

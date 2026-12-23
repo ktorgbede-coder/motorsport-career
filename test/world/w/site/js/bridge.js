@@ -9,7 +9,7 @@ const axes=p=>{const a=p.sub(vec2(X.x,X.z));return[a.dot(vec2(X.lx,X.lz)),a.x.mu
 const below=()=>step(positionWorld.y,X.yu(0)-1.05);
 export const under=p=>{const[,v,e]=axes(p);return mix(1,.34,smoothstep(10,4,abs(e)).mul(step(abs(v),X.cut+.2)).mul(below()))};
 // light of the lamps under the deck, for the emissive part of what they fall on
-export const lamps=(p,U)=>{const[u,v,e]=axes(p),r=q=>float(1).div(abs(v).sub(q).div(2.6).pow(2).add(1));return vec3(1,.84,.60).mul(r(6.2).mul(.9).add(.12)).mul(smoothstep(11,4,abs(e))).mul(fract(u.div(4)).sub(.5).mul(6.283).cos().mul(-.28).add(.8)).mul(step(abs(v),X.cut+.25)).mul(below()).mul(U.lamp.min(1.4))};
+export const lamps=(p,U,all)=>{const[u,v,e]=axes(p),r=q=>float(1).div(abs(v).sub(q).div(2.6).pow(2).add(1));return vec3(1,.84,.60).mul(r(6.2).mul(.9).add(.12)).mul(smoothstep(11,4,abs(e))).mul(fract(u.div(4)).sub(.5).mul(6.283).cos().mul(-.30).add(.8)).mul(all?1:step(abs(v),X.cut+.25).mul(below())).mul(U.lamp.min(1.4)).mul(2.6)};
 // ground heights the world mesh needs beside the walls
 export const inWall=(u,v,g=0)=>{const w=X.HALFWALL[v>0?0:1];return u>w[0]-g&&u<w[1]+g};
 export const outer=(u,v)=>height(...X.low(u,v));
@@ -20,7 +20,7 @@ export function bridge(H,D){const{A,U,T:_,P3,geo,add,std,nz,strut,box,paintG,bx,
   // ---- walls of the cutting, with coping, gutter and weep pipes
   const C=X.cut,fence=[],top=(u,s)=>{const[x,z]=X.low(u,(C+.15)*s),e=X.loc(x,z).e,p=X.loc(x,z).p;return Math.abs(e)<X.EDGE+.35?X.yu(p)-TH:height(x,z)+.24};
   for(const s of[1,-1]){const[u0,u1]=X.HALFWALL[s>0?0:1],st=.5;let prev=null;for(let u=u0;u<=u1+.01;u+=st){const t=top(u,s),f=X.yl(u)-.05,e=Math.abs(X.loc(...X.low(u,C*s)).e),day=.42+.58*Math.min(1,Math.max(0,(e-3.5)/7));const c={u,t,f,e,day};
-      if(prev&&t-f>.12){const[a,b]=s>0?[c,prev]:[prev,c],P=(w,y,v=C)=>{const[x,z]=X.low(w.u,v*s);return[x,y,z]};
+      if(prev&&t-f>.12){const[a,b]=s>0?[prev,c]:[c,prev],P=(w,y,v=C)=>{const[x,z]=X.low(w.u,v*s);return[x,y,z]};
         const M=3;for(let g=0;g<M;g++){const y0=w=>w.f-.4+(w.t-w.f+.4)*g/M,y1=w=>w.f-.4+(w.t-w.f+.4)*(g+1)/M,K=(w,y)=>[y-w.f,w.t-y,w.day*(.62+.38*Math.min(1,Math.max(0,(y-w.f)/1.1))),0];q4(P(a,y0(a)),P(b,y0(b)),P(a,y1(a)),P(b,y1(b)),[a.u,y0(a)],[b.u,y0(b)],[a.u,y1(a)],[b.u,y1(b)],K(a,y0(a)),K(b,y0(b)),K(a,y1(a)),K(b,y1(b)))}
         // top of the wall, .45 m deep, and its back edge
         if(e>X.EDGE+.2){const o=.05,cp=(v0,y0,v1,y1,d)=>q4(P(a,a.t+y0,v0),P(b,b.t+y0,v0),P(a,a.t+y1,v1),P(b,b.t+y1,v1),[a.u,0],[b.u,0],[a.u,.5],[b.u,.5],[9,d,1,2],[9,d,1,2],[9,d,1,2],[9,d,1,2]);cp(C-o,-.14,C-o,.02,.1);cp(C-o,.02,C+.42,.02,.1);cp(C,-.14,C-o,-.14,.2);cp(C+.42,.02,C+.42,-.5,.1)}
@@ -58,7 +58,7 @@ export function bridge(H,D){const{A,U,T:_,P3,geo,add,std,nz,strut,box,paintG,bx,
   c=c.mul(run.mul(.55).mul(max(wall,step(1.5,K.w).mul(.8))).oneMinus());c=mix(c,vec3(.10,.066,.038),pipe.mul(n3.y.mul(.3).add(.6)).mul(.6));
   c=mix(c,vec3(.030,.043,.016),smoothstep(.55,.0,K.x.add(n2.x.mul(.16)).add(n3.x.mul(.08))).mul(wall.mul(.75).add(.25)).mul(.72));
   c=mix(c,vec3(.34,.335,.32),smoothstep(.9,1.6,n2.y.add(n3.x.mul(.5))).mul(sof).mul(.35));c=mix(c,c.mul(.45),smoothstep(.4,1.5,n2.z.add(n3.y.mul(.4))).mul(sof).mul(.7));
-  const day=K.z,lampy=lamps(pw.xz,U).mul(1.0);m.colorNode=c.mul(day).mul(mix(1,mix(.62,.9,sof),U.wet));m.roughnessNode=mix(float(.88),mix(float(.42),.8,sof),U.wet);
+  const day=K.z,lampy=lamps(pw.xz,U,1).mul(smoothstep(X.yu(0)+.1,X.yu(0)-.3,pw.y)).mul(mix(1,.45,sof));m.colorNode=c.mul(day).mul(mix(1,mix(.62,.9,sof),U.wet));m.roughnessNode=mix(float(.88),mix(float(.42),.8,sof),U.wet);
   if(A.conc_n)m.normalNode=normalMap(texture(A.conc_n,p.div(2.6)),vec2(.8));m.emissiveNode=c.mul(lampy);
   const g=geo(pos,idx,{uv:[uvs,2],bk:[k,4]}),o=add(g,m,true);o.name='flyover';
   W.bridge={fence,mesh:o,lamps:lampG};return W.bridge}

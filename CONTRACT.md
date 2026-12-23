@@ -52,3 +52,11 @@ Budget compared with Valdoro from the same camera: draws +15, triangles +15 %, n
 Checks: `bash test/world/check.sh <track>` (clearances and cameras, node, 20 s) and pictures with `TRACK=<track> bash test/world/go.sh <prefix> "<camera names>" ref.json`, day, gold and rain (`SKY=gold`). Track per theme: valley valdoro, forest karrvik, coast brisa, desert sorrel, evening akamori.
 - Opening one circuit in the browser: `index.html?track=sorrel` (query string). With `#track=` the career sends the page on to the circuit of its own round (Valdoro at the start) and you look at the wrong place. `t.cjs` with `TRACK=<id>` uses the query; print `track.info.id` and `__g.world.venue.id` when in doubt.
 - Optional extras in world.js (off unless a venue asks): `look.glow` (about .3: printed boards, banners, tents and gantry shine with U.lamp, for night venues), `wetGlow(H,p,pud)` returning light added to wet asphalt (see evening.js), `species.<kind>.keep:true` (far cards keep pale bluish texels such as birch bark; otherwise they are dimmed).
+
+## Width, banking and crossings (track.js, surface.js; world, sites and director follow them)
+- `HALF` differs per circuit (4 to 6.5). Never write a distance from the centre line as a plain number: use `HALF + metres beside the road`. The pit-wall side of the main straight is always at z=-66.5; its centre is `T.z0`.
+- Road height is `T.yAt(i,d)` (or `T.pos(s,d,o).y`), not `T.Y[i]`: hairpins at Sorrel are banked. `surface.height(x,z)` / `W.h` already join the banked edge.
+- `CROSS` (surface.js, null without a crossing): `loc(x,z)` gives u,v along and left of the lower road and p,e of the upper one; `low(u,v)`, `up(p,e)` go back; `yl(u)`, `yu(p)` road heights. `height()` is the lower road inside the cutting and the embankment outside it; anything standing on the deck has to use `T.pos`. `T.nearest`/`T.dist` know only the plan view.
+- `WALLD` includes the walls of the underpass, the parapets and the tyres that lead to them (`LIMIT`). bridge.js builds what stands there.
+- Optional in a venue: `textures` conc_c/conc_n (scanned concrete for the bridge), `look.wetSun` (0..1: how much of the sun's own mirror image wet ground shows; default 1).
+- A ground shader may use 16 pictures in all and valley's is close to that: check in WebGPU that a new one still compiles.

@@ -18,8 +18,8 @@ const board={c:null,t:null,age:9,back:null,font:''},INK=['#ffd100','#d8dde2','#d
 export default {id:'evening',
   // u: only the direction of the floodlight; the sun has set (its afterglow is painted into the sky, towards +x)
   weather:{
-    day:{sky:'evening_dusk.hdr',u:.595,el:38,I:5.9,c:0xfff0da,exp:.84,env:.95,haze:[.075,.085,.150],hd:.00055,wet:0,warm:[1.0,1,1.02],fx:[.95,.93,.9],lamp:.85,wind:.6,air:1.1},
-    gold:{sky:'evening_night.hdr',u:.595,el:38,I:5.0,c:0xf6f3ff,exp:.90,env:1.05,haze:[.028,.040,.085],hd:.0006,wet:0,warm:[.985,1,1.04],fx:[.9,.92,.96],lamp:1,wind:.4,air:1.3},
+    day:{sky:'evening_dusk.hdr',u:.595,el:38,I:9.2,c:0xfff0da,exp:.80,env:.50,haze:[.075,.085,.150],hd:.00055,wet:0,warm:[1.0,1,1.02],fx:[.95,.93,.9],lamp:.85,wind:.6,air:1.1},
+    gold:{sky:'evening_night.hdr',u:.595,el:38,I:8.6,c:0xf6f3ff,exp:.86,env:.95,haze:[.028,.040,.085],hd:.0006,wet:0,warm:[.985,1,1.04],fx:[.9,.92,.96],lamp:1,wind:.4,air:1.3},
     rain:{sky:'evening_rain.hdr',u:.595,el:38,I:4.8,c:0xf2f2ff,exp:.95,env:1.1,haze:[.060,.064,.085],hd:.0017,wet:1,warm:[.98,1,1.03],fx:[.8,.84,.9],lamp:1,wind:1.1,air:2.4}},
   odds:{day:.5,gold:.25,rain:.25},
   // red maples (isl), yellow ginkgos (sml), dark cedars (fir) and other broadleaves (jac): the shapes of the valley, autumn colours
@@ -32,13 +32,14 @@ export default {id:'evening',
   near:{isl:'evening_mom',sml:'evening_kae'},
   clear:[[25,63,130,270],[118,246,-88,14]],   // shrine path, food stalls
   look:{glow:.34,wetSun:.05,roof:[.20,.22,.25],fascia:['#0a1024'],wall:0xd9dad8,tents:[0xb01424,0xf2efe6,0x1d3f8a,0xf2efe6,0xb01424,0xe08a18,0xf2efe6]},
-  textures:[['gr_c','gr_c.jpg',1,1],['gr_n','evening_lawn_n.jpg',0,1],['gr2_c','gr2_c.jpg',1,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['lawn_c','evening_lawn_c.jpg',1,1],['leaf_c','evening_leaf_c.jpg',1,1],['tile_c','evening_tile_c.jpg',1,1],['tile_n','evening_tile_n.jpg',0,1],['stone_c','evening_stone_c.jpg',1,1],['stone_n','evening_stone_n.jpg',0,1],['conc_c','evening_conc_c.jpg',1,1],['conc_n','evening_conc_n.jpg',0,1],['wood_c','evening_wood_c.jpg',1,1]],
-  ground:{near({A,nz},p){const n=nz(p,53),n2=nz(p,9.1),n3=nz(p,2.3),a=texture(A.lawn_c,p.div(2.7)).rgb,b=texture(A.gr_c,vec2(p.y,p.x.negate()).div(2.1)).rgb,far=nz(p,171);
-      const g=mix(a.mul(vec3(.52,.62,.42)),b.mul(vec3(.80,.74,.90)),n.x.mul(.34).add(n2.y.mul(.22)).add(.5).clamp(0,1)).mul(n2.x.mul(.11).add(n3.z.mul(.07)).add(far.y.mul(.12)).add(1));
+  textures:[['gr_n','evening_lawn_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['lawn_c','evening_lawn_c.jpg',1,1],['leaf_c','evening_leaf_c.jpg',1,1],['tile_c','evening_tile_c.jpg',1,1],['tile_n','evening_tile_n.jpg',0,1],['stone_c','evening_stone_c.jpg',1,1],['stone_n','evening_stone_n.jpg',0,1],['conc_c','evening_conc_c.jpg',1,1],['conc_n','evening_conc_n.jpg',0,1],['wood_c','evening_wood_c.jpg',1,1]],
+  ground:{near({A,nz},p){const n=nz(p,53),n2=nz(p,9.1),n3=nz(p,2.3),a=texture(A.lawn_c,p.div(2.7)).rgb,b=texture(A.lawn_c,vec2(p.y,p.x.negate()).div(4.3)).rgb,far=nz(p,171);
+      const g=mix(a.mul(vec3(.38,.60,.44)),b.mul(vec3(.26,.50,.30)),n.x.mul(.34).add(n2.y.mul(.22)).add(.5).clamp(0,1)).mul(n2.x.mul(.17).add(n3.z.mul(.10)).add(far.y.mul(.14)).add(n.z.mul(.12)).add(1));
       const moss=smoothstep(.5,1.5,n2.z.add(n.y.mul(.7))).mul(.45),g2=mix(g,g.mul(vec3(.72,.92,.46)),moss);
-      const m=texture(litT,p.sub(vec2(FX[0],FX[1])).div(vec2(FX[2],FX[3]))).level(0).r,lv=texture(A.leaf_c,p.div(1.55)).rgb;const k=smoothstep(.34,.62,m.add(n3.x.mul(.16)).add(n2.y.mul(.10)).add(lv.r.mul(.35)).sub(.12));
+      const m=texture(litT,p.sub(vec2(FX[0],FX[1])).div(vec2(FX[2],FX[3]))).level(0).r,lv=texture(A.leaf_c,p.div(1.55)).rgb;const k=smoothstep(.34,.62,m.add(n3.x.mul(.16)).add(n2.y.mul(.10)).add(lv.r.mul(.35)).add(.04));
       return mix(g2,lv.mul(mix(vec3(1.05,.34,.22),vec3(1.05,.66,.26),n2.x.mul(.4).add(.4).clamp(0,1))),k.mul(.85))},rough:[1.02,.94,.82],floor:[.030,.022,.012],
-    far({A,nz},p,n2){return valley.ground.far({A,nz},p,n2).mul(.75)}},
+    // beyond the circuit: rough meadow and dark woodland floor. (The ground shader is at the limit of 16 pictures: no further ones here.)
+    far({A,nz},p,n2){const a=texture(A.lawn_c,p.div(11)).rgb.mul(vec3(.40,.50,.30));return mix(a,vec3(.040,.048,.022),smoothstep(-.3,.8,nz(p,61).x.add(n2.y.mul(.3)))).mul(n2.x.mul(.08).add(1))}},
   // the land rises to the town in the east, the shrine hill in the south and a ridge all round
   far(x,z,y){const o=Math.max(Math.abs(x)-EXTENT.w/2-6,Math.abs(z)-EXTENT.h/2-6);if(o<=0)return y;const k=ss(o,0,60),r=Math.hypot(x,z),a=Math.atan2(z,x);
     const open=1-.72*(1-ss(Math.abs(a+.06),.30,.75));const town=40*ss(x,230,760)*(1-ss(Math.abs(z+20),260,620)),hill=19*(1-ss(Math.hypot(x-HILL[0],z-HILL[1]),13,56));

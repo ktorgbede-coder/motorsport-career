@@ -5,7 +5,7 @@ const r=x=>Math.round(x*100)/100;let bad=0;
 sc.traverse(o=>{if(!o.isMesh)return;mesh++;const g=o.geometry,p=g.attributes.position;if(!p)return;tri+=(g.index?g.index.count:p.count)/3*(o.isInstancedMesh?o.count:g.isInstancedBufferGeometry?g.instanceCount:1);if(g.isInstancedBufferGeometry||W.grassMeshes.includes(o))return;
  for(let q=0;q<(o.isInstancedMesh?o.count:1);q++){if(o.isInstancedMesh){o.getMatrixAt(q,M);M.premultiply(o.matrixWorld)}else M.copy(o.matrixWorld);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);if(Math.abs(v.x)>EXTENT.w/2||Math.abs(v.z)>EXTENT.h/2)continue;const n=(o.name||o.material.type)+' '+p.count,d=T.dist(v.x,v.z);
    if(CROSS&&(()=>{const q=CROSS.loc(v.x,v.z);if(q.u*q.u+q.v*q.v>1600)return false;const a=Math.abs(q.v)<HALF+1.35?v.y-CROSS.yl(q.u):0,b=Math.abs(q.e)<HALF+1.3?v.y-CROSS.yu(q.p):0;if(a>.14&&a<2.7||b>.14&&b<4){(hits[n]??=[0,[]])[0]++;if(hits[n][1].length<3)hits[n][1].push([v.x,v.y,v.z,q.u,q.v,q.p,q.e].map(r))}return true})())continue;
-   if(d<HALF+1.4){const j=T.nearest(v.x,v.z),y=v.y-T.Y[j];if(y>.12&&y<4){(hits[n]??=[0,[]])[0]++;if(hits[n][1].length<3)hits[n][1].push([v.x,y,v.z,d,j*T.ds].map(r))}}
+   if(d<HALF+1.4){const j=T.nearest(v.x,v.z),y=v.y-T.yAt(j,(v.x-T.X[j])*T.TZ[j]-(v.z-T.Z[j])*T.TX[j]);if(y>.12&&y<4){(hits[n]??=[0,[]])[0]++;if(hits[n][1].length<3)hits[n][1].push([v.x,y,v.z,d,j*T.ds].map(r))}}
    if(v.z<-60&&v.z>-95){const d=PIT.dist(v.x,v.z);if(d<1.35){const y=v.y-W.h(v.x,v.z);if(y>.12&&y<1.9){(lane[n]??=[0,[]])[0]++;if(lane[n][1].length<3)lane[n][1].push([v.x,y,v.z,d].map(r))}}}}}});
 const trunks=W.trees.filter(t=>T.dist(t.x,t.z)<(t.near?HALF+4:HALF+12)).map(t=>[r(t.x),r(t.z),r(T.dist(t.x,t.z)),t.near]);
 // solids and gravel, crossing of the big pieces with each other

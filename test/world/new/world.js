@@ -10,6 +10,7 @@ import {site,EXTENT} from './sites.js';
 import valley from './venues/valley.js';
 import {mergeGeometries} from '../lib/utils/BufferGeometryUtils.js';
 export const U={wet:uniform(0),sun:uniform(new THREE.Vector3(0,1,0)),focus:uniform(new THREE.Vector3()),wind:uniform(1),hazeCol:uniform(new THREE.Color(.7,.78,.9)),haze:uniform(.0011),lamp:uniform(0),shadowR:uniform(33)};
+const DW=HALF-4.5; // how much wider the road is than Valdoro's, on each side
 const V3=THREE.Vector3,P3=(x,y,z)=>new V3(x,y,z),ss=THREE.MathUtils.smoothstep;
 export const std=o=>new THREE.MeshStandardNodeMaterial(o);
 // leaves and turf: a rough thicket does not mirror the sky at grazing angles, so the clear-coat rim is scaled down
@@ -20,7 +21,7 @@ const matte=(o,g,s)=>new Matte(o,g,s);
 export function geo(pos,idx,extra={}){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));for(const k in extra)g.setAttribute(k,new THREE.Float32BufferAttribute(extra[k][0],extra[k][1]));g.setIndex(idx);g.computeVertexNormals();return g}
 // ribbon that follows the track. cols: list of [lateral, height above track]; uv is always world xz so normal maps get tangents
 function ribbon(i0,n,cols,attrs){const pos=[],idx=[],u=[],ex={};for(const k in attrs)ex[k]=[[],attrs[k].n];const w=cols(0,T.m(i0)).length;
-  for(let q=0;q<=n;q++){const i=T.m(i0+q),c=cols(q,i);for(let k=0;k<w;k++){const d=c[k][0],x=T.X[i]+T.TZ[i]*d,z=T.Z[i]-T.TX[i]*d;pos.push(x,T.Y[i]+c[k][1],z);u.push(x,z);for(const a in attrs)ex[a][0].push(...attrs[a].f(q,i,d,x,z))}
+  for(let q=0;q<=n;q++){const i=T.m(i0+q),c=cols(q,i);for(let k=0;k<w;k++){const d=c[k][0],x=T.X[i]+T.TZ[i]*d,z=T.Z[i]-T.TX[i]*d;pos.push(x,T.yAt(i,d)+c[k][1],z);u.push(x,z);for(const a in attrs)ex[a][0].push(...attrs[a].f(q,i,d,x,z))}
     if(q<n)for(let k=0;k<w-1;k++){const a=q*w+k,b=a+1,e=a+w,f=e+1;idx.push(a,b,e,b,f,e)}}
   ex.uv=[u,2];return geo(pos,idx,ex)}
 export function canvas(w,h,f,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
@@ -51,7 +52,7 @@ export function buildWorld(A,scene,V=valley){
   const PW=2*HALF+.5,paint=canvas(8192,256,(c,w,H)=>{c.fillStyle='#000';c.fillRect(0,0,w,H);c.globalCompositeOperation='lighter';c.setTransform(w/L,0,0,H/PW,0,H/2);c.lineCap='butt';const r=rng(77),V=T.speed(1.78),E=LINES[1].E,RK=LINES[1].K; // the line the karts really drive
     const run=(ch,s0,len,off,al,wd,dir=0)=>{const n=Math.max(2,Math.round(len/1.5));for(let e=-1;e<=1;e++){c.strokeStyle=ch==='r'?`rgba(255,0,0,${al})`:ch==='g'?`rgba(0,255,0,${al})`:`rgba(0,0,255,${al})`;c.lineWidth=wd;c.beginPath();let any=false;for(let k=0;k<=n;k++){const s=s0+len*k/n+e*L;if(s<-20||s>L+20)continue;any=true;c.lineTo(s,off(s0+len*k/n,k/n)+dir*0)}if(any)c.stroke()}};
     // sealed patches and joints
-    for(let k=0;k<42;k++){const s=r()*L,l=3+r()*13,a=-PW/2+Math.floor(r()*3)*3,b=a+1.6+r()*3;c.fillStyle=`rgba(0,255,0,${.10+r()*.20})`;c.fillRect(s,a,l,b-a);c.strokeStyle='rgba(0,255,0,.55)';c.lineWidth=.05;c.strokeRect(s,a,l,b-a)}
+    for(let k=0;k<42;k++){const s=r()*L,l=3+r()*13,a=-PW/2+Math.floor(r()*Math.round(PW/3))*3,b=a+1.6+r()*3;c.fillStyle=`rgba(0,255,0,${.10+r()*.20})`;c.fillRect(s,a,l,b-a);c.strokeStyle='rgba(0,255,0,.55)';c.lineWidth=.05;c.strokeRect(s,a,l,b-a)}
     run('g',0,L,s=>.12+.05*Math.sin(s*.31)+.03*Math.sin(s*1.7),.45,.045);
     for(let k=0;k<64;k++){const s=r()*L,d=.7-HALF+r()*(2*HALF-1.4);let x=s,y=d;c.strokeStyle='rgba(0,255,0,.6)';c.lineWidth=.05;c.beginPath();c.moveTo(x,y);for(let q=0;q<14;q++){x+=(r()-.35)*1.1;y+=(r()-.5)*.5;c.lineTo(x,y)}c.stroke()}
     // hundreds of passes along the racing line, each with two tyre tracks
@@ -81,7 +82,7 @@ export function buildWorld(A,scene,V=valley){
   let col=asphaltBase(p,17);col=mix(col,vec3(.021,.0205,.0205),rub.mul(.74));col=mix(col,vec3(.017),dark.mul(.72));col=mix(col,vec3(.17,.15,.115),dust.mul(.38));
   const ed=abs(abs(k.x).sub(HALF-.19)),aw=fwidth(k.x).max(.004),wl=float(.055).sub(ed).div(aw).add(.5).clamp(0,1).mul(smoothstep(-1.75,-.75,n1.x.add(n1.z.mul(.7)).add(n2.x.mul(.3))));
   col=mix(col,vec3(.56,.56,.53).mul(n1.z.mul(.08).add(.95)),wl.mul(rub.mul(.55).add(dark.mul(.5)).oneMinus()).mul(.93));
-  const pud=smoothstep(.10,.52,n2.x.mul(.55).add(nz(p,31).y.mul(.8)).add(abs(k.x).sub(2.4).mul(.12)).sub(rub.mul(.6))).mul(wl.mul(.6).oneMinus());
+  const pud=smoothstep(.10,.52,n2.x.mul(.55).add(nz(p,31).y.mul(.8)).add(abs(k.x).sub(2.4+DW).mul(.12)).sub(rub.mul(.6))).mul(wl.mul(.6).oneMinus());
   wetTar(m,p,col,texture(A.asp_r,p.div(2.6)).g.mul(.25).add(.72).sub(rub.mul(.27)).sub(dark.mul(.1)).sub(wl.mul(.2)),pud);add(g,m)}
   // ================================================================ kerbs (from surface.js, shared with physics.js)
   {const segs=KERBS;
@@ -126,7 +127,7 @@ export function buildWorld(A,scene,V=valley){
     const sheet=(x,z)=>{const q=CROSS.loc(x,z),v=Math.abs(q.v);return v>CROSS.cut&&v<CROSS.cut+2.3&&inWall(q.u,q.v,1.5)?Math.min(h(x,z),CROSS.yl(q.u)-.5):h(x,z)};
     for(let j=0;j<=N2;j++)for(let i=0;i<=N1;i++){const x=-MW/2+MW*i/N1,z=-MH/2+MH*j/N2,d=T.dist(x,z);vert(x,(CROSS?sheet(x,z):h(x,z))-(d<HALF+1.6?.35:d<HALF+3?.35*(1-(d-HALF-1.6)/1.4):0),z)}
     for(let j=0;j<N2;j++)for(let i=0;i<N1;i++){const a=j*(N1+1)+i,w=N1+1;idx.push(a,a+w,a+1,a+1,a+w,a+w+1)}
-    const verge=(i,s)=>{const at=d=>h(T.X[i]+T.TZ[i]*d*s,T.Z[i]-T.TX[i]*d*s)-T.Y[i],t=TARMAC[s>0?0:1][i]-HALF,l=t>.3,w=t>2.7,q=t>3.7,z=Math.max(4.7,t+.7);return[[HALF+.12,l?-.012:-.04],[HALF+.6,l?-.010:-.022],[HALF+1.1,l?-.010:-.014],[HALF+2.2,at(HALF+2.2)+.015],[HALF+3.6,at(HALF+3.6)+(w?.015:-.04)],[HALF+4.7,at(HALF+4.7)+(q?.015:-.07)],[HALF+z+.02,at(HALF+z+.02)-(q?.05:.09)]]};
+    const verge=(i,s)=>{const at=d=>h(T.X[i]+T.TZ[i]*d*s,T.Z[i]-T.TX[i]*d*s)-T.yAt(i,d*s),t=TARMAC[s>0?0:1][i]-HALF,l=t>.3,w=t>2.7,q=t>3.7,z=Math.max(4.7,t+.7);return[[HALF+.12,l?-.012:-.04],[HALF+.6,l?-.010:-.022],[HALF+1.1,l?-.010:-.014],[HALF+2.2,at(HALF+2.2)+.015],[HALF+3.6,at(HALF+3.6)+(w?.015:-.04)],[HALF+4.7,at(HALF+4.7)+(q?.015:-.07)],[HALF+z+.02,at(HALF+z+.02)-(q?.05:.09)]]};
     // beside the walls of the cutting and on the bridge the verge ends at the concrete
     const cut=(c,i,s)=>{const q=CROSS.loc(T.X[i],T.Z[i]);if(Math.abs(q.v)<.6&&Math.hypot(q.u)<40){if(!inWall(q.u,s,1.5))return c;return c.map(([d,y])=>d<CROSS.cut-.2?[d,Math.min(y,.0)]:[CROSS.cut+.05,-.03])}
       if(Math.abs(q.e)<.6&&Math.abs(q.p)<34){const lim=CROSS.cut+.3,v0=q.p*CROSS.S,sg=Math.sign(v0)||1;let M=99;if(Math.sign(s*CROSS.C)!==sg)M=(Math.abs(v0)-lim)/Math.abs(CROSS.C);if(Math.abs(v0)<lim&&Math.sign(s*CROSS.C)===sg)M=0;if(M>12)return c;return c.map(([d,y])=>d<=M?[d,y]:[Math.max(HALF+.10,M),M<HALF+.2?-.05:h(T.X[i]+T.TZ[i]*M*s,T.Z[i]-T.TX[i]*M*s)-T.Y[i]+.01])}
@@ -140,15 +141,15 @@ export function buildWorld(A,scene,V=valley){
     W.verge=verge;for(const s of[1,-1])add(ribbon(0,T.N,(q,i)=>{c=verge(i,s);if(CROSS)c=cut(c,i,s);return s>0?c.reverse():c.map(([a,b])=>[-a,b])},{gq:{n:2,f:(q,i,d)=>[Math.abs(d),0]}}),m)}
   // ================================================================ start line and grid boxes
   {const pos=[],idx=[],c=[];const quad=(s,d,l,w,k)=>{const C=Array.isArray(k)?k:[k*.56,k*.56,k*.56];const b=pos.length/3;for(const[a,e]of[[0,-.5],[0,.5],[1,-.5],[1,.5]]){const o=T.pos(s+a*l,d+e*w,{});pos.push(o.x,o.y+.008,o.z);c.push(...C)}idx.push(b,b+2,b+1,b+1,b+2,b+3)};
-   for(let a=0;a<3;a++)for(let b=0;b<22;b++)quad(.1+a*.4,-4.2+b*.4,.4,.4,(a+b)%2?1:.03);
+   for(let a=0;a<3;a++)for(let b=0,B=Math.round((2*HALF-.2)/.4);b<B;b++)quad(.1+a*.4,(b-(B-1)/2)*.4,.4,.4,(a+b)%2?1:.03);
    for(let p=0;p<36;p++){const s=GRID(p)+2.05,d=p%2?-1.9:1.9;quad(s,d,.1,1.7,1);quad(s-.75,d-.85,.75,.09,1);quad(s-.75,d+.85,.75,.09,1)}
    // figures made of bars, for grid places and the pit limit; `f` maps figure space (u right, v up) to the ground
    const tri=(q,C)=>{const[u,v,w]=q;if((v[2]-u[2])*(w[0]-u[0])-(v[0]-u[0])*(w[2]-u[2])<0)q=q.slice().reverse();const b=pos.length/3;for(const[x,y,z]of q){pos.push(x,y,z);c.push(...C)}idx.push(b,b+1,b+2);if(q.length>3)idx.push(b,b+2,b+3)},WH=[.56,.56,.54],SEG=[119,36,93,109,46,107,123,37,127,111];
    const num=(t,f,H,C=WH)=>{const w=H*.55,b=H*.15;[...t].forEach((ch,k)=>{const x0=(k-(t.length-1)/2)*(w+b*1.6)-w/2,g=SEG[+ch];[[0,H-b,w,b],[0,H/2,b,H/2],[w-b,H/2,b,H/2],[0,H/2-b/2,w,b],[0,0,b,H/2],[w-b,0,b,H/2],[0,0,w,b]].forEach(([x,y,a,h],q)=>{if(g>>q&1)tri([[x,y],[x+a,y],[x+a,y+h],[x,y+h]].map(([u,v])=>f(x0+u,v)),C)})})};
-   for(let p=0;p<36;p++){const s=GRID(p)+1.25,d=(p%2?-1:1)*3.55;num(''+(p+1),(u,v)=>{const o=T.pos(s+v,d-u,{});return[o.x,o.y+.008,o.z]},.6)}
+   for(let p=0;p<36;p++){const s=GRID(p)+1.25,d=(p%2?-1:1)*Math.min(3.55,HALF-.95);num(''+(p+1),(u,v)=>{const o=T.pos(s+v,d-u,{});return[o.x,o.y+.008,o.z]},.6)}
    // bands along the run-off: blue in the braking zones, green behind the exit kerbs, white at the outer edge
    const vy=(i,s,e)=>{const v=W.verge(i,s);let k=0;while(k<v.length-2&&v[k+1][0]<HALF+e)k++;const[a,ya]=v[k],[b,yb]=v[k+1];return ya+(yb-ya)*Math.max(0,Math.min(1,(HALF+e-a)/(b-a)))},kerbAt=(i,b)=>KERBS.some(([a,n,q])=>(q>0?0:1)===b&&((i-a+T.N)%T.N)<=n);
-   for(const b of[0,1]){const sg=b?-1:1,at=(i,e)=>{const d=(HALF+e)*sg;return[T.X[i]+T.TZ[i]*d,T.Y[i]+vy(i,sg,e)+.010,T.Z[i]-T.TX[i]*d]};
+   for(const b of[0,1]){const sg=b?-1:1,at=(i,e)=>{const d=(HALF+e)*sg;return[T.X[i]+T.TZ[i]*d,T.yAt(i,d)+vy(i,sg,e)+.010,T.Z[i]-T.TX[i]*d]};
      for(let i=0;i<T.N;i++){const j=T.m(i+1),t0=TARMAC[b][i]-HALF,t1=TARMAC[b][j]-HALF;if(!(t0>.5&&t1>.5))continue;let mx=0;for(let q=-60;q<=60;q++){const v=TARMAC[b][T.m(i+q)];if(!v){if(q>0)break;mx=0}else mx=Math.max(mx,v-HALF)}const band=(a0,b0,a1,b1,C)=>{if(b0>a0+.02||b1>a1+.02)tri([at(i,a0),at(i,Math.max(a0,b0)),at(j,Math.max(a1,b1)),at(j,a1)].slice()[b?'reverse':'slice'](),C)};
        const k=kerbAt(i,b)?1.02:.12;if(mx>3)for(const[e,w,C]of[[1.25,.62,[.028,.090,.33]],[2.5,.62,[.028,.090,.33]],[3.75,.62,[.028,.090,.33]]])band(e,Math.min(e+w,t0-.2),e,Math.min(e+w,t1-.2),C);else band(k,t0-.12,k,t1-.12,[.045,.28,.11]);band(t0-.12,t0,t1-.12,t1,WH)}}
    // lane into the servicing park
@@ -183,7 +184,7 @@ export function buildWorld(A,scene,V=valley){
   // a far tree whose crown would touch a building in W.clear is left out
   const put=(k,x,z,s,near,sy=1)=>{const q={k,x,z,s:s*SP[k].size,sy,r:R()*6.28,near,t:R()};if(near||!W.clear.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]))placed.push(q);return q};
   for(const b of V.clear||[])W.clear.push(b);
-  for(const[x,z,k,q]of V.near===null?[]:site.trees)if(T.dist(x,z)>11.5)put(V.near?.[k]||k,x,z,(.8+R()*.32)*(q||1),1);
+  for(const[x,z,k,q]of V.near===null?[]:site.trees)if(T.dist(x,z)>11.5+DW)put(V.near?.[k]||k,x,z,(.8+R()*.32)*(q||1),1);
   Object.assign(H,{put,forest,placed});V.scatter?.(H);
   W.trees=placed;
   {const q=uv(),PG=positionGeometry;for(const k in SP){const sp=SP[k],list=placed.filter(p=>p.k===k&&!p.near),n=list.length,S=sp.far?sp.height:A[k+'_j'].S,VW=sp.far?4:8;
@@ -300,26 +301,26 @@ export function buildWorld(A,scene,V=valley){
      box(l,len,.7,.05,0,.30,.06,e,.5);turn(l,x,y,z,ry);const P=[[-len/2,.4],[len/2,.4],[-len/2,-dz-.4],[len/2,-dz-.4]].map(p=>W2(...p)),X=P.map(p=>p[0]),Z=P.map(p=>p[1]);if(Math.abs(Math.sin(2*ry))<.02)solid(Math.min(...X),Math.max(...X),Math.min(...Z),Math.max(...Z),2.9);else for(let k=0;k<9;k++){const[a,b]=W2(-len/2+(k+.5)*len/9,-dz/2);solid(a-2.2,a+2.2,b-2.2,b+2.2,2.9)}};
    for(const t of site.terraces)terrace(...t)}
   // sponsor arches over two straights
-  W.spans=[{s:1.2,w:7.9,wl:12.9,y0:4.05,y1:5.85}];
-  {const pl=[],y0=4.55;site.arches.forEach(([s,e],k)=>{const o=T.pos(s,0,{}),l=group(),C=new THREE.Color(BR[e][1]).toArray();for(const E of[-7.2,7.2]){for(const[a,b]of[[-.26,-.26],[.26,-.26],[-.26,.26],[.26,.26]])strut(l,P3(E+a,-.8,b),P3(E+a,y0+1.2,b),.035);box(l,.62,2.7,.62,E,1.45,0,C,.5);box(l,1.3,.45,1.3,E,-.02,0,[.36,.35,.33],.9);for(let q=0;q<4;q++)strut(l,P3(E-.26,2.8+q*.5,.26),P3(E+.26,3.3+q*.5,.26),.016,5),strut(l,P3(E+.26,2.8+q*.5,-.26),P3(E-.26,3.3+q*.5,-.26),.016,5)}
-     for(const[a,b]of[[-.26,y0],[.26,y0],[-.26,y0+1.2],[.26,y0+1.2]])strut(l,P3(-7.5,b,a),P3(7.5,b,a),.035);for(let q=0;q<20;q++)strut(l,P3(-7.2+q*.72,y0+1.2,-.26),P3(-6.48+q*.72,y0+1.2,.26),.014,4);turn(l,o.x,o.y,o.z,o.h);
-     for(const f of[0,1]){const g=new THREE.PlaneGeometry(13.2,1.16),t=g.attributes.uv;for(let i=0;i<4;i++)t.setY(i,(e===5?0:1)/2+t.getY(i)/2);g.translate(0,y0+.6,.32);g.rotateY(o.h+f*Math.PI);g.translate(o.x,o.y,o.z);pl.push(g)}W.spans.push({s,leg:3,w:7.6,y0:y0-.08,y1:y0+1.28})});
+  W.spans=[{s:1.2,w:7.9+DW,wl:74.9+T.z0,y0:4.05,y1:5.85}];
+  {const pl=[],y0=4.55;site.arches.forEach(([s,e],k)=>{const o=T.pos(s,0,{}),l=group(),C=new THREE.Color(BR[e][1]).toArray();for(const E of[-7.2-DW,7.2+DW]){for(const[a,b]of[[-.26,-.26],[.26,-.26],[-.26,.26],[.26,.26]])strut(l,P3(E+a,-.8,b),P3(E+a,y0+1.2,b),.035);box(l,.62,2.7,.62,E,1.45,0,C,.5);box(l,1.3,.45,1.3,E,-.02,0,[.36,.35,.33],.9);for(let q=0;q<4;q++)strut(l,P3(E-.26,2.8+q*.5,.26),P3(E+.26,3.3+q*.5,.26),.016,5),strut(l,P3(E+.26,2.8+q*.5,-.26),P3(E-.26,3.3+q*.5,-.26),.016,5)}
+     for(const[a,b]of[[-.26,y0],[.26,y0],[-.26,y0+1.2],[.26,y0+1.2]])strut(l,P3(-7.5-DW,b,a),P3(7.5+DW,b,a),.035);for(let q=0,w=(14.4+2*DW)/20;q<20;q++)strut(l,P3(-7.2-DW+q*w,y0+1.2,-.26),P3(-7.2-DW+w+q*w,y0+1.2,.26),.014,4);turn(l,o.x,o.y,o.z,o.h);
+     for(const f of[0,1]){const g=new THREE.PlaneGeometry(13.2+2*DW,1.16),t=g.attributes.uv;for(let i=0;i<4;i++)t.setY(i,(e===5?0:1)/2+t.getY(i)/2);g.translate(0,y0+.6,.32);g.rotateY(o.h+f*Math.PI);g.translate(o.x,o.y,o.z);pl.push(g)}W.spans.push({s,leg:3,w:7.6+DW,y0:y0-.08,y1:y0+1.28})});
    const m=std({roughness:.55});m.colorNode=texture(canvas(2048,360,(c,w,hh)=>[2,5].forEach((e,i)=>{const[t,b,f]=BR[e];c.fillStyle=b;c.fillRect(0,i*180,w,180);c.fillStyle=f;c.fillRect(0,i*180+158,w,10);c.font=`italic 900 128px ${FONT}`;c.textAlign='center';c.textBaseline='middle';for(const x of[.24,.76])c.fillText(t,x*w,i*180+84,900)}))).rgb.mul(.8);if(pl.length)add(mergeGeometries(pl),m,true)}
   // sponsors sprayed on the infield grass, read from the air and the stands
   {const L4=site.turf,gs=L4.map(([x,z,ry,w,d,e],k)=>{const g=new THREE.PlaneGeometry(w,d,24,8);g.rotateX(-Math.PI/2);g.rotateY(ry);g.translate(x,0,z);const p=g.attributes.position,t=g.attributes.uv;for(let i=0;i<p.count;i++){p.setY(i,h(p.getX(i),p.getZ(i))+.035);t.setY(i,1-(k+1)/5+t.getY(i)/5)}g.computeVertexNormals();return g});
    const tx=texture(canvas(1024,1280,c=>{L4.forEach(([,,,,,e],k)=>{c.fillStyle='#fff';c.font=`italic 900 170px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(BR[e][0],512,k*256+128,960);c.fillRect(60,k*256+222,904,14)})},false)),m=matte({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),p=positionWorld.xz,n=nz(p,1.1),n2=nz(p,.31);
    m.colorNode=vec3(.44,.45,.42).mul(n.x.mul(.08).add(1)).mul(mix(1,.6,U.wet)).mul(shadeOf(p));m.opacityNode=tx.a.mul(smoothstep(-1.5,.2,n2.x.add(n.z.mul(.6)))).mul(.82);m.roughnessNode=float(.9);add(mergeGeometries(gs),m)}
   // ================================================================ start gantry
-  {const g=group(),s=T.pos(1.2,0,{}),y=s.y,z=s.z;for(const e of[-12.35,7.25]){for(const[a,b]of[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]])strut(g,P3(s.x+a,y-.4,z+e+b),P3(s.x+a,y+5.5,z+e+b),.04);for(let k=0;k<9;k++){const f=k%2?-1:1;strut(g,P3(s.x-.3*f,y+k*.6,z+e-.3),P3(s.x+.3*f,y+(k+1)*.6,z+e-.3),.018,5);strut(g,P3(s.x-.3,y+k*.6,z+e-.3*f),P3(s.x-.3,y+(k+1)*.6,z+e+.3*f),.018,5);strut(g,P3(s.x+.3*f,y+k*.6,z+e+.3),P3(s.x-.3*f,y+(k+1)*.6,z+e+.3),.018,5)}
+  {const g=group(),s=T.pos(1.2,0,{}),y=s.y,z=s.z,GL=-74.35-T.z0,GR=7.25+DW,GN=Math.round((GR-GL+.2)/.6);for(const e of[GL,GR]){for(const[a,b]of[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]])strut(g,P3(s.x+a,y-.4,z+e+b),P3(s.x+a,y+5.5,z+e+b),.04);for(let k=0;k<9;k++){const f=k%2?-1:1;strut(g,P3(s.x-.3*f,y+k*.6,z+e-.3),P3(s.x+.3*f,y+(k+1)*.6,z+e-.3),.018,5);strut(g,P3(s.x-.3,y+k*.6,z+e-.3*f),P3(s.x-.3,y+(k+1)*.6,z+e+.3*f),.018,5);strut(g,P3(s.x+.3*f,y+k*.6,z+e+.3),P3(s.x-.3*f,y+(k+1)*.6,z+e+.3),.018,5)}
      box(g,1.5,.5,1.5,s.x,y+.12,z+e,[.36,.35,.33],.9);for(let q=0;q<3;q++)box(g,.1,.5,1.5,s.x-.76,y+.14,z+e,[.5,.03,.025])}
-   for(const[a,b]of[[-.3,4.9],[.3,4.9],[-.3,5.5],[.3,5.5]])strut(g,P3(s.x+a,y+b,z-12.65),P3(s.x+a,y+b,z+7.55),.04);for(let k=0;k<33;k++){const a=z-12.6+k*.6;strut(g,P3(s.x-.3,y+4.9,a),P3(s.x+.3,y+4.9,a+.6),.016,5);strut(g,P3(s.x+.3,y+5.5,a),P3(s.x-.3,y+5.5,a+.6),.016,5)}
+   for(const[a,b]of[[-.3,4.9],[.3,4.9],[-.3,5.5],[.3,5.5]])strut(g,P3(s.x+a,y+b,z+GL-.3),P3(s.x+a,y+b,z+GR+.3),.04);for(let k=0;k<GN;k++){const a=z+GL-.25+k*.6;strut(g,P3(s.x-.3,y+4.9,a),P3(s.x+.3,y+4.9,a+.6),.016,5);strut(g,P3(s.x+.3,y+5.5,a),P3(s.x-.3,y+5.5,a+.6),.016,5)}
    const gt=canvas(2048,192,(c,w,hh)=>{c.fillStyle='#c8102e';c.fillRect(0,0,w,hh);c.fillStyle='#fff';c.font=`italic 900 140px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('VELTRO  JUNIOR  CUP',w/2,104,1500);for(let i=0;i<6;i++)for(let j=0;j<6;j++){c.fillStyle=(i+j)%2?'#fff':'#111';c.fillRect(i*32,j*32,32,32);c.fillRect(w-(i+1)*32,j*32,32,32)}});gt.anisotropy=16;
-   const gm=shine(std({map:gt,roughness:.6}),texture(gt).rgb,1.6);for(const f of[-1,1]){const p=add(new THREE.PlaneGeometry(11.8,1.1),gm,true);p.position.set(s.x+f*.42,y+5.2,z);p.rotation.y=f*Math.PI/2}
+   const gm=shine(std({map:gt,roughness:.6}),texture(gt).rgb,1.6);for(const f of[-1,1]){const p=add(new THREE.PlaneGeometry(11.8+2*DW,1.1),gm,true);p.position.set(s.x+f*.42,y+5.2,z);p.rotation.y=f*Math.PI/2}
    W.lights=[];box(g,.18,.56,2.7,s.x-.55,y+4.3,z,0x101113,.5);for(let k=0;k<5;k++){const c=new THREE.CylinderGeometry(.18,.18,.16,16,1,true,0,Math.PI);c.rotateZ(Math.PI/2);c.translate(s.x-.72,y+4.3,z-1+k*.5);g.B.push(paintG(c,0x101113,.5));const l=new THREE.Mesh(new THREE.CircleGeometry(.15,20),new THREE.MeshStandardNodeMaterial({color:0x2a0505,emissive:0xff1505,emissiveIntensity:0,roughness:.3}));l.position.set(s.x-.65,y+4.3,z-1+k*.5);l.rotation.y=-Math.PI/2;scene.add(l);W.lights.push(l)}
    // camera and speakers on the truss, cable drop
    box(g,.3,.25,.25,s.x-.4,y+5.75,z+2.4,0x1a1b1d);box(g,.3,.4,.3,s.x-.4,y+4.7,z-5.6,0x1a1b1d);box(g,.3,.4,.3,s.x-.4,y+4.7,z+5.6,0x1a1b1d);flush(g);
    // timing hut and lap board on the infield side
-   const q=group(),hx=s.x+5.5,hz=z+12.8,hy=h(hx,hz);box(q,4.2,2.5,2.4,hx,hy+1.35,hz,0xe4e3de,.6);box(q,4.7,.14,3.1,hx,hy+2.68,hz-.2,0x2b3036);box(q,3.4,1.0,.05,hx,hy+1.75,hz-1.2,0x0d151b,.08);box(q,4.4,.25,2.6,hx,hy+.05,hz,[.3,.29,.27],.9);sign('tm',3.2,1.3,hx+5.2,hy+2.6,hz-.1,Math.PI);box(q,3.4,1.5,.16,hx+5.2,hy+2.6,hz,0x111214);for(const e of[-1.4,1.4])strut(q,P3(hx+5.2+e,hy-.2,hz+.05),P3(hx+5.2+e,hy+2.2,hz+.05),.05);strut(q,P3(hx-1.7,hy+2.7,hz),P3(hx-1.7,hy+6.2,hz),.03);solid(hx-2.4,hx+7,hz-1.7,hz+1.6,3.4);flush(q)}
+   const q=group(),hx=s.x+5.5,hz=z+12.8+DW,hy=h(hx,hz);box(q,4.2,2.5,2.4,hx,hy+1.35,hz,0xe4e3de,.6);box(q,4.7,.14,3.1,hx,hy+2.68,hz-.2,0x2b3036);box(q,3.4,1.0,.05,hx,hy+1.75,hz-1.2,0x0d151b,.08);box(q,4.4,.25,2.6,hx,hy+.05,hz,[.3,.29,.27],.9);sign('tm',3.2,1.3,hx+5.2,hy+2.6,hz-.1,Math.PI);box(q,3.4,1.5,.16,hx+5.2,hy+2.6,hz,0x111214);for(const e of[-1.4,1.4])strut(q,P3(hx+5.2+e,hy-.2,hz+.05),P3(hx+5.2+e,hy+2.2,hz+.05),.05);strut(q,P3(hx-1.7,hy+2.7,hz),P3(hx-1.7,hy+6.2,hz),.03);solid(hx-2.4,hx+7,hz-1.7,hz+1.6,3.4);flush(q)}
   // ================================================================ paddock
   {const g=group(),G0=g,awn=0xe8e8e6,cols=LK.tents,tents=[];
    const tent=(x,z,w,d,c,n)=>{const y=h(x,z),e=2.45,r=3.9,v=[[-w/2,e,d/2],[w/2,e,d/2],[w/2,e,-d/2],[-w/2,e,-d/2]],pos=[];const tri=(...a)=>a.forEach(p=>pos.push(p[0]+x,p[1]+y,p[2]+z));const ap=[0,r,0],lo=p=>[p[0],p[1]-.38,p[2]];for(let i=0;i<4;i++){const a=v[i],b=v[(i+1)%4],m1=a.map((q,k)=>q*.45+ap[k]*.55),m2=b.map((q,k)=>q*.45+ap[k]*.55);m1[1]-=.16;m2[1]-=.16;tri(a,b,m2);tri(a,m2,m1);tri(m1,m2,ap);tri(lo(a),lo(b),b);tri(lo(a),b,a)}
