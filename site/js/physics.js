@@ -58,8 +58,10 @@ const line=(lo,hi)=>{const E=relax(lo,hi);return{E,K:curv(E)}};
 // LINES[0] right-hand lane, [1] ideal line, [2] left-hand lane. LINES[1].E is where the rubber should be.
 export const LINES=[line(-(HALF-.86),-.90),line(-(HALF-.82),HALF-.82),line(.90,HALF-.86)];
 export function driveForce(v){const r=v/RR*RATIO*RPM;return torque(Math.max(r,7600))*RATIO/RR*.93-.5*RHO*CDA*v*v-.018*M*G}
+// cornering grip in g on a banked road
+export const banked=(i,k,g)=>{const b=k>0?-T.BANK[i]:T.BANK[i];return b?(g+b)/(1-g*b):g};
 export function profile(ln,g,brk){const V=new Float64Array(N);                           // achievable speed: grip g (in g), braking brk (m/s2)
-  for(let i=0;i<N;i++)V[i]=Math.min(35,Math.sqrt(g*(1-(globalThis.KT??0)*Math.abs(ln.K[i]))*G/Math.max(1e-4,Math.abs(ln.K[i]))));
+  for(let i=0;i<N;i++)V[i]=Math.min(35,Math.sqrt(banked(i,ln.K[i],g)*G/Math.max(1e-4,Math.abs(ln.K[i]))));
   const ell=(i,v)=>Math.sqrt(Math.max(.04,1-(Math.abs(ln.K[i])*v*v/(g*G*(globalThis.EL??1.02)))**2));
   const step=i=>DS*(1-T.K[i]*ln.E[i]);
   for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const n=mod(i+1),v=V[n];V[i]=Math.min(V[i],Math.sqrt(v*v+2*step(i)*(brk*ell(n,v)+.0025*v*v)))}
@@ -74,7 +76,7 @@ export class Body{
     this.wf=[0,0];this.wa=0;this.we=3500/RPM;this.lock=false;this.sy=[0,0,0,0];
     this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.sl=[0,0,0,0];this.lift=[0,0,0,0];this.ang=[0,0,0,0];this.kerb=[0,0,0,0];this.grass=[0,0,0,0];this.gh=[0,0,0,0];
     this.steer=0;this.sr=0;this.thr=0;this.brk=0;this.steerC=0;this.thrC=0;this.brkC=0;
-    this.fi=0;this.s=0;this.d=0;this.dist=0;this.vf=0;this.vl=0;this.ax=0;this.ay=0;this.y0=0;this.slope=0;this.tx=0;this.tz=1;
+    this.fi=0;this.s=0;this.d=0;this.dist=0;this.vf=0;this.vl=0;this.ax=0;this.ay=0;this.y0=0;this.slope=0;this.bk=0;this.tx=0;this.tz=1;
     this.draft=0;this.power=1;this.mk=1;this.grip=1;this.bend=0;this.air=1;this.gf=1;this.gr=1;this.wob=0;this.push=0;this.pushYaw=0;this.pushV=0;this.hit=0;this.wall=0}
   place(s,d){const o=T.pos(s,d,{});this.yaw=o.h;this.x=o.x+Math.sin(o.h)*CGZ;this.z=o.z+Math.cos(o.h)*CGZ;this.dist=s+CGZ;this.locate()}
   // distance and lateral offset of the centre of mass, tracked from the last known place (never jumps to another part of the track)
@@ -83,7 +85,7 @@ export class Body{
       const tx=T.TX[i]*u+T.TX[j]*t,tz=T.TZ[i]*u+T.TZ[j]*t,l=1/Math.sqrt(tx*tx+tz*tz),dx=this.x-(T.X[i]*u+T.X[j]*t),dz=this.z-(T.Z[i]*u+T.Z[j]*t);
       this.tx=tx*l;this.tz=tz*l;const al=dx*this.tx+dz*this.tz,la=dx*this.tz-dz*this.tx;this.d=la;
       const k=T.K[i]*u+T.K[j]*t,mv=cl(al/cl(1-k*la,.35,2),-3,3);this.dist+=mv;f=((f+mv/DS)%N+N)%N;
-      this.k=k;this.y0=T.Y[i]*u+T.Y[j]*t;this.slope=((T.Y[j]-T.Y[(i+N-1)%N])*u+(T.Y[(i+2)%N]-T.Y[i])*t)/(2*DS)}
+      this.k=k;this.bk=Math.abs(la)<HALF+1?T.BANK[i]*u+T.BANK[j]*t:0;this.y0=T.yAt(i,la)*u+T.yAt(j,la)*t;this.slope=((T.Y[j]-T.Y[(i+N-1)%N])*u+(T.Y[(i+2)%N]-T.Y[i])*t)/(2*DS)}
     this.fi=Math.floor(f)%N;this.s=f*DS}
   step(wet){
     const sy=Math.sin(this.yaw),cy=Math.cos(this.yaw),sp=Math.hypot(this.vx,this.vz);
@@ -124,12 +126,12 @@ export class Body{
     // live rear axle: one speed for both rear wheels, brake on the axle only
     {const Ie=I+CR;let w=this.wa+(axT-sumR)*H/Ie;const b=this.brk*285*H/Ie;w=Math.abs(w)<=b?0:w-Math.sign(w)*b;this.wa=w;this.ang[2]+=w*H;this.ang[3]=this.ang[2];if(this.lock)this.we=Math.max(2600/RPM,w*RATIO)}
     // air, slope, a marshal's push
-    const drag=.5*RHO*CDA*this.air*(1-this.draft)*vf*Math.abs(vf);Fz-=drag;Fz-=M*G*this.slope*cosr;Fx-=M*G*this.slope*-sinr;
+    const drag=.5*RHO*CDA*this.air*(1-this.draft)*vf*Math.abs(vf);Fz-=drag;Fz-=M*G*(this.slope*cosr+this.bk*sinr);Fx-=M*G*(this.bk*cosr-this.slope*sinr);
     if(this.push){Fz+=cl((this.pushV-vf)*500,-450,650);Mz+=cl((this.pushYaw-r)*1500,-1500,1500);Fx-=vl*200} // two marshals lift the bumper and swing it round
     const af=(Fz+(1-this.mk)*drag)/M,as=Fx/M;this.ax+=(af-this.ax)*.12;this.ay+=(as-this.ay)*.12;
     this.vx+=(af*sy+as*cy)*H;this.vz+=(af*cy-as*sy)*H;this.r+=Mz/IZ*H;
     if(sp<.6){this.r*=.97}
-    this.hd+=((Fv-M*G)/M)*H;this.pd+=(Mr+CGH*Fx)/IX*H;this.td+=(Mp+CGH*Fz)/IY*H;
+    this.hd+=((Fv-M*(G-vf*vf*this.k*this.bk))/M)*H;this.pd+=(Mr+CGH*Fx)/IX*H;this.td+=(Mp+CGH*Fz)/IY*H;
     this.hv=cl(this.hv+this.hd*H,-.12,.35);this.ph=cl(this.ph+this.pd*H,-.3,.3);this.th=cl(this.th+this.td*H,-.25,.25);
     // frame twist follows the difference between the moments at the two axles
     this.tw+=(cl((Mf-Mb)/(2*TWK),-.03,.03)-this.tw)*.25;

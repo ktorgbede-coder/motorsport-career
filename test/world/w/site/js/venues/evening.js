@@ -22,7 +22,6 @@ export default {id:'evening',
     gold:{sky:'evening_night.hdr',u:.595,el:38,I:5.0,c:0xf6f3ff,exp:.90,env:1.05,haze:[.028,.040,.085],hd:.0006,wet:0,warm:[.985,1,1.04],fx:[.9,.92,.96],lamp:1,wind:.4,air:1.3},
     rain:{sky:'evening_rain.hdr',u:.595,el:38,I:4.8,c:0xf2f2ff,exp:.95,env:1.1,haze:[.060,.064,.085],hd:.0017,wet:1,warm:[.98,1,1.03],fx:[.8,.84,.9],lamp:1,wind:1.1,air:2.4}},
   odds:{day:.5,gold:.25,rain:.25},
-  textures:valley.textures,
   // red maples (isl), yellow ginkgos (sml), dark cedars (fir) and other broadleaves (jac): the shapes of the valley, autumn colours
   species:{
     jac:{...valley.species.jac,hue:[.62,.60,.62],leaf:[.62,.52,.42]},

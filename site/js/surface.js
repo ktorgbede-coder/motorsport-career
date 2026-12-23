@@ -31,7 +31,7 @@ for(const b of[0,1])for(let i=0;i<N;i++)if(GRAVEL[b][i]&&GRAVEL[b][i]<TARMAC[b][
 // ---- ground height: the lie of the land, graded level across the paddock and drawn up to the road beside the track. world.js builds from this.
 const step3=(x,a,b)=>ss(x,a,b),pad=(x,z)=>step3(x,-112,-90)*(1-step3(x,92,112))*step3(z,-140,-119)*(1-step3(z,-70,-65));
 export const land=(x,z)=>{const p=pad(x,z);return p?ground(x,z)*(1-p)+ground(x,-66)*p:ground(x,z)};
-export const height=(x,z)=>{const d=T.dist(x,z),y=land(x,z);if(d>16)return y;const i=T.nearest(x,z),f=step3(d,HALF+1,15);return(T.Y[i]-.02)*(1-f)+y*f};
+export const height=(x,z)=>{const d=T.dist(x,z),y=land(x,z);if(d>16)return y;const i=T.nearest(x,z),f=step3(d,HALF+1,15);return(T.yAt(i,(x-T.X[i])*T.TZ[i]-(z-T.Z[i])*T.TX[i])-.02)*(1-f)+y*f};
 // ---- pit lane. out: queue behind the grandstand -> between stand and race control -> beside the main straight -> joins the track.
 // in: leaves the main straight just after the last corner -> between race control and stand -> servicing park.
 // Points every ~.75 m: x, z, y (ground), h (heading, as T.pos), l (distance along the lane). Asphalt all the way, w wide, clear of everything.
@@ -46,9 +46,9 @@ const alongX=(A,x)=>{let b=null;for(const p of A)if(p.z>-72&&(!b||Math.abs(p.x-x
 export const PIT={w:3.2,out:OUT,outL:OUTL,in:INN,inL:INL,
   light:alongX(OUT,1),                                             // stop line at the pit-exit light
   stand:alongX(OUT,14),                                            // the pit wall ends here, the lane starts to swing to the track
-  join:{s:endS(OUT.at(-1)),d:3.1},                                 // end of `out`, on the track
-  leave:{s:endS(INN[0]),d:3.1},                                    // start of `in`, on the track
-  blend:{s0:endS(OUT.at(-1))-8,s1:endS(OUT.at(-1))+16,d:1.7},      // painted line: joining karts stay left of d until s1
+  join:{s:endS(OUT.at(-1)),d:3.1+HALF-4.5},                                 // end of `out`, on the track
+  leave:{s:endS(INN[0]),d:3.1+HALF-4.5},                                    // start of `in`, on the track
+  blend:{s0:endS(OUT.at(-1))-8,s1:endS(OUT.at(-1))+16,d:1.7+HALF-4.5},      // painted line: joining karts stay left of d until s1
   files:n=>n>20?2:1,                                               // above 20 karts the queue stands in two staggered files
   slots:(i,n=18)=>PIT.light-2-(n>20?i*1.2:i*2.3),                  // rear axle of kart i along `out`, i=0 leaves first
   lat:(i,n=18)=>n>20?(i%2?-.8:.8):0,                               // and its offset across the lane (+ = left)
@@ -57,5 +57,5 @@ export const PIT={w:3.2,out:OUT,outL:OUTL,in:INN,inL:INL,
   dist:(x,z)=>{if(x<-80||x>40||z>-62||z<-95)return 99;let b=1e9;for(const A of[OUT,INN])for(const p of A){const d=(p.x-x)**2+(p.z-z)**2;if(d<b)b=d}return Math.sqrt(b)}}; // to the nearest lane centre; set-up use, not per frame
 // how far from the centre line a kart's centre can go before it meets something solid, [side][node]. For karts on the circuit, not for those in the pit lane.
 export const WALLD=[new Float32Array(N).fill(HALF+8.7),new Float32Array(N).fill(HALF+8.7)];
-for(let i=0;i<N;i++){if(Math.abs(T.Z[i]+62)>.3)continue;const x=T.X[i],lim=(a,b,d)=>{if(x>a-3&&x<b+3)WALLD[0][i]=Math.min(WALLD[0][i],d+(HALF+8.7-d)*Math.max(0,Math.max(a-x,x-b)/3))};
-  lim(-82,-57,9.0);lim(-43,12,5.7);lim(16,55,10.4)}   // crowd barrier, pit wall, boards before the crowd barrier
+for(let i=0;i<N;i++){if(Math.abs(T.Z[i]-T.z0)>.3)continue;const x=T.X[i],lim=(a,b,d)=>{if(x>a-3&&x<b+3)WALLD[0][i]=Math.min(WALLD[0][i],d+(HALF+8.7-d)*Math.max(0,Math.max(a-x,x-b)/3))};
+  const o=HALF-4.5;lim(-82,-57,9.0+o);lim(-43,12,5.7+o);lim(16,55,10.4+o)}   // crowd barrier, pit wall, boards before the crowd barrier

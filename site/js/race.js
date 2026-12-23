@@ -4,7 +4,7 @@
 import {track as T,HALF} from './track.js';
 import {KERBS,PIT} from './surface.js';
 import {decide,classify} from './stewards.js';
-import {Body,collide,HIT,LINES,profile,muRoad,H,M,G,CGZ,WB,AP} from './physics.js';
+import {banked,Body,collide,HIT,LINES,profile,muRoad,H,M,G,CGZ,WB,AP} from './physics.js';
 export function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 const cl=(x,a,b)=>x<a?a:x>b?b:x;
@@ -71,6 +71,9 @@ const N=T.N,L=T.L,DS=T.ds,wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI)),near=x=>
 const at=(a,s)=>{const f=((s%L+L)%L)/DS,i=Math.floor(f)%N,t=f-Math.floor(f);return a[i]+(a[(i+1)%N]-a[i])*t};
 const FS=M*G*CGZ/WB/2,RS=M*G*(WB-CGZ)/WB/2,STEP=4,ADT=STEP*H,LEN=1.86,GAPQ=10,EDGE=HALF-.70;   // drivers think at 60 Hz
 const E0=LINES[0].E,E1=LINES[1].E,E2=LINES[2].E,K1=LINES[1].K,SEP=1.84;                            // SEP: room left between two karts side by side
+const WX=[-.03,-.06,.03];                                                                              // rain: following gap in s and m, grip read from the kart ahead
+const PREP=.001;                                                                                         // how well the kart is prepared: drv.prep -0.7 (worn) .. 0 (normal) .. 1 (factory)
+const BX=2.8;                                                                                          // same lane within this many metres counts as blocked
 const LOOK=[.45,.9,1.35],HUNT=.75,PATH=[LINES[0],LINES[1],LINES[2]];
 // exits where the kerb and the painted strip invite a driver to run wide: [first node, last node, side]
 const WIDE=KERBS.filter(k=>k[3]==='exit').map(k=>[k[0]%N,(k[0]+k[1]-20)%N,k[2]]),wideAt=new Int8Array(N).fill(-1);WIDE.forEach((w,q)=>{for(let i=-Math.round(17/DS);i<0;i++)wideAt[(w[0]+i+N)%N]=q});
@@ -110,14 +113,14 @@ export class Race{
         race:{passes:0,passed:0,attempts:0,cleanPasses:0,defended:0,mistakes:0,contacts:0,caused:0,limits:0,bestLap:0,avgLap:0,gridPos:p+1},
         b,i:p,ri:p,lt:[],wide:null,wq:-1,crowd:-1,crowdT:0,sdT:-1,pushed:0,lapDel:0,lv:{nose:0,left:0,right:0,rear:0},park:0,rub:0,seen:new Int32Array(n),
         // what the stats turn into
-        q:{f:live?.970+.0062*x('qualifying')+.004*wet*x('wet')+rn()*.0030:.966+.0040*x('racePace')+.004*wet*x('wet')+rn()*.0016,late:.75*x('braking'),bk:1+.02*x('braking'),mid:.0045*x('cornering'),thr:cl(.22-.19*x('traction'),0,.52),nz:(.0028-.0021*x('consistency')),nl:cl(.12-.07*x('consistency')-.05*x('cornering'),.02,.3),
+        q:{f:live?.970+.0062*x('qualifying')+.004*wet*x('wet')+rn()*.0030+PREP*cl(a.prep||0,-.7,1):.966+.0040*x('racePace')+.004*wet*x('wet')+rn()*.0016+PREP*cl(a.prep||0,-.7,1),late:.75*x('braking'),bk:1+.02*x('braking'),mid:.0045*x('cornering'),thr:cl(.22-.19*x('traction'),0,.52),nz:(.0028-.0021*x('consistency')),nl:cl(.12-.07*x('consistency')-.05*x('cornering'),.02,.3),
           fade:.0060*(1-1.1*x('tyres')),tire:cl(.0035*(1-1.5*x('fitness')),0,.012),warm:cl(.007*(1-1.3*x('adaptability')),.0005,.018),warmT:cl(45*(1-.6*x('adaptability')),14,90),
           err:cl(1-.55*x('experience'),.25,2.2)*(1-.25*wet*x('wet')),comp:cl(1-.9*x('composure'),.1,2.4),ovt:x('overtaking'),def:x('defending'),aw:x('awareness'),ag:(s.aggression-68)/25,exp:x('experience')},
         react:live?0:cl(.215-.075*x('starts')+R()*.13,.09,.6)+(R()<.05-.03*x('starts')?.22:0),launch:cl(.86+.10*x('starts')+rn()*.05,.55,1),
         noise:0,nG:0,nT:0,lat:0,latG:0,bias:rn()*.10,dv:0,dvv:0,dva:0,lu:0,lg0:0,lg1:0,sd:new Int8Array(n),
         ph:0,tgt:null,side:0,zone:-1,zDone:-1,zN:0,zRoll:0,pT:0,ran:0,hit:0,def:0,defZ:-1,cool:0,atk:0,
         brz:false,err:0,errT:0,spin:0,spinT:-99,still:0,wait:0,incT:0,lockT:0,wideT:0,offT:0,hitT:0,blip:R()*9,lapStart:0,lapMiss:0,ld:[1,1,1,1],times:new Float32Array(Math.ceil((this.end+2)*L/GAPQ)+4).fill(-1),tq:0,look:0,
-        rail:null,l:0,lat:0,rv:0,stage:live?'pit':undefined,sect:[],sec:[],secB:[0,0,0],secT:0,secN:0,qg:0,lapF:0,tr:new Float32Array(N),tt:new Float32Array(N).fill(-99),tc:b.fi,stat:{},pv:new Float64Array(12),tp:{}};
+        rail:null,l:0,lat:0,rv:0,stage:live?'pit':undefined,sect:[],sec:[],secB:[0,0,0],secT:0,secN:0,qg:0,lapF:0,gesture:0,gest:0,gT:0,gL:0,gQ:0,gC:0,gA:0,tr:new Float32Array(N),tt:new Float32Array(N).fill(-99),tc:b.fi,stat:{},pv:new Float64Array(12),tp:{}};
       k.dv=b.d-at(E1,b.dist);k.slow=0;return k});
     if(live){this.out=4+this.r()*1.5;this.gap0=Math.max(1.3,Math.min(3.2,50/n));this.karts.forEach((k,i)=>{const s=k.drv.stats,x=(s.awareness+s.overtaking)/2+ (this.r()-.5)*40;k.rail='out';k.l=PIT.slots(i,n);k.lat=PIT.lat(i,n);k.qg=x>84?.7+this.r()*.5:Math.min(1.5+this.r()*3,.82*W.wetT/n);k.peak=this.r()<.55?2:3;this.railPose(k)})}
     this.order=this.karts.slice();this.ahead=new Int8Array(n*n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)this.ahead[i*n+j]=i<j?1:0; // indexed by grid slot
@@ -125,7 +128,7 @@ export class Race{
     // what happened between two drivers in earlier races: heat 0..1, respect 0..1
     if(o0.relations)for(const a of this.karts){a.rel=null;for(const b of this.karts){if(a===b)continue;const u=a.drv.uid,w=b.drv.uid,x=o0.relations[u<w?u+'|'+w:w+'|'+u]||o0.relations[Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id)];if(x&&(x.heat||x.respect))(a.rel??=[])[b.i]={h:cl((x.heat||0)/100,0,1),r:cl((x.respect||0)/100,0,1)}}}
     // a chain sometimes gives up on its own, more often in the rain
-    for(const k of this.karts){const q=k.q,p=this.R2(),x=(live?0:.026)*Math.exp(.8*q.ag-.45*(k.drv.stats.consistency-78)/20-.45*q.exp),b=k.b;k.lane0=b.d;k.laneX=0;k.wideP=.17*Math.exp(1.7*Math.min(q.ag,.8)-.35*(k.drv.stats.consistency-78)/20-.2*q.exp)*(live?.35:1)*(1-.3*wet);
+    for(const k of this.karts){const q=k.q,p=this.R2(),x=(live?0:.036)*Math.exp(.8*q.ag-.45*(k.drv.stats.consistency-78)/20-.45*q.exp),b=k.b;k.lane0=b.d;k.laneX=0;k.wideP=.17*Math.exp(1.7*Math.min(q.ag,.8)-.35*(k.drv.stats.consistency-78)/20-.2*q.exp)*(live?.35:1)*(1-.3*wet);
       k.jump=p<x*.55?.12+.4*this.R2():0;k.cut=p>=x*.55&&p<x*1.3&&k.i>3?(p<x*.95?1.35:2.7):0}
     for(const k of this.karts)k.chainT=!live&&this.R2()<.0016*LP*(1+.6*wet)*(1-.25*k.q.exp)?this.R2()*this.RT*.95+15:1e9;
     this.pairT=new Float32Array(n*n).fill(-9);this.touch=0;this.moves=[];
@@ -157,7 +160,7 @@ export class Race{
     if(k.rail==='in'&&k.rv===0&&k.stage!=='parked'&&k.l>PIT.park(k.slot,n)-1.5&&(!k.slot||this.inn[k.slot-1].stage==='parked')){k.stage='parked';this.ev('parked',k.id)}
     if(k.rail==='out'&&k.l>=q.L-.4){k.rail=null;k.stage='out';k.lap=1;k.lapStart=this.t;k.joinT=this.t;const b=k.b;b.dist=T.near?b.dist:PIT.join.s+CGZ;b.locate();k.tc=b.fi;k.dv=b.d-at(E1,b.dist);k.dvv=k.dva=0;b.sy=[0,0,0,0];b.we=Math.max(366,b.wa*6.45);b.lock=false;b.hv=b.ph=b.th=b.hd=b.pd=b.td=0;this.snap(k)}}
   railPose(k){const q=LANE[k.rail],b=k.b,o=PIT.at(q.A,k.l,k.tp),i=Math.min(q.A.length-1,Math.max(0,Math.round(k.l/q.L*(q.A.length-1)))),lat=k.lat+(k.e0||0),h=o.h+(k.e1||0)-cl((k.lat-(k.latO??k.lat))/Math.max(.004,k.rv*H),-.3,.3),s=Math.sin(o.h),c=Math.cos(o.h),v=k.rv;k.latO=k.lat;
-    const hx=Math.sin(h),hz=Math.cos(h),x=o.x+c*lat,z=o.z-s*lat;b.yaw+=wrap(h-b.yaw);b.x=x+hx*CGZ;b.z=z+hz*CGZ;b.vx=hx*v;b.vz=hz*v;b.vf=v;b.vl=0;b.r=q.k[i]*v;b.tx=hx;b.tz=hz;b.y0=o.y;b.slope=0;b.d=-(z+62);
+    const hx=Math.sin(h),hz=Math.cos(h),x=o.x+c*lat,z=o.z-s*lat;b.yaw+=wrap(h-b.yaw);b.x=x+hx*CGZ;b.z=z+hz*CGZ;b.vx=hx*v;b.vz=hz*v;b.vf=v;b.vl=0;b.r=q.k[i]*v;b.tx=hx;b.tz=hz;b.y0=o.y;b.slope=0;b.d=T.z0-z;b.bk=0;
     {const base=k.lapB??=k.rail==='out'?0:Math.round((b.dist-(x+10))/L)*L;b.dist=base+x+10+CGZ*hx;b.s=(b.dist%L+L)%L;b.fi=Math.floor(b.s/DS)%N}
     const st=Math.atan(WB*q.k[i])*(v>.3?1:.4);b.steer+=(st-b.steer)*.03;b.wa=v/.139;b.wf[0]=b.wf[1]=v/.128;for(let w=0;w<4;w++){b.fz[w]=w<2?FS:RS;b.ang[w]+=(w<2?b.wf[w]:b.wa)*H;b.sl[w]=0;b.lift[w]=0;b.kerb[w]=0;b.grass[w]=0}
     const idle=3500+(this.state==='grid'&&this.live?0:0),rp=Math.max(idle,b.wa*6.45*9.549+(v>.5&&(k.ra||0)>.3?1800:0));b.we+=(rp/9.549-b.we)*.02;b.thr+=(((k.ra||0)>.3?.4:v>.5?.12:0)-b.thr)*.05;b.brk+=((k.rv<.05||(k.ra||0)<-1?.35:0)-b.brk)*.05;b.ax+=((k.ra||0)-b.ax)*.05;b.ay+=(b.r*v-b.ay)*.05;b.draft=0;
@@ -174,7 +177,7 @@ export class Race{
     if(c>this.hitF[p]||this.t-this.hitT[p]>3){this.hitF[p]=c;this.hitT[p]=this.t}if(a.tgt===b)a.hit=Math.max(a.hit,c);if(b.tgt===a)b.hit=Math.max(b.hit,c);if(this.t-last<1.2)return;
     const along=Math.abs(nx*Math.sin(a.b.yaw)+nz*Math.cos(a.b.yaw))>.7,f=a.spin||a.out?a:b.spin||b.out?b:along?(near(a.b.dist-b.b.dist)<0?a:b):a.b.vx*nx+a.b.vz*nz-(a.b.tx*nx+a.b.tz*nz)*a.b.vf>-(b.b.vx*nx+b.b.vz*nz-(b.b.tx*nx+b.b.tz*nz)*b.b.vf)?a:b;
     const e=near(a.b.dist-b.b.dist)<0?a:b;if(c>1.2)f.race.caused++;this.ev('contact',e.id,e===a?b.id:a.id,{by:f.id,force:c,x:(a.b.x+b.b.x)/2,z:(a.b.z+b.b.z)/2});
-    if(c>1.2){a.hitT=b.hitT=.7;a.race.contacts++;b.race.contacts++;this.mood(f,-2.5);if(c>2.5)this.mood(f===a?b:a,-1.5)}}
+    if(c>1.2){a.hitT=b.hitT=.7;a.race.contacts++;b.race.contacts++;this.mood(f,-2.5);{const o=f===a?b:a;if(c>1.8&&!o.fin&&!o.spin){o.gQ=2;o.gA=this.t}}if(c>2.5)this.mood(f===a?b:a,-1.5)}}
 
   // ------------------------------------------------------------------------------------------------- damage
   // c: closing speed in m/s, (nx,nz): from this kart towards what it hit
@@ -190,7 +193,8 @@ export class Race{
     if(e>9)this.retire(k,'crash');this.fix(k)}
   wear(k,part,x,e,px,pz){const D=k.dmg,o=D[part];D[part]=cl(o+x,0,1);const l=D[part]>=.75?2:D[part]>=.33?1:0;if(l>k.lv[part]){k.lv[part]=l;this.ev('damage',k.id,null,{part,level:l,x:px,z:pz,force:e})}}
   noseOff(k,l,e,x,z){k.dmg.noseOff=l;k.dmg.nose=Math.max(k.dmg.nose,l>1?1:.5);if(k.lv.nose<l||l===2){k.lv.nose=l;this.ev('damage',k.id,null,{part:'nose',level:l,x,z,force:e})}}
-  retire(k,why){if(k.out||k.fin||this.state==='grid')return;this.endMove(k,'lost');k.out=why;k.retired=true;k.dmg[why==='steering'?'steer':why==='crash'?'axle':why]=1;this.outs++;k.side0=0;this.ev('retire',k.id,null,{reason:why,lap:k.lap});this.fix(k)}
+  retire(k,why){if(k.out||k.fin||this.state==='grid')return;if(this.live){k.dmg.axle=Math.min(k.dmg.axle,.8);k.dmg.steer=cl(k.dmg.steer,-.8,.8);k.dmg.chain=Math.min(k.dmg.chain,.5);return}  // bent, but it finishes the session
+    this.endMove(k,'lost');k.out=why;k.retired=true;k.dmg[why==='steering'?'steer':why==='crash'?'axle':why]=1;this.outs++;k.side0=0;this.ev('retire',k.id,null,{reason:why,lap:k.lap});this.fix(k)}
   // what the damage does to the kart
   fix(k){const D=k.dmg,b=k.b,f=k.fresh??=b.power;b.bend=.016*D.steer;b.gr=1-.045*D.axle;b.wob=D.axle;b.air=1+(D.noseOff===2?.035:D.noseOff?.05:0)+.02*D.nose;b.gf=1-(D.noseOff?.012:0)-.01*Math.abs(D.steer);b.power=f*(1-.5*D.chain);k.slow=.008*Math.abs(D.steer)+.010*D.axle+(D.noseOff?.003:0)}
   // slow wear: rough ground, big landings, the wall, a chain on its way out
@@ -236,7 +240,7 @@ export class Race{
     {const side=k.dv>0?1:0,g=(side?e2:e0)-e1,g0=side?k.lg1:k.lg0;if(Math.abs(g0)>.8)k.lu=cl(k.dv/g0,0,1);else k.lu+=((nPairs(k)?1:0)-k.lu)*ADT*1.5;
       if(Math.abs(g-g0)<.6)k.dv+=k.lu*(g-g0);k.lg0=e0-e1;k.lg1=e2-e1}
     // ---- who is around: tow, neighbours, the kart in front
-    let A=null,ag=1e9,B=null,bg=1e9,draft=0,lo=-9,hi=9,cap=99,capT=99,capA=0,urgent=0,wildNear=false,close=0,nPair=0,ease=0;const mu0=1-.33*wet;
+    let sqv=99;let A=null,ag=1e9,B=null,bg=1e9,draft=0,lo=-9,hi=9,cap=99,capT=99,capA=0,urgent=0,wildNear=false,close=0,nPair=0,ease=0;const mu0=1-.33*wet;
     const O=this.road,nk=O.length,tk=++k.look,slowly=k.fin||this.live&&k.stage==='out',back=slowly?-55:-12;let fl=null,flg=1e9;
     for(let dir=1;dir>-2;dir-=2)for(let e=1;e<nk;e++){const o=O[(k.ri+dir*e+nk)%nk],oi=o.i,c=o.b,ds=gapM(b,c);if(dir>0?ds>48||ds<-3:ds<back||ds>3)break;if(k.seen[oi]===tk)continue;k.seen[oi]=tk;if(slowly&&ds<2&&-ds<flg&&!o.fin&&!o.out&&!o.rail&&(!this.live||o.stage==='fly')&&c.vf>8){flg=-ds;fl=o}if(ds<-12)continue;
       const dq=b.d-c.d,aq=Math.abs(dq),rv=v-c.vf,lost=Math.abs(c.d)>HALF+1.4,wild=o.spin>0||c.push>0||o.out!==null,od=c.d-at(E1,c.dist);
@@ -244,10 +248,10 @@ export class Race{
       else if(ds<-1.2&&ds>-3.6&&aq<1)close=Math.max(close,.05);                                                   // a kart tucked right behind fills the hole in the air
       if(lost&&!wild){k.sd[oi]=0;continue}
       if(ds>0){const easy=!slowly&&(o.fin||this.live&&o.stage==='out')&&!wild,slow=easy?rv>-1&&ds<9+rv*2.4:(wild||(rv>3&&c.vf<.62*this.V[c.fi]))&&ds<(wild?14+6*q.aw:8)+rv*rv*.11+v*.5;
-        if(slow&&!lost){wildNear=wildNear||wild;urgent=1;const w=wild?2.4:easy?1.95:1.8,s=aq>.9?Math.sign(dq):c.d>0?-1:1,l=at(E1,c.dist);
+        if(slow&&!lost){wildNear=wildNear||wild;urgent=1;const w=wild?2.4:easy?2.35:1.8,s=aq>.9?Math.sign(dq):c.d>0?-1:1,l=at(E1,easy?c.dist+c.vf*cl((ds-1.2)/Math.max(1,rv),0,2.6):c.dist);
           if(s>0)lo=Math.max(lo,Math.min(c.d+w,HALF-.5)-l);else hi=Math.min(hi,Math.max(c.d-w,-HALF+.5)-l);
           if(wild)cap=Math.min(cap,Math.max(9,v-1.5+Math.max(0,ds-12)*.6));
-          if(aq<w-(easy?.35:.05))cap=Math.min(cap,Math.max(aq>1.55?5:1,Math.sqrt(Math.max(1,c.vf*Math.abs(c.vf)+2*4.8*mu0*Math.max(0,ds-LEN-.8)))))}
+          if(aq<w-(easy?.6:.05))cap=Math.min(cap,Math.max(aq>1.55?5:1,Math.sqrt(Math.max(1,c.vf*Math.abs(c.vf)+2*4.8*mu0*Math.max(0,ds-LEN-.8)))))}
         if(ds<ag&&!lost&&(aq<3.4||ds>3)){ag=ds;A=o}}
       else if(-ds<bg){bg=-ds;B=o}
       if(wild||lost)continue;
@@ -260,28 +264,29 @@ export class Race{
       let s=k.sd[oi];if(k.tgt===o&&k.ph>0&&ds>0)s=k.side;
       if(s){nPair++;if(ds>.25&&k.ph===0){const out=turn!==0&&s!==turn;ease=Math.max(ease,(out?.022:.008)*cl(ds,.3,1.6))}const oDev=.6*o.dv+.4*od,inner=turn!==0&&s===turn;
         // the kart on the inside takes the inside lane; the one outside leaves it that room and no more
-        const re=k.rel&&k.rel[oi],room=SEP+(re?.07*re.r-.13*re.h:0)+.10*wet+(turn?.10:0);let need=oDev+s*room;
+        const re=k.rel&&k.rel[oi],room=SEP+(re?.07*re.r-.13*re.h:0)+.10*wet+(turn?.10+.22*cl((Math.abs(kA)-.02)/.05,0,1):0)+(slowly||o.fin||this.live&&o.stage==='out'?.4:0);let need=oDev+s*room;
+        if(!slowly&&(o.fin||this.live&&o.stage==='out'))for(let w=0;w<1.3;w+=.3){const x=c.d-at(E1,sa+v*w)+s*room;need=s>0?Math.max(need,x):Math.min(need,x)}   // it stays at the edge while my line swings
         // the road closes in at the apex: look half a second and a second ahead so the room is there in time
         if(!inner)for(const w of LOOK){const l=s*EDGE*-1-at(E1,sa+v*w),od2=s>0?Math.max(oDev,l):Math.min(oDev,l),n2=od2+s*room;need=s>0?Math.max(need,n2):Math.min(need,n2)}
-        if(inner){const inn=(s>0?e2:e0)-e1;need=s>0?Math.min(need,Math.max(inn,oDev+1.5)):Math.max(need,Math.min(inn,oDev-1.5))}
+        if(inner&&!(!slowly&&(o.fin||this.live&&o.stage==='out'))){const inn=(s>0?e2:e0)-e1;need=s>0?Math.min(need,Math.max(inn,oDev+1.5)):Math.max(need,Math.min(inn,oDev-1.5))}
         if(inner&&k.sdT!==zi){k.sdT=zi;k.crowd=this.R2()<.04*Math.exp(1.5*q.ag+(re?.9*re.h-.9*re.r:0)-.4*q.exp)?oi:-1}
         if(inner&&k.crowd===oi){need-=s*.5*cl((25-W.past[ix])/10,0,1);if(ds>-1.2&&W.past[ix]<30)o.crowdT=this.t+.4}
         if(racing&&Math.abs(c.d)>HALF+.30&&c.d*s<0&&aq<2.3&&Math.abs(ds)<1.6&&v>8&&o.errT<=0&&!o.spin&&!o.wide&&!(k.pushed>this.t)&&this.t>(k.pushT||0)){k.pushT=this.t+8;o.pushed=this.t+1.5;this.ev('push',k.id,o.id,{x:c.x,z:c.z})}
-        if(s>0)lo=Math.max(lo,need);else hi=Math.min(hi,need);
+        if(s>0)lo=Math.max(lo,need);else hi=Math.min(hi,need);if(ds>.35||ds>-.35&&(turn===0?oi<k.i:!inner))sqv=Math.min(sqv,c.vf);
         const sep=s*dq,pred=sep+s*latv*.35;
         if(Math.abs(ds)<2.1&&Math.min(sep,pred)<1.66){urgent=Math.max(urgent,.6);if(ds>.35&&Math.min(sep,pred)<1.5)cap=Math.min(cap,Math.max(5,c.vf-.5-1.6*cl(1.5-Math.min(sep,pred),0,1.2)))}}
       // nose to tail: drive the speed the kart ahead had at this very spot, a fixed time later
-      if(ds>1.2&&ds<40){const pq=Math.abs(dq+latv*.30),pl=Math.abs(k.dv-o.dv),own=s||(k.tgt===o&&k.ph>0),tc=cl((ds-LEN-.15)/Math.max(.3,rv),0,1.3),aim=aq+(dq*latv>0?1:-1)*Math.abs(latv)*tc,blk=own?(k.tgt===o&&k.ph===1?aim<1.42&&aq<1.42:Math.min(aq,pq)<1.42):Math.min(aq,Math.max(pq,.5*(pq+pl)))<1.8;
+      if(ds>1.2&&ds<40){const pq=Math.abs(dq+latv*.30),pl=Math.abs(k.dv-o.dv),own=s||(k.tgt===o&&k.ph>0),tc=cl((ds-LEN-.15)/Math.max(.3,rv),0,1.3),aim=aq+(dq*latv>0?1:-1)*Math.abs(latv)*tc,blk=own?(k.tgt===o&&k.ph===1?aim<1.42&&aq<1.42:Math.min(aq,pq)<1.42):Math.min(aq,Math.max(pq,.5*(pq+pl)))<1.8||pl<1.15&&aq<BX||this.live&&!slowly&&o.stage==='fly'&&rv<7||!own&&rv>.3&&ds<14&&this.meets(k,o,c.dist+c.vf*Math.min(1.8,(ds-1.2)/rv));
         if(blk){const g=ds-LEN*(1+.12*Math.abs(Math.sin(c.yaw-b.yaw))),set=(k.ph===1&&k.tgt===o)||k.run===o;
-          const cv=c.vf+cl(c.ax,-8,0)*(set?.10:.20)*(1+.6*cl(q.aw,-1.2,1));cap=Math.min(cap,g>.2?cv+Math.sqrt(2*(set?3.4:2.5)*mu0*Math.max(0,g-(.32+.10*q.aw+.10*wet+(k.fin?2.2:0)))):c.vf-(set&&own?(g>.1?-.05:.25):.7+1.6*cl((.2-g)/.4,0,1)));
+          const cv=c.vf+cl(c.ax,-8,0)*(set?.10:.20+.12*wet)*(1+.6*cl(q.aw,-1.2,1))+(set?0:cl((o.vt??c.vf)-c.vf,-3,0)*(.35+.25*wet));cap=Math.min(cap,g>.2?cv+Math.sqrt(2*(set?3.4:2.5)*mu0*Math.max(0,g-(.32+.10*q.aw+.10*wet+(k.fin?2.2:this.live?.9:this.t<62?.15+.55*wet:0)))):c.vf-(set&&own?(g>.1?-.05:.25):.7+1.6*cl((.2-g)/.4,0,1)));
           const cell=(ix+Math.round(v*.115/DS))%N,ta=o.tt[ix];
-          if(ta>0&&this.t-ta<1.6&&!set){const gs=this.t-ta,hu=k.hunt&&k.zone===zi&&this.t>8,des=Math.max(k.ran+((hu?.140:.170)+.05*wet)+(k.fin?.22:0)+(this.t<14?.05:0),(LEN+(hu?.90:1.12)+.35*wet+(Math.abs(o.dv)>.9?.5:0))/Math.max(4,o.tr[cell]<v&&o.tt[cell]>ta?o.tr[cell]:v)),r=o.tt[cell]>ta?cell:c.fi;
+          if(ta>0&&this.t-ta<1.6&&!set){const gs=this.t-ta,hu=k.hunt&&k.zone===zi&&this.t>8,des=Math.max(k.ran+((hu?.140:.170)+WX[0]*wet)+(k.fin?.22:0)+(this.live?.16:0)+(this.t<14?.05:this.t<45?.02:0),(LEN+(hu?.90:1.12)+WX[1]*wet+(Math.abs(o.dv)>.9?.5:0))/Math.max(4,o.tr[cell]<v&&o.tt[cell]>ta?o.tr[cell]:v)),r=o.tt[cell]>ta?cell:c.fi;
             const vf=o.tr[r]+(gs-des)*v*(1.5+.45*Math.min(0,q.aw));if(vf<capT){capT=Math.max(vf,c.vf-4);const r2=(r+3)%N;capA=o.tt[r2]>ta?(o.tr[r2]-o.tr[r])/(3*DS)*v:0}}}}}
     if(nk>1)for(let i=0;i<nk;i++)if(k.sd[i]&&k.seen[i]!==tk)k.sd[i]=0;
     let yel=0;for(const z of this.haz){let g=z-b.s;if(g<0)g+=L;if(g>8&&g<95)yel=Math.max(yel,g<60?1:(95-g)/35)}
     b.draft+=(draft+close-b.draft)*.06;
     // out laps and laps home: well off the pace, off the line when somebody on a fast lap comes up
-    if(fl&&flg<14+Math.max(0,fl.b.vf-v)*3){if(!k.asd){const x=at(E1,me+v*1.2)+e1,y=b.d-fl.b.d;k.asd=flg<9?(Math.abs(y)>.5?Math.sign(y):b.d>0?1:-1):Math.abs(b.d)>1.6?Math.sign(b.d):x>0?-1:1}}else k.asd=0;
+    if(fl&&flg<18+Math.max(0,fl.b.vf-v)*4.5){if(!k.asd){const x=at(E1,me+v*1.2)+e1,y=b.d-fl.b.d;k.asd=flg<9?(Math.abs(y)>.5?Math.sign(y):b.d>0?1:-1):Math.abs(b.d)>1.6?Math.sign(b.d):x>0?-1:1}}else k.asd=0;
     const aside=k.asd||0;
     const pressed=B&&bg<v*.35?1:0,m5=(k.momentum-50)/50;
 
@@ -291,7 +296,7 @@ export class Race{
     else if(A&&racing&&!A.fin&&!A.out&&this.t>4+.2*nk&&zi!==k.zDone&&k.cool<=0&&off<-.2&&!wildNear&&k.errT<=0&&!this.haz.length){
       const back=k.lostTo===A&&this.t-k.lostAt<9;                                                                  // the kart that just went by: its exit was compromised, go straight back at it
       if(k.zone!==zi){k.zone=zi;k.zRoll=(R()+R()-1)*cl(1.3-.6*q.ovt-.3*q.exp,.2,3);k.zN=R();k.hunt=R()<cl(HUNT+.15*q.ag+.10*q.ovt+.10*m5+(back?.35:0)+(k.rel&&k.rel[A.i]?.25*k.rel[A.i].h:0)-.20*Z.hard,.03,.9)}  // sit in the tow this time, or go for it
-      const calm=Math.abs(kA)<.018&&Math.abs(at(K1,me))<.018,rv=v-A.b.vf,TT=zn/Math.max(12,.5*(v+W.V[Z.i])),exit=calm&&W.past[ix]<40&&rv>(k.lostTo===A&&this.t-k.lostAt<5?.1:.7)&&ag<LEN+2.8,win=calm&&zn>9&&zn<v*4.2+6;
+      const kx=Math.min(zn>v*1.1?9:0,9)&&Math.max(Math.abs(at(K1,me+v*.45)),Math.abs(at(K1,me+v*.8)),Math.abs(at(K1,me+v*1.1))),calm=Math.abs(kA)<.018&&Math.abs(at(K1,me))<.018&&v*v*Math.max(Math.abs(kA),Math.abs(at(K1,me)),kx)<7.5*mu0,rv=v-A.b.vf,TT=zn/Math.max(12,.5*(v+W.V[Z.i])),exit=calm&&W.past[ix]<40&&rv>(k.lostTo===A&&this.t-k.lostAt<5?.1:.7)&&ag<LEN+2.8,win=calm&&zn>9&&zn<v*4.2+6;
       if(k.hunt&&calm&&zn>12&&ag<LEN+v*.6)k.run=A;
       if((win||exit)&&(k.hunt||ag<LEN+1)&&ag<LEN+v*.42&&nPair<2){
         const tow=.6*((b.draft-.7*A.b.draft)/.45),pred=ag-cl(rv,-1,3)*TT*.7-.5*tow*TT*TT*.8-.55-.3*q.ovt-.25*q.late;
@@ -299,7 +304,7 @@ export class Race{
         if(ok){const inD=Z.s*A.b.d,covered=(inD>1.5&&zn<v*1.4)||(A.def>0&&zn<v*1.8);let s=Z.s;
           if(covered)s=(k.zN<.30+.3*q.ovt||exit)&&pred<1.0?-Z.s:0;                                                // over-under: give up the inside, aim for the better exit
           if(s){const want=A.b.d+s*SEP;let free=Math.abs(want)<EDGE+.35;
-            for(let e=-4;e<=4;e++){const o=O[(k.ri+e+nk*4)%nk];if(o===k||o===A)continue;const g=near(o.b.dist-me);if(g>-2.5&&g<ag+LEN+.8&&Math.abs(o.b.d-want)<1.55)free=false}
+            for(let e=-4;e<=4;e++){const o=O[(k.ri+e+nk*4)%nk];if(o===k||o===A)continue;const g=near(o.b.dist-me);if(g>-2.5&&g<ag+LEN+.8&&(Math.abs(o.b.d-want)<1.55||g<2.6&&(o.b.d-b.d)*(want-b.d)>0&&Math.abs(o.b.d-b.d)<Math.abs(want-b.d)+1.5))free=false}   // nor through somebody beside me
             // pull out only when close enough to need it, or when the zone is about to begin
             if(free&&(ag<LEN+.55+Math.max(0,rv)*1.45||(zn<v*1.2&&ag<LEN+1.7))){k.ph=1;k.tgt=A;k.side=s;k.pT=0;k.hit=0;k.mz=zi;k.ext=s!==Z.s;k.race.attempts++;k.rec={t:this.t,id:k.id,tgt:A.id,out:k.ext,pull:zn,ds:ag,pred,roll:k.zRoll,rv0:rv,z:zi,sbs:0}}}
           else k.zDone=zi}}
@@ -314,14 +319,15 @@ export class Race{
     if((k.nT-=ADT)<0){const tired=this.t/this.RT*q.tire*260;k.nT=1.6+R()*3.2;k.nG=rn2(R)*q.nz*(1+tired);k.latG=rn2(R)*q.nl*(1+tired)}
     k.noise+=(k.nG-k.noise)*ADT*.9;k.lat+=(k.latG-k.lat)*ADT*1.1;
     let want=k.bias+k.lat;
-    if(aside)want=aside*(EDGE-.05)-e1;
+    if(aside)want=aside*(HALF-.1)-e1;
     {const g=((PIT.leave.s-me)%L+L)%L;if(k.fin&&g<55&&me-k.finD>150)want=PIT.leave.d-e1;const j=me-PIT.join.s;if(k.stage==='out'&&k.lap===1&&j<PIT.blend.s1-PIT.join.s+6)want=Math.max(want,PIT.join.d-e1)}
     if(k.def>0){k.defT+=ADT;let sd=1;if(k.wv&&k.defT>.75&&zn>v*.7){sd=-1;if(k.wv===1&&k.defT>1.15){k.wv=2;this.ev('weave',k.id,k.defB.id)}}want=Z.s*1.75*sd-e1}
     if(A&&!k.ph&&ag<12&&v>19&&nb>12&&Math.abs(kA)<.006&&!nPair)want+=cl(A.dv,-.9,.9)*(.55+.3*q.aw);               // stay in the hole the kart ahead makes in the air
     {const q=wideAt[ix];if(q>=0&&k.wq!==q){k.wq=q;if(racing!==false||this.live){if(R2x(this)<k.wideP&&k.errT<=0&&!k.def&&!nPair&&bg>6&&ag>5&&zn>58)k.wide=WIDE[q]}}else if(q<0&&!k.wide)k.wq=-1;
       if(k.wide){const w=k.wide,n1=(w[1]-ix+N)%N;if(n1>N/2||nPair&&(w[2]>0?hi<9:lo>-9))k.wide=null;else{want=w[2]*(HALF+1.0)-e1}}}
     // squeezed: rather over the white line than into the other kart
-    const edge=k.wide?HALF+1.05:k.crowdT>this.t?HALF+1.1:EDGE;
+    const edge=k.wide?HALF+1.05:aside?HALF-.1:k.crowdT>this.t?HALF+1.1:EDGE;
+    if(sqv<99){const x=Math.max(lo>-9&&hi<9?lo-hi:0,lo+e1-HALF+.45,-HALF+.45-hi-e1);if(x>.12)cap=Math.min(cap,Math.max(6,sqv-.6-1.6*Math.min(x,1)))}
     if(lo>hi){const m=(lo+hi)/2;lo=hi=m}
     want=cl(want,lo,hi);want=cl(want,-edge-e1,edge-e1);
     const er=k.errT>0?k.err:0;if(er===2)want=cl(dHere-turnOf(prevZ,Z,W.past[ix],zn)*.5,-HALF-.9-e1,HALF+.9-e1);
@@ -336,9 +342,10 @@ export class Race{
 
     // ---- speed from the profile, blended between the three lines at the kart's own offset
     const prog=this.t/this.RT;k.tyre=1-q.fade*prog*(1+.4*q.ag*.3);b.grip=k.tyre;
-    let f=q.f+k.noise-q.fade*.7*prog-(prog>.5?q.tire*(prog-.5)*2:0)-q.warm*Math.exp(-(this.t-(k.joinT||0))/q.warmT)+.0022*m5;
+    let f=q.f+k.noise-q.fade*.7*prog-(prog>.5?q.tire*(prog-.5)*2:0)-q.warm*Math.exp(-(this.t-(k.joinT||0))/q.warmT)+.0032*m5;
     const cornering=Math.abs(at(K1,me))>.02;if(cornering)f+=q.mid;
-    if(this.live&&k.stage==='fly')f+=k.lapF;f-=ease*(nPair>1?1.6:1)+k.slow;if(k.ph)f+=(k.ph===2?.004+.002*q.ag:0)+.004*q.ovt;if(k.def>0)f-=.004;if(er===1)f+=.010;if(er===2)f+=.045;
+    if(this.live&&k.stage==='fly')f+=k.lapF;f-=ease*(nPair>1?1.6:1)+k.slow;if(wet&&racing&&this.t>10){const x=A&&!A.out&&!A.spin&&ag<46?cl((ag/Math.max(8,v)-.19)/.16,0,1):-.25;f+=.5*x*WX[2]*wet;b.grip*=1+x*WX[2]*wet}   // in the rain the kart ahead shows where the grip is; the first one has to find it
+    if(k.ph)f+=(k.ph===2?.004+.002*q.ag:0)+.004*q.ovt;if(k.def>0)f-=.004;if(er===1)f+=.010;if(er===2)f+=.045;
     const late=q.late+(k.ph?1.5+1.25*q.ovt+.3*q.ag:B&&B.tgt===k&&B.ph&&!k.def?.1+1.1*q.def:0)+(er===1?2.2:er===2?1.6:0)+k.lat*.8,look=v*.085,dd=cl(b.d,.6-HALF,HALF-.6),h1=at(E1,me),h0=at(E0,me),h2=at(E2,me),P=this.P;
     const vAt=s=>{const p1=at(P[1].V,s);if(dd>h1){const t=cl((dd-h1)/Math.max(.6,h2-h1),0,1);return p1+(at(P[2].V,s)-p1)*t}const t=cl((h1-dd)/Math.max(.6,h1-h0),0,1);return p1+(at(P[0].V,s)-p1)*t};
     const vNow=vAt(me+look-late);let vt=Math.min(vNow,vAt(me+look*.4)*1.035)*f,ff=cl((vAt(me+look-late+2.2)-vNow)/2.2*v,-7.5*mu0,0);
@@ -360,8 +367,9 @@ export class Race{
     const o=T.pos(sa,td,k.tp),tx=o.x-b.x,tz=o.z-b.z,cr=sp>3?Math.atan2(b.vx,b.vz):b.yaw,eta=wrap(Math.atan2(tx,tz)-cr),dist2=Math.hypot(tx,tz);
     const kd=2*Math.sin(cl(eta,-1.4,1.4))/Math.max(1.5,dist2);
     const mu=muRoad(wet)*(b.grass[0]+b.grass[1]>1?.5:1)*b.grip;
-    vt=Math.min(vt,Math.sqrt(mu*.97*G/Math.max(.004,Math.abs(kd))));
-    const need=cl(kd*v*v/(mu*G),-.985,.985),as=Math.tan(Math.asin(need)/1.4)/2.0765*AP;
+    const mb=b.bk?banked(b.fi,kd,mu):mu;
+    vt=Math.min(vt,Math.sqrt(mb*.97*G/Math.max(.004,Math.abs(kd))));
+    const need=cl(kd*v*v/(mb*G),-.985,.985),as=Math.tan(Math.asin(need)/1.4)/2.0765*AP;
     const bf=sp>2.5?Math.atan2(b.vl+b.r*(WB-CGZ),Math.max(1,b.vf)):0;
     // a slide: unload the front tyres, then steer into it
     const sld=beta*kd<0&&v>5&&er!==3?cl(1-(Math.abs(beta)-.11)*7,-.7,1):1;
@@ -391,6 +399,13 @@ export class Race{
     if(gw===4&&off>(k.wide||k.lim?1.25:.55)){if(k.offT<=0){this.ev('off',k.id);k.stat.off=(k.stat.off||0)+1;this.slip(k,-6)}k.offT=2;k.incT=.6;k.inc='off'}else{k.offT-=ADT;if(gw>=2&&k.incT<.1){if(k.wideT<=0)k.stat.wide=(k.stat.wide||0)+1;k.wideT=1.5;k.incT=.5;k.inc='wide'}else k.wideT-=ADT}
     if(off>.72&&!k.spin&&!(k.pushed>this.t)&&k.errT<=0){if(!k.lim){k.lim=1;k.race.limits++;k.wideP*=k.race.limits<5?1:.6;k.lapMiss=1;if(this.live&&k.stage==='fly')k.lapDel=1;this.ev('limits',k.id,null,{count:k.race.limits})}if(k.incT<.1){k.incT=.5;k.inc='wide'}}else if(off<0)k.lim=0;
     k.vt=vt;k.dbg=[cap,capT,kd?Math.sqrt(mu*.97*G/Math.abs(kd)):99,f,off]}
+  // what the driver does with a free arm: 1 fist or wave, 2 shaking the head at a rival. Only where the road is straight
+  arm(k,dt){const b=k.b;if(k.gesture){k.gT+=dt;const calm=k.gT<k.gL&&!k.spin&&!k.rail&&!k.out&&!k.inTurn;if(!calm&&k.gT<k.gL)k.gT=k.gL;k.gest=k.gT<k.gL?Math.min(1,k.gest+dt/.25):Math.max(0,k.gest-dt/.22);if(k.gT>=k.gL&&k.gest<=0){k.gesture=0;k.gT=0}return}
+    if(!k.gQ||k.spin||k.out||k.rail||b.vf<8)return;if(k.gQ===2&&this.t-k.gA>9){k.gQ=0;return}
+    if(this.t<k.gC||k.inTurn||this.t-k.gA<.8)return;const v=b.vf,me=b.dist;for(let x=0;x<v*1.7;x+=5)if(Math.abs(at(K1,me+x))>.012)return;
+    k.gesture=k.gQ;k.gT=0;k.gL=k.gQ===2?1.2:1.7;if(k.gQ===2)k.gQ=0;else k.gC=this.t+7+k.i%4}
+  // two karts in different lanes: do their lanes run into each other where the one behind catches the other
+  meets(k,o,s){const a=at(E0,s),e=at(E1,s),z=at(E2,s),f=x=>x.dv>0?x.lu*(z-e):x.lu*(a-e);return Math.abs(f(k)-f(o))<1.6}
   slip(k,m){if(this.t-(k.slipT??-9)>4)k.race.mistakes++;k.slipT=this.t;k.lapMiss=1;this.mood(k,m)}
 
   // an attack in progress: 1 pulling out and drawing alongside, 2 committed on the brakes, 3 settling it on the way out
@@ -411,10 +426,10 @@ export class Race{
   clearBehind(k,r){const me=k.b.dist;for(const o of this.karts){if(o===k)continue;const g=near(me-o.b.dist);if(g>-2&&g<r&&o.b.vf>3&&g<4+o.b.vf*1.6)return false}return true}
 
   // ------------------------------------------------------------------------------------------------- laps, positions, flags
-  score(){const K=this.karts,n=K.length,dt=STEP*H;if(this.state==='grid')return;if(this.state==='done'){for(const k of K){k.incT-=dt;k.hitT-=dt}return}
+  score(){const K=this.karts,n=K.length,dt=STEP*H;if(this.state==='grid')return;if(this.state==='done'){for(const k of K){k.incT-=dt;k.hitT-=dt;if(!k.rail){k.inTurn=Math.abs(at(K1,k.b.dist+k.b.vf*.35))>.012||Math.abs(at(K1,k.b.dist))>.012;this.arm(k,dt)}else if(k.gesture)k.gesture=k.gest=0}return}
     // yellow flags: a kart that has spun or stopped on the road, seen from well before it
     this.haz.length=0;if(this.t>12)for(const k of K)if(!k.park&&Math.abs(k.b.d)<HALF+1.4&&(k.spin>.25||k.b.vf<4.5||k.out&&k.b.vf<11))this.haz.push(k.b.s);
-    for(const k of K){if(k.rail){k.incT-=dt;k.hitT-=dt;continue}const di=k.b.dist-CGZ;this.ageing(k,dt);k.incT-=dt;k.hitT-=dt;if(!k.fin)k.momentum+=(50-k.momentum)*dt*.0022;
+    for(const k of K){if(k.rail){k.incT-=dt;k.hitT-=dt;k.gesture=k.gest=0;continue}const di=k.b.dist-CGZ;this.ageing(k,dt);k.incT-=dt;k.hitT-=dt;k.inTurn=Math.abs(at(K1,k.b.dist+k.b.vf*.35))>.012||Math.abs(at(K1,k.b.dist))>.012;this.arm(k,dt);if(!k.fin)k.momentum+=(50-k.momentum)*dt*.0014;
       while(k.tq*GAPQ<=di&&k.tq<k.times.length)k.times[k.tq++]=this.t;
       const lp=Math.max(0,Math.floor(di/L)+1);
       if(this.live&&k.stage==='fly'&&!k.fin&&k.secN<3){const n=k.secN,x=di-(k.lap-1)*L;if(x>=SEC[n])this.sector(k,n,this.t-(x-SEC[n])/Math.max(4,k.b.vf))}
@@ -423,7 +438,7 @@ export class Race{
           k.race.bestLap=k.best;k.race.avgLap=tc/k.lap;if(k.lap>1){if(!k.lapMiss)this.mood(k,1.6);if(pb)this.mood(k,1.2)}k.lapMiss=0;
           if(pb&&k.lap>1&&(!this.fast||k.last<this.fast)){this.fast=k.last;this.mood(k,3);this.ev('fastest',k.id,null,{time:k.last,lap:k.lap})}}
         k.lapStart=tc;k.lap=lp;
-        if((lp>this.end||(this.state==='flag'&&lp>1&&!this.live))&&!k.fin&&!k.out&&(lp>this.end||this.done)){k.fin=++this.done;k.ft=tc;k.finD=di;k.stage='in';k.wide=null;this.endMove(k,'lost');k.laps=this.live?lp-2:lp-1;if(k.fin===1){this.state='flag';this.ev('flag',k.id)}this.ev('finish',k.id,null,{pos:k.fin})}}}
+        if((lp>this.end||(this.state==='flag'&&lp>1&&!this.live))&&!k.fin&&!k.out&&(lp>this.end||this.done)){k.fin=++this.done;k.ft=tc;k.finD=di;k.stage='in';k.wide=null;this.endMove(k,'lost');k.laps=this.live?lp-2:lp-1;if(k.fin===1){this.state='flag';this.ev('flag',k.id)}if(this.live?k.pos===1:k.fin<4||k.race.gridPos-k.fin>=8){k.gQ=1;k.gA=tc}this.ev('finish',k.id,null,{pos:k.fin})}}}
     // a pass counts once it is clear by a metre and a half, so side-by-side karts do not flicker
     if(!this.live)for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=K[i],b=K[j],p=i*n+j,g=a.b.dist-b.b.dist,was=this.ahead[p];if(was?g<-1.5:g>1.5){this.ahead[p]=was?0:1;if(!a.fin&&!b.fin&&!a.out&&!b.out){const w=was?b:a,l=was?a:b;const e=l.spin||l.offT>0||l.incT>0;const hf=this.t-this.hitT[p]<4?this.hitF[p]:0;this.ev('overtake',w.id,l.id,e?{mistake:true,clean:false}:{clean:hf<1.2,forceful:hf>=1.2,...(hf?{force:hf}:null)});
         l.lostTo=w;l.lostAt=this.t;w.race.passes++;l.race.passed++;this.mood(w,e?1.5:4);if(!e)this.mood(l,-3)}}}
@@ -451,12 +466,12 @@ export class Race{
     const q=k.tq-1;return q>=0&&o.times[q]>=0?Math.max(0,this.t-o.times[q]-(k.b.dist-CGZ-q*GAPQ)/Math.max(8,k.b.vf)):Math.max(0,ds)/Math.max(9,k.b.vf)}
 
   // the physics state before the latest tick; publish() blends from it to the state after, so motion is even at any frame rate
-  snap(k){const b=k.b,p=k.pv;p[0]=b.x;p[1]=b.z;p[2]=b.yaw;p[3]=b.dist;p[4]=b.d;p[5]=k.rh||0;p[6]=k.rp||0;p[7]=k.rr||0;p[8]=b.y0;p[9]=b.slope;p[10]=b.steer;p[11]=b.we}
+  snap(k){const b=k.b,p=k.pv;p[0]=b.x;p[1]=b.z;p[2]=b.yaw;p[3]=b.dist;p[4]=b.d;p[5]=k.rh||0;p[6]=k.rp||0;p[7]=k.rr||0;p[8]=b.y0;p[9]=b.slope;p[10]=b.steer;p[11]=b.we;p[12]=b.bk}
   publish(k,f){const b=k.b,p=k.pv,m=(i,x)=>p[i]+(x-p[i])*f,yaw=m(2,b.yaw),s=Math.sin(yaw),c=Math.cos(yaw),x=m(0,b.x),z=m(1,b.z);k.x=x-s*CGZ;k.z=z-c*CGZ;k.yaw=yaw;
-    const cr=s*b.tx+c*b.tz,sr=c*b.tx-s*b.tz,sl=m(9,b.slope),th=m(6,k.rp||0);
+    const cr=s*b.tx+c*b.tz,sr=c*b.tx-s*b.tz,sl=m(9,b.slope),bk=m(12,b.bk),gf=sl*cr-bk*sr,th=m(6,k.rp||0);
     k.dist=m(3,b.dist)-CGZ*cr;k.s=(k.dist%L+L)%L;k.d=m(4,b.d)-CGZ*(s*b.tz-c*b.tx);
-    k.pitch=Math.atan(sl*cr)+th;k.roll=Math.atan(sl*sr)+m(7,k.rr||0);
-    k.y=m(8,b.y0)-sl*CGZ*cr+m(5,k.rh||0)-CGZ*th;
+    k.pitch=Math.atan(gf)+th;k.roll=Math.atan(sl*sr+bk*cr)+m(7,k.rr||0);
+    k.y=m(8,b.y0)-gf*CGZ+m(5,k.rh||0)-CGZ*th;
     k.v=Math.hypot(b.vx,b.vz)*(b.vf<-.3?-1:1);k.slip=k.v>1.5?Math.atan2(b.vl,Math.abs(b.vf)):0;k.steer=m(10,b.steer);k.throttle=b.thr;k.brake=b.brk;k.rpm=Math.max(3300,m(11,b.we)*60/(2*Math.PI));
     k.ax=b.ax;k.ay=b.ay;k.leanX=cl(-b.ay/21,-1,1);
     for(let w=0;w<4;w++){const q=k.wheels[w],u=b.fz[w]/(w<2?FS:RS);k.ld[w]+=(u-k.ld[w])*.45;q.load=k.ld[w];q.slide=cl((b.sl[w]-.75)/1.5,0,1)*(b.fz[w]>15?1:0)*Math.min(1,Math.abs(k.v)/2);q.lift=b.lift[w];q.ang=b.ang[w]-(w<2?b.wf[w]:b.wa)*H*(1-f);q.kerb=b.kerb[w];q.grass=b.grass[w]}
