@@ -1,0 +1,1 @@
+cd /home/user/game/test/world; for t in karrvik brisa sorrel akamori; do TRACK=$t W=800 H=450 Q=medium PX=.8 CAMS="Turn 3,Turn 8,Turn 12" bash ../render.sh timeout 900 node t.cjs out/${t}_ "$(cat c5.json)" > out/$t.log 2>&1; done

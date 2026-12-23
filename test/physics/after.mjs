@@ -1,0 +1,2 @@
+import {Race} from '../../site/js/race.js';for(const w of[0,.5,1]){const r=new Race(21,w);while(r.state!=='done')r.step(1/60);for(let i=0;i<60*60;i++)r.step(1/60);console.log(w,'60 s after done: v',r.karts.map(k=>k.v.toFixed(0)).join(' '),'| order',r.order.map(k=>k.drv.code+(k.fin||'-')).join(' '),'| gaps',r.order.map(k=>k.gap.toFixed(1)).join(' '),'best',Math.min(...r.karts.map(k=>k.best)).toFixed(2));
+const c={};for(const e of r.events)c[e.type]=(c[e.type]||0)+1;console.log(JSON.stringify(c))}

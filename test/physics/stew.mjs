@@ -1,0 +1,6 @@
+// what the stewards find: node stew.mjs seeds wet karts
+import {Race,makeField} from '../../site/js/race.js';const S=+(process.argv[2]||6),wet=+(process.argv[3]||0),N=+(process.argv[4]||36),A={},add=(k,v=1)=>A[k]=(A[k]||0)+v;
+for(let s=1;s<=S;s++){const r=new Race(s,wet,{entries:makeField(N)});let f=0;while(r.state!=='done'&&f++<60*800)r.step(1/60);for(const e of r.events)if(['jump','limits','push','weave','contact','retire','spin','off','overtake'].includes(e.type))add(e.type+(e.kind||''));
+ const D=r.stewards.decisions,P=r.provisional,F=r.result.map(o=>o.id);for(const d of D)add('P:'+d.code+d.seconds);add('PENALTIES',D.length);add('drivers',new Set(D.map(d=>d.id)).size);add('warnings',r.stewards.warnings.length);add('podium changed',+(P.slice(0,3).join()!==F.slice(0,3).join()));add('nose',r.karts.filter(k=>k.dmg.noseOff).length);
+ const L=r.karts.map(k=>k.race.limits).sort((a,b)=>b-a).slice(0,5);console.log(s,'pen',D.map(d=>d.code+d.seconds).join(' '),'| limits top',L.join(),'| out',r.outs,'| field',Math.max(...r.karts.filter(k=>k.fin).map(k=>k.ft-r.karts.find(k=>k.fin===1).ft)).toFixed(1),'pos ok',r.order.every((k,i)=>k.pos===i+1))}
+console.log(Object.entries(A).sort().map(([k,v])=>k+' '+(v/S).toFixed(1)).join(' | '));

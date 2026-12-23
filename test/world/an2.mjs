@@ -1,0 +1,3 @@
+import {track as T,HALF} from '../../site/js/track.js';import {LINES,profile} from '../../site/js/physics.js';
+const L=LINES[1],V=profile(L,1.9,11).V;const runs=[];let c=null;for(let i=0;i<T.N;i++){const k=T.K[i];if(Math.abs(k)>.012){if(!c||c.g!==Math.sign(k)){c={g:Math.sign(k),a:i,b:i};runs.push(c)}c.b=i}else c=null}
+runs.forEach((c,n)=>{const f=[];for(let q=-24;q<=((c.b-c.a)*T.ds)+36;q+=6){const i=T.m(c.a+Math.round(q/T.ds));f.push((q===0?'[':'')+(L.E[i]*c.g).toFixed(1)+(Math.abs(q-(c.b-c.a)*T.ds)<3?']':''))}console.log(n+1,c.g>0?'L':'R',(c.a*T.ds).toFixed(0),f.join(' '),'  v',[ -30,0,10,20].map(q=>(V[T.m(c.a+Math.round(q/T.ds))]*3.6).toFixed(0)).join(' '))});

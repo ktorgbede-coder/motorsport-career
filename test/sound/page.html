@@ -1,0 +1,58 @@
+<!doctype html><meta charset=utf-8><body><script type=importmap>{"imports":{"three":"/site/lib/three.webgpu.js","three/webgpu":"/site/lib/three.webgpu.js","three/tsl":"/site/lib/three.tsl.js"}}</script><script type=module>
+import {Sound,prepare} from '/site/js/audio.js';import {track as T,HALF} from '/site/js/track.js';
+window.Sound=Sound;window.T=T;window.prepare=prepare;
+const V=T.speed(1.78,33),rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+// mock race that follows CONTRACT.md: positions on the real circuit, simple rpm/throttle/slide, scripted events
+class Mock{constructor(o={}){this.o=o;this.karts=[];this.events=[];this.state=o.state||'race';this.lightsOn=0;this.clock=0;this.t=0;this.r=rng(o.seed||3);const n=o.n||14;
+  for(let i=0;i<n;i++)this.karts.push({id:i+20,drv:{},dist:(o.s0||0)-i*(o.gap||6),d:i%2?-1.5:1.5,pos:i+1,v:o.state==='grid'?0:18,x:0,y:0,z:0,yaw:0,slip:0,throttle:0,brake:0,rpm:3500,ax:0,wheels:[0,1,2,3].map(()=>({load:1,slide:0,lift:0,kerb:0,grass:0})),incident:null});this.order=this.karts;this.pose()}
+  pose(){for(const k of this.karts){const p=T.pos(k.dist,k.d,{});k.x=p.x;k.y=p.y;k.z=p.z;k.yaw=p.h}}
+  step(dt){this.clock+=dt;if(this.state==='grid'){this.lightsOn=Math.min(5,Math.floor(this.clock));for(const k of this.karts){k.throttle=Math.sin(this.clock*3+k.id*2)>.7?.7:.05;k.rpm+=((k.throttle>.5?8500:3600)-k.rpm)*Math.min(1,dt*7)}if(this.clock>6.1){this.state='race';this.lightsOn=0;this.events.push({t:0,type:'start'})}return}
+   this.t+=dt;for(const k of this.karts){const vt=T.at(k.dist+2,V)*(.93+.004*(k.id%7)),a=Math.max(-11,Math.min(6.5*(1-(k.v/37)**2),(vt-k.v)*6));k.ax=a;k.v=Math.max(0,k.v+a*dt);k.dist+=k.v*dt;k.throttle=a>.3?1:a>-.5?.45:0;k.brake=a<-3?1:0;const g=3500+k.v/33*11200;k.rpm=Math.max(g,k.throttle>.6?7800:3500);
+     const lat=k.v*k.v*Math.abs(T.at(k.dist,T.RK));for(const w of k.wheels){w.slide=Math.max(0,Math.min(1,(lat-11)/9+(k.brake?.15:0)));w.kerb=0}}
+   this.pose();this.o.fn?.(this,dt)}}
+const W=[2,-79,44,9,0],world={h:(x,z)=>0,stand:W};
+function camLook(d,c,to){const x=to.x-c.x,y=to.y+.6-c.y,z=to.z-c.z,l=Math.hypot(x,y,z)||1;d.fwd={x:x/l,y:y/l,z:z/l};const r=Math.hypot(d.fwd.x,d.fwd.z)||1;d.up={x:-d.fwd.x*d.fwd.y/r,y:r,z:-d.fwd.z*d.fwd.y/r}}
+const ride=(dir,back,up)=>{const k=dir.focus;dir.pos={x:k.x+Math.sin(k.yaw)*back,y:k.y+up,z:k.z+Math.cos(k.yaw)*back};dir.fwd={x:Math.sin(k.yaw),y:-.05,z:Math.cos(k.yaw)};dir.up={x:0,y:1,z:0}};
+const tvAt=(s,d,h)=>{const p=T.pos(s,d,{});return{x:p.x,y:p.y+h,z:p.z}};
+// 14 karts, one second in, played four times too fast for the last part: worst case for pitch and level
+const S={
+ idlegrid:{sec:5,race(){const m=new Mock({state:'grid',s0:-6,gap:4.2});m.step=function(dt){this.clock+=dt*.6;this.karts.forEach(k=>{k.rpm=3500;k.throttle=0});this.pose()};return m},cam(d,m){d.mode='tv';d.focus=m.karts[5];d.pos=tvAt(-14,7,2);camLook(d,d.pos,m.karts[5])}},
+ launch:{sec:9,race(){const m=new Mock({state:'grid',s0:-6,gap:4.2});m.clock=4;m.karts.forEach(k=>k.rpm=3500);const st=m.step.bind(m);m.step=dt=>{st(dt);if(m.state==='race')for(const k of m.karts){k.rpm=Math.max(3500+k.v/33*11200,Math.min(8151,3500+m.t*12000));k.throttle=1}};return m},cam(d,m){d.mode='tv';d.focus=m.karts[3];d.pos=tvAt(4,7,2.2);camLook(d,d.pos,m.karts[3])}},
+ slowcorner:{sec:8,race(){const m=new Mock({n:3,s0:150});m.step=function(dt){this.t+=dt;const u=this.t;this.karts.forEach((k,i)=>{const w=u-i*.4,r=w<2?11500-2900*w:w<4?5700+300*Math.sin(w*3):Math.min(12500,5900+2000*(w-4));k.rpm=r;k.throttle=w<2?0:w<3.4?.25*(i%2):1;k.v=r/11500*24;k.dist+=k.v*dt;for(const q of k.wheels)q.slide=w>1.5&&w<4?.6:0});this.pose()};return m},cam(d,m){d.mode='chase';d.focus=m.karts[0];ride(d,-3.2,1.5)}},
+ contact:{sec:10,race(){const m=new Mock({n:2,s0:20});m.step=function(dt){this.t+=dt;const t=this.t,a=this.karts[0],b=this.karts[1];for(const k of[a,b]){k.v=20;k.rpm=9800;k.throttle=.6;k.dist+=20*dt}b.dist=a.dist+.3*Math.sin(t*4);a.d=0;const h=[1,2.5,4,5.5,7,8.5].findIndex(q=>t>q&&t<q+.45);b.d=h>=0?1.35:2.4;if(h>=0&&this.h!==h)this.events.push({type:'contact',id:20,other:21,force:[1,1.4,2.2,3.2,4.5,6][h]});this.h=h>=0?h:this.h;this.pose()};return m},cam(d,m){d.mode='chase';d.focus=m.karts[0];ride(d,-3.2,1.5)}},
+ finish:{sec:9,race(){const m=new Mock({n:6,s0:-60,gap:9});const st=m.step.bind(m);m.step=dt=>{st(dt);m.karts[0].drv={last:'Takeda'};if(m.t>2){if(m.state==='race'){m.state='flag';m.events.push({type:'flag',id:20},{type:'finish',id:20})}for(const k of m.karts)if(k.dist>0){k.throttle*=.2}}};return m},cam(d,m){d.mode='tv';d.focus=m.karts[0];d.pos=tvAt(14,8,2.2);camLook(d,d.pos,m.karts[0])}},
+ fast:{sec:5,race(){const m=new Mock({s0:900,gap:7}),st=m.step.bind(m);m.step=dt=>{for(let i=0;i<4;i++)st(dt)};return m},cam(d,m){d.mode='tv';d.focus=m.karts[0];d.pos=tvAt(20,8,2);camLook(d,d.pos,d.focus)}},
+ passby:{sec:5,wet:0,race(){const m=new Mock({n:1});const k=m.karts[0];m.step=function(dt){this.t+=dt;k.z=-75+30*this.t;k.x=0;k.y=0;k.yaw=0;k.v=30;k.rpm=12000;k.throttle=1};m.step(0);return m},cam(d,m,t){d.mode='tv';d.focus=m.karts[0];d.pos={x:-6,y:1.7,z:0};camLook(d,d.pos,m.karts[0])},W:{h:()=>0}},
+ start:{sec:13,race:()=>new Mock({state:'grid',s0:-6,gap:4.2}),cam(d,m,t){d.mode='tv';d.focus=m.karts[3];d.pos=tvAt(12,7,2.2);camLook(d,d.pos,m.karts[3])}},
+ tvcuts:{sec:16,race:()=>new Mock({s0:900,gap:7,fn(m){if(!m.a&&m.t>3){m.a=1;m.events.push({type:'overtake',id:21,other:20})}}}),cam(d,m,t){d.mode='tv';d.focus=m.karts[(t/4|0)%3];const q=Math.floor(t/2);if(q!==d.q){d.q=q;d.cut=true;const k=d.focus;d.c=tvAt(k.dist+k.v*1.1,q%2?8:-9,q%3?1.6:3.5)}else d.cut=false;d.pos=d.c;camLook(d,d.pos,d.focus)}},
+ chase:{sec:10,race:()=>new Mock({s0:80,gap:6}),cam(d,m){d.mode='chase';d.focus=m.karts[4];ride(d,-3.4,1.5)}},
+ onboard:{sec:10,race:()=>new Mock({s0:80,gap:6}),cam(d,m){d.mode='onboard';d.focus=m.karts[4];ride(d,-.3,1.15)}},
+ helmet:{sec:10,race:()=>new Mock({s0:80,gap:6}),cam(d,m){d.mode='helmet';d.focus=m.karts[4];ride(d,.35,.85)}},
+ rain:{sec:8,wet:1,race:()=>new Mock({s0:80,gap:6}),cam(d,m){d.mode='chase';d.focus=m.karts[4];ride(d,-3.4,1.5)}},
+ effects:{sec:12,race:()=>{const m=new Mock({n:1,s0:20,fn(m){const k=m.karts[0],t=m.t,w=k.wheels;for(const q of w){q.slide=t>1&&t<2.5?.35:t>3&&t<4.2?.9:0;q.kerb=t>5&&t<6?1:0;q.grass=t>7&&t<8.2?1:0}k.throttle*=.6;if(!m.a&&t>9){m.a=1;m.events.push({type:'contact',id:20,other:99,force:4})}if(!m.b&&t>10.4){m.b=1;m.events.push({type:'lockup',id:20})}if(t>10.4&&t<11)k.brake=1}});return m},cam(d,m){d.mode='chase';d.focus=m.karts[0];ride(d,-3.2,1.5)}},
+ cutsync:{sec:4,race:()=>new Mock({n:1}),cam(d,m,t){const k=m.karts[0];d.mode='chase';d.focus=k;const q=Math.floor(t*2);d.cut=q!==d.q&&t>.2;d.q=q;ride(d,q%2?-3:-9,q%2?1.2:3)}},
+ quiet:{sec:12,race(){const m=new Mock({n:1});m.karts[0].dist=480;m.step=function(dt){this.t+=dt;const k=this.karts[0];k.v=0;k.rpm=3500;k.throttle=0;this.pose()};return m},cam(d,m){d.mode='tv';d.focus=null;d.pos=tvAt(0,30,3);camLook(d,d.pos,{x:0,y:0,z:-70})}},
+ sparse:{sec:4,race(){const m=new Mock({n:14,s0:900});const st=m.step.bind(m);return{karts:m.karts.map(()=>({})),step(dt){st(dt);this.karts.forEach((k,i)=>{const a=m.karts[i];k.id=a.id;k.x=a.x;k.y=a.y;k.z=a.z;k.yaw=a.yaw;k.v=a.v;if(i===3&&m.t>1)k.x=NaN;if(i===2)k.rpm=NaN})}}},cam(d,m,t){d.mode='tv';d.focus=null;d.pos=tvAt(20,8,2);camLook(d,d.pos,m.karts[0])},W:{}},
+ heli:{sec:6,race:()=>new Mock({s0:200,gap:6}),cam(d,m,t){d.mode='heli';d.focus=m.karts[0];const k=d.focus;d.pos={x:k.x-18,y:26,z:k.z-10};camLook(d,d.pos,k)}},
+};
+window.scenes=Object.keys(S);
+// the real race and director, when they load: ?real
+const real=(mode,sec,wet,skip=0)=>({sec,wet,async init(){const R=await import('/site/js/race.js'),D=await import('/site/js/director.js'),Q=await import('three/webgpu');const cam=new Q.PerspectiveCamera(30,16/9,.1,2600);const m=new R.Race(5,wet);for(let i=0;i<skip*60;i++)m.step(1/60);const d=new D.Director(cam,{h:(x,z)=>0,stand:W,trees:[],fence:[],marshals:[]});d.setMode(mode);const f=new Q.Vector3,u=new Q.Vector3;this.race=()=>m;this.log=[];this.m=m;
+  this.step=dt=>{m.step(dt);d.update(dt,m);cam.updateMatrixWorld();cam.getWorldDirection(f);u.setFromMatrixColumn(cam.matrixWorld,1);const k=d.focus||m.karts[0];this.log.push([+m.clock.toFixed(3),Math.round(k.rpm),+(k.throttle).toFixed(2),+k.v.toFixed(1),+Math.max(...k.wheels.map(w=>w.slide)).toFixed(2),d.cut?1:0,d.mode]);return{d,pos:cam.position,f,u}}}});
+Object.assign(S,{realstart:real('tv',24,0),realrace:real('tv',30,0,40),realchase:real('chase',15,0,40),realonboard:real('onboard',15,0,40),realhelmet:real('helmet',12,1,40)});
+const b64=a=>{const u=new Uint8Array(a.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const waitBanks=async()=>{const b=prepare();while(!b.done)await new Promise(r=>setTimeout(r,30));return b};
+function drive(s,snd,race,dir,dt,t){if(s.step){const o=s.step(dt);dir.cut=o.d.cut;snd.update(dt,{race,director:o.d,camPos:o.pos,camFwd:o.f,camUp:o.u,wet:s.wet||0,W:world});return}race.step(dt);dir.cut=false;s.cam(dir,race,t);if(t===0)dir.cut=true;snd.update(dt,{race,director:dir,camPos:dir.pos,camFwd:dir.fwd,camUp:dir.up,wet:s.wet||0,W:s.W||world})}
+window.render=async(name,jitter=1,opt={})=>{const s=S[name];await s.init?.();const sr=opt.sr||48000,c=new OfflineAudioContext(2,s.sec*sr,sr),snd=new Sound(),b=await waitBanks();await snd.start(c);while(!snd.clipsReady)await new Promise(r=>setTimeout(r,20));Sound.force.nov=0;const up=snd.update.bind(snd);let uT=0,uM=0;snd.update=(a,b)=>{const q=performance.now();up(a,b);const e=performance.now()-q;uT+=e;uM=Math.max(uM,e)};
+  const race=s.race(),dir={},r=rng(77);let t=0;const cuts=[];const u0=performance.now();let nU=0;
+  while(t<s.sec){snd.testTime=Math.max(1e-6,t);const dt=jitter?1/60*(.45+1.3*r()):1/60;drive(s,snd,race,dir,dt,t);if(dir.cut)cuts.push(t);t+=dt;nU++}
+  const upd=uT/nU;const st=await new Promise(r=>{snd.onstat=r;snd.node.port.postMessage({k:'stat'})});
+  const t0=performance.now(),buf=await c.startRendering(),ms=performance.now()-t0;const st2=await new Promise(r=>{snd.onstat=r;snd.node.port.postMessage({k:'stat'});setTimeout(()=>r(null),500)});
+  return{name,host:snd.host,nodes:snd.nodes.length,build:b.ms,via:b.via,upd,updMax:uM,render:ms/s.sec/10,nb:st.nb,bad:st2&&st2.bad,cuts,log:s.log,events:s.m&&s.m.events.filter(e=>e.t>s.m.t-s.sec).map(e=>e.type).join(' '),l:b64(buf.getChannelData(0)),r:b64(buf.getChannelData(1))}};
+// real AudioContext for a few seconds: does it run, how long does update take, does the page stay responsive while banks build
+window.live=async(host='',worker='',sec=6)=>{Sound.force.host=host;Sound.force.worker=worker;let gap=0,last=performance.now();const tm=setInterval(()=>{const n=performance.now();gap=Math.max(gap,n-last);last=n},4);
+  const snd=new Sound(),ok=await snd.start();const b=await waitBanks();const gapBuild=gap;const s=S.tvcuts,race=s.race(),dir={};const an=snd.ctx.createAnalyser();an.fftSize=2048;snd.out.connect(an);let t=0,pk=0,rms=0,n=0,mx=0;const x=new Float32Array(2048);let L=performance.now();const c0=snd.ctx.currentTime,p0=L;
+  while(t<sec){await new Promise(r=>setTimeout(r,14));const N=performance.now(),dt=(N-L)/1000;L=N;const a=performance.now();drive(s,snd,race,dir,dt,t);mx=Math.max(mx,performance.now()-a);t+=dt;an.getFloatTimeDomainData(x);for(const v of x){pk=Math.max(pk,Math.abs(v));rms+=v*v;n++}}
+  clearInterval(tm);const out={ok,host:snd.host,via:b.via,build:b.ms,mainSlice:b.mainMs,gapBuild,updAvg:snd.ms,pk,rms:Math.sqrt(rms/n),clock:(snd.ctx.currentTime-c0)/((performance.now()-p0)/1000),err:snd.werr};snd.dispose();return out};
+window.__up=true;
+</script>

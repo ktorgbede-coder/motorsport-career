@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:480,height:270}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:8124/'+(process.env.DIR||'rc')+'/index.html?gl&q=low&px=.2');await p.waitForFunction('window.__ready||window.__err',null,{timeout:150000});
+await p.evaluate(()=>{const r=__g;for(const n of['step']){}let f=0;const o=r.frame});
+await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/Watch the race/.test(b.textContent)).click());
+for(let i=0;i<9;i++){await p.waitForTimeout(5000);console.log(await p.evaluate(()=>{const r=__g.race;return[r.state,'clock',r.clock.toFixed(1),'t',r.t.toFixed(1),'green',r.pit&&r.pit.green,'fps',__g.fps.toFixed(1),'speed',__g.S.speed,r.karts.filter(k=>k.stage!=='pit').length].join(' ')}))}await b.close()})().catch(e=>{console.log('X',e.message.slice(0,400));process.exit(1)})

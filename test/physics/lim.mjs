@@ -1,0 +1,3 @@
+import {Race} from '../../site/js/race.js';// how fast do followers close, by gap bucket
+const B={};for(const seed of[1,2,3]){const r=new Race(seed,0);const prev=new Map();let n=0;while(r.state!=='flag'){r.step(1/60);if(r.t>40&&++n%60===0){r.order.forEach((k,i)=>{if(!i)return;const a=r.order[i-1],g=a.dist-k.dist,p=prev.get(k.id);const tg=k.gapAhead;if(p&&p[0]===a.id&&!k.incident&&!a.incident){const b=Math.min(8,Math.floor(p[1]/.25));(B[b]=B[b]||[0,0,0,0,0]);B[b][0]++;B[b][1]+=tg-p[1];if(k.atk>0)B[b][2]++;if(k.b.draft>.05)B[b][3]++}prev.set(k.id,[a.id,tg])})}}}
+for(const b in B)console.log((b*.25).toFixed(2),'n',B[b][0],'dgap/s',(B[b][1]/B[b][0]).toFixed(4),'atk',(B[b][2]/B[b][0]).toFixed(2),'draft',(B[b][3]/B[b][0]).toFixed(2));

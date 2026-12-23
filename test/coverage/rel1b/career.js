@@ -1,0 +1,464 @@
+// The karting ladder: leagues, drivers, points, session reports. Pure data and logic: no DOM, runs in node, same seed gives the same world.
+// Everything the player is told about a driver after a session comes from what happened on track. Stats feed the quick simulation only.
+import * as RC from './race.js';
+import {decide,classify,reasonText} from './stewards.js';
+export {reasonText};
+const {rng,STATS,DRIVERS,OVERALL}=RC;
+const cl=(x,a,b)=>x<a?a:x>b?b:x,fin=Number.isFinite,sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:0,r1=x=>Math.round(x*10)/10,r3=x=>Math.round(x*1000)/1000;
+const median=a=>{const b=a.filter(fin).sort((x,y)=>x-y),m=b.length>>1;return b.length?b.length%2?b[m]:(b[m-1]+b[m])/2:0};
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
+export const KEY='vkr.career1',ROUNDS=10,WINDOW=10,GROUP=18,FINAL=36,HEATLAPS=Math.max(3,(RC.LAPS||8)-2),FINALLAPS=RC.LAPS||8; // progress counts the last WINDOW rounds
+
+// ---- ladder ---------------------------------------------------------------------------------------------------------
+// ref: the league level that is worth exactly 1x progress on this rung. need: progress points for the next rung.
+export const RUNGS=[
+ {key:'cadet',name:'Cadet',next:'junior',need:520,ref:62,ages:[8,12],kg:[30,43],lap:54,text:'First step. Small engines, ages 8 to 12'},
+ {key:'junior',name:'Junior',next:'kz2',need:560,ref:74,ages:[12,15],kg:[40,60],lap:47,text:'Direct drive karts, ages 12 to 15'},
+ {key:'kz2',name:'KZ2',next:'kz',need:540,ref:78,ages:[15,24],kg:[56,80],lap:42,text:'Gearbox karts, six gears and front brakes'},
+ {key:'kz',name:'KZ',next:null,need:0,ref:85,ages:[17,33],kg:[60,82],lap:41,text:'The top of karting'},
+ {key:'cars',name:'Cars',locked:true,steps:['Single-seaters','Touring cars','Endurance prototypes']},
+ {key:'bikes',name:'Bikes',locked:true,steps:['Minibikes','Supersport','Grand Prix bikes']}];
+// race: championship points in the final. heats: championship points for the ranking after the heats.
+const TAB={std:{race:[25,20,16,13,11,10,9,8,7,6,5,4,3,2,1],heats:[10,8,7,6,5,4,3,2,1]},flat:{race:[20,17,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],heats:[8,6,5,4,3,2,1]},short:{race:[15,12,10,8,7,6,5,4,3,2,1],heats:[5,3,2,1]},big:{race:[50,42,36,32,29,26,24,22,20,18,16,14,12,10,8,6,4,2],heats:[20,16,14,12,10,8,6,4,3,2,1]}};
+// level: how strong the field is, on the same scale as a driver's overall. Measured again from the real entry list each season.
+export const LEAGUES=[
+ ['valdoro-cadet','cadet','Valdoro Cadet Cup','Valdoro',68,'std'],['miravel-cadet','cadet','Miravel Cadet Series','Miravel Coast',65,'std'],['kestrel-cadet','cadet','Kestrel Isles Cadets','Kestrel Isles',62,'flat'],['sundra-cadet','cadet','Sundra Bay Cadet League','Sundra Bay',60,'short'],['tarnholm-cadet','cadet','Tarnholm Cadet Trophy','Tarnholm',57,'flat'],['quenby-cadet','cadet','Quenby Plains Cadets','Quenby Plains',54,'short'],
+ ['halvern-junior','junior','Halvern Junior Masters','Halvern',82,'std'],['veltro','junior','Veltro Junior Cup','Valdoro',78,'std'],['miravel-junior','junior','Miravel Junior Series','Miravel Coast',75,'flat'],['sundra-junior','junior','Sundra Bay Juniors','Sundra Bay',72,'std'],['kestrel-junior','junior','Kestrel Isles Junior Cup','Kestrel Isles',69,'flat'],['quenby-junior','junior','Quenby Plains Juniors','Quenby Plains',66,'short'],
+ ['corrada-kz2','kz2','Corrada KZ2 Championship','Corrada',84,'big'],['halvern-kz2','kz2','Halvern KZ2 Series','Halvern',81,'std'],['valdoro-kz2','kz2','Valdoro KZ2 Cup','Valdoro',78,'std'],['sundra-kz2','kz2','Sundra Bay KZ2 League','Sundra Bay',75,'flat'],['tarnholm-kz2','kz2','Tarnholm KZ2 Trophy','Tarnholm',72,'short'],
+ ['corrada-kz','kz','Corrada KZ Grand Series','Corrada',89,'big'],['halvern-kz','kz','Halvern KZ Championship','Halvern',85,'big'],['miravel-kz','kz','Miravel KZ Open','Miravel Coast',81,'std']
+].map(([key,rung,name,region,level,t])=>({key,rung,name,region,level,size:/^(halvern-junior|corrada)/.test(key)?126:108,race:TAB[t].race,heats:TAB[t].heats}));
+export const WATCHED='veltro';
+const rungOf=k=>RUNGS.find(r=>r.key===k);
+// how much a drive in a league of this level counts towards the next rung: doubles every 8 levels
+export const progressValue=(level,rung,ref=rungOf(rung).ref)=>cl(Math.round(20*2**((level-ref)/8))/20,.35,2.5);
+// one older every season. Over this age a driver has to leave the rung: up if the results allow it, otherwise out of the sport
+const LAST={cadet:13,junior:16,kz2:32,kz:36},LETTER={jump:'j',lane2:'2',lane4:'4',fairing:'f',limits:'l',short:'s',contact:'c',push:'p',weave:'w',yellow:'y'},CODE=Object.fromEntries(Object.entries(LETTER).map(([a,b])=>[b,a]));
+
+// ---- names. Common first names and family names by country; surnames known from motor racing are left out on purpose ----
+const NAT={ITA:['Italy','Tommaso Giada Pietro Elia Marta Davide Samuele Chiara Edoardo Irene Nicolo Bianca','Bellandi Corsetti Morandini Pozzari Galvani Tessaro Lunardi Brescello Faccini Zanetello Orsatti Campori Mirandola Sartorello'],
+GER:['Germany','Moritz Lena Jannik Emilia Till Frieda Konstantin Greta Bastian Hanna Lennart Mila','Kessenich Baumhauer Dietzel Lohbeck Reinhold Sommerfeld Brinkmann Volkert Hasselbach Trautmann Eichner Wiegand Pfaffner Kolbinger'],
+FRA:['France','Baptiste Camille Antoine Manon Gabin Louane Maxence Elise Corentin Jade Titouan Margaux','Beaufils Carpentras Delmasure Lavigne Rochambeau Vasselin Montreuil Chastagnier Perrault Garrigue Lespinasse Tissandier Fourcade Bonnefoy'],
+GBR:['United Kingdom','Alfie Freya Callum Poppy Rhys Imogen Harvey Niamh Ewan Tilly Archie Bethan','Ashcombe Pemberley Thackeray Holloway Wetherby Cartmell Brackley Oakhurst Fairclough Greenhalgh Tolworth Penhaligon Hathersage Dunmore'],
+ESP:['Spain','Iker Lucia Hugo Nerea Alvaro Carla Unai Martina Gonzalo Aitana Pablo Leire','Beltranea Cifuentes Olmedo Villarejo Quintana Arribas Montalban Zubieta Escribano Peralta Gallardo Bustamante Carrascosa Iriarte'],
+SWE:['Sweden','Elton Alva Viggo Saga Melker Tuva Hampus Ebba Sixten Signe Ludvig Moa','Bergstrand Ekholm Sandell Nyqvist Hallgren Wallander Forsell Lundborg Soderholm Akerblom Stenmark Dahlgren Norling Bystrom'],
+FIN:['Finland','Eetu Aino Onni Helmi Veikko Siiri Lauri Venla Aapo Kerttu Oskari Iida','Haapala Koskela Rantanen Vuorinen Lehtola Niskala Harjula Pajunen Suominen Kettunen Ojala Tuomela Saarela Heikkinen'],
+NED:['Netherlands','Daan Fenna Thijs Lotte Joep Sanne Ruben Maud Gijs Noor Teun Femke','Dijkhuizen Hoekman Brouwer Terpstra Kuipers Veldhuis Zonneveld Ruitenberg Schippers Molenaar Oosterhof Wagenaar Postma Bloemendaal'],
+POL:['Poland','Kacper Zofia Szymon Maja Igor Hania Franek Oliwia Tymon Lena Mikolaj Alicja','Wisniarek Kaczmarski Zielonka Borowiec Majchrzak Sobczyk Gorniak Pawlicki Rutkowiak Czarnota Mazurek Jablonka Wrobel Stasiak'],
+CZE:['Czechia','Vojtech Tereza Matyas Eliska Ondrej Klara Jachym Adela Stepan Barbora Dominik Natalie','Hrubes Kratochvil Vondrak Benda Zelenka Kadlec Urbanek Stastny Bilek Havranek Kolarik Mracek Sedivy Jelinek'],
+HUN:['Hungary','Bence Lili Levente Boglarka Zalan Reka Botond Dora Marcell Fanni Gergo Zsofi','Szalontai Bodnar Kerekes Halasz Fekete Gulyas Pinter Somogyi Lakatos Juhasz Vajda Balogh Erdelyi Orban'],
+DEN:['Denmark','Malthe Freja Villads Ida Storm Alberte Aksel Karla Anton Josefine Bertil Liva','Bisgaard Overgaard Damsgaard Kjeldsen Lauridsen Thorup Ravnborg Skovgaard Holmboe Westergaard Bundgaard Fuglsang Mosegaard Norregaard'],
+POR:['Portugal','Tomas Matilde Duarte Leonor Afonso Beatriz Goncalo Ines Rodrigo Carolina Salvador Mafalda','Figueiral Bragança Teixeira Vilarinho Carvalhal Saraiva Quintela Moutinho Pestana Valadares Coutada Azeredo Lacerda Meireles'],
+BRA:['Brazil','Caio Larissa Thiago Yasmin Enzo Rafaela Murilo Isadora Heitor Livia Davi Marina','Cavalcanti Nogueira Tavares Guimaraes Siqueira Bittencourt Sampaio Vasconcelos Peixoto Arruda Mesquita Queiroz Falcao Drummond'],
+ARG:['Argentina','Joaquin Milagros Facundo Abril Lautaro Catalina Benicio Pilar Ramiro Emma Ignacio Delfina','Ibarguren Ledesma Aranguren Villalobos Zabaleta Echeverri Maidana Basualdo Galarza Oliveros Urquiza Sarmiento Cisneros Lezama'],
+USA:['United States','Carter Harper Wyatt Savannah Brody Peyton Landon Quinn Tucker Reagan Cole Sadie','Callahan Whitfield Ramsdell Hollister Beckwith Langford Prescott Thornbury Mayfield Sutterfield Kincaid Wexford Tillman Brantley'],
+CAN:['Canada','Liam Maelle Declan Rosalie Owen Juliette Emmett Fiona Xavier Clara Nolan Brielle','Beausoleil Desrosiers McKinnon Tremblay Laframboise Sutherby Cadieux Drummore Kirkwall Pelletier Macallan Rousselle Thibodeau Langlois'],
+JPN:['Japan','Haruto Yui Sota Hina Riku Aoi Kaito Mei Yuma Sakura Itsuki Rin','Morishita Fujisawa Okabe Hasegawa Kuroda Shibata Matsuda Nishikawa Ueno Tachibana Kitagawa Hoshino Minami Aizawa'],
+KOR:['South Korea','Minjun Seoyeon Jiho Hayun Doyun Jiwoo Eunwoo Sua Joon Chaewon Siwoo Yuna','Baek Namgung Seong Hwang Kwon Moon Shin Yoo Cheon Jeon Noh Bae Gwak Heo'],
+IND:['India','Vihaan Ananya Kabir Diya Reyansh Ishita Aarav Meera Rohan Tara Advait Kavya','Deshmukh Kulkarni Bhattacharya Menon Chaudhary Pillai Rathore Banerjee Subramanian Joshipura Shekhawat Gokhale Talwar Varadan'],
+RSA:['South Africa','Sipho Anika Ruan Lerato Themba Mieke Pieter Naledi Kagiso Elsabe Bongani Karla','Mokoena Vermeulen Nkosana Oosthuizen Dlamini Labuschagne Khumalo Swanepoel Mahlangu Terblanche Zondo Engelbrecht Sithole Grobler'],
+GHA:['Ghana','Kwabena Akosua Yaw Efua Kojo Abena Nana Adwoa Kwaku Esi Fiifi Ama','Owusu Asante Boateng Ankrah Agyeman Osei Darko Ofori Addo Quaye Amponsah Sarpong Appiah Tetteh'],
+AUS:['Australia','Lachlan Matilda Angus Indigo Hamish Isla Darcy Zara Flynn Willow Jett Tahlia','Wollaston Merriweather Gillespie Harrington Bancroft Tolmie Fairweather Bickford Stanthorpe Yarrawell Kingsford Coburg Denholm Maitland'],
+MAR:['Morocco','Yassine Salma Amine Nour Ilyas Rania Anas Lina Zakaria Hiba Ayoub Malak','Benjelloun Lahlou Cherkaoui Tazi Berrada Ouazzani Sefrioui Alaoui Bennani Idrissi Kettani Fassi Chraibi Skalli']};
+export const NATIONS=Object.fromEntries([...Object.entries(NAT).map(([k,v])=>[k,v[0]]),['SEN','Senegal'],['SUI','Switzerland'],['IRL','Ireland']]);
+const VELTRO_NAT=['HUN','GER','GHA','ITA','SWE','SEN','FRA','JPN','GBR','ESP','SUI','IND','IRL','CZE'];
+const T1=['Ardent','Corvane','Lumière','Northgate','Petrel','Saltmarsh','Redfern','Tamarack','Oriole','Ironbridge','Solenne','Vantry','Bluewater','Kitehawk','Marlowe','Zephyrine','Foxglove','Granary','Copperline','Halcyon','Wayfarer','Stormcroft','Pinnace','Quillon'],T2=['Racing','Karting','Motorsport','Kart Team','Racing School','Competition'];
+const PAINT=['#c8102e','#0b3c8f','#0e9b6b','#ffc400','#19a9c9','#e8450e','#6a2fb0','#e9e9e4','#d8478b','#7a8691'];
+
+// ---- drivers --------------------------------------------------------------------------------------------------------
+const bell=R=>(R()+R()+R()+R()-2)*1.72; // about normal, sd 1
+function makeStats(R,level,rung){const own=level+bell(R)*3.6,s={},g=rungOf(rung);
+  for(const t of STATS)s[t.key]=t.kind==='physical'?Math.round(g.kg[0]+(g.kg[1]-g.kg[0])*cl(.5+bell(R)*.2,0,1)):t.kind==='style'?Math.round(cl(66+bell(R)*13,30,96)):t.kind==='live'?50:cl(own+bell(R)*6,25,99);
+  const d=own-OVERALL({stats:s});for(const t of STATS)if(t.kind==='skill')s[t.key]=Math.round(cl(s[t.key]+d,25,99));return s}
+function makeDriver(uid,seed,lg,used,natural){const R=rng(hash(seed+'/'+uid)),nk=Object.keys(NAT),g=rungOf(lg.rung);let nat=nk[Math.floor(R()*nk.length)],[,f,l]=NAT[nat],F=f.split(' '),L=l.split(' '),first,last,i=0;
+  do{if(i&&i%40===0){nat=nk[Math.floor(R()*nk.length)];[,f,l]=NAT[nat];F=f.split(' ');L=l.split(' ')}first=F[Math.floor(R()*F.length)];last=L[Math.floor(R()*L.length)]}while(used.has(first+' '+last)&&i++<400);used.add(first+' '+last);
+  const age=g.ages[0]+Math.floor(R()*(g.ages[1]-g.ages[0]+1)),stats=makeStats(R,lg.level-(natural?lg.key===WATCHED?4:0:3),lg.rung);
+  return{uid,first,last,nation:nat,age,stats,num:2+Math.floor(R()*197),potential:Math.round(cl(OVERALL({stats})+4+R()*14,40,99))}} // potential: hidden, waits for trainers; only slows growth near it (rollover)
+const code3=(last,used)=>{const s=last.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase();for(let i=2;i<s.length;i++){const c=s.slice(0,2)+s[i];if(!used.has(c)){used.add(c);return c}}for(let i=1;i<s.length;i++)for(let j=i+1;j<s.length;j++){const c=s[0]+s[i]+s[j];if(!used.has(c)){used.add(c);return c}}for(let i=0;;i++){const c=s.slice(0,2)+i;if(!used.has(c)){used.add(c);return c}}};
+
+// ---- quick simulation of a round nobody watches: same facts as race.report() ----------------------------------------
+// field: [{id,stats,momentum}]
+export function simulate(field,{seed=1,laps=12,wet=0,lap=45,given=false}={}){const R=rng(seed),n=field.length,mk=k=>mean(field.map(f=>f.stats[k]??75)),M={},x=(f,k)=>((f.stats[k]??75)-(M[k]??(M[k]=mk(k))))/20;const base=lap*(1+.16*wet);
+  const K=field.map(f=>{const c=.0085*x(f,'qualifying')+.0022*(x(f,'braking')+x(f,'cornering')+x(f,'traction'))/3*1+.007*wet*x(f,'wet')+.0012*((f.momentum??50)-50)/50+bell(R)*(.0028+.0015*wet);
+    return{f,id:f.id,ag:0,aw:0,ad:0,fd:0,er:1,n0:0,outLap:0,qTime:r3(base*(1-c)),pace:base*(1.008-(.0068*x(f,'racePace')+.002*(x(f,'braking')+x(f,'cornering')+x(f,'traction'))+.007*wet*x(f,'wet')+.001*((f.momentum??50)-50)/50+bell(R)*.0016)),nz:base*cl(.0028-.0021*x(f,'consistency'),.0006,.007),laps:[],passes:0,passesTried:0,lost:0,held:0,contacts:0,spins:0,offs:0,lockups:0,damage:0,penalty:0,out:false,t:0,pend:0,cross:[],pens:[],small:0,lim:0,lp:0}}),E=[],pen=(k,code,seconds,lap,other)=>{const p={seconds,code,lap};if(other!=null)p.other=other;k.pens.push(p);k.penalty+=seconds};
+  if(!given)K.sort((a,b)=>a.qTime-b.qTime||a.id-b.id);K.forEach((k,i)=>{const f=k.f;k.grid=i+1;if(given)k.qTime=k.qGap=undefined;else k.qGap=r3(k.qTime-K[0].qTime);k.ad=base*Math.max(0,.004*(1-1.3*x(f,'adaptability')));k.fd=base*(.006*(1-1.1*x(f,'tyres'))+.0035*Math.max(0,1-1.5*x(f,'fitness')));k.er=(1-.55*x(f,'experience'))*(1-.4*x(f,'composure'))*(1+.7*wet);k.ag=(f.stats.aggression-66)/25;k.aw=((f.stats.awareness??75)-75)/20;k.t=i*(n>24?.2:.32)-x(k.f,'starts')*.45+bell(R)*.3;k.t0=k.t=Math.max(0,k.t);const cp=x(f,'composure');k.lp=cl(.19*(1-.9*x(f,'consistency')-.5*cp)+.07*k.ag,.02,.5);if(R()<cl(.022*(1-cp)+.012*k.ag,.003,.07))pen(k,'jump',10,1);else if(R()<.02)pen(k,'lane2',3,1)});
+  let O=K.slice().sort((a,b)=>a.t-b.t);
+  for(let l=0;l<laps;l++){const u=l/laps;for(const k of O){if(k.out)continue;let t=k.pend+k.pace+bell(R)*k.nz+(l?k.ad*Math.max(0,1-l/4):base*.03)+u*u*k.fd;const e=k.er;if(R()<.012*e){k.lockups++;t+=.35+R()*.5}if(R()<.005*e){k.offs++;t+=1.2+R()*2.5}if(R()<.0032*e){k.spins++;t+=5+R()*5}if(R()<.0009*e){k.out=true;k.outLap=l}for(let q=2;q--;)if(R()<k.lp&&++k.lim>3&&(k.lim-3)%3===0)pen(k,'limits',5,l+1);k.pend=0;k.n0=k.t;k.t+=t}
+    const run=O.filter(k=>!k.out);
+    for(let i=1;i<run.length;i++){let j=i,moves=0;const k=run[i];while(j>0){const a=run[j-1],d=k.t-a.t;if(d>.22)break;
+        if(k.n0<a.n0&&d>0)break;const ag=k.ag,skill=(k.f.stats.overtaking-a.f.stats.defending)/20,push=cl(-d,0,1.5),free=a.t-a.n0>base*1.03+2;
+        if(moves<3&&(free||R()<cl(.5+.16*ag+.4*push,.1,.95))){if(!free)k.passesTried++;let hot=false;const bump=R()<cl(.075+.05*ag-.05*k.aw,.01,.25);if(bump){k.contacts++;a.contacts++;const h={k:'hit',a:k.id,b:a.id,by:R()<.75?k.id:null};E.push(h);if(R()<.07){a.spins++;a.pend=5+R()*4;h.spun=a.id}else if(R()<.008){a.out=true;a.outLap=l;h.gone=a.id}if(h.spun!=null||h.gone!=null){if(h.by!=null)pen(k,'contact',10,l+1,a.id)}else hot=h.by!=null&&R()<.4;if(R()<.1){k.damage=r1(Math.min(1,k.damage+.2+R()*.3))}}
+          if(free||R()<cl(.4+.3*skill+.35*push,.06,.93)){run[j-1]=k;run[j]=a;j--;moves++;k.passes++;a.lost++;if(hot)pen(k,'contact',k.pens.length?10:5,l+1,a.id);else if(!free){const q=R();if(q<.004)pen(k,'push',5,l+1,a.id);else if(q<.009)pen(k,'short',5,l+1,a.id);else if(q<.011)pen(k,'yellow',10,l+1,a.id)}if(!free)E.push({k:'pass',a:k.id,b:a.id});if(k.t>a.t-.12)k.t=a.t-.12;a.t=Math.max(a.t,k.t+.25);continue}a.held++;if(hot&&++k.small%3===0)pen(k,'contact',5,l+1,a.id);if(R()<.003)pen(a,'weave',5,l+1,k.id)}
+        k.t=a.t+.18+R()*.22;break}}
+    for(const k of run){k.laps.push(r3(k.t-k.n0));k.cross.push(k.t)}O=run.length===n?run:run.concat(O.filter(k=>!run.includes(k)))}
+  for(const k of O){if(!k.out&&k.contacts&&R()<.035*Math.min(4,k.contacts))pen(k,'fairing',5,laps);k.total=k.t+k.penalty}const run=O.filter(k=>!k.out),out=O.filter(k=>k.out).sort((a,b)=>b.outLap-a.outLap||a.grid-b.grid);
+  run.sort((a,b)=>a.t-b.t).concat(out).forEach((k,i)=>k.prov=i+1);const done=run.sort((a,b)=>a.total-b.total||a.prov-b.prov);
+  const rows=done.concat(out).map((k,i)=>({id:k.id,grid:k.grid,pos:i+1,prov:k.prov,flag:k.out?0:r3(k.t),time:k.out?0:r3(k.total),gap:k.out?0:r3(k.total-done[0].total),qTime:k.qTime,qGap:k.qGap,laps:k.laps,passes:k.passes,passesTried:k.passesTried,lost:k.lost,held:k.held,contacts:k.contacts,spins:k.spins,offs:k.offs,lockups:k.lockups,damage:k.damage,penalty:k.penalty,pens:k.pens,out:k.out,wet}));rows.pairs=pairUp(rows,E,K.map(k=>[k.id,k.cross]));return rows}
+
+// ---- who raced whom: one line per pair of drivers that had something to do with each other in a race -------------------
+// E: [{k:'pass'|'hit',a,b,by,spun,gone}], cross: [[id,[time over the line, per lap]]]
+// -> {a,b,p:[passes a on b, b on a],c contacts,by who caused the worst one or null,spun,gone,near laps nose to tail,gap at the flag,pos}
+function pairUp(rows,E,cross){const M=new Map(),g=(a,b)=>{const x=Math.min(a,b),y=Math.max(a,b),k=x*1000+y;let o=M.get(k);if(!o)M.set(k,o={a:x,b:y,p:[0,0],c:0,by:null,near:0});return o};
+  for(const e of E){const o=g(e.a,e.b);if(e.k==='pass')o.p[e.a===o.a?0:1]++;else{o.c++;const big=e.spun!=null||e.gone!=null;if(big||o.spun==null&&o.gone==null)o.by=e.by??null;if(e.spun!=null)o.spun=e.spun;if(e.gone!=null)o.gone=e.gone}}
+  const n=Math.max(0,...cross.map(c=>c[1].length));for(let l=1;l<n;l++){const C=cross.filter(c=>c[1][l]>0).sort((a,b)=>a[1][l]-b[1][l]);for(let i=1;i<C.length;i++)if(C[i][1][l]-C[i-1][1][l]<.6)g(C[i][0],C[i-1][0]).near++}
+  const Z=rows.slice().sort((a,b)=>(a.prov??a.pos)-(b.prov??b.pos));for(let i=1;i<Z.length;i++){const f=Z[i],h=Z[i-1];if(f.out||h.out)continue;const d=(f.flag??f.time)-(h.flag??h.time);if(d>=0&&d<(i===1?.3:.12)){const o=g(f.id,h.id);o.gap=r3(d);o.pos=i===1&&h.pos!==1?2:i;o.won=h.id}}
+  return[...M.values()].filter(o=>o.c||o.near>2||o.p[0]+o.p[1]>1||o.gap!=null)}
+// the same from the events of a real race. A spin or a retirement is only tied to a contact that came right before it.
+export function pairs(race,rows=facts(race)){const E=[],X={},ids=new Set(rows.map(r=>r.id));for(const e of race.events||[]){if(e.type==='lap'&&e.time>0)(X[e.id]||(X[e.id]=[])).push(e.t);else if(e.type==='overtake'&&e.other!=null&&!e.mistake)E.push({k:'pass',a:e.id,b:e.other});
+    else if(e.type==='contact'&&e.other!=null&&!(e.force<=1.2)){const by=e.by??e.cause??e.fault??null;E.push({k:'hit',a:e.id,b:e.other,t:e.t,by:by===e.id||by===e.other?by:null})}
+    else if(e.type==='spin'||e.type==='out'||e.type==='retire'){const h=E.findLast(h=>h.k==='hit'&&(h.a===e.id||h.b===e.id));if(h&&e.t-h.t<(e.type==='spin'?1.5:4))h[e.type==='spin'?'spun':'gone']=e.id}}
+  return pairUp(rows,E.filter(e=>ids.has(e.a)&&ids.has(e.b)),Object.entries(X).map(([k,v])=>[+k,v]))}
+
+// ---- the stewards' word on a real race: what race.js says if it has it, otherwise worked out here ----------------------
+// {provisional:[id], result:[{id,pos,time,penalty}], decisions:[{id,seconds,code,reason,lap,other}], warnings}
+export function verdict(race){if(race.live)return{provisional:race.order.map(k=>k.id),result:race.order.map((k,i)=>({id:k.id,pos:i+1,time:k.best||0,penalty:0})),decisions:[],warnings:[]};
+  let w_=race.stewards;if(!w_||!Array.isArray(w_.decisions))try{w_=decide(race)}catch(e){w_={decisions:[],warnings:[]}}
+  const prov=Array.isArray(race.provisional)?race.provisional.map(x=>x?.id??x):race.order.map(k=>k.id);let R=Array.isArray(race.result)&&race.result.length===race.karts.length&&race.result.every(x=>x&&x.id!=null&&fin(x.total??x.time))?race.result:null;if(!R)try{R=classify(race,w_.decisions)}catch{R=race.order.map(k=>({id:k.id,total:k.ft,penalty:0}))}
+  return{provisional:prov,result:R.map((x,i)=>({id:x.id,pos:i+1,time:x.total??x.time,penalty:x.penalty||0})),decisions:w_.decisions,warnings:w_.warnings||[]}}
+
+// ---- facts from the race on screen ----------------------------------------------------------------------------------
+// uses race.report() when it exists and fills every gap from karts and events
+export function facts(race,session=race.session){let rep=[];try{const r=race.report&&race.report();rep=Array.isArray(r)?r:r&&typeof r==='object'?Object.values(r):[]}catch{}
+  const ev={};for(const e of race.events||[]){const o=ev[e.id]||(ev[e.id]={laps:[],spin:0,off:0,lockup:0});if(e.type==='lap'&&e.time>0)o.laps.push(r3(e.time));else if(e.type in o)o[e.type]++}
+  // a timed session: laps that count, the lap of the best one, and whether a kart was in the way on every fast lap (seen by the screen graphics)
+  const cut={};if(race.live)for(const e of race.events||[])if(e.type==='lapDeleted')(cut[e.id]||(cut[e.id]=new Set())).add(e.lap);
+  const V=verdict(race),del={};for(const e of race.events||[])if(e.type==='lapDeleted')del[e.id]=(del[e.id]||0)+1;const Q={};(race.live?[]:race.quali||[]).forEach((q,i)=>Q[q.id]={grid:i+1,qTime:q.time,qGap:q.gap});const ko=Object.fromEntries(race.karts.map(k=>[k.id,k])),lead=V.result[0],wet=+race.wet||0;
+  return V.result.map((vr,i)=>{const k=ko[vr.id],x=k.race||{},e=ev[k.id]||{laps:[],spin:0,off:0,lockup:0},q=Q[k.id]||{},p=rep.find(r=>r&&r.id===k.id)||{},b={id:k.id,grid:x.gridPos||q.grid||i+1,pos:i+1,prov:V.provisional.indexOf(k.id)+1||i+1,flag:k.fin?r3(k.ft):0,time:race.live?k.best:k.fin?r3(vr.time):0,gap:race.live?(k.best?r3(k.best-race.order[0].best):0):k.fin&&lead?r3(vr.time-lead.time):0,pens:V.decisions.filter(d=>d.id===k.id).map(d=>{const p={seconds:d.seconds,code:d.code,lap:d.lap};if(d.other!=null)p.other=d.other;return p}),del:del[k.id]||0,qTime:q.qTime??(race.live&&k.best||undefined),qGap:q.qGap??(race.live&&k.best?r3(k.best-race.order[0].best):undefined),laps:e.laps,best:k.best||undefined,passes:x.passes,passesTried:x.attempts,lost:x.passed,held:x.defended,contacts:x.contacts,spins:e.spin,offs:e.off,lockups:e.lockup,damage:0,penalty:vr.penalty,out:race.live?!k.best:!k.fin,wet};
+    if(race.live){const T=(race.events||[]).filter(v=>v.type==='lap'&&v.id===k.id&&v.time>0&&(race.karts[0].stage==null||v.lap>1)),ok=T.filter(v=>!cut[k.id]?.has(v.lap)),m=ok.length?ok.reduce((a,v)=>v.time<a.time?v:a):null;b.laps=T.map(v=>r3(v.time));b.nl=T.length;b.bl=m?T.indexOf(m)+1:0;const h=ok.slice(0,-1).map(v=>v.time);if(b.bl===b.nl&&h.length)b.imp=r3(Math.min(...h)-m.time);if(race.crowd&&race.crowd[k.id])b.tr=1}
+    for(const f in p){const v=p[f];if(v==null||typeof v==='number'&&!fin(v)||Array.isArray(v)&&!v.length)continue;if(!['pos','time','gap','penalty','prov','flag','pens'].includes(f))b[f]=v}if(p.held==null&&fin(p.defended))b.held=p.defended;return b}).sort((a,b)=>a.pos-b.pos)}
+
+// ---- points ---------------------------------------------------------------------------------------------------------
+// heat points: last place 1, one more for every place, three extra for the win
+export const heatPoints=(n,pos,out)=>out?0:n+1-pos+(pos===1?3:0),racePoints=(lg,pos,out)=>out?0:lg.race[pos-1]||0;
+
+// ---- session report -------------------------------------------------------------------------------------------------
+const P=n=>'P'+n,ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),s2=x=>x<.0005?'less than a thousandth':(+x).toFixed(x<.1?3:2)+'\u00a0s',s1=x=>(+x).toFixed(x<1?2:1)+'\u00a0s',W=['no','one','two','three','four','five','six','seven','eight','nine','ten'],w=n=>W[n]||String(n),Cap=s=>s[0].toUpperCase()+s.slice(1),pl=(n,a,b=a+'s')=>w(n)+' '+(n===1?a:b),times=n=>n===1?'once':n===2?'twice':w(n)+' times',mt=t=>{const m=Math.floor(t/60);return m?m+':'+(t-m*60).toFixed(3).padStart(6,'0'):t.toFixed(3)};
+// Each line: f = facts of one driver with the comparisons to the field. Only things that were measured may be said here.
+const SAY={
+ polewin:[f=>`Turned pole into the win, ${s2(f.margin)} clear`,f=>`Started first and finished first, ${s2(f.margin)} ahead`,f=>`Pole and the win, with ${s2(f.margin)} in hand at the end`],
+ win:[f=>`Won from ${P(f.grid)} on the grid, ${s2(f.margin)} ahead at the end`,f=>`Came through from ${P(f.grid)} to win by ${s2(f.margin)}`,f=>`Took the win after starting ${ord(f.grid)}`],
+ podium:[f=>`Finished ${ord(f.pos)}, ${s2(f.gap)} behind the winner`,f=>`Reached the podium in ${ord(f.pos)}, ${s2(f.gap)} from the win`,f=>`${P(f.pos)} at the end and only ${s2(f.gap)} short of first`],
+ gained:[f=>`Gained ${pl(f.d,'place')}, from ${P(f.grid)} to ${P(f.pos)}`,f=>`Started ${ord(f.grid)}, finished ${ord(f.pos)}`,f=>`Moved forward from ${P(f.grid)} to ${P(f.pos)}`,f=>`Came home ${pl(f.d,'place')} higher than the grid slot`,f=>`Made up ${pl(f.d,'place')} by the end to take ${P(f.pos)}`],
+ lostpl:[f=>`Lost ${pl(-f.d,'place')}, from ${P(f.grid)} to ${P(f.pos)}`,f=>`Started ${ord(f.grid)} but finished ${ord(f.pos)}`,f=>`Slipped back from ${P(f.grid)} to ${P(f.pos)}`,f=>`Finished ${pl(-f.d,'place')} below the grid slot`,f=>`Could not hold ${P(f.grid)} and ended up ${ord(f.pos)}`],
+ held0:[f=>f.d?`${Cap(w(Math.abs(f.d)))} place ${f.d>0?'better':'lower'} than the grid slot, in ${P(f.pos)}`:`Finished where the grid put the kart, in ${P(f.pos)}`,f=>`Started ${P(f.grid)} and finished ${P(f.pos)}`,f=>`Ended the race in ${P(f.pos)}, close to the ${P(f.grid)} start`,f=>`${P(f.pos)} at the end from ${P(f.grid)} on the grid`,f=>`Little change over the race: ${P(f.grid)} at the start, ${P(f.pos)} at the end`],
+ out:[f=>f.done?`Stopped after ${pl(f.done,'lap')} and did not finish`:`Did not finish the race`,f=>`Out of the race${f.done?` on lap ${f.done+1}`:''}, no race points`,f=>`Retired from the race having started ${P(f.grid)}`],
+ passes:[f=>`Made ${pl(f.passes,'pass','passes')} on track`,f=>`Got past ${pl(f.passes,'kart')} during the race`,f=>`${Cap(pl(f.passes,'pass','passes'))} completed in the race`,f=>`Went by other karts ${times(f.passes)}`],
+ ratio:[f=>`Finished ${w(f.passes)} of ${w(f.tried)} passing moves`,f=>`Tried ${w(f.tried)} passes and made ${w(f.passes)}`,f=>`${Cap(w(f.passes))} of ${w(f.tried)} attacks turned into a pass`,f=>`Attacked ${times(f.tried)}, and ${w(f.passes)} worked`],
+ stuck:[f=>`Attacked ${times(f.tried)} but ${f.passes?`only ${w(f.passes)} worked`:'got past nobody'}`,f=>f.passes?`Needed ${w(f.tried)} tries for ${pl(f.passes,'pass','passes')}`:`Tried ${pl(f.tried,'pass','passes')} without finishing one`,f=>`Passing was the weak point: ${w(f.passes)} made from ${w(f.tried)} tries`,f=>f.passes?`Too many attacks came to nothing, ${w(f.tried-f.passes)} of ${w(f.tried)}`:`None of the ${w(f.tried)} attacks led to a pass`],
+ waited:[f=>`Did not try a single pass`,f=>`Followed all race without making an attack`,f=>`Never made a move on the kart ahead`],
+ passed:[f=>`Was passed ${times(f.lost)}`,f=>`Let ${pl(f.lost,'kart')} through during the race`,f=>`Gave up a place on track ${times(f.lost)}`,f=>`Other karts got by ${times(f.lost)}`],
+ wall:[f=>`Held off ${pl(f.held,'attack')} and was never passed`,f=>`Under attack ${times(f.held)} and gave nothing away`,f=>`Stood up to pressure: ${pl(f.held,'attack')}, no place lost`,f=>`Nobody got past, though ${w(f.held)} tried`.replace('though one tried','though one kart tried')],
+ defend:[f=>`Held off ${pl(f.held,'attack')}`,f=>`Stopped ${pl(f.held,'passing move')} from behind`,f=>`Kept the place ${times(f.held)} when attacked`],
+ flap:[f=>`Set the fastest lap of the race, ${mt(f.best)}`,f=>`Had the quickest single lap of anyone, ${mt(f.best)}`,f=>`Fastest lap of the race with ${mt(f.best)}`],
+ quick:[f=>f.avgRank===1?`Best race pace of the field`:`${Cap(ord(f.avgRank))} quickest on average lap, ${s2(f.avgGap)} off the best`,f=>f.avgRank===1?`Lapped quicker than anyone over the race`:`Race pace was ${ord(f.avgRank)} best of ${f.n}`,f=>f.avgRank===1?`Nobody had a better average lap`:`Only ${s2(f.avgGap)} a lap slower than the quickest kart`],
+ slow:[f=>`Average lap was ${s2(f.avgGap)} slower than the quickest`,f=>`Gave away ${s2(f.avgGap)} a lap to the best race pace`,f=>`Race pace was only ${ord(f.avgRank)} of ${f.n}`,f=>`Lacked speed over the race, ${s2(f.avgGap)} a lap off`],
+ mid:[f=>`Average lap ranked ${ord(f.avgRank)} of ${f.n}`,f=>`Race pace was ${s2(f.avgGap)} a lap off the quickest`,f=>`${Cap(ord(f.avgRank))} on average lap time`,f=>`Best lap was ${mt(f.best)}, ${ord(f.bestRank)} of the race`,f=>`Average lap ${mt(f.avg)} after the opening lap`],
+ better:[f=>`Race pace (${ord(f.avgRank)}) was much better than the grid slot (${P(f.grid)})`,f=>`Much quicker than the starting place: ${ord(f.avgRank)} on race pace from ${P(f.grid)}`,f=>`Started ${P(f.grid)} but had the ${f.avgRank===1?'best':ord(f.avgRank)+' best'} race pace`],
+ worse:[f=>`Started ${P(f.grid)} but was only ${ord(f.avgRank)} on race pace`,f=>`${P(f.grid)} on the grid, just ${ord(f.avgRank)} on average lap`,f=>`Race pace (${ord(f.avgRank)}) did not match the grid slot (${P(f.grid)})`],
+ single:[f=>`${Cap(ord(f.bestRank))} best single lap, but ${ord(f.avgRank)} over the whole race`,f=>`Quick once (${mt(f.best)}, ${ord(f.bestRank)} best), not lap after lap`],
+ steady:[f=>f.range?`After the first lap every lap was within ${s2(f.range)}`:`Among the steadiest lap times`,f=>f.spreadRank===1?`Most even lap times of the field`:`${Cap(ord(f.spreadRank))} most even lap times of the field`,f=>f.range?`Very even laps, ${s2(f.range)} between best and worst`:`Very even laps`],
+ ragged:[f=>f.range?`${s1(f.range)} between best and worst lap`:`Lap times moved around a lot`,f=>f.range?`Uneven laps, up to ${s1(f.range)} apart`:`Uneven laps`,f=>`Lap times were among the least even of the race`],
+ strong:[f=>`Last three laps were ${s2(-f.fade)} a lap quicker than the early ones`,f=>`Got faster towards the end, by ${s2(-f.fade)} a lap`,f=>`Finished stronger than the start, ${s2(-f.fade)} a lap better`],
+ fade:[f=>`Lost ${s2(f.fade)} a lap over the last three laps`,f=>`Dropped away late, ${s2(f.fade)} a lap slower than early on`,f=>`The end of the race was ${s2(f.fade)} a lap slower than the start`],
+ bumps:[f=>`In contact with other karts ${times(f.contacts)}`,f=>`${Cap(pl(f.contacts,'contact'))}, more than most of the field`,f=>`Too much contact: ${w(f.contacts)} in one race`],
+ clean:[f=>`No contact with another kart`,f=>`Raced cleanly from start to finish`,f=>`Did not touch anybody`],
+ cleanpass:[f=>`Made ${pl(f.passes,'pass','passes')} without touching anybody`,f=>`${Cap(pl(f.passes,'clean pass','clean passes'))}, no contact all race`],
+ spin:[f=>`Spun ${times(f.spins)}`,f=>f.spins>1?`${Cap(w(f.spins))} spins cost time`:`A spin cost time`,f=>`Lost the kart ${times(f.spins)} and had to recover`],
+ off:[f=>`Left the track ${times(f.offs)}`,f=>`Ran off the road ${times(f.offs)}`,f=>`${Cap(pl(f.offs,'trip'))} off the track`],
+ lock:[f=>`Locked the brakes ${times(f.lockups)}`,f=>`${Cap(pl(f.lockups,'locked brake','locked brakes'))} under braking for corners`.replace(' under braking for corners',' during the race')],
+ pen:[f=>`+${f.penalty}\u00a0s for ${f.why}, ${f.drop}`,f=>`Stewards added ${f.penalty}\u00a0s for ${f.why}, ${f.drop}`,f=>`Penalty of ${f.penalty}\u00a0s for ${f.why}, ${f.drop}`,f=>`${f.penalty}\u00a0s added after the flag for ${f.why}, ${f.drop}`],
+ gift:[f=>`Moved up ${pl(f.prov-f.pos,'place')} when others were penalised`,f=>`Crossed the line ${ord(f.prov)}, ${ord(f.pos)} after penalties to others`,f=>`Penalties to others were worth ${pl(f.prov-f.pos,'place')}`],
+ qlast:[f=>`Improved on the last lap${f.imp>0?` by ${s2(f.imp)}`:''} to go ${P(f.pos)}`,f=>`The best lap was the last one${f.imp>0?`, ${s2(f.imp)} quicker than before`:''}`],
+ qtraf:[f=>`Found no clear track, another kart was ahead on every fast lap`,f=>`Never had a clear track on a fast lap`],
+ qnone:[f=>f.del?`No time set: ${f.del>1?'the laps were':'the lap was'} deleted for track limits`:`Set no lap time`],
+ qdel:[f=>`Had a lap time deleted for track limits`,f=>`Track limits cost a lap time in qualifying`],
+ dmg:[f=>`Drove part of the race with a damaged kart`,f=>`Carried damage and finished ${P(f.pos)}`],
+ rainup:[f=>`Gained ${pl(f.d,'place')} on a wet track`,f=>`Went from ${P(f.grid)} to ${P(f.pos)} in the wet`,f=>`Wet race, ${pl(f.d,'place')} gained`],
+ raingood:[f=>`${Cap(ord(f.avgRank))} quickest on average in the wet`,f=>`Found speed on the wet track, ${ord(f.avgRank)} on race pace`],
+ rainbad:[f=>`In the wet, ${s2(f.avgGap)} a lap off the quickest`,f=>`Struggled in the rain, ${ord(f.avgRank)} of ${f.n} on pace`],
+ qpole:[f=>`Pole position with ${mt(f.qTime)}, ${s2(f.qNext)} clear of second`,f=>`Fastest in qualifying by ${s2(f.qNext)}`],
+ qclose:[f=>`Qualified ${P(f.grid)}, only ${s2(f.qGap)} from pole`,f=>`${P(f.grid)} on the grid, ${s2(f.qGap)} short of pole`,f=>`Missed pole by ${s2(f.qGap)}, starting ${ord(f.grid)}`],
+ qmid:[f=>`Qualified ${P(f.grid)}, ${s2(f.qGap)} from pole`,f=>`${P(f.grid)} in qualifying with ${mt(f.qTime)}`,f=>`Qualifying lap was ${s2(f.qGap)} off pole, good for ${P(f.grid)}`,f=>`Put the kart ${ord(f.grid)} on the grid, ${s2(f.qGap)} from the front`],
+ qslow:[f=>`Qualified ${P(f.grid)}, a full ${s2(f.qGap)} from pole`,f=>`Qualifying was the problem: ${P(f.grid)}, ${s2(f.qGap)} away`,f=>`Started from ${P(f.grid)} after a lap ${s2(f.qGap)} off pole`]};
+Object.assign(SAY,{ // a whole meeting: m has q (group place), qo (overall), h (heats), rank, cut, n and totals
+ mwins:[m=>`Won ${m.wins===m.k?'every heat':pl(m.wins,'heat')}${m.wins===1?', '+m.bh.name.replace('Heat ',''):''}`,m=>`${Cap(pl(m.wins,'heat win'))} on the way to ${ord(m.rank)} in the ranking`],
+ mbest:[m=>`Best heat was ${ord(m.bh.pos)} in ${m.bh.name.replace('Heat ','')}`,m=>`Highest heat finish ${ord(m.bh.pos)}, lowest ${ord(m.wh.pos)}`,m=>`Heat results from ${ord(m.bh.pos)} to ${ord(m.wh.pos)}`,m=>`${Cap(ord(m.bh.pos))} on the best day of the heats, ${m.bh.name.replace('Heat ','')}`.replace('on the best day of the heats','was the best heat result')],
+ meven:[m=>`Very even heats, always between ${ord(m.bh.pos)} and ${ord(m.wh.pos)}`,m=>`Every heat ended between ${P(m.bh.pos)} and ${P(m.wh.pos)}`],
+ muneven:[m=>`Heats went up and down, from ${ord(m.bh.pos)} to ${ord(m.wh.pos)}`,m=>`Good in one heat (${ord(m.bh.pos)}), poor in another (${ord(m.wh.pos)})`],
+ mgain:[m=>`Gained ${w(m.gain)} places over the ${w(m.k)} heats`,m=>`Finished ${w(m.gain)} places better than the grid, all heats together`,m=>`Kept moving forward in the heats, plus ${w(m.gain)} places`],
+ mloss:[m=>`Lost ${w(-m.gain)} places over the ${w(m.k)} heats`,m=>`Finished ${w(-m.gain)} places below the grid, all heats together`,m=>`Went backwards in the heats, minus ${w(-m.gain)} places`],
+ mrank:[m=>`Ranked ${ord(m.rank)} of ${m.n} after the heats`,m=>`${Cap(ord(m.rank))} in the ranking, comfortably in the final`,m=>`${m.pts} heat points, ${ord(m.rank)} in the ranking`],
+ mjust:[m=>`Only just reached the final, ranked ${ord(m.rank)}`,m=>`Took one of the last places in the final (${ord(m.rank)})`,m=>`In the final with ${pl(m.over,'point')} to spare`],
+ mmiss:[m=>m.short?`Missed the final by ${pl(m.short,'point')}, ranked ${ord(m.rank)}`:`Level with the last finalist, but out on qualifying`,m=>`First group outside the final, ${ord(m.rank)} with ${FINAL} going through`.replace('First group','Just'),m=>`${Cap(ord(m.rank))} in the ranking, so close to the final`],
+ mout:[m=>`Ranked ${ord(m.rank)} of ${m.n}, ${w(m.short)} points short of the final`,m=>`No final this time: ${ord(m.rank)} after the heats`,m=>`Finished the meeting ${ord(m.rank)}, ${w(m.short)} points from the cut`,m=>`${m.pts} heat points were not enough, ${ord(m.rank)} of ${m.n}`],
+ mpass:[m=>`Made ${w(m.passes)} passes in the heats`,m=>`Got past ${w(m.passes)} karts over the heats`,m=>`${Cap(w(m.passes))} passes from ${w(m.tried)} tries in the heats`],
+ mstuck:[m=>`Only ${w(m.passes)} of ${w(m.tried)} attacks worked in the heats`,m=>`Struggled to pass: ${w(m.tried)} tries, ${w(m.passes)} made`],
+ mheld:[m=>`Held off ${w(m.held)} attacks in the heats`,m=>`Hard to pass, ${w(m.held)} attacks stopped`],
+ mlost:[m=>`Was passed ${times(m.lost)} in the heats`,m=>`Gave up ${w(m.lost)} places on track in the heats`],
+ mbump:[m=>`In ${w(m.contacts)} contacts over ${w(m.k)} heats`,m=>`Too many contacts, ${w(m.contacts)} in the heats`],
+ mclean:[m=>`No contact in any of the ${w(m.k)} heats`,m=>`${Cap(w(m.k))} heats without touching anybody`],
+ mspin:[m=>`Spun ${times(m.spins)} in the heats`,m=>`${Cap(pl(m.spins,'spin'))} spoiled the heats`],
+ mpen:[m=>m.pens.length>1?`${Cap(w(m.pens.length))} time penalties in the heats, ${m.psec}\u00a0s in all`:`+${m.psec}\u00a0s in ${m.pens[0].name} for ${m.pens[0].why}`,m=>`${m.psec}\u00a0s of penalties in the heats${m.pens.length>1?', '+w(m.pens.length)+' decisions':', for '+m.pens[0].why}`],
+ mdnf:[m=>`Did not finish ${m.outs===1?'one heat':w(m.outs)+' heats'}`,m=>`${Cap(pl(m.outs,'retirement'))} in the heats cost points`],
+ mup:[m=>`Got better heat by heat, ${ord(m.h[0].pos)} in the first and ${ord(m.h.at(-1).pos)} in the last`,m=>`Finished the heats stronger than they began, ${ord(m.h[0].pos)} then ${ord(m.h.at(-1).pos)}`],
+ mdown:[m=>`Started the heats ${ord(m.h[0].pos)} and ended them ${ord(m.h.at(-1).pos)}`,m=>`Results dropped off: ${ord(m.h[0].pos)} in the first heat, ${ord(m.h.at(-1).pos)} in the last`],
+ mq:[m=>`${Cap(ord(m.q))} of group ${m.group} in qualifying, ${m.qGap?s2(m.qGap)+' off the best':'the best lap'}`,m=>`Qualified ${ord(m.q)} in group ${m.group} with ${mt(m.qTime)}`,m=>`Qualifying: ${ord(m.q)} in group ${m.group}`],
+ mqtop:[m=>`Fastest in group ${m.group} qualifying, ${mt(m.qTime)}`,m=>`Best lap of group ${m.group} in qualifying`]});
+const GOOD='mwins meven mgain mrank mpass mheld mclean mup mqtop polewin win podium gained passes ratio wall defend flap qlast quick better steady strong clean cleanpass rainup raingood qpole qclose'.split(' '),BAD='muneven mpen mloss mmiss mout mstuck mlost mbump mspin mdnf mdown lostpl out stuck waited passed slow worse single ragged fade bumps spin off lock pen qdel qtraf qnone dmg rainbad qslow'.split(' ');
+// take the wording used least so far, then make sure nobody else has the same set
+const writer=seed=>{const used={};return(f,keys,seen)=>{const R=hash(`${seed}/${f.id}`);let p=keys.map((k,i)=>{const u=used[k]||(used[k]=SAY[k].map(()=>0));let b=0,bs=1e9;for(let j=0;j<u.length;j++){const v=u[j]*100+((R>>>i)+j*7)%u.length;if(v<bs){bs=v;b=j}}return b});
+  const sig=p=>keys.map((k,i)=>k+p[i]).sort().join();let c=0;while(seen.has(sig(p))&&c++<200){let q=c;p=p.map((v,i)=>{const m=SAY[keys[i]].length,x=q%m;q=Math.floor(q/m);return x})}seen.add(sig(p));keys.forEach((k,i)=>used[k][p[i]]++);
+  return keys.map((k,i)=>({key:k,kind:GOOD.includes(k)?'good':BAD.includes(k)?'bad':'plain',text:SAY[k][p[i]](f)}))}};
+// an offence in a sentence: "contact with Varga on lap 3"
+export const offence=(p,who=()=>'another kart')=>{const X=p.other!=null&&who(p.other)||'another kart',l=p.lap?' on lap '+p.lap:'';return{jump:'a jump start',lane2:'two wheels outside the start lane',lane4:'leaving the start lane',fairing:'a front fairing out of position',limits:'track limits',short:'gaining a place off the track'+l,contact:`contact with ${X}`+l,push:`forcing ${X} off the track`+l,weave:'weaving'+l,yellow:'passing under yellow'+l}[p.code]||reasonText(p.code).toLowerCase()+l};
+const both_=a=>a.length<2?a[0]:a.length===2?a.join(' and '):a[0]+' and '+w(a.length-1)+' more',dropped=f=>f.prov<f.pos?`dropped from ${ord(f.prov)} to ${ord(f.pos)}`:f.prov>f.pos?`still up to ${ord(f.pos)}`:`${ord(f.pos)} all the same`;
+const rank=(rows,g)=>{const o=rows.filter(f=>fin(g(f))).sort((a,b)=>g(a)-g(b));return f=>{const i=o.indexOf(f);return i<0?null:i+1}};
+// session: {kind:'qualifying'|'heat'|'final'|'friendly', league, seed}. rows: facts. Returns the same drivers in finishing order:
+// {id,points,grade,notes:[{kind:'good'|'bad'|'plain',key,text}],qnotes:[...]}
+export function evaluate(session,rows){const lg=session.league,n=rows.length,sigs=new Set(),qs=new Set();
+  const F=rows.map(f=>{const L=(f.laps||[]).filter(t=>t>0),A=L.length>3?L.slice(1):L,av=A.length?mean(A):fin(f.avg)?f.avg:NaN,sd=A.length>2?Math.sqrt(mean(A.map(t=>(t-av)**2))):f.spread;
+    const e=A.length>5?mean(A.slice(0,3)):NaN,z=A.length>5?mean(A.slice(-3)):NaN;return{...f,n,d:f.grid-f.pos,done:L.length,avg:av,spread:fin(sd)?sd:NaN,best:L.length?Math.min(...L):f.best||NaN,range:A.length>2?Math.max(...A)-Math.min(...A):0,fade:z-e,tried:Math.max(f.passesTried||0,f.passes||0)}});
+  const G=(k)=>rank(F.filter(f=>!f.out),f=>f[k]),ga=G('avg'),gb=G('best'),gs=G('spread'),ba=Math.min(...F.filter(f=>!f.out&&fin(f.avg)).map(f=>f.avg)),mc=median(F.map(f=>f.contacts)),ms=median(F.map(f=>f.spread)),mf=median(F.map(f=>f.fade)),mg=median(F.filter(f=>!f.out).map(f=>f.avg-ba)),P2=F.find(f=>f.pos===2&&!f.out),Q2=F.find(f=>f.grid===2),qm=median(F.map(f=>f.qGap));
+  for(const f of F){f.avgRank=ga(f);f.bestRank=gb(f);f.spreadRank=gs(f);f.avgGap=f.avg-ba;if(f.pens?.length){const wh=id=>session.who?.(id)??lg.entries?.[id]?.driver.last;f.penalty=sum(f.pens.map(p=>p.seconds));f.why=both_(f.pens.slice().sort((a,b)=>b.seconds-a.seconds).map(p=>offence(p,wh)));f.prov??=f.pos;f.drop=dropped(f)}else f.penalty=0;if(f.pos===1&&P2)f.margin=P2.gap;if(f.grid===1&&Q2)f.qNext=Q2.qGap}
+  const say=writer(session.seed??1);
+  // wording is the slow part: with session.lazy it is written the first time somebody reads a note of this race
+  const jobs=[];let written=false;const later=(o,f,field,keys,seen)=>{jobs.push([o,f,field,keys,seen])},flush=()=>{if(written)return;written=true;for(const[o,f,field,keys,seen]of jobs)Object.defineProperty(o,field,{value:say(f,keys,seen),enumerable:true,configurable:true,writable:true})};
+  const res=F.map(f=>{const out={id:f.id,grid:f.grid,pos:f.pos,prov:f.prov??f.pos,penalty:f.penalty,pens:f.pens||[],del:f.del||0,out:!!f.out,notes:[],qnotes:[]};
+    if(f.qTime>0&&fin(f.qGap)&&!(session.kind==='qualifying'&&f.out))later(out,f,'qnotes',[f.grid===1&&f.qNext>=0?'qpole':f.qGap<=qm*.45&&f.grid<=Math.ceil(n/3)?'qclose':f.qGap>qm*1.5&&f.grid>n*.7?'qslow':'qmid'].concat(f.bl&&f.bl===f.nl&&f.nl>1?['qlast']:[],f.tr?['qtraf']:[],f.del?['qdel']:[]),qs);else if(session.kind==='qualifying')later(out,f,'qnotes',['qnone'],qs);
+    if(session.kind==='qualifying')return Object.assign(out,{points:0,grade:null,progress:0});
+    const pts=session.kind==='heat'?heatPoints(n,f.pos,f.out):session.kind==='friendly'?0:racePoints(lg,f.pos,f.out);
+    // grade: against what this grid slot usually becomes. Front starters tend to slip a little, back starters gain a little.
+    const exp=f.grid+((n+1)/2-f.grid)*.2+cl(+f.damage||0,0,1)*n*.12,pct=(f.pos-1)/Math.max(1,n-1),c=f.contacts;
+    let g=6.1+2.3*Math.tanh((exp-f.pos)/(n*.2))+.7*(1-2*pct);
+    if(f.avgRank)g+=.5*Math.tanh((f.grid-f.avgRank)/(n*.3))+.35*(1-2*(f.avgRank-1)/Math.max(1,n-1));if(f.spreadRank)g+=.3*(1-2*(f.spreadRank-1)/Math.max(1,n-1));
+    g+=.12*Math.min(4,f.held||0)+(c===0&&f.passes>1?.3:0)+.06*Math.min(5,f.passes||0)-.45*Math.min(3,f.spins||0)-.2*Math.min(3,f.offs||0)-.08*Math.min(4,f.lockups||0)-(f.penalty?.5:0);if(fin(c))g-=.14*cl(c-mc,0,5);if(f.out)g=Math.min(4,g-1.5);
+    const grade=r1(cl(g,1,10)),progress=0;
+    // candidate notes: [weight, family, key]
+    const N=[],a=(w,fam,k)=>N.push([w,fam,k]),wet=f.wet>.3,k3=Math.max(3,Math.round(n*.2));
+    if(f.out)a(10,'res','out');else if(f.pos===1&&f.margin>=0)a(10,'res',f.grid===1?'polewin':'win');else if(f.d>=2)a(5+Math.min(4,f.d*.5),wet?'res':'res',wet?'rainup':'gained');else if(f.d<=-2)a(5+Math.min(4,-f.d*.5),'res','lostpl');else if(f.pos<=3&&f.gap>0)a(6,'res','podium');else a(2.2,'res','held0');
+    if(f.tried>=3&&f.passes/f.tried<.4)a(6.4,'move','stuck');else if(f.passes>=2&&c===0)a(6.6,'move','cleanpass');else if(f.tried>f.passes&&f.passes>=1)a(4.4,'move','ratio');else if(f.passes>=2)a(4.6,'move','passes');else if(f.passes===1)a(2,'move','passes');else if(f.passesTried===0&&f.pos>1&&!f.out)a(f.pos>n/2?3.2:2.1,'move','waited');
+    if(f.held>=1&&f.lost===0&&!f.out)a(4.2+f.held*.5,'def','wall');else if(f.lost>=3)a(4.5+f.lost*.25,'def','passed');else if(f.held>=2)a(3.6+f.held*.3,'def','defend');
+    if(f.avgRank&&!f.out){const R=f.avgRank;if(f.grid-R>=n*.28)a(6,'pace','better');else if(R-f.grid>=n*.28)a(5.8,'pace','worse');if(wet)a(R<=k3?5.6:R>n-k3?5.4:1.5,'pace',R<=k3?'raingood':R>n-k3?'rainbad':'mid');else a(R<=k3?5.2-R*.1:f.avgGap>mg*1.35&&R>n*.6?5:1.8,'pace',R<=k3?'quick':f.avgGap>mg*1.35&&R>n*.6?'slow':'mid');
+      if(f.bestRank===1)a(5.5,'lap','flap');else if(f.bestRank<=k3&&R-f.bestRank>=n*.3)a(4.8,'lap','single')}
+    if(f.spreadRank&&!f.out){if(f.spreadRank<=k3&&f.range<1.5)a(4.3-f.spreadRank*.1,'even','steady');else if(f.spreadRank>n-k3&&f.spread>ms*1.3)a(4.1,'even','ragged')}
+    if(fin(f.fade)&&!f.out){if(f.fade<-.08&&f.fade<mf-.1)a(4.6,'even','strong');else if(f.fade>.12&&f.fade>mf+.12)a(4.7,'even','fade')}
+    if(f.spins)a(7,'trouble','spin');if(f.offs)a(5.9,'trouble','off');if(f.lockups>1)a(3.9,'lock','lock');if(f.penalty)a(9.5,'pen','pen');else if(!f.out&&f.prov>f.pos)a(3.8,'pen','gift');if(f.damage>0&&!f.out)a(3.4,'dmg','dmg');if(c>=3&&c>=mc+2)a(5.7,'touch','bumps');else if(c===0&&!f.out)a(2.4,'touch','clean');
+    N.sort((x,y)=>y[0]-x[0]);const fam=new Set(),keys=[];for(const[w,fm,k]of N){if(fam.has(fm)||keys.length>=4||keys.length>=3&&w<4||keys.length>=2&&w<2.4||k==='clean'&&keys.includes('cleanpass'))continue;fam.add(fm);keys.push(k)}
+    if(keys.length<2&&f.grid&&!keys.includes('held0'))keys.push('held0');
+    later(out,f,'notes',keys,sigs);return Object.assign(out,{points:pts,grade,progress})});
+  if(session.lazy)for(const[o,,field]of jobs)Object.defineProperty(o,field,{get(){flush();return o[field]},enumerable:true,configurable:true});else flush();return res}
+
+// ---- a meeting ------------------------------------------------------------------------------------------------------
+// One round of one league: groups of 18 by draw, timed qualifying per group, every group meets every other group in a heat
+// of 36 karts, heat points make a ranking, the best 36 run the final. Same seed, same meeting; watched sessions replace the simulated ones.
+export class Meeting{
+  // L: league with entries [{id: seat, driver}], mom(seat) momentum before this round
+  constructor(L,r,seed,mom=()=>50,wet=null){this.L=L;this.r=r;this.seed=seed;this.mom=mom;const n=L.entries.length,R=rng(seed),a=L.entries.map(e=>e.id);for(let i=n-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+    const g=this.g=Math.round(n/GROUP),wr=R();this.wet=wet??(wr<.2?r1(.4+wr*3):0);this.groups=Array.from({length:g},(_,i)=>({name:'ABCDEFGH'[i],seats:a.slice(Math.round(i*n/g),Math.round((i+1)*n/g))}));this.lap=rungOf(L.rung).lap;this.res={};
+    this.sessions=this.groups.map(q=>({id:'q'+q.name,kind:'qualifying',name:'Qualifying '+q.name,laps:3,seats:q.seats}));
+    // groups meet in turn, like a league table fixture list
+    const c=[...Array(g+g%2).keys()],m=c.length,pl=Array(g+1).fill(0);for(let t=0;t<m-1;t++){for(let i=0;i<m/2;i++){let x=c[i],y=c[m-1-i];if(x>=g||y>=g)continue;if(pl[x]>pl[y]||pl[x]===pl[y]&&(t+i)%2)[x,y]=[y,x];pl[x]++;const lo=Math.min(x,y),hi=Math.max(x,y),N='ABCDEFGH';this.sessions.push({id:'h'+N[lo]+N[hi],kind:'heat',name:`Heat ${N[lo]}-${N[hi]}`,laps:HEATLAPS,pair:[x,y]})}c.splice(1,0,c.pop())}
+    this.sessions.push({id:'F',kind:'final',name:'Final',laps:FINALLAPS});this.heats=this.sessions.filter(s=>s.kind==='heat');this.S=Object.fromEntries(this.sessions.map(s=>[s.id,s]));
+    // qualifying is quick, so it is always there
+    const F=L.entries.map(e=>e.driver.stats),mk=k=>mean(F.map(s=>s[k]??75)),mq=mk('qualifying'),mw=mk('wet'),mb=mean(F.map(s=>(s.braking+s.cornering+s.traction)/3)),me=mk('experience'),b=this.lap*(1+.16*this.wet);this.q=[];
+    for(const G of this.groups){const Q=G.seats.map(id=>{const s=F[id],c=(.0085*(s.qualifying-mq)+.0022*((s.braking+s.cornering+s.traction)/3-mb)+.007*this.wet*(s.wet-mw)+.0015*(s.experience-me))/20+.0012*(mom(id)-50)/50+bell(R)*(.0028+.0015*this.wet),del=R()<cl(.05-.05*(s.consistency-75)/20,.01,.14)?1:0,tr=R()<cl(.09-.04*(s.awareness-75)/20,.03,.16)?1:0,u=R(),bl=u<.22?1:u<.55?2:3;return{id,del,tr,bl:del&&bl===3?2:bl,nl:3,imp:r3(b*(.0004+R()*.003)),qTime:r3(b*(1-c+(del?.0015+R()*.004:0)+(tr?.002+R()*.002:0)))}}).sort((x,y)=>x.qTime-y.qTime||x.id-y.id);
+      this.res['q'+G.name]=Q.map((q,i)=>this.q[q.id]={...q,group:G.name,grid:i+1,pos:i+1,qGap:r3(q.qTime-Q[0].qTime),gap:r3(q.qTime-Q[0].qTime),out:false,wet:this.wet})}
+    this.overall()}
+  overall(){this.q.slice().sort((x,y)=>x.pos-y.pos||x.qTime-y.qTime||x.id-y.id).forEach((q,i)=>q.overall=i+1)}
+  // seats in starting order
+  grid(id){const s=this.S[id];if(s.kind==='qualifying')return this.res[id].map(q=>q.id);if(s.kind==='final')return this.ranking().slice(0,FINAL).map(x=>x.id);const[x,y]=s.pair.map(i=>this.res['q'+this.groups[i].name]),o=[];for(let i=0;i<Math.max(x.length,y.length);i++){if(x[i])o.push(x[i].id);if(y[i])o.push(y[i].id)}return o}
+  // results of a session, simulated now if nobody has run it
+  rows(id){if(this.res[id])return this.res[id];const g=this.grid(id),s=this.S[id];return this.res[id]=simulate(g.map(i=>({id:i,stats:this.L.entries[i].driver.stats,momentum:this.mom(i)})),{seed:hash(this.seed+'/'+id),laps:s.laps,wet:this.wet,lap:this.lap,given:true})}
+  put(id,rows){this.rk=this.rep=this.nt=null;if(this.S[id].kind!=='qualifying'){this.res[id]=rows;return}
+    const G=this.S[id].seats,fx=i=>{const f=rows.find(f=>f.id===i)||{},o={del:f.del||0};for(const k of['tr','bl','nl','imp'])if(f[k])o[k]=f[k];if(!(f.best>0))o.out=true;return o},t=i=>{const f=rows.find(f=>f.id===i);return f&&f.best>0?f.best:null},Q=G.map(i=>({id:i,t:t(i),old:this.q[i].qTime})),b=Q.some(q=>q.t)?Math.min(...Q.map(q=>q.t??1e9)):1,w_=Math.max(...Q.map(q=>q.t??0));for(const q of Q)q.t??=w_+1; // no time set: last
+    const at=Object.fromEntries(rows.map((f,i)=>[f.id,f.pos??i]));Q.sort((x,y)=>x.t-y.t||at[x.id]-at[y.id]||x.old-y.old);this.res[id]=Q.map((q,i)=>this.q[q.id]={id:q.id,qTime:r3(q.t),group:id[1],grid:i+1,pos:i+1,qGap:r3(q.t-b),gap:r3(q.t-b),out:false,wet:this.wet,...fx(q.id)});this.overall()}
+  // ranking after the heats that have been run; all of them for the final
+  ranking(all=true){if(all&&this.rk)return this.rk;const T=this.L.entries.map(e=>({id:e.id,pts:0,heats:[],q:this.q[e.id]}));for(const s of this.heats){if(!all&&!this.res[s.id])continue;const X=this.rows(s.id);for(const f of X){const p=heatPoints(X.length,f.pos,f.out);T[f.id].pts+=p;T[f.id].heats.push({id:s.id,name:s.name,grid:f.grid,pos:f.pos,out:f.out,pts:p,f})}}
+    T.sort((a,b)=>b.pts-a.pts||a.q.overall-b.q.overall);T.forEach((x,i)=>x.rank=i+1);if(all)this.rk=T;return T}
+  // stewards' decisions, all sessions or one driver: {sid,name,id,seconds,code,lap,other,why,prov,pos}; deleted qualifying laps have 0 seconds
+  pens(id=null,sid=null){const o=[],who=i=>this.L.entries[i]?.driver.last;for(const s of this.sessions){if(sid&&s.id!==sid||!this.res[s.id])continue;for(const f of this.res[s.id]){if(id!=null&&f.id!==id)continue;if(s.kind==='qualifying'){if(f.del)o.push({sid:s.id,name:s.name,id:f.id,seconds:0,code:'limits',lap:null,why:'track limits, lap time deleted',prov:f.pos,pos:f.pos})}else for(const p of f.pens||[])o.push({sid:s.id,name:s.name,id:f.id,...p,why:offence(p,who),prov:f.prov??f.pos,pos:f.pos})}}return o}
+  // one line per seat: {id,pos,rank,through,points,grade,progress,q,heats,final}
+  reports(){if(this.rep)return this.rep;const L=this.L,T=this.ranking(),n=T.length,Z=this.rows('F'),E=this.ev=evaluate({kind:'final',league:L,seed:this.seed,lazy:true},Z),fi={};E.forEach((e,i)=>fi[e.id]={...pickRep(e),f:Z[i],e});
+    const M=T.map(x=>{const h=x.heats,k=h.length,s=f=>h.reduce((a,y)=>a+(y.f[f]||0),0),fin_=h.filter(y=>!y.out);return{...x,k,n,group:x.q.group,qo:x.q.overall,qTime:x.q.qTime,qGap:x.q.qGap,h,q:x.q.pos,wins:h.filter(y=>y.pos===1&&!y.out).length,bh:h.reduce((a,b)=>b.pos<a.pos?b:a),wh:h.reduce((a,b)=>b.pos>a.pos?b:a),gain:h.reduce((a,y)=>a+y.grid-y.pos,0),passes:s('passes'),tried:h.reduce((a,y)=>a+Math.max(y.f.passes||0,y.f.passesTried||0),0),lost:s('lost'),held:s('held'),contacts:s('contacts'),spins:s('spins'),offs:s('offs'),pens:this.pens(x.id).filter(p=>p.sid!=='F'&&p.seconds),outs:k-fin_.length}}),mc=median(M.map(m=>m.contacts/m.k)),cut=M[Math.min(FINAL,n)-1].pts,nx=M[Math.min(FINAL,n-1)].pts;this.mc=mc;
+    this.rep=[];M.forEach(m=>{const nk=m.h[0].f?36:36,dz=mean(m.h.map(y=>Math.tanh((y.grid+((nk+1)/2-y.grid)*.2-y.pos)/(nk*.2)))),ap=mean(m.h.map(y=>(y.pos-1)/(nk-1)));m.over=m.pts-nx;m.short=cut-m.pts;m.even=m.wh.pos-m.bh.pos;m.psec=sum(m.pens.map(p=>p.seconds));
+      let g=6.1+2.7*dz+1.1*(1-2*ap)-.5*m.spins/m.k-.25*m.outs-.16*cl(m.contacts/m.k-mc,0,4)+(m.contacts===0&&m.passes>1?.3:0)+.02*Math.min(20,m.held);g=cl(g,1,10);const f=fi[m.id];if(f)g=.45*g+.55*f.grade;const grade=r1(g),pos=f?f.pos:m.rank,pct=(pos-1)/(n-1);
+      m.f=f;m.grade=grade;this.rep[m.id]={id:m.id,round:this.r+1,pens:this.pens(m.id),wet:this.wet>.3,pos,rank:m.rank,through:!!f,cut:m.short,points:(L.heats[m.rank-1]||0)+(f?racePoints(L,f.pos,f.out):0),grade,progress:Math.round((3+47*(1-pct)**3.2)*(.7+.06*grade)*L.value),qpos:m.q,qall:m.qo,group:m.group,qTime:m.qTime,qGap:m.qGap,hpts:m.pts,heats:m.h.map(({id,name,grid,pos,out,pts})=>({id,name,grid,pos,out,pts})),final:f?{grid:f.f.grid,pos:f.pos,out:f.out,gap:f.f.gap}:null}});this.M=M;return this.rep}
+  // notes for everybody, written once when the first is read
+  notes(id){this.reports();if(!this.nt){this.nt=[];const say=writer(this.seed),seen=new Set();for(const m of this.M){const N=[],a=(w,f,k)=>N.push([w,f,k]),f=m.f,k=m.k;
+        if(!f)a(9,'rank',m.short<=6?'mmiss':'mout');else if(m.rank>FINAL-5)a(6,'rank','mjust');else a(3,'rank','mrank');
+        if(m.wins)a(7.5,'best','mwins');else a(m.bh.pos<=5?4.6:2.4,'best',m.even<=5?'meven':m.even>=20&&m.bh.pos<=12?'muneven':'mbest');
+        if(m.gain>=2*k)a(5.6,'gain','mgain');else if(m.gain<=-2*k)a(5.6,'gain','mloss');if(m.outs)a(6.3,'dnf','mdnf');if(m.pens.some(p=>p.seconds))a(6.6,'pen','mpen');if(m.spins)a(5.2+m.spins*.4,'spin','mspin');
+        if(m.tried>=5&&m.passes/m.tried<.4)a(4.9,'pass','mstuck');else if(m.passes>=2.2*k)a(4.5,'pass','mpass');if(m.contacts===0)a(5,'touch','mclean');else if(m.contacts/k>=this.mc+1.2)a(5.3,'touch','mbump');
+        if(m.held>=2*k&&m.held>m.lost)a(4.3,'def','mheld');else if(m.lost>=2.6*k)a(4.2,'def','mlost');const d=m.h[0].pos-m.h.at(-1).pos;if(!m.h[0].out&&!m.h.at(-1).out)if(d>=9)a(4.4,'trend','mup');else if(d<=-9)a(4.4,'trend','mdown');
+        a(m.q===1?4.7:1.6,'q',m.q===1?'mqtop':'mq');N.sort((x,y)=>y[0]-x[0]);const max=f?2:4,keys=[],fam=new Set();for(const[w,fm,key]of N){if(fam.has(fm)||keys.length>=max||keys.length>=(f?1:2)&&w<4)continue;fam.add(fm);keys.push(key)}
+        const own=say(m,keys,seen);this.nt[m.id]=f?f.e.notes.slice(0,4-own.length).concat(own):own}}return this.nt[id]}
+}
+const pickRep=e=>({pos:e.pos,grade:e.grade,out:e.out});
+
+// ---- relationships ---------------------------------------------------------------------------------------------------
+// One entry per pair of drivers, whatever league they are in: {heat, resp, peak, met, last:[season,league], hist}. hist item: [season,round,league,code,who,n,by]
+const TELL={gone:10,title:9,spun:8,reunion:7,win:6,swaps:5,hits:4,line:3.5,clean:3};
+// what happened, as the end of a sentence. a,b: names, a is the one the line is about
+const TOLD={gone:(a,b,n,by)=>by?`${by} hit ${a}, who did not finish`:`they touched and ${a} did not finish`,spun:(a,b,n,by)=>by?`${by} hit ${a}, who spun`:`they touched and ${a} spun`,title:(a,b,n)=>n?`${a} beat ${b} to the title by ${n} ${n===1?'point':'points'}`:`${a} beat ${b} to the title on equal points`,win:(a,b,n)=>`${a} beat ${b} to the win by ${n<.0005?'less than a thousandth':n.toFixed(3)+'\u00a0s'}`,
+  swaps:(a,b,n)=>`they passed each other ${times(n)} in one race`,hits:(a,b,n)=>`they touched ${times(n)} in one race`,line:(a,b,n)=>`${a} beat ${b} to the flag by ${n<.0005?'less than a thousandth':n.toFixed(3)+'\u00a0s'}`,clean:(a,b,n)=>`they ran nose to tail for ${w(n)} laps without touching`,reunion:(a,b,n)=>`they met again after ${n===1?'a season':w(n)+' seasons'} apart`};
+export const bond=(heat,resp,mates)=>mates&&heat>=35?'Tension between teammates':heat>=65&&resp<45?'Bitter rivals':heat>=35?resp>=45?'Rivals with respect':'Rivals':resp>=60&&heat<18?'Friends':resp>=30?'Respect':'Know each other';
+const blank=()=>({heat:0,resp:0,peak:0,met:0,last:null,hist:[]}),leagueName=k=>LEAGUES.find(l=>l.key===k)?.name||k;
+export const pairKey=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+
+// paint number for kart.js: 0..13 for the regular fourteen, spread out so that seats next to each other look different
+export const artOf=uid=>{const n=+uid.match(/-(\d+)(?:-s\d+)?$/)[1];return uid.startsWith(WATCHED+'-')&&n<DRIVERS.length?n:14+n*37%126};
+
+// ---- the career ------------------------------------------------------------------------------------------------------
+const quiet=()=>{try{return globalThis.localStorage||null}catch{return null}};
+const fresh=seed=>({v:3,seed,season:1,round:0,from:0,log:{},moves:[],dev:{},carry:{},past:[],rel:{},ran:{},seen:{},pick:null});
+// a save from before there were stewards: tables, histories and relationships stay, but the notes of the rounds already driven cannot be written again
+const older=s=>{if(s?.v!==2)return s;const M=[];for(const[f,i,t,j,u]of s.moves){const n=+u.match(/-s(\d+)$/)[1]-2;(M[n]||(M[n]=[])).push([LEAGUES.findIndex(l=>l.key===f),i,LEAGUES.findIndex(l=>l.key===t),j])}for(let i=0;i<s.season-1;i++)M[i]||=[];for(const k in s.log)for(const x of s.log[k])x[4]={};return{...s,v:3,moves:M,dev:{},from:s.round}};
+export class Career{
+  // store: anything with getItem/setItem; null keeps everything in memory
+  constructor({seed=2601,store=quiet()}={}){this.store=store;this.S=this.read()||fresh(seed);try{this.open();if(this.over&&this.S.from>=ROUNDS)this.rollover()}catch(e){this.S=fresh(seed);this.open()}}
+  read(){try{const s=older(JSON.parse(this.store.getItem(KEY)));return s&&s.v===3&&fin(s.from)&&s.dev&&s.moves?.length===s.season-1&&fin(s.seed)&&s.season>=1&&s.round>=0&&s.round<=ROUNDS&&['log','carry','rel','ran','seen'].every(k=>s[k]&&typeof s[k]==='object')&&Array.isArray(s.moves)&&Array.isArray(s.past)&&LEAGUES.every(l=>!s.round||s.log[l.key]?.length===s.round&&s.log[l.key].every(x=>x.length===5&&x[0].length===l.size))?s:null}catch{return null}}
+  save(){try{this.store.setItem(KEY,JSON.stringify(this.S));return true}catch{return false}}
+  reset(seed=1+Math.floor(Math.random()*1e6)){this.todo=null;this.last=this.loose=null;this.S=fresh(seed);this.open();this.save()}
+  // ---- building the world: drivers from the seed, results from the log
+  open(){const S=this.S,used=new Set(DRIVERS.map(d=>d.first+' '+d.last));this.D={};this.seat={};
+    for(const lg of LEAGUES){this.seat[lg.key]=[];for(let i=0;i<lg.size;i++){const uid=lg.key+'-'+i;if(lg.key===WATCHED&&i<DRIVERS.length){const d=DRIVERS[i];this.D[uid]={uid,first:d.first,last:d.last,nation:VELTRO_NAT[i],age:d.age,stats:d.stats,num:d.num,code:d.code,base:d}}else this.D[uid]=makeDriver(uid,S.seed,lg,used,true);this.seat[lg.key].push(uid)}}
+    S.moves.forEach((M,n)=>{for(const[f,i,t,j]of M)this.shift(f,i,t,j,n+2,used)});
+    this.season();this.meet();for(const lg of LEAGUES)(S.log[lg.key]||[]).forEach(x=>this.tally(this.L[lg.key],x));this.cache=new Map();this.V=(this.V||0)+1}
+  // seat i of league f gets a newcomer; whoever sat there goes to seat j of league t, or leaves if there is none
+  shift(f,i,t,j,season,used){const from=LEAGUES[f],uid=`${from.key}-${i}-s${season}`;if(t!=null&&t>=0)this.seat[LEAGUES[t].key][j]=this.seat[from.key][i];this.D[uid]=makeDriver(uid,this.S.seed,from,used,false);this.D[uid].since=season;this.seat[from.key][i]=uid}
+  ageOf(d,season=this.S.season){return d.age+season-(d.since||1)}
+  // the driver as of this season: a year older each time, stats moved by age and results
+  grown(d){const yrs=this.S.season-(d.since||1),v=this.S.dev[d.uid]||0;if(!yrs)return d;const s={...d.stats},R=rng(hash(d.uid+'/grow')),age=this.ageOf(d);for(const t of STATS){const u=.6+R()*.8;if(t.kind==='skill')s[t.key]=Math.round(cl(s[t.key]+v*u+(t.key==='experience'?Math.min(10,yrs*1.6):t.key==='fitness'&&age>30?-(age-30)*1.2:0),25,99));else if(t.kind==='physical'){for(let a=d.age;a<Math.min(18,age);a++)s[t.key]+=Math.round(2+u*2)}}return{...d,age,stats:s}}
+  season(){this.L={};this.E={};
+    LEAGUES.forEach((lg,li)=>{const R=rng(hash(this.S.seed+'/teams/'+lg.key)),nt=Math.ceil(lg.size/3),off=Math.floor(R()*24),teams=Array.from({length:nt},(_,i)=>({name:T1[(off+i*5)%24]+' '+T2[(li+Math.floor(i/24)*2+i)%T2.length],a:PAINT[(i*3+li)%10],b:PAINT[(i*3+li+4+Math.floor(i/10))%10]}));
+      const nums=new Set(),codes=new Set();for(const u of this.seat[lg.key]){const d=this.D[u];if(d.base){nums.add(d.num);codes.add(d.code)}}
+      const entries=this.seat[lg.key].map((uid,i)=>{const d=this.grown(this.D[uid]);let num=d.num;if(!d.base){while(nums.has(num))num=num%198+2;nums.add(num)}const code=d.base?d.code:code3(d.last,codes);return this.E[uid]={uid,id:i,driver:d,num,code,league:lg.key,team:teams[i%nt],points:0,wins:0,podiums:0,finals:0,starts:0,grades:[],pos:[],pts:[],pens:[],pp:(this.S.carry[uid]||[]).slice()}});
+      const level=Math.round(mean(entries.map(e=>OVERALL(e.driver))));this.L[lg.key]={...lg,level,value:1,teams,entries}});
+    // a league is worth more or less than the average of its step, as strong as that step is this season
+    for(const g of RUNGS.filter(g=>!g.locked)){const X=LEAGUES.filter(l=>l.rung===g.key).map(l=>this.L[l.key]),ref=this.S.season===1?g.ref:mean(X.map(x=>x.level));for(const x of X)x.value=progressValue(x.level,g.key,ref)}}
+  tally(L,[pos,pts,gr,pp,pen]){for(const i in pen||{})for(let j=0;j<pen[i].length;j+=2)L.entries[i].pens.push({round:L.entries[i].pos.length+1,code:CODE[pen[i][j]]||'contact',seconds:parseInt(pen[i][j+1],36)});L.entries.forEach((e,i)=>{e.points+=pts[i];e.starts++;e.pos.push(pos[i]);e.pts.push(pts[i]);if(pos[i]===1)e.wins++;if(pos[i]<=3)e.podiums++;if(pos[i]<=FINAL)e.finals++;e.grades.push(gr[i]/10);e.pp.push(pp[i]);if(e.pp.length>WINDOW)e.pp.shift()})}
+  // confidence going into round r, from the grades before it
+  momentum(uid,r=this.S.round){const e=this.E[uid];let m=50;for(let i=0;i<Math.min(r,e.grades.length);i++)m=50+(m-50)*.6+(e.grades[i]-6)*7;return Math.round(cl(m,5,95))}
+  // the meeting of round r (0-based) of this season; past ones are rebuilt when somebody asks
+  meeting(key=WATCHED,r=this.over?ROUNDS-1:this.S.round){const id=key+'/'+r;let m=this.cache.get(id);if(m)return m;const L=this.L[key];m=new Meeting(L,r,hash(`${this.S.seed}/${this.S.season}/${r}/${key}`),i=>this.momentum(L.entries[i].uid,r),key===WATCHED?this.S.wx?.[r]??0:null);
+    if(key===WATCHED){const s=this.S.seen[r]||{};for(const k of Object.keys(s).sort((a,b)=>'qhF'.indexOf(a[0])-'qhF'.indexOf(b[0])))m.put(k,Object.assign(s[k].f.map(f=>({...f})),{pairs:s[k].p}))}if(this.cache.size>14)this.cache.delete(this.cache.keys().next().value);this.cache.set(id,m);return m}
+  get round(){return this.S.round}get seasonNo(){return this.S.season}get rounds(){return ROUNDS}get over(){return this.S.round>=ROUNDS}
+  get nextRound(){return this.over?1:this.S.round+1}
+  // ---- the round as a list of sessions
+  shape(m,s){const done=m.r<this.S.round||!!this.S.ran[s.id],open=s.kind!=='final'||done||m.heats.every(h=>this.S.ran[h.id]);const self=this;
+    return{id:s.id,kind:s.kind,name:s.name,laps:s.laps,round:m.r+1,season:this.S.season,wet:m.wet,league:m.L.key,leagueName:m.L.name,done,watched:!!this.S.seen[m.r]?.[s.id],ready:open,poles:s.pair?s.pair.map(i=>m.groups[i].name):null,format:{laps:s.laps,kind:s.kind},career:null,size:s.kind==='final'?FINAL:s.kind==='heat'?m.groups[s.pair[0]].seats.length+m.groups[s.pair[1]].seats.length:s.seats.length,
+      // drivers in starting order, so slot 0 is pole. Asking for the final's entries runs the heats that are still open.
+      get seats(){return this._s||(Object.defineProperty(this,'_s',{value:s.kind==='qualifying'&&!done?s.seats:m.grid(s.id)})._s)},get entries(){return this._e||(Object.defineProperty(this,'_e',{value:this.seats.map(i=>self.racer(m.L.entries[i]))})._e)},get grid(){return this.seats.map((_,i)=>i)},get relations(){return self.relations(this.entries)},get results(){return done?m.rows(s.id):null},
+      // what the starting grid shows next to each name
+      get tags(){if(s.kind==='heat')return this.seats.map(i=>m.q[i].group+m.q[i].pos);if(s.kind==='final'){const T={};for(const x of m.ranking())T[x.id]=x.pts;return this.seats.map(i=>T[i]+' pts')}return this.seats.map(()=>'')}}}
+  // weather on screen counts for the simulated heats of this round too, until the first heat has been run
+  setWet(v){this.flush();if(this.over)return;const r=this.S.round,m=this.meeting();if(m.heats.some(h=>this.S.ran[h.id])||(this.S.wx?.[r]??0)===v)return;(this.S.wx||(this.S.wx={}))[r]=v;this.cache.delete(WATCHED+'/'+r);this.V++}
+  runQuali(){const m=this.meeting();for(const s of m.sessions)if(s.kind==='qualifying')this.S.ran[s.id]||=1}
+  sessions(){this.flush();const m=this.meeting();return m.sessions.map(s=>this.shape(m,s))}
+  session(id){return this.sessions().find(s=>s.id===id)||null}
+  // driver object for race.js: the fields of race.js DRIVERS plus uid, nation, team, momentum
+  racer(e){const d=e.driver,s=d.stats,o=d.base&&d.stats===d.base.stats?{...d.base}:{first:d.first,last:d.last,code:e.code,num:e.num,age:d.age,pace:Math.round((s.racePace*2+s.qualifying+s.cornering)/4),craft:Math.round((s.overtaking+s.defending+s.awareness)/3),cons:s.consistency,brave:Math.round((s.braking+s.aggression)/2),stats:s,potential:d.potential};return Object.assign(o,{uid:e.uid,art:artOf(e.uid),nation:d.nation,team:e.team,momentum:this.momentum(e.uid)})}
+  choose(id){this.S.pick=id;this.save()}
+  // what goes on screen next: the chosen session, or the first qualifying group, then a heat of that group (the one with most of the regular fourteen), then the final
+  // sid only, nothing is run
+  upNext(){const S=this.S,m=this.meeting(),seen=Object.keys(S.seen[S.round]||{});if(S.pick&&!S.ran[S.pick]&&m.S[S.pick])return S.pick;const open=m.sessions.filter(s=>!S.ran[s.id]);if(!m.sessions.some(s=>s.kind!=='final'&&S.ran[s.id]))return m.sessions[0].id;
+    if(!seen.some(k=>k[0]==='h')){const q=seen.find(k=>k[0]==='q')?.[1],c=x=>x.pair.reduce((a,g)=>a+m.groups[g].seats.filter(i=>m.L.entries[i].driver.base).length,0)+(q&&x.id.includes(q,1)?50:0),H=open.filter(x=>x.kind==='heat').sort((a,b)=>c(b)-c(a));if(H.length)return H[0].id}return'F'}
+  nextSession(){this.flush();if(this.over)this.rollover();const S=this.S,id=this.upNext(),k=this.meeting().S[id].kind;if(k==='heat'&&this.meeting().sessions.some(q=>q.kind==='qualifying'&&!S.ran[q.id])){this.runQuali();this.save()}if(k==='final')this.runHeats();return this.session(id)}
+  // the name of that session, without running anything
+  nextName(){if(this.todo?.length)return'next race';if(this.over)return'season '+(this.S.season+1);const m=this.meeting();return(Object.keys(this.S.ran).length?'':'Round '+(this.S.round+1)+', ')+m.S[this.upNext()].name}
+  // heats that take their grid from a qualifying group, the one that comes next first
+  feeds(id){const m=this.meeting(),n=this.upNext(),q=id[1];return m.heats.filter(h=>h.id.includes(q,1)&&!this.S.ran[h.id]).sort((a,b)=>(b.id===n)-(a.id===n)).map(h=>h.name)}
+  runHeats(){this.runQuali();const m=this.meeting();for(const h of m.heats)if(!this.S.ran[h.id]){m.rows(h.id);this.S.ran[h.id]=1}this.V++;this.save()}
+  // let the computer run it. Same path as a watched race.
+  simulateSession(s,spread=false){this.flush();s=typeof s==='string'?this.session(s):s;if(!s||s.done)return false;if(s.kind==='final')this.runHeats();else if(s.kind==='heat')this.runQuali();const m=this.meeting();m.rows(s.id);return this.close(s.id,spread)}
+  // the result of a watched race: `from` is the race itself (best: pairs and lap times are read from its events) or an array like race.report()
+  applyResult(s,from,spread=false){this.flush();const m=this.meeting(),d=m.S[s.id];if(!d||s.round!==m.r+1||s.season!==this.S.season||this.over||this.S.ran[s.id]||s.kind==='qualifying'&&m.heats.some(h=>this.S.ran[h.id]))return false;if(s.kind==='final')this.runHeats();else if(s.kind==='heat')this.runQuali();
+    const race=Array.isArray(from)?null:from,raw=race?facts(race):from,seat=id=>{const u=race?.karts.find(k=>k.id===id)?.drv?.uid??s.entries[id]?.uid,e=u!=null&&this.E[u];return e&&e.league===WATCHED?e.id:null},pr=race?pairs(race,raw):from.pairs||[],keep='grid pos time gap laps best avg spread passes passesTried lost held contacts spins offs lockups damage penalty prov flag pens del tr bl nl imp out wet'.split(' ');
+    const f=raw.map(x=>{const o={id:seat(x.id)};for(const k of keep)if(x[k]!=null)o[k]=k!=='pens'&&Array.isArray(x[k])?x[k].map(r3):typeof x[k]==='number'?r3(x[k]):x[k];if(o.pens)o.pens=o.pens.map(p=>p.other!=null?{...p,other:seat(p.other)}:p);return o});if(f.some(x=>x.id==null)||f.length!==s.entries.length||new Set(f.map(x=>x.id)).size!==f.length)return false;
+    const p=pr.map(q=>{const o={...q,a:seat(q.a),b:seat(q.b)};for(const k of['by','spun','gone','won'])if(o[k]!=null)o[k]=seat(o[k]);return o});(this.S.seen[m.r]||(this.S.seen[m.r]={}))[s.id]={f,p};m.put(s.id,Object.assign(f.map(x=>({...x})),{pairs:p}));return this.close(s.id,spread)}
+  close(id,spread){this.S.ran[id]=1;this.S.pick=null;this.last={r:this.S.round,id};this.V++;if(id!=='F'){this.save();return true}
+    // the final ends the round: every league runs its own meeting, in small pieces
+    const r=this.S.round,done={},J=[];for(const lg of LEAGUES){const k=lg.key;J.push(()=>{done[k]=this.meeting(k,r)});for(let i=0;i<21;i++)J.push(()=>{const h=done[k].heats[i];if(h)done[k].rows(h.id)});J.push(()=>done[k].reports());J.push(()=>this.relate(this.L[k],r,done[k]))}
+    J.push(()=>{for(const lg of LEAGUES){const R=done[lg.key].reports(),x=[R.map(p=>p.pos),R.map(p=>p.points),R.map(p=>Math.round(p.grade*10)),R.map(p=>p.progress),Object.fromEntries(R.map((p,i)=>[i,p.pens.filter(q=>q.seconds).map(q=>(LETTER[q.code]||'c')+Math.min(35,q.seconds).toString(36)).join('')]).filter(q=>q[1]))];(this.S.log[lg.key]||(this.S.log[lg.key]=[])).push(x);this.tally(this.L[lg.key],x)}for(const lg of LEAGUES)this.title(this.L[lg.key],r);this.S.round++;this.S.ran={};this.cool()});J.push(()=>{this.pack();this.V++});J.push(()=>this.save());
+    this.todo=J;if(!spread)this.flush();return true}
+  // one small piece of the round; true while there is more. Every reader finishes the rest first, so nobody sees half a round.
+  work(){if(!this.todo?.length||this.busy)return false;this.busy=true;try{this.todo.shift()()}finally{this.busy=false}return this.todo.length>0}
+  flush(){while(!this.busy&&this.work());}
+  // for tests and "skip": the whole round simulated
+  playRound(){if(this.over)this.rollover();this.runHeats();return this.simulateSession('F')}
+
+  // ---- relationships
+  meet(){this.R=new Map();for(const k in this.S.rel){const[heat,resp,peak,met,last,hist]=this.S.rel[k],[a,b]=k.split('|'),o={heat,resp,peak,met,last,hist:hist.slice()},A=this.E[a],B=this.E[b];this.R.set(k,o);
+      if(A&&B&&A.league===B.league){const ri=x=>RUNGS.findIndex(g=>g.key===LEAGUES.find(l=>l.key===x).rung),gap=this.S.season-last[0]-1;
+        if(ri(A.league)>ri(last[1])&&gap>0){o.back={league:last[1],old:o.hist.filter(h=>h[2]===last[1]&&h[3]!=='reunion').sort((x,y)=>TELL[y[3]]-TELL[x[3]])[0]};this.tell(o,[this.S.season,1,A.league,'reunion',0,gap]);o.heat=cl(o.heat+(o.peak>=30?10:3),0,100);o.last=[this.S.season,A.league]}
+        else if(o.hist.some(h=>h[3]==='reunion'&&h[0]===this.S.season)){const h=o.hist.filter(h=>h[0]<this.S.season&&h[3]!=='reunion').sort((x,y)=>TELL[y[3]]-TELL[x[3]])[0];if(h)o.back={league:h[2],old:h}}else o.last=[this.S.season,A.league]}}}
+  tell(o,h){o.hist.push(h);if(o.hist.length>12){let j=0;o.hist.forEach((x,i)=>{if(TELL[x[3]]<TELL[o.hist[j][3]])j=i});o.hist.splice(j,1)}}
+  names(k){const[a,b]=k.split('|').map(u=>this.D[u]);return a.last===b.last?[a.first+' '+a.last,b.first+' '+b.last]:[a.last,b.last]}
+  told(k,h){const N=this.names(k),i=h[4]||0;return TOLD[h[3]](N[i],N[1-i],h[5],h[6]!=null?N[h[6]]:null)}
+  // heat rises with contact and hard fights, respect with long clean ones. Races nobody watched leave only their big moments.
+  relate(L,r,m){const S=this.S,seen=S.seen[r]||{};for(const s of m.sessions){if(s.kind==='qualifying')continue;const live=L.key===WATCHED&&!!seen[s.id],fin_=s.kind==='final',part=live?1:.75;
+    for(const p of m.rows(s.id).pairs||[]){const both=p.p[0]&&p.p[1],sw=p.p[0]+p.p[1];if(!live&&!(p.spun!=null||p.gone!=null||p.c>2||fin_&&(p.gap!=null&&p.pos===1||both&&sw>3)||!p.c&&p.near>=s.laps-1&&(fin_||both)))continue;
+      const A=L.entries[p.a],B=L.entries[p.b],flip=A.uid>B.uid,k=pairKey(A.uid,B.uid),side=id=>id===p.a?+flip:+!flip;let o=this.R.get(k);if(!o)this.R.set(k,o=blank());
+      const long=p.near>=s.laps-1,clean=!p.c&&(p.near>=3||both),up=(p.gone!=null?30:p.spun!=null?20:0)+2.2*Math.min(5,p.c)+(p.c>2?4:0)+(both?1.5*Math.min(6,sw):0)+(p.gap!=null?p.pos===1?5:2:0)+(p.near>=4?1.5:0),good=clean?1.5*Math.min(9,p.near)+(both?3:0)+(long?3:0)+(p.gap!=null?2:0):0,less=(p.gone!=null?16:p.spun!=null?11:0)+.8*Math.min(4,p.c);
+      o.heat=cl(o.heat+1.8*up*part*(1-o.heat/115),0,100);o.resp=cl(o.resp+1.7*good*part*(1-o.resp/110)-less*part,0,100);o.peak=Math.max(o.peak,o.heat);o.met++;o.last=[S.season,L.key];
+      const h=p.gone!=null?['gone',side(p.gone),1,p.by!=null&&p.by!==p.gone?side(p.by):null]:p.spun!=null?['spun',side(p.spun),1,p.by!=null&&p.by!==p.spun?side(p.by):null]:p.gap!=null&&p.pos===1?['win',side(p.won),p.gap]:both&&sw>=3?['swaps',0,sw]:p.c>=2?['hits',0,p.c]:p.gap!=null?['line',side(p.won),p.gap]:clean&&long?['clean',0,p.near]:null;
+      if(h){if(h[3]==null)h.length=3;this.tell(o,[S.season,r+1,L.key].concat(h))}}}}
+  // at most one line for the report of round r (1-based) about somebody the driver has a history with
+  line(uid,r){let best=null,bv=0;for(const[k,o]of this.R){const i=k.startsWith(uid+'|')?0:k.endsWith('|'+uid)?1:-1;if(i<0)continue;const X=this.names(k)[1-i],other=k.split('|')[1-i];if(!X)continue;
+      if(o.back&&r===1&&this.E[other]?.league===this.E[uid].league){if(bv<50){bv=50;best={with:other,reunion:true,text:`Last raced ${X} in the ${leagueName(o.back.league)}${o.back.old?`, where ${this.told(k,o.back.old)}`:''}`}}continue}
+      const now=o.hist.filter(h=>h[0]===this.S.season&&h[1]===r&&h[3]!=='reunion').sort((a,b)=>TELL[b[3]]-TELL[a[3]])[0];if(!now)continue;const before=o.hist.some(h=>h[3]!=='reunion'&&(h[0]<this.S.season||h[1]<r)),v=TELL[now[3]]+o.heat/12+(before?1:0);if(TELL[now[3]]<8&&!before)continue;if(v>bv){bv=v;best={with:other,text:`${before?'Again with':'With'} ${X}: ${this.told(k,now)}`}}}return best}
+  // a round later: heat cools, but a big moment is never quite forgotten
+  cool(){for(const o of this.R.values()){const floor=o.peak>=35?o.peak*.2:0;o.heat=Math.max(floor,o.heat*.98);o.resp*=.994}}
+  title(L,r){if(r<ROUNDS-3)return;const t=this.ladder(L.key),d=t[0].points-t[1].points;if(d>L.race[0])return;const k=pairKey(t[0].uid,t[1].uid);let o=this.R.get(k);if(!o)this.R.set(k,o=blank());o.heat=cl(o.heat+4,0,100);o.peak=Math.max(o.peak,o.heat);o.last=[this.S.season,L.key];if(r===ROUNDS-1)this.tell(o,[this.S.season,r+1,L.key,'title',+(t[0].uid>t[1].uid),d])}
+  apart(k){const[a,b]=k.split('|');return this.E[a]?.league!==this.E[b]?.league}
+  // keep what matters, rounded, and carry on from exactly what is saved
+  pack(){const K=[];for(const[k,o]of this.R){const v=o.heat+o.resp+Math.max(0,...o.hist.map(h=>TELL[h[3]]))*2;if(v>=14)K.push([k,o,v+(k.includes(WATCHED+'-')?25:0)+(this.apart(k)?12:0)])}K.sort((a,b)=>b[2]-a[2]||(a[0]<b[0]?-1:1));const old=this.R;this.S.rel={};this.R=new Map();for(const[k,o]of K.slice(0,3200)){o.heat=r1(o.heat);o.resp=r1(o.resp);o.peak=r1(o.peak);this.R.set(k,o);this.S.rel[k]=[o.heat,o.resp,o.peak,o.met,o.last,o.hist]}}
+
+  // new season: tables start at zero, the best move up a rung (to the league of their own region if there is one), the weakest there leaves, a newcomer takes the free seat
+  rollover(){this.flush();const S=this.S,line={season:S.season,champs:{},all:{},up:[]},gone=new Set();for(const lg of LEAGUES){const t=this.ladder(lg.key);line.champs[lg.key]=t[0].uid;t.forEach((e,i)=>line.all[e.uid]=[LEAGUES.indexOf(lg),i+1,e.points,r1(mean(e.grades))])}
+    const carry={},dev={},M=[],stay={};for(const u in this.E){const e=this.E[u],d=e.driver,age=d.age,o=OVERALL(d),g=e.grades.length?mean(e.grades):6;carry[u]=e.pp;stay[u]=age+1<=LAST[this.L[e.league].rung];
+      // growth: quick when young, over by the late twenties, more after a good season, less the closer a driver is to the ceiling
+      const by=age<=13?2.2:age<=16?1.8:age<=20?1.2:age<=27?.5:age<=31?0:-.9,q=by+cl((g-6)*.6,-1,1.4),top=this.D[u].potential??this.D[u].base?.potential??OVERALL(this.D[u])+9,room=q>0?cl((top-o)/10,.08,1):1;dev[u]=r1((S.dev[u]||0)+q*room)}
+    const idx=k=>LEAGUES.findIndex(l=>l.key===k),used=new Set(Object.values(this.D).map(d=>d.first+' '+d.last)),swap=(e,to,j)=>{const f=idx(e.league),i=this.seat[e.league].indexOf(e.uid);M.push(to?[f,i,idx(to),j]:[f,i,-1,0]);this.shift(f,i,to?idx(to):null,j,S.season+1,used)};
+    for(const g of RUNGS.filter(g=>!g.locked).reverse()){const all=this.drivers({rung:g.key}).filter(e=>!gone.has(e.uid)).sort((a,b)=>b.progress-a.progress),reg=e=>!!this.D[e.uid].base;
+      if(g.next){const into=LEAGUES.filter(l=>l.rung===g.next),weak=Object.fromEntries(into.map(l=>[l.key,this.ladder(l.key).filter(x=>!gone.has(x.uid)&&!this.D[x.uid].base).slice(-14)]));
+        // up: whoever has the points, then those too old for this step who came at least half way (the regular fourteen always)
+        const up=all.filter(e=>e.progress>=g.need).slice(0,into.length*6).concat(all.filter(e=>e.progress<g.need&&!stay[e.uid]&&(reg(e)||e.progress>=g.need/2)).sort((a,b)=>reg(b)-reg(a)||b.progress-a.progress));
+        for(const e of up){const src=idx(e.league),near=into.find(l=>l.region===LEAGUES[src].region)||into[src%into.length],to=[near,...into].find(l=>weak[l.key].length)?.key,w_=to&&weak[to].pop();if(!w_)continue;const from=e.league,j=this.seat[to].indexOf(w_.uid);gone.add(w_.uid);gone.add(e.uid);swap(e,to,j);delete carry[e.uid];line.up.push([e.uid,from,to])}}
+      for(const e of all)if(!gone.has(e.uid)&&!stay[e.uid]&&!reg(e)){gone.add(e.uid);swap(e,null,0)}}
+    S.moves.push(M);S.dev=dev;
+    const left=new Set(Object.values(this.seat).flat());for(const X of[carry,S.dev])for(const u in X)if(!left.has(u))delete X[u];for(const k in S.rel)if(k.split('|').some(u=>!left.has(u)))delete S.rel[k];S.past.push(line);if(S.past.length>3)S.past.shift();Object.assign(S,{season:S.season+1,round:0,from:0,log:{},seen:{},ran:{},wx:{},pick:null,carry});this.last=null;this.open();this.save()}
+
+  // ---- reading
+  ladder(key){return this.L[key].entries.slice().sort((a,b)=>b.points-a.points||b.wins-a.wins||b.podiums-a.podiums||sum(b.pp)-sum(a.pp)||a.id-b.id)}
+  row(e){const L=this.L[e.league],g=rungOf(L.rung),progress=sum(e.pp),last=e.grades.slice(-3);return{uid:e.uid,id:e.id,first:e.driver.first,last:e.driver.last,name:e.driver.first+' '+e.driver.last,nation:e.driver.nation,country:NATIONS[e.driver.nation],age:e.driver.age,num:e.num,code:e.code,team:e.team,league:e.league,leagueName:L.name,rung:L.rung,points:e.points,wins:e.wins,podiums:e.podiums,finals:e.finals,starts:e.starts,pens:e.pens.length,pensec:sum(e.pens.map(p=>p.seconds)),grade:e.grades.length?r1(mean(e.grades)):null,form:last.length?r1(mean(last)):null,progress,need:g.need,next:g.next?rungOf(g.next).name:null,share:g.need?Math.min(1,progress/g.need):null,ready:!!g.need&&progress>=g.need}}
+  standings(key=WATCHED){this.flush();return this.ladder(key).map((e,i)=>Object.assign(this.row(e),{rank:i+1}))}
+  leagues(rung){this.flush();return LEAGUES.filter(l=>!rung||l.rung===rung).map(l=>{const L=this.L[l.key];return{key:L.key,rung:L.rung,name:L.name,region:L.region,level:L.level,value:L.value,size:L.size,race:L.race,heats:L.heats,watched:L.key===WATCHED}})}
+  drivers({rung,league}={}){const o=[];for(const l of LEAGUES)if((!rung||l.rung===rung)&&(!league||l.key===league))o.push(...this.standings(l.key));return o}
+  driver(uid){this.flush();const e=this.E[uid];return e?{...this.row(e),stats:e.driver.stats}:null}
+  // ranking of the meeting on now (or the last one): rows {uid,...,rank,pts,q,heats,through}, complete when all heats are done
+  // the meeting to look at: the last one stays until something happens in the next
+  get shown(){const S=this.S,n=this.over||S.round&&!S.pick&&!Object.keys(S.ran).length?S.round-1:S.round;return n<S.from?S.round:n}
+  // stewards' notices of the meeting on show: [{id,name,items:[{uid,name,num,seconds,why,prov,pos}]}] for sessions that have been run
+  notices(){this.flush();const m=this.meeting(WATCHED,this.shown);return m.sessions.filter(s=>m.r<this.S.round||this.S.ran[s.id]).map(s=>(m.rows(s.id),{id:s.id,name:s.name,items:m.pens(null,s.id).map(p=>{const e=m.L.entries[p.id];return{...p,uid:e.uid,name:e.driver.first+' '+e.driver.last,num:e.num}})}))}
+  board(){this.flush();const m=this.meeting(WATCHED,this.shown);return m.sessions.map(s=>this.shape(m,s))}
+  overview(){this.flush();const m=this.meeting(WATCHED,this.shown),L=m.L,all=m.r<this.S.round||m.heats.every(h=>this.S.ran[h.id]),some=m.heats.filter(h=>m.r<this.S.round||this.S.ran[h.id]),T=L.entries.map(e=>({id:e.id,pts:0,heats:{},q:m.q[e.id]}));for(const h of some){const X=m.rows(h.id);for(const f of X){const p=heatPoints(X.length,f.pos,f.out);T[f.id].pts+=p;T[f.id].heats[h.id]={pos:f.pos,out:f.out,pts:p}}}
+    T.sort((a,b)=>b.pts-a.pts||a.q.overall-b.q.overall);const F=m.r<this.S.round||this.S.ran.F?m.rows('F'):null,qd=g=>m.r<this.S.round||!!this.S.ran['q'+g];return{round:m.r+1,wet:m.wet>.3,complete:all,cut:FINAL,groups:m.groups.map(g=>g.name),heatsDone:some.length,heats:m.heats.length,rows:T.map((x,i)=>{const e=L.entries[x.id],f=F&&F.find(f=>f.id===x.id);return Object.assign(this.row(e),{place:i+1,hpts:x.pts,group:x.q.group,qpos:qd(x.q.group)?x.q.pos:null,heats:x.heats,through:i<FINAL,fpos:f?f.pos:null})})}}
+  // the last session that was run: rows with a grade and notes each. Heat points for heats, championship points for finals.
+  lastReport(l=null){this.flush();if(!l&&this.loose)return this.loose;l=l||this.last;if(!l)return null;const m=this.meeting(WATCHED,l.r),s=m.S[l.id],X=m.rows(l.id),R=evaluate({kind:s.kind,league:m.L,seed:hash(m.seed+'/'+l.id)},X);return{session:this.shape(m,s),name:s.name,kind:s.kind,round:l.r+1,rows:R.map(p=>Object.assign(this.row(m.L.entries[p.id]),{report:p,rel:l.r<this.S.round?this.line(m.L.entries[p.id].uid,l.r+1):null}))}}
+  // a race without a session (no career entries): graded, but it counts for nothing
+  friendly(race){const X=facts(race),R=evaluate({kind:'friendly',league:this.L[WATCHED],seed:race.seed,who:id=>race.karts.find(k=>k.id===id)?.drv.last},X);this.loose={session:null,name:'Practice race',kind:'friendly',round:0,rows:R.map(p=>{const d=race.karts.find(k=>k.id===p.id)?.drv||{},e=this.E[d.uid]||this.E[WATCHED+'-'+p.id];return Object.assign(this.row(e),{report:p,rel:null})})};this.V++;return true}
+  // called when the race on screen is over
+  finish(race,session=race.session,spread=true){if(!race||race.state!=='done')return false;this.loose=null;return session&&!this.S.ran[session.id]&&this.applyResult(session,race,spread)||(this.friendly(race),false)}
+  // one round of one driver, r 1-based: {pos,rank,through,points,grade,progress,group,qpos,heats,final,notes,rel}
+  report(uid,r=this.S.round){this.flush();const e=this.E[uid];if(!e||r<1||r>this.S.round)return null;if(r<=this.S.from)return{old:true,season:this.S.season,round:r,pos:e.pos[r-1],points:e.pts[r-1],grade:e.grades[r-1],pens:[],notes:[],rel:null};const m=this.meeting(e.league,r-1);return{...m.reports()[e.id],season:this.S.season,notes:m.notes(e.id),rel:this.line(uid,r)}}
+  // penalties of one driver this season, grouped: {count,seconds,by:[{code,reason,count,seconds}],rounds:[...]}
+  offences(uid){this.flush();const e=this.E[uid],B={};if(!e)return null;for(const p of e.pens){const b=B[p.code]||(B[p.code]={code:p.code,reason:reasonText(p.code),count:0,seconds:0});b.count++;b.seconds+=p.seconds}return{count:e.pens.length,seconds:sum(e.pens.map(p=>p.seconds)),by:Object.values(B).sort((a,b)=>b.count-a.count||b.seconds-a.seconds),rounds:e.pens}}
+  // short list of every round this season, newest first, and the seasons before. Notes: report(uid, round)
+  history(uid){this.flush();const e=this.E[uid];return e?{rounds:e.pos.map((pos,i)=>({round:i+1,pos,points:e.pts[i],grade:e.grades[i],through:pos<=FINAL})).reverse(),seasons:this.S.past.filter(p=>p.all[uid]).map(p=>{const[l,pos,points,grade]=p.all[uid];return{season:p.season,league:LEAGUES[l].name,pos,points,grade,champion:p.champs[LEAGUES[l].key]===uid}}).reverse()}:{rounds:[],seasons:[]}}
+  // everyone this driver has a history with, strongest first
+  relationships(uid,max=8){this.flush();const o=[],me=this.E[uid];if(!me)return o;for(const[k,v]of this.R){const[a,b]=k.split('|');if(a!==uid&&b!==uid)continue;const other=a===uid?b:a,e=this.E[other];if(!e)continue;const heat=Math.round(v.heat),respect=Math.round(v.resp);if(heat+respect<8&&!v.hist.some(h=>TELL[h[3]]>5))continue;
+      o.push({uid:other,name:e.driver.first+' '+e.driver.last,league:e.league,leagueName:leagueName(e.league),here:e.league===me.league,heat,respect,met:v.met,label:bond(heat,respect,e.league===me.league&&e.team===me.team),history:v.hist.map(h=>({season:h[0],round:h[1],series:leagueName(h[2]),rung:LEAGUES.find(l=>l.key===h[2])?.rung,key:h[3],what:Cap(this.told(k,h))})).reverse()})}
+    return o.sort((a,b)=>b.heat+b.respect*.8-a.heat-a.respect*.8||(a.uid<b.uid?-1:1)).slice(0,max)}
+  // for race.js: {'uidA|uidB':{heat,respect}} with uidA<uidB, see pairKey(). Only pairs with a history.
+  relations(ids){this.flush();const o={},h=new Set(ids.map(x=>x&&x.uid||x));for(const[k,v]of this.R){const i=k.indexOf('|');if(!h.has(k.slice(0,i))||!h.has(k.slice(i+1)))continue;const heat=Math.round(v.heat),respect=Math.round(v.resp);if(heat+respect>=3)o[k]={heat,respect}}return o}
+}

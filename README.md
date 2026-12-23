@@ -1,0 +1,48 @@
+# Motorsport Career
+
+A browser game about managing a driver's career from karting upwards. You manage and watch; you never drive. Karting comes first, with the higher series to follow.
+
+## Play it locally
+
+The game is plain JavaScript modules with no build step. It needs a web server because browsers block modules opened from a file.
+
+```
+cd site
+python3 -m http.server 8000
+```
+
+Open http://localhost:8000 in a current Chrome, Edge or Safari. It uses WebGPU and falls back to WebGL2 (add `?gl` to force that).
+
+Handy addresses:
+
+| Address | What it does |
+|---|---|
+| `?track=valdoro` | Loads one circuit: `valdoro`, `karrvik`, `brisa`, `sorrel`, `akamori` |
+| `#meter`, `#meter-rain` | Runs a race by itself and shows frame times (nothing is saved to the career) |
+| `#bench` | Measures what each visual effect costs |
+| `#podium`, `#awards` | Jumps to the ceremonies |
+
+## What is where
+
+| Folder | Contents |
+|---|---|
+| `site/` | The game itself, exactly as it is published |
+| `site/js/tracks.js` | The circuits as plain data: corners, width, hills, banking |
+| `site/js/race.js`, `physics.js` | Race rules, driver decisions, kart physics |
+| `site/js/career.js`, `stewards.js` | Leagues, drivers, calendar, promotion, penalties |
+| `site/js/world.js`, `venues/` | The circuit surroundings, one file per venue |
+| `site/a/` | Models, textures and sounds |
+| `build/` | Blender and Python scripts that make the models and textures |
+| `assets/` | Source material for those scripts |
+| `test/` | Checks for physics, racing, stewards and the full weekend |
+| `CONTRACT.md` | How the modules fit together |
+
+Some scripts in `build/` and `test/` still contain absolute paths from the machine they were written on (`/home/user/game`).
+
+## Branches
+
+`main` is the version that is live. `new-tracks` is work in progress.
+
+## Material
+
+Rendering uses [three.js](https://threejs.org) (MIT). Scanned textures, skies and plants come from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com), both CC0. All drivers, teams, brands and circuits are fictional.

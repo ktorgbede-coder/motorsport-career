@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=user-gesture-required']});const p=await b.newPage({viewport:{width:640,height:360}});const seen=new Set();p.on('console',m=>{const t=m.text().slice(0,400);if(!seen.has(t)&&!/ReadPixels/.test(t)){seen.add(t);console.log(m.type(),t)}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:8124/'+(process.env.DIR||'site')+'/index.html?gl');await p.waitForFunction('window.__ready||window.__err',null,{timeout:120000});console.log(await p.evaluate('window.__err||"ok"'));
+const st=()=>p.evaluate(()=>[__g.race.state,__g.race.t.toFixed(1),__g.dir.shotName,'q',__g.S.quality,'step',__g.step,'fps',__g.fps.toFixed(1),'speed',__g.S.speed].join(' '));console.log('wait',await st());
+await p.click('text=Watch the race',{timeout:60000,noWaitAfter:true});for(let i=0;i<5;i++){await p.waitForTimeout(9000);console.log(await st())}
+for(const k of[']','2','ArrowDown','w','m','q','h','h'])try{await p.keyboard.press(k);await p.waitForTimeout(3500);console.log(k,await st())}catch(e){console.log(k,e.message.slice(0,200))}
+await p.screenshot({path:'live.png',timeout:60000});await b.close()})().catch(e=>{console.log('X',e.message.slice(0,400));process.exit(1)})

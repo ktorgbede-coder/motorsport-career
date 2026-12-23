@@ -1,0 +1,1 @@
+window.a=crew.add({drv:{art:0,last:'Varga'},seed:3});a.place(-.9,0,0);window.b=crew.add({drv:{art:1,last:'Brandt'},seed:8,hairStyle:1});b.place(0,0,0);window.d=crew.add({top:'#1b2436',badge:'VELTRO CUP',seed:12});d.place(.9,0,.0);

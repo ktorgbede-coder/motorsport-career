@@ -1,0 +1,7 @@
+// damage per race: node dmg.mjs seeds wet karts
+import {Race,makeField} from '../../site/js/race.js';const S=+(process.argv[2]||6),wet=+(process.argv[3]||0),N=+(process.argv[4]||36),A={};const add=(k,v)=>A[k]=(A[k]||0)+v;
+for(let s=1;s<=S;s++){const r=new Race(s,wet,{entries:makeField(N)});let f=0;while(r.state!=='done'&&f++<60*800)r.step(1/60);const K=r.karts;
+ add('scuffed',K.filter(k=>Math.max(k.dmg.nose,k.dmg.left,k.dmg.right,k.dmg.rear)>.02).length);add('cracked',K.filter(k=>Object.values(k.lv).some(l=>l>=1)).length);add('broken',K.filter(k=>Object.values(k.lv).some(l=>l>=2)).length);
+ add('nose down',K.filter(k=>k.dmg.noseOff).length);add('nose lost',K.filter(k=>k.dmg.noseOff===2).length);add('bent steer>.15',K.filter(k=>Math.abs(k.dmg.steer)>.15).length);add('axle>.15',K.filter(k=>k.dmg.axle>.15).length);add('out',r.outs);add('in',r.done);add('hard>2.5',r.events.filter(e=>e.type==='contact'&&e.force>2.5).length);
+ const o=K.filter(k=>k.out);console.log(s,'t',r.t.toFixed(0),'done',r.done,'outs',o.map(k=>k.drv.code+' '+k.out+' lap'+k.lap+' s'+k.b.s.toFixed(0)+' d'+k.b.d.toFixed(1)+(k.park?' parked':' NOT PARKED v'+k.v.toFixed(1))).join(', '),'| pen',r.events.filter(e=>e.type==='penalty').map(e=>e.seconds+e.reason).join(' '),'| field',Math.max(...r.karts.filter(k=>k.fin).map(k=>k.gap)).toFixed(1),'pass',r.events.filter(e=>e.type==='overtake').length)}
+console.log(Object.entries(A).map(([k,v])=>k+' '+(v/S).toFixed(1)).join(' | '));

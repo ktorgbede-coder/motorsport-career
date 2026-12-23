@@ -1,0 +1,7 @@
+// commentator: plays, ducks, and is cancelled by mute, pause and restart; no errors without speech support
+const {chromium}=require('playwright');(async()=>{const B=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),p=await B.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&er.push(m.text()));
+await p.goto('http://127.0.0.1:8137/test/sound/page.html');await p.waitForFunction('window.__up');
+console.log(JSON.stringify(await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o={};const s=new Sound();await s.start();while(!s.clipsReady)await w(20);const k={id:1,pos:1,x:0,y:0,z:0,v:0,yaw:0,drv:{last:'O’Dowd'}},mk=()=>({state:'grid',clock:5,karts:[k],events:[]});let r=mk();const u=(dt=1/60)=>s.update(dt,{race:r,director:{mode:'tv',cut:false},camPos:{x:5,y:2,z:0},camFwd:{x:-1,y:0,z:0},camUp:{x:0,y:1,z:0},W:{}});
+ const go=()=>{r=mk();u();r.state='race';u()};go();await w(500);o.playing=!!s.line?.s;o.duckGain=+s.bus.gain.value.toFixed(2);await w(2500);o.doneAfter=!s.line;o.gainBack=+s.bus.gain.value.toFixed(2);
+ go();u(0);u(0);u(0);u(0);o.pauseCancels=!s.line;go();r=mk();u();o.restartCancels=!s.line;go();s.setOn(false);o.muteCancels=!s.line;s.setOn(true);
+ r.state='flag';u();o.winner=!!s.line?.s;s.hush();o.free=s.say('Hello there');await w(300);s.hush();const S=window.SpeechSynthesisUtterance;window.SpeechSynthesisUtterance=undefined;o.noSpeech=s.say('Hello again');window.SpeechSynthesisUtterance=S;return o})),'errors',er);await B.close()})();

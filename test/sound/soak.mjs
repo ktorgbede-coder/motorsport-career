@@ -1,0 +1,11 @@
+// whole races through the real race.js and the audio core in node: any bad number or runaway level? how much CPU?
+import {Sound,makeDSP} from '../../site/js/audio.js';import {Race} from '../../site/js/race.js';
+Sound.force.worker='slices';const [,,secs=90,wet=0,seed=5]=process.argv.map(Number);
+const D=makeDSP(),core=new D.Core(48000);for(const _ of D.build((k,i,d)=>core.msg({k,i,d})));
+const s=new Sound(),lines=[];s.ctx={currentTime:0,startRendering:1};s.say=t=>lines.push(t);let msgs=[];s.post=m=>{msgs.push(m);core.msg(m)};
+const r=new Race(seed,wet),dir={mode:'tv',focus:null};const o=[0,1,2,3].map(()=>new Float32Array(128));let mx=0,ms=0,bad=0,cnt={},um=0,uu=0,worst=0,fr=0;const M=['tv','chase','onboard','helmet','heli'];
+let acc=0;for(let t=0;t<secs;t+=1/60){r.step(1/60);const q=Math.floor(t/5);dir.cut=q!==dir.q;dir.q=q;dir.mode=M[q%5];const k=dir.focus=r.karts[q%14],b=dir.mode==='tv'?14:3.2;const f={x:Math.sin(k.yaw),y:-.05,z:Math.cos(k.yaw)};
+ msgs=[];let a=performance.now();s.update(1/60,{race:r,director:dir,camPos:{x:k.x-f.x*b,y:k.y+1.4,z:k.z-f.z*b},camFwd:f,camUp:{x:0,y:1,z:0},wet,W:{h:()=>0,stand:[2,-79,44,9,0]}});const u=performance.now()-a;uu+=u;um=Math.max(um,u);fr++;
+ acc+=800;let block=0;while(acc>=128){acc-=128;const B0=core.bad;a=performance.now();core.process(...o,128);const e=performance.now()-a;ms+=e;worst=Math.max(worst,t>2?e:0);let p=0;for(const c of o)for(const v of c)p=Math.max(p,Math.abs(v));mx=Math.max(mx,p);if((core.bad>B0||p>6)&&bad++<4){console.log('BAD at',t.toFixed(2),'level',p,dir.mode,msgs.filter(m=>m.k==='e').map(m=>JSON.stringify(m)).join());const F=msgs.find(m=>m.k==='f')?.f;const v=core.A.v.map(v=>[v.rpm,v.rub,v.rubV,v.th,v.cr,v.f1,v.k1,v.sq].map(x=>+(+x).toFixed(3)).join(' '));console.log(v.slice(0,14).join('\n'))}}}
+for(const e of r.events)cnt[e.type]=(cnt[e.type]||0)+1;const F=r.events.filter(e=>e.type==='contact').map(e=>e.force).sort((a,b)=>a-b);
+console.log({secs,wet,max:+mx.toFixed(2),bad,guard:core.bad,audioLoadPct:+(ms/secs/10).toFixed(1),worstBlockMs:+worst.toFixed(2),blockBudgetMs:2.67,updateAvgMs:+(uu/fr).toFixed(3),updateMaxMs:+um.toFixed(2),lines,cnt,contactForce:F.length?[.1,.5,.9].map(q=>+F[F.length*q|0].toFixed(2)):0});process.exit()

@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three/webgpu":"/site/lib/three.webgpu.js","three/tsl":"/site/lib/three.tsl.js","three":"/site/lib/three.webgpu.js"}}</script>
+<script type="module">
+import * as THREE from 'three/webgpu';import {HDRLoader} from '/site/lib/loaders/HDRLoader.js';import * as C from '/site/js/ceremony.js';
+const r=new THREE.WebGPURenderer({antialias:true});document.body.append(r.domElement);r.setSize(960,540);r.shadowMap.enabled=true;r.toneMapping=THREE.AgXToneMapping;r.toneMappingExposure=.8;await r.init();
+const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,960/540,.05,500),t=await new HDRLoader().loadAsync('/site/a/day.hdr');t.mapping=THREE.EquirectangularReflectionMapping;s.background=s.environment=t;s.environmentIntensity=.8;
+const l=new THREE.DirectionalLight(0xfff1dc,5.5);l.position.set(-4,7,6);l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-5,right:5,top:5,bottom:-5});l.shadow.bias=-.0004;l.shadow.normalBias=.01;l.shadow.camera.layers.enable(1);s.add(l);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(200,200).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x5a5a5a,roughness:.9}));g.receiveShadow=true;s.add(g);
+const E=await C.loadBody('/site/a/podium.glb');const crew=new C.Crew(E,s);Object.assign(window,{THREE,crew,C,s,c,r});
+window.shot=async(p,q,f,T=0)=>{c.position.set(...p);c.lookAt(...q);c.fov=f;c.updateProjectionMatrix();c.updateMatrixWorld();for(let i=0;i<T*60;i++)crew.update(1/60);crew.update(1/600);const tr=crew.list(c.position,Math.tan(f*Math.PI/360));for(let i=0;i<2;i++){r.render(s,c);await new Promise(z=>setTimeout(z,250))}const k=document.createElement('canvas');k.width=960;k.height=540;k.getContext('2d').drawImage(r.domElement,0,0);window.png=k.toDataURL('image/png');return tr};window.ok=1;
+</script>

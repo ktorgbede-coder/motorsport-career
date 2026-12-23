@@ -1,0 +1,3 @@
+voice_start.mp3, voice_win.mp3: synthetic speech rendered for this game with Kokoro-82M (kokoro-int8-en-v0_19,
+stock voice "bm_george") through sherpa-onnx, then filtered like a commentary microphone.
+Model weights and sherpa-onnx: Apache License 2.0. No recording of a real broadcast or commentator is used.

@@ -1,0 +1,4 @@
+// when the contacts happen: per 10 s. node when.mjs karts seed
+import {Race,makeField} from '../../site/js/race.js';const n=+(process.argv[2]||36),r=new Race(+(process.argv[3]||1),+(process.argv[4]||0),{entries:makeField(n)}),h=[],F=[];let i=0;
+while(r.state!=='done'){r.step(1/60);for(;i<r.events.length;i++){const e=r.events[i];const b=Math.floor(e.t/10);h[b]??={};h[b][e.type]=(h[b][e.type]||0)+1;if(e.type==='contact'&&e.t<+(process.argv[5]||0)){const k=r.karts[0],a=r.karts.find(k=>k.id===e.id),o=r.karts.find(k=>k.id===e.other);console.log(e.t.toFixed(1),a.drv.code,o.drv.code,'F'+e.force.toFixed(1),'s',a.b.s.toFixed(0),'d',a.b.d.toFixed(1),o.b.d.toFixed(1),'v',a.v.toFixed(1),o.v.toFixed(1),'ph',a.ph,o.ph,'sd',a.sd[o.i],o.sd[a.i],'dv',a.dv.toFixed(1),o.dv.toFixed(1))}}}
+h.forEach((x,i)=>i<16&&console.log(i*10,JSON.stringify(x)));console.log(r.order.map(k=>k.drv.code+k.race.gridPos+' '+k.gap.toFixed(1)).join(', '))

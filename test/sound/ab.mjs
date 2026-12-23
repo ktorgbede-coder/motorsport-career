@@ -1,0 +1,5 @@
+// A/B cost of two DSP cores, alternating in one process so load on the machine hits both: node ab.mjs oldmod old.json newmod new.json
+import {readFileSync} from 'fs';const g=process.argv.slice(2),X=[];
+for(let i=0;i<g.length;i+=2){const {makeDSP}=await import(g[i]),D=makeDSP(),c=new D.Core(48000);for(const _ of D.build((k,i,d)=>c.msg({k,i,d})));const m=JSON.parse(readFileSync(g[i+1])).map(([b,m])=>[b,m.f?{...m,f:Float32Array.from(m.f)}:m]);X.push({c,m,p:0,t:[],o:[0,1,2,3].map(()=>new Float32Array(128)),worst:[]})}
+const N=Math.min(...X.map(x=>x.m.at(-1)[0]));for(let b=0;b<N;b+=30)for(const x of X){let a=process.hrtime.bigint();for(let k=b;k<b+30;k++){while(x.p<x.m.length&&x.m[x.p][0]<=k)x.c.msg(x.m[x.p++][1]);x.c.process(...x.o,128)}x.t.push(Number(process.hrtime.bigint()-a)/1e6/(30*128/48000*1000)*100)}
+X.forEach((x,i)=>{const t=x.t.slice(x.t.length>>2).sort((a,b)=>a-b);console.log(g[i*2].includes('tmp')?'old':'new',g[i*2+1],'% of real time: p25',t[t.length>>2].toFixed(2),'median',t[t.length>>1].toFixed(2),'p90',t[t.length*.9|0].toFixed(2))});process.exit()

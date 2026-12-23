@@ -1,0 +1,10 @@
+// usage: node run.cjs [scene ...|live]   needs: python3 -m http.server 8137 in /home/user/game
+const {chromium}=require('playwright'),fs=require('fs');
+const wav=(f,ch,sr)=>{const n=ch[0].length,b=Buffer.alloc(44+n*4);b.write('RIFF',0);b.writeUInt32LE(36+n*4,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(2,22);b.writeUInt32LE(sr,24);b.writeUInt32LE(sr*4,28);b.writeUInt16LE(4,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*4,40);for(let i=0;i<n;i++)for(let j=0;j<2;j++)b.writeInt16LE(Math.max(-32768,Math.min(32767,Math.round(ch[j][i]*32767))),44+(i*2+j)*2);fs.writeFileSync(f,b)};
+(async()=>{const B=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),p=await B.newPage();p.on('console',m=>console.log('[page]',m.text()));p.on('pageerror',e=>console.log('[err]',e.message));
+ const go=async()=>{await p.goto('http://127.0.0.1:8137/test/sound/page.html');await p.waitForFunction('window.__up')};await go();
+ let a=process.argv.slice(2);if(a[0]==='live'){for(const h of[['',''],['blob',''],['script','slices'],['','url']]){await go();console.log(JSON.stringify(await p.evaluate(([h,w])=>live(h,w),h)))}await B.close();return}
+ if(!a.length)a=await p.evaluate('scenes');const mf=__dirname+'/cuts.json',meta=fs.existsSync(mf)?JSON.parse(fs.readFileSync(mf)):{};
+ for(const s of a){const r=await p.evaluate(([s,sr])=>render(s,1,{sr}),[s,+process.env.SR||48000]);const f=k=>{const b=Buffer.from(r[k],'base64');return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};const l=f('l'),q=f('r');let pk=0,e=0,nan=0,cl=0;for(let i=0;i<l.length;i++){for(const v of[l[i],q[i]]){if(v!==v)nan++;const m=Math.abs(v);if(m>pk)pk=m;if(m>.98)cl++;e+=v*v}}
+  wav(__dirname+'/'+s+'.wav',[l,q],+process.env.SR||48000);meta[s]=r.cuts;if(r.log){fs.writeFileSync(__dirname+'/'+s+'.log.json',JSON.stringify(r.log));delete r.log}delete r.l;delete r.r;r.cuts=r.cuts.length;console.log(JSON.stringify({...r,peak:+pk.toFixed(3),rmsdB:+(10*Math.log10(e/l.length/2)).toFixed(1),nan,clipped:cl}))}
+ fs.writeFileSync(__dirname+'/cuts.json',JSON.stringify(meta));await B.close()})();

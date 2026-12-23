@@ -1,0 +1,5 @@
+// qualifying contacts: node ql.mjs seed wet n
+const [,,seed,wet,n]=process.argv;const {Race,makeField}=await import('../../site/js/race.js');
+const r=new Race(+seed,+wet,{entries:makeField(+n,+seed),kind:'qualifying'});let i=0,z=0;
+while(r.state!=='done'&&i++<60*700){r.step(1/60);if(process.env.C)for(;z<r.events.length;z++){const e=r.events[z];if(e.type==='contact'||e.type==='retire'||e.type==='spin'){const f=x=>{const k=r.karts.find(k=>k.id===x);return k?[k.i,k.stage,'v'+k.b.vf.toFixed(0),'d'+k.b.d.toFixed(1),'dv'+k.dv.toFixed(1),'asd'+(k.asd||0),'sl'+k.b.lat].join('/'):''};console.log('  ',r.t.toFixed(1),e.type,'s'+r.karts.find(k=>k.id===e.id).b.s.toFixed(0),f(e.id),f(e.other),(e.force||0).toFixed(1))}}}
+const c={};for(const e of r.events)c[e.type]=(c[e.type]||0)+1;const H=r.events.filter(e=>e.type==='contact');console.log('Q',process.env.VKR_TRACK,'seed',seed,'wet',wet,'n',n,'contacts',H.length,'hard',H.filter(e=>e.force>1.2).length,'retire',c.retire||0,'spin',c.spin||0,'notime',r.karts.filter(k=>!k.best).length,'deleted',c.lapDeleted||0,'t',r.t.toFixed(0),'best',r.order[0].best.toFixed(2),'last',Math.max(...r.karts.map(k=>k.best)).toFixed(2))
