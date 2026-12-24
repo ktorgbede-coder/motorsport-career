@@ -51,7 +51,7 @@ const plain=(H,p,wet)=>{const{A,nz}=H,q=turn(p),d=G(H,'dry',p.div(2.05)),d2=lum(
 export default {id:'coast',
   weather:{
     day:{sky:'coast_day.hdr',u:.9058,el:29.1,I:10.6,c:0xfff0d8,exp:.66,env:1.0,haze:[.58,.78,.98],hd:.00010,wet:0,warm:[1.01,1,.985],fx:[1.45,1.38,1.25],lamp:0,wind:1.5},
-    gold:{sky:'coast_gold.hdr',u:.8788,el:9.9,I:8.0,c:0xffbe84,exp:.80,env:1.0,haze:[.62,.53,.43],hd:.00013,wet:0,warm:[1.03,1,.95],fx:[1.3,.98,.70],lamp:.6,wind:.8},
+    gold:{sky:'coast_gold.hdr',u:.8565,el:9.9,I:6.6,c:0xffbe84,exp:.86,env:1.1,haze:[.62,.53,.43],hd:.00013,wet:0,warm:[1.03,1,.95],fx:[1.3,.98,.70],lamp:.6,wind:.8},
     rain:{sky:'coast_rain.hdr',u:.6512,el:34.7,I:.4,c:0xdbe6ee,exp:.90,env:.95,haze:[.44,.47,.49],hd:.0008,wet:1,warm:[.97,1,1.025],fx:[.78,.84,.92],lamp:.85,wind:2.3}},
   odds:{day:.55,gold:.2,rain:.25},
   textures:[['gr_n','coast_gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['dry','coast_dry_c.jpg',1,1],['lawn','coast_lawn_c.jpg',1,1],['scrub','coast_scrub_c.jpg',1,1],['hill','coast_hill_c.jpg',1,1],['sand','coast_sand_c.jpg',1,1],['beach','coast_beach_c.jpg',1,1],['ripple','coast_ripple_c.jpg',1,1],['rock','coast_rock_c.jpg',1,1],['rock_n','coast_rock_n.jpg',0,1],['roof','coast_roof_c.jpg',1,1],['plas','coast_plas_c.jpg',1,1],['wall','coast_wall_c.jpg',1,1],['front','coast_front_c.webp',1,0],['boul_c','coast_boul_c.jpg',1,1],['boul_n','coast_boul_n.jpg',0,1],['ledge_c','coast_ledge_c.jpg',1,1],['ledge_n','coast_ledge_n.jpg',0,1],['wat','coast_wat.jpg',0,1],['foam','coast_foam.jpg',0,1]],
@@ -65,7 +65,7 @@ export default {id:'coast',
   brands:[['ONDAZUL','#0a6f9c','#fff'],['ARKOS TYRES','#111','#ffd100'],['MAREVIVA','#f2efe6','#c2451c'],['PORTO BRISA','#fff','#0d5f8a'],['SOLFERRO','#f08a1d','#1b1b1b'],['TORMAR','#0d4d52','#ffe9c4'],['CASA LUMEN','#f4e7c6','#1c4f8c'],['VELAMAR','#c8322b','#fff']],
   look:{kerb:[[.02,.17,.36],[.62,.61,.57]],barrier:[[.02,.15,.33],[.60,.59,.55],[.52,.22,.03],[.60,.59,.55]],seats:[[.03,.22,.40],[.60,.58,.52]],roof:[.62,.63,.62],fascia:['#0b4a6b'],wall:0xf0ece0,tents:[0x0e6f9a,0xf2efe6,0xd9791c,0xf2efe6,0x0d4d52,0xe9c46a,0xf2efe6],
     crowd:[[.60,.58,.53],[.03,.16,.32],[.62,.34,.06],[.56,.55,.52],[.10,.36,.42],[.44,.05,.04],[.60,.50,.28],[.20,.30,.40],[.62,.60,.56],[.46,.20,.16],[.12,.13,.15]]},
-  ground:{road:[.088,.0855,.081],skyline:.055,mow:.09,rough:[1.12,1.04,.90],floor:[.060,.043,.022],earth:[.25,.195,.125],gravel:[[1.45,1.33,1.12],[1.3,1.12,.86]],blades:.8,blade:[.27,.23,.115],
+  ground:{road:[.088,.0855,.081],skyline:.085,mow:.09,rough:[1.12,1.04,.90],floor:[.060,.043,.022],earth:[.25,.195,.125],gravel:[[1.45,1.33,1.12],[1.3,1.12,.86]],blades:.8,blade:[.27,.23,.115],
     near(H,p){return cover(H,p,plain(H,p,smoothstep(240,120,length(vec2(p.x.div(1.2),p.y))).mul(-.38)))},
     // trodden edge of the asphalt: sandy soil with stones, straw showing through
     worn(H,p,d){const n=H.nz(p,3.3);return mix(G(H,'sand',p.div(3.7)).mul(vec3(.68,.60,.50)),G(H,'dry',turn(p).div(1.7)).mul(.72),smoothstep(-.2,.5,n.x)).mul(n.y.mul(.14).add(1))},

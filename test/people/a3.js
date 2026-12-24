@@ -1,0 +1,2 @@
+const S={s2:{smile:.8,teeth:.6},r:{smile:.15},e:{frown:.6,press:.7}};
+[['veltro-1','Moritz','GER',14,'messy','r',0],['v-14','Freya','GBR',14,'pony','s2',0],['v-9','Haruto','JPN',14,'short01','s2',['#16264d','#c8102e']],['v-21','Kwabena','GHA',13,'afro','r',0],['v-33','Vihaan','IND',12,'short02','s2',0],['v-40','Enzo','BRA',15,'short04','e',0]].forEach((d,i)=>who({uid:d[0],first:d[1],nation:d[2],age:d[3],cap:d[6]},(i-2.5)*.42,0,(2.5-i)*.05,d[4],S[d[5]]));

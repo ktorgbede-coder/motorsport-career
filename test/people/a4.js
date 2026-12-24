@@ -1,0 +1,2 @@
+const D=field;console.log(JSON.stringify(D[0]).slice(0,300));
+[[0,'messy',{smile:.45,teeth:.15},0],[3,'short01',{smile:.7,teeth:.5},['#16264d','#c8102e']],[6,'pony',{smile:.5,teeth:.2},0]].forEach((d,i)=>{const f=D[d[0]],o={uid:['v-52','v-9','v-14'][i],first:['Moritz','Haruto','Freya'][i],nation:['GER','JPN','GBR'][i],age:14,cap:d[3],scale:.925,headScale:.985,look:[.2,1.5,5],wear:{drv:{...f,age:14}}};who(o,(i-1)*.62,-.0,0,d[1],d[2])});

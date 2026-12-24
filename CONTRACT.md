@@ -63,3 +63,30 @@ Checks: `bash test/world/check.sh <track>` (clearances and cameras, node, 20 s) 
 
 ## People (js/crowd.js)
 `W.crowd.P(pose,x,y,z,facing,{near,crew:0-3,marshal:1,top,leg,cap})` adds a person before `build()`; world.js decides where they stand. Bodies `b_<pose>0-2` and heads `h_<head>0-2` are in a/people.glb, made by build/crowd.py. Prints, trousers and faces are painted once into one 2048 px picture. The baked meshes keep the attribute names `pc` and `an` (js/marshals.js looks for them). `build()` also adds whole figures `<pose>0/1` in the older form for js/ceremony.js. A venue sets shirt colours with `look.crowd` as before.
+
+## Teams, trailers, gear and funding (2026-12-24, owner's request)
+The owner: "build out the facilities so the trailers for the racing teams show up and detail the racing teams so we can see what the karting teams offer compared to the junior programs"; gear that changes when a driver joins a team or junior program compared with an independent paying out of pocket; how much teams fund each driver, why they picked the driver and what they see in the driver's future.
+Owners: `js/teams.js` + `js/career.js` lead. `js/world.js` paddock block or a new `js/paddock.js`, `js/director.js` visit: paddock agent. `js/kart.js` art, `js/ceremony.js` outfits: gear agent. `js/report.js`, `js/hud.js`, `js/hud.css`: HUD agent. All values below may be missing (no career loaded): then things look as before.
+
+**racer(e)** (driver object that reaches race.js, kart.js, hud, ceremony) gets `gear`:
+`{level:0|1|2|3, col:[a,b,c], suit, team, badge, sponsor, wear}`. level 0 independent out of pocket, 1 independent with money (funded or racing family), 2 kart team, 3 factory driver; `badge` = null or `{name, short, a, b}` of the junior program (on top of level 2 or 3). `col` = kart and suit colours, hex; for level 0 and 1 they are the driver's own. `team` = team name. `sponsor` = up to two short names on the bodywork ([] for some level 0 drivers, then only number and name). `wear` 0 to 1 = how used the bodywork and suit look (level 0 about .6 to 1, 1 about .3, 2 about .15, 3 about .05). The helmet design stays the driver's own for life at every level (identity on TV); what changes on it is finish and what is printed: level 0 plain one colour with one stripe and the surname, level 1 own design, level 2 own design + team name, badge: own design + program band and short name.
+`kartColours(d)` returns `d.gear.col` when there is one.
+
+**career.paddock(sid)** -> setups for the league on screen, the most important first, those who race in session `sid` before the others: `[{id, kind:'program'|'factory'|'team'|'family', name, short, a, b, tier:1|2|3, crew, awning:'gazebo'|'double'|'race'|'hospitality', vehicle:'van'|'boxvan'|'trailer'|'artic', drivers:[{uid,last,num,here}]}]`. About 4 program and factory setups, 8 to 12 teams, the rest families.
+**world**: `W.paddock.dress(list)` fits them to the fixed places (names, colours, numbers, vehicles) without rebuilding shaders, cheap enough to call before each session. `W.paddock.spot(id)` -> `{p:[x,y,z], t:[x,y,z], fov}` or null.
+**director**: `dir.visit(spot|null)` shows a slow moving shot of that place, null goes back to the coverage. Works before the start, in a running race and with the game paused.
+
+### career.js calls for the screen (js/teams.js, all ready; try `node test/lead/teams.mjs`)
+- `teams(leagueKey='veltro')` -> cards, best first: `{id,kind:'p'|'f'|'t'|'i',name,short,a,b,tier 0-3,level,text,price (season price of a seat, 0 = none),adds (average the team puts in per driver),offer:[{key,label,text}] (same ten lines for every kind, so they can stand side by side),plus:[...] (junior programs only: simulator, fitness, school, future),drivers:[{uid,first,last,num,age,rank}],best,kit 0..1 (how well the karts are prepared; it is real, it goes into lap times)}`; programs also `pays 0..1, places, taken, looks:[stat labels], all:[drivers in every league with leagueName]`. The last card is the independents.
+- `team(id, leagueKey)` one card; `setup(uid)` its id for a driver (matches `paddock()` ids; `i/<uid>` for a family).
+- `funding(uid)` -> `{total,perRound,items:[{key,label,cost}],payers:[{who,kind:'program'|'maker'|'team'|'sponsor'|'family',amount,share}],helped,family,lean,text}` in euros for the season.
+- `reasons(uid)` -> null for independents, else `{who,since,list:[{text,kind:'good'|'plain'}]}`: why this driver.
+- `outlook(uid)` -> `{role,verdict,tone:'good'|'bad'|'plain',view,target,now,steps:[text],work:[text],risk,review}`: what they see ahead; targets are the real rules of the season reviews.
+
+### Paddock (js/paddock.js, built from world.js; done 2026-12-24)
+- Fixed places on every circuit, `PLACES`: 5 large (x -37..37, z -106), 13 for kart teams (z -106 and z -91), 12 for families (z -85.5, open side towards the teams). The large ones take programs and factories, then the best teams; families use places teams leave free. Whoever still has none gets `spot(id) = null` (so `canVisit` is false). A setup keeps its place as long as it is on the list.
+- `W.paddock.dress(list)` queues the work: the picture first, then one block of places per frame (five blocks), then the static shade map once. Nothing happens for setups that did not change. `W.paddock.now(list)` does it all at once (tests). `W.paddock.ids()`, `W.paddock.stats()`.
+- Without a list there are made-up teams (`MADE_UP`). Two chassis per driver from tier 2 up, so karts stay in the tents while the drivers race.
+- The lanes PIT.in and PIT.out run through the paddock (z -86.9 west of x -28, z -89.9 behind the stand): keep them free.
+- `crowd.squad(list, rnd)` in crowd.js dresses a small group again without new shaders.
+- `dir.visit(spot|null)` returns true when the picture changed. Own shot kind `pad` ("Paddock", four moves in `PADS`): while the graphics introduce the grid, between pit lane pictures while the lane is closed, and in the round of pictures after the flag.

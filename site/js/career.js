@@ -1,5 +1,6 @@
 // The karting ladder: leagues, drivers, points, session reports. Pure data and logic: no DOM, runs in node, same seed gives the same world.
 // Everything the player is told about a driver after a session comes from what happened on track. Stats feed the quick simulation only.
+import * as TM from './teams.js';
 import * as RC from './race.js';
 import {TRACKS,current} from './tracks.js';
 import {decide,classify,reasonText} from './stewards.js';
@@ -25,11 +26,11 @@ const TAB={std:{race:[25,20,16,13,11,10,9,8,7,6,5,4,3,2,1],heats:[10,8,7,6,5,4,3
 // lap: a normal junior lap in the dry, measured with race.js (measure again when a layout changes). rain: how often it is wet. pass: how easy passing is.
 // w: stats that count extra there (simulated sessions only; on screen the track itself decides). suits: who does well
 export const CIRCUIT={
- valdoro:{lap:66.2,rain:.18,pass:1,w:{racePace:.25,cornering:.25,braking:.25,traction:.25},suits:'All-round drivers with no weak point.'},
- karrvik:{lap:50.3,rain:.42,pass:.9,w:{cornering:.45,fitness:.3,weight:-.25,consistency:.15},suits:'Light, fit drivers with clean cornering. A heavy one loses time uphill.'},
- brisa:{lap:56.2,rain:.14,pass:1.2,w:{overtaking:.35,racePace:.35,defending:.15,awareness:.15},suits:'Racers with good pace who can hold a line side by side.'},
- sorrel:{lap:58.9,rain:.05,pass:1.15,w:{braking:.4,aggression:.35,traction:.25},suits:'Brave, late brakers who use the tow and get out of a hairpin fast.'},
- akamori:{lap:45.6,rain:.22,pass:.95,w:{awareness:.4,consistency:.35,composure:.25},suits:'Calm drivers with an even rhythm and a good eye for the others.'}};
+ valdoro:{lap:66.3,rain:.18,pass:1,w:{racePace:.25,cornering:.25,braking:.25,traction:.25},suits:'All-round drivers with no weak point.'},
+ karrvik:{lap:50.1,rain:.42,pass:.9,w:{cornering:.45,fitness:.3,weight:-.25,consistency:.15},suits:'Light, fit drivers with clean cornering. A heavy one loses time uphill.'},
+ brisa:{lap:55.8,rain:.14,pass:1.2,w:{overtaking:.35,racePace:.35,defending:.15,awareness:.15},suits:'Racers with good pace who can hold a line side by side.'},
+ sorrel:{lap:58.7,rain:.05,pass:1.15,w:{braking:.4,aggression:.35,traction:.25},suits:'Brave, late brakers who use the tow and get out of a hairpin fast.'},
+ akamori:{lap:45.2,rain:.22,pass:.95,w:{awareness:.4,consistency:.35,composure:.25},suits:'Calm drivers with an even rhythm and a good eye for the others.'}};
 // four circuits before they were rebuilt: only for rounds that a saved season of version 5 had already driven there
 const WAS={karrvik:{lap:59.4,rain:.42,pass:.8,w:{cornering:.55,consistency:.3,wet:.15}},brisa:{lap:52.3,rain:.14,pass:1.25,w:{aggression:.45,racePace:.3,starts:.25}},sorrel:{lap:59,rain:.05,pass:1.15,w:{braking:.6,overtaking:.4}},akamori:{lap:50.6,rain:.22,pass:.92,w:{traction:.4,awareness:.35,composure:.25}}};
 const NAT3={PRT:'POR',CHE:'SUI',DEU:'GER',NLD:'NED',DNK:'DEN',ZAF:'RSA'},LAPS={cadet:1.15,junior:1,kz2:.89,kz:.87},HOME={ITA:'valdoro',SUI:'valdoro',FRA:'valdoro',GER:'valdoro',CZE:'valdoro',HUN:'valdoro',SWE:'karrvik',FIN:'karrvik',DEN:'karrvik',POL:'karrvik',NED:'karrvik',GBR:'karrvik',IRL:'karrvik',POR:'brisa',ESP:'brisa',BRA:'brisa',ARG:'brisa',MAR:'brisa',GHA:'brisa',SEN:'brisa',RSA:'brisa',USA:'sorrel',CAN:'sorrel',JPN:'akamori',KOR:'akamori',IND:'akamori',AUS:'akamori'};
@@ -373,12 +374,12 @@ const asks=id=>{const{lap,rain,pass,w}=CIRCUIT[id];return{lap,rain,pass,w}},onNo
 // lay: for every circuit the layout its lap records were set on and what it asked of the drivers. When a layout changes its records go, the results stay,
 // and the rounds already driven there this season keep the old figures (old: {circuit: [[rounds, figures]]}), so they are written again exactly as they were
 const relay=s=>{const now=onNow(),n=s.round+(Object.keys(s.ran||{}).length?1:0);for(const id in now){const w=s.lay[id];if(!w)continue;if(w[0]!==now[id][0]){delete s.cr[id];for(const u in s.rec){const x=s.rec[u][id[0]];if(x)x[1]=0}}if(n&&JSON.stringify(w[1])!==JSON.stringify(now[id][1]))(s.old[id]||(s.old[id]=[])).push([n,w[1]])}s.lay=now;return s};
-const fresh=seed=>({v:6,lay:onNow(),old:{},st:null,ch:[],prog:{},cv:{},news:[],raw:0,hon:[],rec:{},cr:{},pin:null,seed,season:1,round:0,from:0,log:{},moves:[],dev:{},carry:{},past:[],rel:{},ran:{},seen:{},pick:null});
+const fresh=seed=>({v:6,lay:onNow(),old:{},st:null,ch:[],prog:{},cv:{},news:[],raw:0,hon:[],rec:{},cr:{},pin:null,seed,season:1,round:0,from:0,log:{},moves:[],dev:{},carry:{},past:[],rel:{},ran:{},seen:{},pick:null,tt:[1,0]});
 // a save from before there were stewards (2), other circuits (3) or teams and junior programs (4: the rounds up to raw were driven without them): tables, histories and relationships stay, but the notes of the rounds already driven cannot be written again
-const older=s=>{if(s?.v===5){const lay=onNow();for(const id in WAS)lay[id]=['',WAS[id]];return{...s,v:6,lay,old:{}}}if(s?.v===4)return older({...s,v:5,st:null,ch:[],prog:{},cv:{},news:[],raw:s.round+(Object.keys(s.ran||{}).length?1:0)});if(s?.v===3)return older({...s,v:4,rec:{},cr:{},pin:Object.keys(s.ran||{}).length?'valdoro':null,from:s.round});if(s?.v!==2)return s;const M=[];for(const[f,i,t,j,u]of s.moves){const n=+u.match(/-s(\d+)$/)[1]-2;(M[n]||(M[n]=[])).push([LEAGUES.findIndex(l=>l.key===f),i,LEAGUES.findIndex(l=>l.key===t),j])}for(let i=0;i<s.season-1;i++)M[i]||=[];for(const k in s.log)for(const x of s.log[k])x[4]={};return older({...s,v:3,moves:M,dev:{},from:s.round})};
+const older=s=>{if(s?.v===5){const lay=onNow();for(const id in WAS)lay[id]=['',WAS[id]];lay.valdoro=[lay.valdoro[0],{...lay.valdoro[1],lap:66.2}];return{...s,v:6,lay,old:{}}}if(s?.v===4)return older({...s,v:5,st:null,ch:[],prog:{},cv:{},news:[],raw:s.round+(Object.keys(s.ran||{}).length?1:0)});if(s?.v===3)return older({...s,v:4,rec:{},cr:{},pin:Object.keys(s.ran||{}).length?'valdoro':null,from:s.round});if(s?.v!==2)return s;const M=[];for(const[f,i,t,j,u]of s.moves){const n=+u.match(/-s(\d+)$/)[1]-2;(M[n]||(M[n]=[])).push([LEAGUES.findIndex(l=>l.key===f),i,LEAGUES.findIndex(l=>l.key===t),j])}for(let i=0;i<s.season-1;i++)M[i]||=[];for(const k in s.log)for(const x of s.log[k])x[4]={};return older({...s,v:3,moves:M,dev:{},from:s.round})};
 export class Career{
   // store: anything with getItem/setItem; null keeps everything in memory
-  constructor({seed=2601,store=quiet()}={}){this.store=store;this.S=this.read()||fresh(seed);this.S.hon||(this.S.hon=[]);try{this.open();if(this.over&&this.S.from>=ROUNDS)this.rollover()}catch(e){this.S=fresh(seed);this.open()}}
+  constructor({seed=2601,store=quiet()}={}){this.store=store;this.S=this.read()||fresh(seed);this.S.hon||(this.S.hon=[]);this.S.tt||(this.S.tt=[this.S.season,this.S.round+(Object.keys(this.S.ran).length?1:0)]);try{this.open();if(this.over&&this.S.from>=ROUNDS)this.rollover()}catch(e){this.S=fresh(seed);this.open()}}
   read(){try{const s=older(JSON.parse(this.store.getItem(KEY)));return s&&s.v===6&&s.lay&&s.old&&fin(s.from)&&fin(s.raw)&&s.prog&&s.cv&&Array.isArray(s.news)&&Array.isArray(s.ch)&&(s.st===null||LEAGUES.every(l=>s.st[l.key]?.length===l.size))&&s.dev&&s.rec&&s.cr&&s.moves?.length===s.season-1&&fin(s.seed)&&s.season>=1&&s.round>=0&&s.round<=ROUNDS&&['log','carry','rel','ran','seen'].every(k=>s[k]&&typeof s[k]==='object')&&Array.isArray(s.moves)&&Array.isArray(s.past)&&LEAGUES.every(l=>!s.round||s.log[l.key]?.length===s.round&&s.log[l.key].every(x=>x.length===5&&x[0].length===l.size))?relay(s):null}catch{return null}}
   save(){try{this.store.setItem(KEY,JSON.stringify(this.S));return true}catch{return false}}
   reset(seed=1+Math.floor(Math.random()*1e6)){this.todo=null;this.last=this.loose=null;this.S=fresh(seed);this.open();this.save()}
@@ -422,7 +423,7 @@ export class Career{
   wear(e,s=this.statusAt(e)){e.status=s;const p=this.programAt(e.uid);e.program=p;const h=hash(e.uid+'/paint');e.team=s==='i'?e.own||(e.own={name:e.driver.last+' Family Racing',a:PAINT[h%10],b:PAINT[(h%10+3+(h>>>5)%6)%10]}):s==='f'?e.works||(e.works={name:MAKERS[h%6]+' Factory Team',a:PAINT[h%6],b:PAINT[(h%6+4)%10]}):e.crew}
   // rounds an independent has no money for new tyres: at most two of the ten, none for a family that can pay
   lean(e,r){if(r<Math.max(2,this.S.raw)||this.statusAt(e,r)!=='i'||this.programAt(e.uid,r)!=null||this.background(e.uid).key!=='ordinary')return false;const R=rng(hash(`${this.S.seed}/${this.S.season}/${e.uid}/purse`)),n=R()<.35?0:R()<.7?1:2;for(let i=0;i<n;i++)if(2+Math.floor(R()*(ROUNDS-2))===r)return true;return false}
-  kitAt(e,r){return r<this.S.raw?0:this.programAt(e.uid,r)!=null?STATUS.f.kit:this.lean(e,r)?-.7:STATUS[this.statusAt(e,r)].kit}
+  kitAt(e,r){if(r<this.S.raw)return 0;if(this.programAt(e.uid,r)!=null)return STATUS.f.kit;if(this.lean(e,r))return-.7;const s=this.statusAt(e,r),[a,b]=this.S.tt;return s==='t'&&(this.S.season>a||this.S.season===a&&r>=b)?TM.kitOf(this,e):STATUS[s].kit}
   need(e){const g=rungOf(this.L[e.league].rung);return g.need?Math.round(g.need*(e.program!=null?NEED.p:NEED[e.status])/5)*5:0}
   // one event: into the driver's own history, and into the news if it is about the league on screen, a program or the top of the ladder
   note(e,round,key,x,league=e.league){const S=this.S,h=[S.season,round,key,x];(S.cv[e.uid]||(S.cv[e.uid]=[])).push(h);if(S.cv[e.uid].length>14)S.cv[e.uid].shift();if(league===WATCHED||this.D[e.uid].base||/^(prog|drop|end|champ)$/.test(key)||this.S.prog[e.uid]&&key==='up'){S.news.push([e.uid,e.driver.first+' '+e.driver.last,e.driver.age,LEAGUES.findIndex(l=>l.key===league),...h]);if(S.news.length>160)S.news.shift()}}
@@ -434,7 +435,7 @@ export class Career{
     // programs first: members leave for age or results, then free places are filled with the best evidence
     const full=PROGRAMS.map(()=>0);for(const u in S.prog){const e=this.E[u],[p,since]=S.prog[u];if(!e){delete S.prog[u];continue}if(!mid){const T=this.ladder(e.league),rank=T.indexOf(e)/(T.length-1),g=mean(e.grades.filter(fin));if(e.driver.age>=PROGAGE){this.note(e,rd,'end',p);delete S.prog[u];continue}if(since<S.season&&(g<5.9&&rank>.35||rank>.62)){this.note(e,rd,'drop',p);delete S.prog[u];continue}}full[p]++}
     const C=Object.values(this.E).filter(e=>!S.prog[e.uid]&&e.driver.age>=12&&e.driver.age<=17&&this.L[e.league].rung!=='cadet').map(e=>[e,this.scouted(e)]).filter(x=>x[1]>=(mid?5.4:4.3)).sort((a,b)=>b[1]-a[1]||(a[0].uid<b[0].uid?-1:1));let regs=Object.keys(S.prog).filter(u=>this.D[u].base).length,left=mid?2:4;
-    for(const[e]of C){if(!left)break;if(this.D[e.uid].base&&regs)continue;const free=PROGRAMS.map((p,i)=>[p.places-full[i],hash(S.seed+'/'+S.season+'/'+rd+'/'+e.uid+'/'+i),i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||a[1]-b[1])[0];if(!free)break;const p=free[2];S.prog[e.uid]=[p,S.season,rd];full[p]++;left--;if(this.D[e.uid].base)regs++;this.note(e,rd,'prog',p);if(e.status==='i'){now(e,'t');this.wear(e,e.status)}}
+    for(const[e]of C){if(!left)break;if(this.D[e.uid].base&&regs)continue;const free=PROGRAMS.map((p,i)=>[p.places-full[i],-TM.fit(this,e,i),i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||a[1]-b[1])[0];if(!free)break;const p=free[2];S.prog[e.uid]=[p,S.season,rd];full[p]++;left--;if(this.D[e.uid].base)regs++;this.note(e,rd,'prog',p);if(e.status==='i'){now(e,'t');this.wear(e,e.status)}}
     for(const lg of LEAGUES){const T=this.ladder(lg.key),n=T.length,L=this.L[lg.key];let fac=T.filter(e=>e.status==='f').length;T.forEach((e,i)=>{const G=e.grades.filter(fin);if(G.length<3)return;const g=mean(G),q=i/(n-1),R=rng(hash(`${S.seed}/${S.season}/${rd}/${e.uid}/deal`)),u=R(),old=e.team.name,rich=this.background(e.uid).key!=='ordinary',member=S.prog[e.uid];
         if(e.status==='i'){if(q<(mid?.06:.3)&&g>=6.2||!mid&&q<.45&&u<(rich?.7:.25)){now(e,'t');this.wear(e,e.status);this.note(e,rd,'team',e.team.name)}}
         else if(e.status==='f'){if(!mid&&q>.4){fac--;now(e,'t');this.wear(e,e.status);this.note(e,rd,'unfact',old)}}
@@ -481,7 +482,7 @@ export class Career{
   sessions(){this.flush();const m=this.meeting();return m.sessions.map(s=>this.shape(m,s))}
   session(id){return this.sessions().find(s=>s.id===id)||null}
   // driver object for race.js: the fields of race.js DRIVERS plus uid, nation, team, momentum
-  racer(e){const d=e.driver,s=d.stats,o=d.base&&d.stats===d.base.stats?{...d.base}:{first:d.first,last:d.last,code:e.code,num:e.num,age:d.age,pace:Math.round((s.racePace*2+s.qualifying+s.cornering)/4),craft:Math.round((s.overtaking+s.defending+s.awareness)/3),cons:s.consistency,brave:Math.round((s.braking+s.aggression)/2),stats:s,potential:d.potential};return Object.assign(o,{uid:e.uid,art:artOf(e.uid),nation:d.nation,team:e.team,prep:this.kitAt(e,this.S.round),momentum:this.momentum(e.uid)})}
+  racer(e){const d=e.driver,s=d.stats,o=d.base&&d.stats===d.base.stats?{...d.base}:{first:d.first,last:d.last,code:e.code,num:e.num,age:d.age,pace:Math.round((s.racePace*2+s.qualifying+s.cornering)/4),craft:Math.round((s.overtaking+s.defending+s.awareness)/3),cons:s.consistency,brave:Math.round((s.braking+s.aggression)/2),stats:s,potential:d.potential};return Object.assign(o,{uid:e.uid,art:artOf(e.uid),nation:d.nation,team:e.team,gear:TM.gear(this,e),prep:this.kitAt(e,this.S.round),momentum:this.momentum(e.uid)})}
   choose(id){this.S.pick=id;this.save()}
   // what goes on screen next: the chosen session, or the first qualifying group, then a heat of that group (the one with most of the regular fourteen), then the final
   // sid only, nothing is run
@@ -560,7 +561,18 @@ export class Career{
   standings(key=WATCHED){this.flush();return this.ladder(key).map((e,i)=>Object.assign(this.row(e),{rank:i+1}))}
   leagues(rung){this.flush();return LEAGUES.filter(l=>!rung||l.rung===rung).map(l=>{const L=this.L[l.key];return{key:L.key,rung:L.rung,name:L.name,kind:L.kind,tracks:L.tracks,region:L.region,level:L.level,value:L.value,size:L.size,race:L.race,heats:L.heats,watched:L.key===WATCHED}})}
   drivers({rung,league}={}){const o=[];for(const l of LEAGUES)if((!rung||l.rung===rung)&&(!league||l.key===league))o.push(...this.standings(l.key));return o}
-  driver(uid){this.flush();const e=this.E[uid];return e?{...this.row(e),stats:e.driver.stats,home:this.background(uid),run:{...STATUS[e.status],text:e.program!=null?`${PROGRAMS[e.program].name} pays for the season. ${STATUS[e.status].text}`:STATUS[e.status].text},lean:e.pos.map((_,i)=>this.lean(e,i)?i+1:0).filter(Boolean)}:null}
+  driver(uid){this.flush();const e=this.E[uid];return e?{...this.row(e),stats:e.driver.stats,home:this.background(uid),run:{...STATUS[e.status],text:e.program!=null?`${PROGRAMS[e.program].name} pays ${Math.round(TM.programInfo(e.program).pays*100)}% of the season. ${STATUS[e.status].text}`:STATUS[e.status].text},lean:e.pos.map((_,i)=>this.lean(e,i)?i+1:0).filter(Boolean)}:null}
+  // ---- teams, money, reasons and plans (teams.js)
+  get programs(){return PROGRAMS}
+  leagueAt(i){return LEAGUES[i]}
+  teams(key=WATCHED){this.flush();return TM.teams(this,key)}
+  team(id,key=WATCHED){this.flush();return TM.team(this,id,key)}
+  setup(uid){const e=this.E[uid];return e?TM.setupId(this,e):null}
+  funding(uid){this.flush();return TM.funding(this,uid)}
+  reasons(uid){this.flush();return TM.reasons(this,uid)}
+  outlook(uid){this.flush();return TM.outlook(this,uid)}
+  // setups for the paddock: those with a driver in session sid come first
+  paddock(sid){const s=sid!=null?this.session(sid):null;return TM.paddock(this,WATCHED,s?s.seats.map(i=>this.L[WATCHED].entries[i].uid):null)}
   // ranking of the meeting on now (or the last one): rows {uid,...,rank,pts,q,heats,through}, complete when all heats are done
   // the meeting to look at: the last one stays until something happens in the next
   get shown(){const S=this.S,n=this.over||S.round&&!S.pick&&!Object.keys(S.ran).length?S.round-1:S.round;return n<S.from?S.round:n}
