@@ -3,6 +3,7 @@
 import * as TM from './teams.js';
 import * as RC from './race.js';
 import {TRACKS,current} from './tracks.js';
+import {Agency} from './days.js';
 import {decide,classify,reasonText} from './stewards.js';
 export {reasonText};
 const {rng,STATS,DRIVERS,OVERALL}=RC;
@@ -379,7 +380,7 @@ const fresh=seed=>({v:6,lay:onNow(),old:{},st:null,ch:[],prog:{},cv:{},news:[],r
 const older=s=>{if(s?.v===5){const lay=onNow();for(const id in WAS)lay[id]=['',WAS[id]];lay.valdoro=[lay.valdoro[0],{...lay.valdoro[1],lap:66.2}];return{...s,v:6,lay,old:{}}}if(s?.v===4)return older({...s,v:5,st:null,ch:[],prog:{},cv:{},news:[],raw:s.round+(Object.keys(s.ran||{}).length?1:0)});if(s?.v===3)return older({...s,v:4,rec:{},cr:{},pin:Object.keys(s.ran||{}).length?'valdoro':null,from:s.round});if(s?.v!==2)return s;const M=[];for(const[f,i,t,j,u]of s.moves){const n=+u.match(/-s(\d+)$/)[1]-2;(M[n]||(M[n]=[])).push([LEAGUES.findIndex(l=>l.key===f),i,LEAGUES.findIndex(l=>l.key===t),j])}for(let i=0;i<s.season-1;i++)M[i]||=[];for(const k in s.log)for(const x of s.log[k])x[4]={};return older({...s,v:3,moves:M,dev:{},from:s.round})};
 export class Career{
   // store: anything with getItem/setItem; null keeps everything in memory
-  constructor({seed=2601,store=quiet()}={}){this.store=store;this.S=this.read()||fresh(seed);this.S.hon||(this.S.hon=[]);this.S.tt||(this.S.tt=[this.S.season,this.S.round+(Object.keys(this.S.ran).length?1:0)]);try{this.open();if(this.over&&this.S.from>=ROUNDS)this.rollover()}catch(e){this.S=fresh(seed);this.open()}}
+  constructor({seed=2601,store=quiet()}={}){this.store=store;this.ag=new Agency(this);this.S=this.read()||fresh(seed);this.S.hon||(this.S.hon=[]);this.S.tt||(this.S.tt=[this.S.season,this.S.round+(Object.keys(this.S.ran).length?1:0)]);try{this.open();if(this.over&&this.S.from>=ROUNDS)this.rollover()}catch(e){this.S=fresh(seed);this.open()}}
   read(){try{const s=older(JSON.parse(this.store.getItem(KEY)));return s&&s.v===6&&s.lay&&s.old&&fin(s.from)&&fin(s.raw)&&s.prog&&s.cv&&Array.isArray(s.news)&&Array.isArray(s.ch)&&(s.st===null||LEAGUES.every(l=>s.st[l.key]?.length===l.size))&&s.dev&&s.rec&&s.cr&&s.moves?.length===s.season-1&&fin(s.seed)&&s.season>=1&&s.round>=0&&s.round<=ROUNDS&&['log','carry','rel','ran','seen'].every(k=>s[k]&&typeof s[k]==='object')&&Array.isArray(s.moves)&&Array.isArray(s.past)&&LEAGUES.every(l=>!s.round||s.log[l.key]?.length===s.round&&s.log[l.key].every(x=>x.length===5&&x[0].length===l.size))?relay(s):null}catch{return null}}
   save(){try{this.store.setItem(KEY,JSON.stringify(this.S));return true}catch{return false}}
   reset(seed=1+Math.floor(Math.random()*1e6)){this.todo=null;this.last=this.loose=null;this.S=fresh(seed);this.open();this.save()}
@@ -396,7 +397,7 @@ export class Career{
   season(){this.L={};this.E={};
     LEAGUES.forEach((lg,li)=>{const R=rng(hash(this.S.seed+'/teams/'+lg.key)),nt=Math.ceil(lg.size/3),off=Math.floor(R()*24),teams=Array.from({length:nt},(_,i)=>({name:T1[(off+i*5)%24]+' '+T2[(li+Math.floor(i/24)*2+i)%T2.length],a:PAINT[(i*3+li)%10],b:PAINT[(i*3+li+4+Math.floor(i/10))%10]}));
       const nums=new Set(),codes=new Set();for(const u of this.seat[lg.key]){const d=this.D[u];if(d.base){nums.add(d.num);codes.add(d.code)}}
-      const entries=this.seat[lg.key].map((uid,i)=>{const d=this.grown(this.D[uid]);let num=d.num;if(!d.base){while(nums.has(num))num=num%198+2;nums.add(num)}const code=d.base?d.code:code3(d.last,codes);return this.E[uid]={uid,id:i,driver:d,num,code,league:lg.key,team:teams[i%nt],crew:teams[i%nt],points:0,wins:0,podiums:0,finals:0,starts:0,grades:[],pos:[],pts:[],pens:[],pp:(this.S.carry[uid]||[]).slice()}});
+      const entries=this.seat[lg.key].map((uid,i)=>{const d=this.ag.trained(this.grown(this.D[uid]));let num=d.num;if(!d.base){while(nums.has(num))num=num%198+2;nums.add(num)}const code=d.base?d.code:code3(d.last,codes);return this.E[uid]={uid,id:i,driver:d,num,code,league:lg.key,team:teams[i%nt],crew:teams[i%nt],points:0,wins:0,podiums:0,finals:0,starts:0,grades:[],pos:[],pts:[],pens:[],pp:(this.S.carry[uid]||[]).slice()}});
       const level=Math.round(mean(entries.map(e=>OVERALL(e.driver))));this.L[lg.key]={...lg,level,value:1,teams,entries}});
     // a league is worth more or less than the average of its step, as strong as that step is this season
     for(const g of RUNGS.filter(g=>!g.locked)){const X=LEAGUES.filter(l=>l.rung===g.key).map(l=>this.L[l.key]),ref=this.S.season===1?g.ref:mean(X.map(x=>x.level));for(const x of X)x.value=progressValue(x.level,g.key,ref)}}
@@ -423,13 +424,14 @@ export class Career{
   wear(e,s=this.statusAt(e)){e.status=s;const p=this.programAt(e.uid);e.program=p;const h=hash(e.uid+'/paint');e.team=s==='i'?e.own||(e.own={name:e.driver.last+' Family Racing',a:PAINT[h%10],b:PAINT[(h%10+3+(h>>>5)%6)%10]}):s==='f'?e.works||(e.works={name:MAKERS[h%6]+' Factory Team',a:PAINT[h%6],b:PAINT[(h%6+4)%10]}):e.crew}
   // rounds an independent has no money for new tyres: at most two of the ten, none for a family that can pay
   lean(e,r){if(r<Math.max(2,this.S.raw)||this.statusAt(e,r)!=='i'||this.programAt(e.uid,r)!=null||this.background(e.uid).key!=='ordinary')return false;const R=rng(hash(`${this.S.seed}/${this.S.season}/${e.uid}/purse`)),n=R()<.35?0:R()<.7?1:2;for(let i=0;i<n;i++)if(2+Math.floor(R()*(ROUNDS-2))===r)return true;return false}
-  kitAt(e,r){if(r<this.S.raw)return 0;if(this.programAt(e.uid,r)!=null)return STATUS.f.kit;if(this.lean(e,r))return-.7;const s=this.statusAt(e,r),[a,b]=this.S.tt;return s==='t'&&(this.S.season>a||this.S.season===a&&r>=b)?TM.kitOf(this,e):STATUS[s].kit}
+  kitAt(e,r){return this.prep(e,r)+this.ag.kit(e.uid,r)}
+  prep(e,r){if(r<this.S.raw)return 0;if(this.programAt(e.uid,r)!=null)return STATUS.f.kit;if(this.lean(e,r))return-.7;const s=this.statusAt(e,r),[a,b]=this.S.tt;return s==='t'&&(this.S.season>a||this.S.season===a&&r>=b)?TM.kitOf(this,e):STATUS[s].kit}
   need(e){const g=rungOf(this.L[e.league].rung);return g.need?Math.round(g.need*(e.program!=null?NEED.p:NEED[e.status])/5)*5:0}
   // one event: into the driver's own history, and into the news if it is about the league on screen, a program or the top of the ladder
   note(e,round,key,x,league=e.league){const S=this.S,h=[S.season,round,key,x];(S.cv[e.uid]||(S.cv[e.uid]=[])).push(h);if(S.cv[e.uid].length>14)S.cv[e.uid].shift();if(league===WATCHED||this.D[e.uid].base||/^(prog|drop|end|champ)$/.test(key)||this.S.prog[e.uid]&&key==='up'){S.news.push([e.uid,e.driver.first+' '+e.driver.last,e.driver.age,LEAGUES.findIndex(l=>l.key===league),...h]);if(S.news.length>160)S.news.shift()}}
   // what a scout has to go on: results, the league they came in, how clean, the seasons before
   scouted(e){const L=this.L[e.league],T=this.ladder(e.league),rank=T.indexOf(e)/(T.length-1),G=e.grades.filter(fin);if(G.length<4)return -9;let v=(mean(G)-6.2)*1.1+3*(1-rank)**2+(L.value-1)*2+Math.min(1.6,sum(e.pp)/300)-.03*sum(e.pens.map(p=>p.seconds))/G.length*3;const P=this.S.past.filter(p=>p.all[e.uid]);if(P.length)v+=.5*(mean(P.map(p=>p.all[e.uid][3]))-6)+.8*mean(P.map(p=>{const[l,pos]=p.all[e.uid];return(1-(pos-1)/(LEAGUES[l].size-1))**2}));if(this.background(e.uid).key!=='ordinary')v+=.2;
-    const a=e.driver.age;return v-(a===13||a===14?0:a===15?1.8:a===12?1:a===16?2.4:4.5)}
+    v+=this.ag.name(e.uid);const a=e.driver.age;return v-(a===13||a===14?0:a===15?1.8:a===12?1:a===16?2.4:4.5)}
   // teams and scouts look at the tables: after round 5 a little, after the last round properly. seat(e,to) stores the new status
   review(mid){const S=this.S,rd=S.round,now=(e,to)=>{if(mid)S.ch.push([rd,LEAGUES.findIndex(l=>l.key===e.league),e.id,to]);else this.set(S.st,e,to);e.status=to};if(!mid){for(const lg of LEAGUES)S.st[lg.key]=this.L[lg.key].entries.map(e=>e.status).join('');S.ch=[]}
     // programs first: members leave for age or results, then free places are filled with the best evidence
@@ -437,7 +439,7 @@ export class Career{
     const C=Object.values(this.E).filter(e=>!S.prog[e.uid]&&e.driver.age>=12&&e.driver.age<=17&&this.L[e.league].rung!=='cadet').map(e=>[e,this.scouted(e)]).filter(x=>x[1]>=(mid?5.4:4.3)).sort((a,b)=>b[1]-a[1]||(a[0].uid<b[0].uid?-1:1));let regs=Object.keys(S.prog).filter(u=>this.D[u].base).length,left=mid?2:4;
     for(const[e]of C){if(!left)break;if(this.D[e.uid].base&&regs)continue;const free=PROGRAMS.map((p,i)=>[p.places-full[i],-TM.fit(this,e,i),i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||a[1]-b[1])[0];if(!free)break;const p=free[2];S.prog[e.uid]=[p,S.season,rd];full[p]++;left--;if(this.D[e.uid].base)regs++;this.note(e,rd,'prog',p);if(e.status==='i'){now(e,'t');this.wear(e,e.status)}}
     for(const lg of LEAGUES){const T=this.ladder(lg.key),n=T.length,L=this.L[lg.key];let fac=T.filter(e=>e.status==='f').length;T.forEach((e,i)=>{const G=e.grades.filter(fin);if(G.length<3)return;const g=mean(G),q=i/(n-1),R=rng(hash(`${S.seed}/${S.season}/${rd}/${e.uid}/deal`)),u=R(),old=e.team.name,rich=this.background(e.uid).key!=='ordinary',member=S.prog[e.uid];
-        if(e.status==='i'){if(q<(mid?.06:.3)&&g>=6.2||!mid&&q<.45&&u<(rich?.7:.25)){now(e,'t');this.wear(e,e.status);this.note(e,rd,'team',e.team.name)}}
+        const nm=this.ag.name(e.uid);if(e.status==='i'){if(q<(mid?.06:.3)+nm*.12&&g>=6.2-nm*.25||!mid&&q<.45+nm*.08&&u<(rich?.7:.25)+nm*.2){now(e,'t');this.wear(e,e.status);this.note(e,rd,'team',e.team.name)}}
         else if(e.status==='f'){if(!mid&&q>.4){fac--;now(e,'t');this.wear(e,e.status);this.note(e,rd,'unfact',old)}}
         else if(!mid&&!member&&q>.62&&g<6&&u<(rich?.12:lg.rung==='kz'?.35:.55)){now(e,'i');this.wear(e,e.status);this.note(e,rd,'lost',old)}});
       if(!mid)for(const e of T){if(fac>=FACTORY[lg.rung])break;if(e.status!=='t'||T.indexOf(e)>=n*.33)continue;fac++;now(e,'f');this.wear(e,e.status);this.note(e,rd,'fact',e.team.name)}}
@@ -447,9 +449,9 @@ export class Career{
   // the driver's own story so far, newest first
   career(uid){this.flush();return(this.S.cv[uid]||[]).map(([season,round,key,x])=>({season,round,key,text:EVENT[key](x)})).reverse()}
   // confidence going into round r, from the grades before it
-  momentum(uid,r=this.S.round){const e=this.E[uid];let m=50;for(let i=0;i<Math.min(r,e.grades.length);i++)m=50+(m-50)*.6+(e.grades[i]-6)*7;return Math.round(cl(m,5,95))}
+  momentum(uid,r=this.S.round){const e=this.E[uid];let m=50;for(let i=0;i<Math.min(r,e.grades.length);i++)m=50+(m-50)*.6+(e.grades[i]-6)*7;return Math.round(cl(m+this.ag.mom(uid,r),5,95))}
   // the meeting of round r (0-based) of this season; past ones are rebuilt when somebody asks
-  meeting(key=WATCHED,r=this.over?ROUNDS-1:this.S.round){const id=key+'/'+r;let m=this.cache.get(id);if(m)return m;const L=this.L[key];m=new Meeting(L,r,hash(`${this.S.seed}/${this.S.season}/${r}/${key}`),i=>this.momentum(L.entries[i].uid,r),key===WATCHED?this.S.wx?.[r]??+this.forecast(r):null,this.trackAt(key,r),i=>this.kitAt(L.entries[i],r),this.S.old[this.trackAt(key,r)]?.find(x=>r<x[0])?.[1]);
+  meeting(key=WATCHED,r=this.over?ROUNDS-1:this.S.round){const id=key+'/'+r;let m=this.cache.get(id);if(m)return m;const L=this.L[key];m=new Meeting(this.ag.field(L,r),r,hash(`${this.S.seed}/${this.S.season}/${r}/${key}`),i=>this.momentum(L.entries[i].uid,r),key===WATCHED?this.S.wx?.[r]??+this.forecast(r):null,this.trackAt(key,r),i=>this.kitAt(L.entries[i],r),this.S.old[this.trackAt(key,r)]?.find(x=>r<x[0])?.[1]);
     if(key===WATCHED){const s=this.S.seen[r]||{};for(const k of Object.keys(s).sort((a,b)=>'qhF'.indexOf(a[0])-'qhF'.indexOf(b[0])))m.put(k,Object.assign(s[k].f.map(f=>({...f})),{pairs:s[k].p}))}if(this.cache.size>14)this.cache.delete(this.cache.keys().next().value);this.cache.set(id,m);return m}
   // ---- calendar
   tour(key=WATCHED){const c=this.cal||(this.cal={}),k=key+this.S.season+'/'+this.S.seed;return c[k]||(c[k]=tour(LEAGUES.find(l=>l.key===key).tracks,`${this.S.seed}/${this.S.season}/tour/${key}`))}
@@ -478,7 +480,7 @@ export class Career{
       get tags(){if(s.kind==='heat')return this.seats.map(i=>m.q[i].group+m.q[i].pos);if(s.kind==='final'){const T={};for(const x of m.ranking())T[x.id]=x.pts;return this.seats.map(i=>T[i]+' pts')}return this.seats.map(()=>'')}}}
   // weather on screen counts for the simulated heats of this round too, until the first heat has been run
   setWet(v){this.flush();if(this.over)return;const r=this.S.round,m=this.meeting();if(m.heats.some(h=>this.S.ran[h.id])||(this.S.wx?.[r]??+this.forecast(r))===v)return;(this.S.wx||(this.S.wx={}))[r]=v;this.cache.delete(WATCHED+'/'+r);this.V++}
-  runQuali(){const m=this.meeting();for(const s of m.sessions)if(s.kind==='qualifying')this.S.ran[s.id]||=1}
+  runQuali(){this.ag.arrive();const m=this.meeting();for(const s of m.sessions)if(s.kind==='qualifying')this.S.ran[s.id]||=1}
   sessions(){this.flush();const m=this.meeting();return m.sessions.map(s=>this.shape(m,s))}
   session(id){return this.sessions().find(s=>s.id===id)||null}
   // driver object for race.js: the fields of race.js DRIVERS plus uid, nation, team, momentum
@@ -486,26 +488,26 @@ export class Career{
   choose(id){this.S.pick=id;this.save()}
   // what goes on screen next: the chosen session, or the first qualifying group, then a heat of that group (the one with most of the regular fourteen), then the final
   // sid only, nothing is run
-  upNext(){const S=this.S,m=this.meeting(),seen=Object.keys(S.seen[S.round]||{});if(S.pick&&!S.ran[S.pick]&&m.S[S.pick])return S.pick;const open=m.sessions.filter(s=>!S.ran[s.id]);if(!m.sessions.some(s=>s.kind!=='final'&&S.ran[s.id]))return m.sessions[0].id;
-    if(!seen.some(k=>k[0]==='h')){const q=seen.find(k=>k[0]==='q')?.[1],c=x=>x.pair.reduce((a,g)=>a+m.groups[g].seats.filter(i=>m.L.entries[i].driver.base).length,0)+(q&&x.id.includes(q,1)?50:0),H=open.filter(x=>x.kind==='heat').sort((a,b)=>c(b)-c(a));if(H.length)return H[0].id}return'F'}
+  upNext(){const S=this.S,m=this.meeting(),seen=Object.keys(S.seen[S.round]||{});if(S.pick&&!S.ran[S.pick]&&m.S[S.pick])return S.pick;const open=m.sessions.filter(s=>!S.ran[s.id]);const own=g=>this.ag.S?m.groups[g].seats.filter(i=>this.ag.has(m.L.entries[i].uid)).length:0;if(!m.sessions.some(s=>s.kind!=='final'&&S.ran[s.id]))return m.sessions[m.groups.reduce((b,_,i)=>own(i)>own(b)?i:b,0)].id;
+    if(!seen.some(k=>k[0]==='h')){const q=seen.find(k=>k[0]==='q')?.[1],c=x=>x.pair.reduce((a,g)=>a+m.groups[g].seats.filter(i=>m.L.entries[i].driver.base).length+own(g)*40,0)+(q&&x.id.includes(q,1)?50:0),H=open.filter(x=>x.kind==='heat').sort((a,b)=>c(b)-c(a));if(H.length)return H[0].id}return'F'}
   nextSession(){this.flush();if(this.over)this.rollover();const S=this.S,id=this.upNext(),k=this.meeting().S[id].kind;if(k==='heat'&&this.meeting().sessions.some(q=>q.kind==='qualifying'&&!S.ran[q.id])){this.runQuali();this.save()}if(k==='final')this.runHeats();return this.session(id)}
   // the name of that session, without running anything
-  nextName(){if(this.todo?.length)return'next race';if(this.over)return'season '+(this.S.season+1);const m=this.meeting();return Object.keys(this.S.ran).length?m.S[this.upNext()].name:`Round ${this.S.round+1}, ${TRACKS[m.track].place}`}
+  nextName(){if(this.todo?.length)return'next race';if(this.ag.left)return'plan the days';if(this.over)return'season '+(this.S.season+1);const m=this.meeting();return Object.keys(this.S.ran).length?m.S[this.upNext()].name:`Round ${this.S.round+1}, ${TRACKS[m.track].place}`}
   sessionName(){return this.over?'Qualifying A':this.meeting().S[this.upNext()].name}
   // heats that take their grid from a qualifying group, the one that comes next first
   feeds(id){const m=this.meeting(),n=this.upNext(),q=id[1];return m.heats.filter(h=>h.id.includes(q,1)&&!this.S.ran[h.id]).sort((a,b)=>(b.id===n)-(a.id===n)).map(h=>h.name)}
   runHeats(){this.runQuali();const m=this.meeting();for(const h of m.heats)if(!this.S.ran[h.id]){m.rows(h.id);this.S.ran[h.id]=1}this.V++;this.save()}
   // let the computer run it. Same path as a watched race.
-  simulateSession(s,spread=false){this.flush();s=typeof s==='string'?this.session(s):s;if(!s||s.done)return false;if(s.kind==='final')this.runHeats();else if(s.kind==='heat')this.runQuali();const m=this.meeting();m.rows(s.id);return this.close(s.id,spread)}
+  simulateSession(s,spread=false){this.flush();s=typeof s==='string'?this.session(s):s;if(!s||s.done)return false;this.ag.arrive();if(s.kind==='final')this.runHeats();else if(s.kind==='heat')this.runQuali();const m=this.meeting();m.rows(s.id);return this.close(s.id,spread)}
   // the result of a watched race: `from` is the race itself (best: pairs and lap times are read from its events) or an array like race.report()
-  applyResult(s,from,spread=false){this.flush();const m=this.meeting(),d=m.S[s.id];if(!d||s.round!==m.r+1||s.season!==this.S.season||this.over||this.S.ran[s.id]||s.kind==='qualifying'&&m.heats.some(h=>this.S.ran[h.id]))return false;if(s.kind==='final')this.runHeats();else if(s.kind==='heat')this.runQuali();
+  applyResult(s,from,spread=false){this.flush();this.ag.arrive();const m=this.meeting(),d=m.S[s.id];if(!d||s.round!==m.r+1||s.season!==this.S.season||this.over||this.S.ran[s.id]||s.kind==='qualifying'&&m.heats.some(h=>this.S.ran[h.id]))return false;if(s.kind==='final')this.runHeats();else if(s.kind==='heat')this.runQuali();
     const race=Array.isArray(from)?null:from,raw=(race?facts(race):from).map(x=>({...x,at:race&&current.id!==m.track?current.id:undefined})),seat=id=>{const u=race?.karts.find(k=>k.id===id)?.drv?.uid??s.entries[id]?.uid,e=u!=null&&this.E[u];return e&&e.league===WATCHED?e.id:null},pr=race?pairs(race,raw):from.pairs||[],keep='grid pos time gap laps best avg spread passes passesTried lost held contacts spins offs lockups damage penalty prov flag pens del tr bl nl imp at out wet'.split(' ');
     const f=raw.map(x=>{const o={id:seat(x.id)};for(const k of keep)if(x[k]!=null)o[k]=k!=='pens'&&Array.isArray(x[k])?x[k].map(r3):typeof x[k]==='number'?r3(x[k]):x[k];if(o.pens)o.pens=o.pens.map(p=>p.other!=null?{...p,other:seat(p.other)}:p);return o});if(f.some(x=>x.id==null)||f.length!==s.entries.length||new Set(f.map(x=>x.id)).size!==f.length)return false;
     const p=pr.map(q=>{const o={...q,a:seat(q.a),b:seat(q.b)};for(const k of['by','spun','gone','won'])if(o[k]!=null)o[k]=seat(o[k]);return o});(this.S.seen[m.r]||(this.S.seen[m.r]={}))[s.id]={f,p};m.put(s.id,Object.assign(f.map(x=>({...x})),{pairs:p}));return this.close(s.id,spread)}
   close(id,spread){this.S.ran[id]=1;this.S.pick=null;this.last={r:this.S.round,id};this.V++;if(id!=='F'){this.save();return true}
     // the final ends the round: every league runs its own meeting, in small pieces
     const r=this.S.round,done={},J=[];for(const lg of LEAGUES){const k=lg.key;J.push(()=>{done[k]=this.meeting(k,r)});for(let i=0;i<21;i++)J.push(()=>{const h=done[k].heats[i];if(h)done[k].rows(h.id)});J.push(()=>done[k].reports());J.push(()=>this.relate(this.L[k],r,done[k]))}
-    J.push(()=>{for(const lg of LEAGUES){const R=done[lg.key].reports(),x=[R.map(p=>p.pos),R.map(p=>p.points),R.map(p=>Math.round(p.grade*10)),R.map(p=>p.progress),Object.fromEntries(R.map((p,i)=>[i,p.pens.filter(q=>q.seconds).map(q=>(LETTER[q.code]||'c')+Math.min(35,q.seconds).toString(36)).join('')]).filter(q=>q[1]))];(this.S.log[lg.key]||(this.S.log[lg.key]=[])).push(x);this.tally(this.L[lg.key],x)}for(const lg of LEAGUES){this.title(this.L[lg.key],r);this.keepRecords(this.L[lg.key],done[lg.key])}this.S.round++;this.S.ran={};this.cool()});J.push(()=>{if(this.S.round===5)this.review(true)});J.push(()=>{this.pack();this.V++});J.push(()=>this.save());
+    J.push(()=>{for(const lg of LEAGUES){const R=done[lg.key].reports(),x=[R.map(p=>p.pos),R.map(p=>p.points),R.map(p=>Math.round(p.grade*10)),R.map(p=>p.progress),Object.fromEntries(R.map((p,i)=>[i,p.pens.filter(q=>q.seconds).map(q=>(LETTER[q.code]||'c')+Math.min(35,q.seconds).toString(36)).join('')]).filter(q=>q[1]))];(this.S.log[lg.key]||(this.S.log[lg.key]=[])).push(x);this.tally(this.L[lg.key],x)}for(const lg of LEAGUES){this.title(this.L[lg.key],r);this.keepRecords(this.L[lg.key],done[lg.key])}this.S.round++;this.S.ran={};this.cool();this.ag.settle()});J.push(()=>{if(this.S.round===5)this.review(true)});J.push(()=>{this.pack();this.V++});J.push(()=>this.save());
     this.todo=J;if(!spread)this.flush();return true}
   // one small piece of the round; true while there is more. Every reader finishes the rest first, so nobody sees half a round.
   work(){if(!this.todo?.length||this.busy)return false;this.busy=true;try{this.todo.shift()()}finally{this.busy=false}return this.todo.length>0}
@@ -552,8 +554,8 @@ export class Career{
         const up=all.filter(e=>old(e)&&e.progress>=this.need(e)).slice(0,into.length*6).concat(all.filter(e=>e.progress<this.need(e)&&!stay[e.uid]&&(reg(e)||e.progress>=g.need/2)).sort((a,b)=>reg(b)-reg(a)||b.progress-a.progress));
         for(const e of up){const src=idx(e.league),near=into.find(l=>l.region===LEAGUES[src].region)||into[src%into.length],to=[near,...into].find(l=>weak[l.key].length)?.key,w_=to&&weak[to].pop();if(!w_)continue;const from=e.league,j=this.seat[to].indexOf(w_.uid);gone.add(w_.uid);gone.add(e.uid);swap(e,to,j);delete carry[e.uid];line.up.push([e.uid,from,to]);this.note(this.E[e.uid],ROUNDS,'up',idx(to),from)}}
       for(const e of all)if(!gone.has(e.uid)&&!stay[e.uid]&&!reg(e)){gone.add(e.uid);swap(e,null,0)}}
-    S.moves.push(M);S.dev=dev;
-    const left=new Set(Object.values(this.seat).flat());S.st={};S.ch=[];for(const lg of LEAGUES)S.st[lg.key]=this.seat[lg.key].map(u=>held[u]||this.birth(u,lg.rung)).join('');for(const X of[carry,S.dev,S.rec,S.prog,S.cv])for(const u in X)if(!left.has(u))delete X[u];for(const k in S.rel)if(k.split('|').some(u=>!left.has(u)))delete S.rel[k];S.past.push(line);if(S.past.length>3)S.past.shift();Object.assign(S,{season:S.season+1,round:0,from:0,raw:0,old:{},pin:null,log:{},seen:{},ran:{},wx:{},pick:null,carry});this.last=null;this.open();this.save()}
+    S.moves.push(M);S.dev=dev;this.ag.turn();
+    const left=new Set(Object.values(this.seat).flat());S.st={};S.ch=[];for(const lg of LEAGUES)S.st[lg.key]=this.seat[lg.key].map(u=>held[u]||this.birth(u,lg.rung)).join('');this.ag.clean(left);for(const X of[carry,S.dev,S.rec,S.prog,S.cv])for(const u in X)if(!left.has(u))delete X[u];for(const k in S.rel)if(k.split('|').some(u=>!left.has(u)))delete S.rel[k];S.past.push(line);if(S.past.length>3)S.past.shift();Object.assign(S,{season:S.season+1,round:0,from:0,raw:0,old:{},pin:null,log:{},seen:{},ran:{},wx:{},pick:null,carry});this.last=null;this.open();this.save()}
 
   // ---- reading
   ladder(key){return this.L[key].entries.slice().sort((a,b)=>b.points-a.points||b.wins-a.wins||b.podiums-a.podiums||sum(b.pp)-sum(a.pp)||a.id-b.id)}

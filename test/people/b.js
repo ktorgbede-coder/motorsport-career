@@ -1,0 +1,1 @@
+[['VAR','Moritz','Varga','GER',14,'short02',{smile:.6},0],['FER','Haruto','Ferrante','JPN',13,'short01',{smile:1},1],['MAR','Freya','Marchand','GBR',14,'pony',{smile:1.2},0]].forEach((d,i)=>{const f=field[i*3];who({drv:{...f,uid:['v-52','v-9','v-14'][i],first:d[1],last:d[2],nation:d[3],age:d[4]},cap:d[7],scale:.925,headScale:.955,look:[.2,1.5,5]},(i-1)*.62,0,0,d[5],d[6])});

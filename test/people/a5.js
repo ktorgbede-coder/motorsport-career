@@ -1,0 +1,1 @@
+[[0,'short02',{smile:.5,teeth:.15,frown:.18},0]].forEach((d,i)=>{const f=field[0],o={uid:'v-52',first:'Moritz',nation:'GER',age:14,cap:0,scale:.925,headScale:.945,look:[.2,1.5,5],wear:{drv:{...f,age:14}}};who(o,-.62,-.0,0,d[1],d[2])});

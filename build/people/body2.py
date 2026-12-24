@@ -16,30 +16,70 @@ def ease(v): # after the cloth step: shoulders slope and sit lower with the arms
     # the chest runs up to the collar in one sweep instead of stepping in at the throat
     y=v[:,1];ax=np.abs(v[:,0]);fr=(v[:,2]>.0)&(y>1.27)&(y<1.47)&(ax<.13);b=np.arange(0,.14,.01);zc=np.array([np.max(v[fr&(np.abs(ax-q)<.008)&(np.abs(y-1.31)<.012),2],initial=0) for q in b]);z0=np.interp(ax,b,zc);z1=np.sqrt(np.clip(.066**2-np.minimum(ax,.05)**2,0,1))-.010
     t=np.clip((y-1.31)/(1.436-1.31),0,1);ln=z0+(z1-z0)*t**1.15;g=np.clip((.125-ax)/.075,0,1);g=g*g*(3-2*g)*np.clip((v[:,2]-.0)/.03,0,1);e_=ln-v[:,2];e_=e_*sst(1.33,1.385,y);v[:,2]+=fr*g*e_
+    y=v[:,1];x=v[:,0];z=v[:,2]+.008;r=np.hypot(x,z)+1e-9;need=.0665+np.clip(1.447-y,0,1)*.50;kb=np.maximum(1,need/r)-1;v[:,0]=x;v[:,2]=z*(1+kb*(z<0)*sst(1.29,1.35,y)*(1-sst(1.447,1.460,y))*(1-sst(.05,.11,np.abs(x))))-.008
     # the fork: cloth crushed between the legs is eased out
     ft_=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,3]],f[:,[3,0]]]);import scipy.sparse as sp_;A_=sp_.coo_matrix((np.ones(len(ft_)*2),(np.r_[ft_[:,0],ft_[:,1]],np.r_[ft_[:,1],ft_[:,0]])),shape=(len(v),)*2).tocsr();A_.data[:]=1;dg=np.maximum(np.asarray(A_.sum(1)).ravel(),1);W_=(np.exp(-(np.abs(v[:,0])/.045)**4)*sst(.55,.70,v[:,1])*(1-sst(.88,.93,v[:,1])))[:,None]*.6
     bd_=np.zeros(len(v),bool);bd_[boundary_loops(f)]=True;W_=np.maximum(W_,(sst(1.345,1.385,v[:,1])*(1-sst(.13,.19,np.abs(v[:,0])))*~bd_)[:,None]*.6)
     for _ in range(60):v=v+W_*((A_@v)/dg[:,None]-v)
-    return v
+    x=v[:,0];z=v[:,2]+.008;r=np.hypot(x,z)+1e-9;k=1+(np.minimum(1,.0535/r)-1)*sst(1.446,1.462,v[:,1])*(np.abs(x)<.13);v[:,0]=x*k;v[:,2]=z*k-.008;return v
 v=ease(v)
+# creases where the cloth folds when people move: each is a short curved ridge with a valley on both sides
+def creases(v,n):
+    r=np.random.default_rng(12);d=np.zeros(len(v))
+    def limb(a,b,ref,which,L_): # t along the limb in metres, angle round it from ref
+        ax=nrm(b-a);u=nrm(ref-ax*(ref@ax));w_=np.cross(ax,u);q=v-a;t=q@ax;an=np.arctan2(q@w_,q@u);rad=np.linalg.norm(q-t[:,None]*ax,axis=1);ok=(rad<.16)&which
+        for t0,a0,ln,sl,wd,am in L_:
+            s_=((an-a0+np.pi)%(2*np.pi)-np.pi);x=(t-t0-sl*s_-.010*s_**2*np.sign(sl+1e-9))/wd;d[ok]+=(am*(1-1.6*x**2)*np.exp(-x**2)*np.exp(-(s_/ln)**2))[ok]
+    J_=lambda *a:(r.uniform(*a));armw=w[:,[5,6,12,13]].sum(1);legw=w[:,[18,19,21,22]].sum(1)
+    for s in(1,-1):
+        j=J[s];side=v[:,0]*s>0;A=(armw>.6)&side;L=(legw>.5)&side;fr=V(0,0,1)
+        # elbow: tight on the inside of the bend, long shallow ones up and down the sleeve
+        limb(j['sh'],j['el'],fr,A,[(.262+k*.013+J_(-.004,.004),J_(-.5,.5),J_(.7,1.3),J_(-.012,.012),J_(.0055,.0085),J_(.0016,.0032)) for k in range(-4,2)]+[(J_(.10,.20),J_(-3,3),J_(.5,.9),J_(-.05,.05),J_(.008,.013),J_(.0014,.0026)) for _ in range(6)])
+        limb(j['el'],j['wr'],fr,A,[(k*.013+J_(-.004,.004),J_(-.5,.5),J_(.7,1.2),J_(-.014,.014),J_(.0055,.0085),J_(.0015,.0028)) for k in range(0,5)]+[(J_(.09,.17),J_(-3,3),J_(.5,1.),J_(-.03,.03),J_(.006,.010),J_(.0012,.0022)) for _ in range(6)])
+        # knee: folds behind it, pulls to the sides in front; more where the leg meets the boot
+        limb(j['hip'],j['knee'],-fr,L,[(.44+k*.017+J_(-.005,.005),J_(-.4,.4),J_(.7,1.2),J_(-.02,.02),J_(.007,.011),J_(.002,.004)) for k in range(-4,1)]+[(J_(.36,.42),np.pi+J_(-1.3,1.3),J_(.35,.7),J_(-.05,.05),J_(.008,.013),J_(.0016,.0028)) for _ in range(5)]+[(J_(.10,.26),J_(-3,3),J_(.4,.8),J_(-.09,.09),J_(.010,.015),J_(.0014,.0024)) for _ in range(5)])
+        limb(j['knee'],j['ank'],-fr,L,[(k*.017+J_(-.005,.005),J_(-.4,.4),J_(.7,1.1),J_(-.02,.02),J_(.007,.011),J_(.002,.0036)) for k in range(0,4)]+[(J_(.26,.36),J_(-3.1,3.1),J_(.6,1.2),J_(-.03,.03),J_(.007,.012),J_(.0018,.0034)) for _ in range(9)])
+        # from the armpit across the chest and the back
+        for bk in(1,-1):
+            for k in range(4):
+                p0=V(s*.135,1.335-k*.022,bk*.05);dr=nrm(V(-s*J_(.7,1.),J_(-.35,.25),0));q=v-p0;t=q@dr;x=(q[:,1]-dr[1]*t+J_(-.2,.2)*t*t*4)/J_(.007,.011);d+=J_(.0014,.0026)*(1-1.6*x**2)*np.exp(-x**2)*np.exp(-((t-.035)/.045)**2)*(v[:,2]*bk>0)*(armw<.6)
+    # waist: the top hangs a little over the belt
+    T_=(armw<.3);an=np.arctan2(v[:,0],v[:,2]);y=v[:,1]
+    for k in range(22):
+        a0=J_(-np.pi,np.pi);s_=((an-a0+np.pi)%(2*np.pi)-np.pi);x=(y-J_(1.03,1.115)-J_(-.03,.03)*s_-.02*s_**2)/J_(.006,.011);d+=J_(.0016,.0034)*(1-1.6*x**2)*np.exp(-x**2)*np.exp(-(s_/J_(.35,.8))**2)*T_
+    return v+n*(d*(1-sst(1.36,1.40,y)*T_)*(sst(.115,.15,y)))[:,None]
 def vnorm(v,f):
     f=np.asarray(f);t=np.concatenate([f[:,:3],f[:,[0,2,3]]]) if f.shape[1]==4 else f;n=np.zeros_like(v);c=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]])
     for k in range(3):np.add.at(n,t[:,k],c)
     return nrm(n)
-np.savez(T+'suit14e.npz',v=v,f=f);us=np.unique(f);rm=np.full(len(v),-1);rm[us]=np.arange(len(us));v=v[us];w=w[us];f=rm[f];n=vnorm(v,f);print('outward',(n*(v-V(0,1.1,0)))[(v[:,1]>1.1)&(v[:,1]<1.3)&(w[:,[5,12]].sum(1)<.2)].sum(1).mean())
+np.savez(T+'suit14e.npz',v=v,f=f);us=np.unique(f);v=creases(v,vnorm(v,f));rm=np.full(len(v),-1);rm[us]=np.arange(len(us));v=v[us];w=w[us];f=rm[f];n=vnorm(v,f);print('outward',(n*(v-V(0,1.1,0)))[(v[:,1]>1.1)&(v[:,1]<1.3)&(w[:,[5,12]].sum(1)<.2)].sum(1).mean())
 # collar: a stand-up band, slightly lower in front, closed with an overlap
 def collar():
-    A=72;P=[];F=[];prof=[(.0050,-.036),(.0018,-.008),(.0026,.012),(.0022,.030),(.0006,.0365),(-.0016,.036),(-.0030,.028),(-.0030,.0)]
+    # its foot follows the suit all the way round
+    A=72;P=[];F=[];tr=BVHTree.FromPolygons(v.tolist(),np.concatenate([f[:,:3],f[:,[0,2,3]]]).tolist());ft=[]
+    for i in range(A):
+        a=i/A*2*np.pi;h=[]
+        for R in(.0640,):
+            q=tr.ray_cast([np.sin(a)*R*.985,1.475,-.008+np.cos(a)*(R+.0045)],[0,-1,0],.12)
+            if q[0] is not None:h.append(q[0][1])
+        ft.append(max(h) if h else np.nan)
+    F2=[]
+    for i in range(A):
+        a=i/A*2*np.pi;q=tr.ray_cast([np.sin(a)*.0672*.985,1.475,-.008+np.cos(a)*(.0672+.0045)],[0,-1,0],.14);F2.append(q[0][1] if q[0] is not None else np.nan)
+    F2=np.array(F2);o2=~np.isnan(F2);from scipy.ndimage import gaussian_filter1d as g1;ft2=g1(np.interp(np.arange(A),np.arange(A)[o2],F2[o2],period=A),1.2,mode='wrap')+.0012
+    ft=np.array(ft);ok=~np.isnan(ft);ft=np.interp(np.arange(A),np.arange(A)[ok],ft[ok],period=A);from scipy.ndimage import gaussian_filter1d;ft=np.minimum(gaussian_filter1d(ft,2.5,mode='wrap'),1.478);print('collar foot',ok.sum(),ft.min(),ft.max(),ft[::9].round(3))
+    prof=[(.0050,-.036),(.0018,-.008),(.0026,.012),(.0022,.030),(.0006,.0365),(-.0016,.036),(-.0030,.028),(-.0030,.0)]
     for i in range(A+1):
         a=(i/A)*2*np.pi*1.012;c,s=np.sin(a),np.cos(a);ov=.0016*sst(A-3,A-1,i);dip=.010*max(0,s)**2
-        for r,y in prof:
-            R=.0555+.004*(1-sst(-.02,.02,y))*1.6+r+ov;P.append((c*R*.985,1.4575+y*(1-dip*12)-dip*.6,-.008+s*(R+.0045)))
+        for q_,(r,y) in enumerate(prof):
+            R=.0555+.004*(1-sst(-.02,.02,y))*1.6+r+ov;Y=1.4575+y*(1-dip*12)-dip*.6;fo=ft[i%A];Y=ft2[i%A]+.0006 if q_==0 else fo+.0052 if q_==1 else max(Y,fo+.010+q_*.002);R=.0672 if q_==0 else .0640 if q_==1 else R;P.append((c*R*.985,Y,-.008+s*(R+.0045)))
     m=len(prof)
     for i in range(A):
         for k in range(m-1):a=i*m+k;F.append([a,a+m,a+m+1,a+1])
     return np.array(P),np.array(F)
 cv,cf=collar();cn=vnorm(cv,cf)
 if (cn[2]*(cv[2]-V(0,1.46,0))).sum()<0:cf=cf[:,::-1];cn=-cn
+r_=np.hypot(v[:,0]/.985,v[:,2]+.0035);v=v-V(0,1,0)*(.010*(1-sst(.0615,.0672,r_))*(v[:,1]>1.36))[:,None]   # under the collar the suit keeps out of the way
 # hands of the same body, smooth
 P,g=pose(mh.macro(14,1.,weight=.42,muscle=.5))
 def hand(s):
@@ -106,7 +146,7 @@ for lod in(0,1):
         i=np.argsort(-w_,1)[:,:3];ww=np.take_along_axis(w_,i,1);ww=np.round(ww/ww.sum(1,keepdims=True)*255).astype(int);ww[:,0]+=255-ww.sum(1);ar=((w_[:,[5,6,7,12,13,14]].sum(1)>.5)*255)
         app(name,np.c_[np.round(c/2*32767),c[:,0]*0].astype('<i2'),np.c_[np.round(no_*127),c[:,0]*0].astype('i1'),np.c_[ar,ar*0,ar*0,np.round(ao_.clip(0,1)*255)].astype('u1'),np.c_[i,np.full(len(c),KIND[name])].astype('u1'),np.c_[ww,ww[:,0]*0].astype('u1'),np.where(u<0,65535,np.round(u*65000)).astype('<u2'),t)
     for name,a,m in L['groups']:
-        if name in('suit','hand'):continue
+        if name!='boot':continue
         t=I[a:a+m];id_=np.unique(t);iv_=np.full(nn,0);iv_[id_]=np.arange(len(id_));app(name,np.c_[np.round(p[id_,:3]/2*32767),p[id_,0]*0].astype('<i2'),no[id_],co[id_],si[id_],sw[id_],np.full((len(id_),2),65535,'<u2'),iv_[t].reshape(-1,3))
     A=[np.concatenate(a) for a in X];I2=np.concatenate(II).astype('<u2');assert off<65536;E['lod'][lod]=dict(n=off,m=len(I2),groups=gs,pos=put(A[0]),nor=put(A[1]),col=put(A[2]),si=put(A[3]),sw=put(A[4]),uv=put(A[5]),idx=put(I2));print('lod',lod,off,len(I2)//3,gs)
 while len(blob)%4:blob.append(0)
