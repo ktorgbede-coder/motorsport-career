@@ -45,9 +45,6 @@ Skin pictures are cropped to head and neck in the build step (`head.py`); no ful
 - `hair/afro01/afro01.mhclo`
 - `hair/afro01/afro01.obj`
 - `hair/afro01/afro_diffuse.png`
-- `hair/bob01/bob01.mhclo`
-- `hair/bob01/bob01.obj`
-- `hair/bob01/bob01_diffuse.png`
 - `hair/braid01/braid01.mhclo`
 - `hair/braid01/braid01.obj`
 - `hair/braid01/braid01_diffuse.png`
@@ -63,9 +60,6 @@ Skin pictures are cropped to head and neck in the build step (`head.py`); no ful
 - `hair/short02/short02.mhclo`
 - `hair/short02/short02.obj`
 - `hair/short02/short02_diffuse.png`
-- `hair/short03/short03.mhclo`
-- `hair/short03/short03.obj`
-- `hair/short03/short03_diffuse.png`
 - `hair/short04/short04.mhclo`
 - `hair/short04/short04.obj`
 - `hair/short04/short04_diffuse.png`
@@ -90,8 +84,10 @@ Skin pictures are cropped to head and neck in the build step (`head.py`); no ful
 
 ## skins01 (official pack `skins01_cc0.zip`)
 - `skins/cutoff3d_indian_female_skin/indian_skin2e.png`
+  Author CutOff3D. The official page of the pack (static.makehumancommunity.org/assets/assetpacks/skins01.html) lists it as CC0, so it is used.
 
 ## skins02 (official pack `skins02_cc0.zip`)
 - `skins/toigo_light_skin_male_freckles/young_lightskinned_male_diffuse_Freckles.png`
+  Author MargaretToigo. The official page of the pack (static.makehumancommunity.org/assets/assetpacks/skins02.html) lists it as "asset repo CC0", so it is used.
 
 Left out on purpose: files whose own header names the AGPL (for example `culturalibre_hair_02`, `callharvey3d_midtoned_female`), although the pack page lists them as CC0.
