@@ -1,3 +1,4 @@
+import os
 # ------------------------------------------------ joining, thinning, shade map, writing the file
 bpy.ops.wm.read_factory_settings(use_empty=True) if False else None
 sc=bpy.context.scene
@@ -107,6 +108,6 @@ if not LOD:
     im=[view(open(f'{TMP}/{n}.jpg','rb').read()) for n in('sheet','detail')];j['images']=[dict(bufferView=i,mimeType='image/jpeg',name=n) for i,n in zip(im,('sheet','detail'))];j['samplers']=[dict(magFilter=9729,minFilter=9987,wrapS=10497,wrapT=10497)];j['textures']=[dict(source=0,sampler=0),dict(source=1,sampler=0)]
     j['materials'][0].update(pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicFactor=0,roughnessFactor=.4),normalTexture=dict(index=1))
 j['bufferViews']=views;B_=b''.join(bufs);j['buffers']=[dict(byteLength=len(B_))];J=json.dumps(j,separators=(',',':')).encode();J+=b' '*(-len(J)%4)
-open(f'../site/a/kz{LOD}.glb','wb').write(struct.pack('<4sII',b'glTF',2,28+len(J)+len(B_))+struct.pack('<I4s',len(J),b'JSON')+J+struct.pack('<I4s',len(B_),b'BIN\0')+B_)
+open(f"{os.environ.get('KZOUT','../test/kz/new')}/kz{LOD}.glb",'wb').write(struct.pack('<4sII',b'glTF',2,28+len(J)+len(B_))+struct.pack('<I4s',len(J),b'JSON')+J+struct.pack('<I4s',len(B_),b'BIN\0')+B_)
 for n,(t,p) in sorted(stat.items(),key=lambda x:-x[1][0]):print(f'{n:14s}{t:7d}{p:7d}')
 print('triangles',sum(t for t,_ in stat.values()),'points',sum(p for _,p in stat.values()),'bytes',28+len(J)+len(B_))

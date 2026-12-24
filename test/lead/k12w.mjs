@@ -1,0 +1,2 @@
+globalThis.VKR_TRACK='ostervelde';const {Race}=await import('../../rc12/js/race.js');
+{const r=new Race(7,1,{n:36,league:'corrada-kz'});let q=0,nan=0;while(q++<60*60*9&&!(r.karts.filter(k=>!k.out).every(k=>k.fin))){r.step(1/60);if(r.karts.some(k=>!Number.isFinite(k.y)))nan++}const b=r.karts.map(k=>k.best).filter(x=>x>0).sort((a,b)=>a-b);console.log('wet',b[0].toFixed(2),'passes',r.karts.reduce((a,k)=>a+k.race.passes,0),'out',r.karts.filter(k=>k.out).length,'nan',nan)}

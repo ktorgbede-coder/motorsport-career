@@ -68,11 +68,11 @@ def collar():
         a=i/A*2*np.pi;q=tr.ray_cast([np.sin(a)*.0672*.985,1.475,-.008+np.cos(a)*(.0672+.0045)],[0,-1,0],.14);F2.append(q[0][1] if q[0] is not None else np.nan)
     F2=np.array(F2);o2=~np.isnan(F2);from scipy.ndimage import gaussian_filter1d as g1;ft2=g1(np.interp(np.arange(A),np.arange(A)[o2],F2[o2],period=A),1.2,mode='wrap')+.0012
     ft=np.array(ft);ok=~np.isnan(ft);ft=np.interp(np.arange(A),np.arange(A)[ok],ft[ok],period=A);from scipy.ndimage import gaussian_filter1d;ft=np.minimum(gaussian_filter1d(ft,2.5,mode='wrap'),1.478);print('collar foot',ok.sum(),ft.min(),ft.max(),ft[::9].round(3))
-    prof=[(.0050,-.036),(.0018,-.008),(.0026,.012),(.0022,.030),(.0006,.0365),(-.0016,.036),(-.0030,.028),(-.0030,.0)]
+    prof=[(0,-.07),(.0050,-.036),(.0018,-.008),(.0026,.012),(.0022,.030),(.0006,.0365),(-.0016,.036),(-.0030,.028),(-.0030,.0)]
     for i in range(A+1):
         a=(i/A)*2*np.pi*1.012;c,s=np.sin(a),np.cos(a);ov=.0016*sst(A-3,A-1,i);dip=.010*max(0,s)**2
         for q_,(r,y) in enumerate(prof):
-            R=.0555+.004*(1-sst(-.02,.02,y))*1.6+r+ov;Y=1.4575+y*(1-dip*12)-dip*.6;fo=ft[i%A];Y=ft2[i%A]+.0006 if q_==0 else fo+.0052 if q_==1 else max(Y,fo+.010+q_*.002);R=.0672 if q_==0 else .0640 if q_==1 else R;P.append((c*R*.985,Y,-.008+s*(R+.0045)))
+            R=.0555+.004*(1-sst(-.02,.02,y))*1.6+r+ov;Y=1.4575+y*(1-dip*12)-dip*.6;fo=ft[i%A];Y=ft2[i%A]-.034 if q_==0 else ft2[i%A]+.0006 if q_==1 else fo+.0052 if q_==2 else max(Y,fo+.010+(q_-1)*.002);R=.0600 if q_==0 else .0672 if q_==1 else .0640 if q_==2 else R;P.append((c*R*.985,Y,-.008+s*(R+.0045)))
     m=len(prof)
     for i in range(A):
         for k in range(m-1):a=i*m+k;F.append([a,a+m,a+m+1,a+1])
@@ -125,7 +125,7 @@ KIND=dict(suit=0,hand=1);NEW=[]
 for lod,(ts,th) in enumerate(((13000,2700),(2700,320))):
     parts=[];c,u,t=out(meshobj(v,f,uv),[('DECIMATE',dict(ratio=ts/len(f)/2))]);parts.append(('suit',c,near(c,v,n),near(c,v,w),near(c,v,ao[:,None])[:,0],u,t))
     if lod==0:ct=np.concatenate([cf[:,:3],cf[:,[0,2,3]]]);parts.append(('suit',cv,cn,None,np.ones(len(cv)),np.zeros((len(cv),2))-1,ct))
-    else:s_=np.arange(len(cv)).reshape(73,8)[::6][:,[0,2,4,7]];m=s_.shape[1];ct=np.array([[s_[i,k],s_[i+1,k],s_[i+1,k+1],s_[i,k+1]] for i in range(len(s_)-1) for k in range(m-1)]);a=np.unique(ct);iv_=np.full(len(cv),-1);iv_[a]=np.arange(len(a));ct=iv_[ct];ct=np.concatenate([ct[:,:3],ct[:,[0,2,3]]]);parts.append(('suit',cv[a],cn[a],None,np.ones(len(a)),np.zeros((len(a),2))-1,ct))
+    else:s_=np.arange(len(cv)).reshape(73,9)[::6][:,[0,1,3,5,8]];m=s_.shape[1];ct=np.array([[s_[i,k],s_[i+1,k],s_[i+1,k+1],s_[i,k+1]] for i in range(len(s_)-1) for k in range(m-1)]);a=np.unique(ct);iv_=np.full(len(cv),-1);iv_[a]=np.arange(len(a));ct=iv_[ct];ct=np.concatenate([ct[:,:3],ct[:,[0,2,3]]]);parts.append(('suit',cv[a],cn[a],None,np.ones(len(a)),np.zeros((len(a),2))-1,ct))
     for s in(1,-1):
         o,hv,hw=hand(s);c,u,t=out(o,[('SUBSURF',dict(levels=1))]+([('DECIMATE',dict(ratio=th/12700))]));hn=vnorm(c,t);parts.append(('hand',c,hn,near(c,hv,hw),np.ones(len(c)),np.zeros((len(c),2))-1,t));print('hand',len(c),len(t))
     NEW.append(parts)

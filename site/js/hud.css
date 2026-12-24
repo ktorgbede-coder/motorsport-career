@@ -230,3 +230,5 @@
 .wc table.wc-tab th{position:static;padding:.3em .6em;color:var(--dim)}.wc-tab td.r,.wc-tab th.r{text-align:right}.wc-tab .n{width:3em}.wc-tab th:nth-child(4){width:4em}.wc-tab th:nth-child(5){width:4.4em}.wc-tab th:nth-child(6){width:5em}.wc-tab tr.mine td{color:var(--plate);font-weight:700}.wc-tab .link{text-align:left}.wc-tab small{color:var(--dim)}.pd-list .wc-tab tbody tr,.wc-tab tr{cursor:default}
 @media(max-width:760px){.wc-tab .x{display:none}}@media(max-width:1000px){.pd-tabs button{padding:0 .75em}}
 .wc .pd-ladder{flex-wrap:wrap}
+.hud .speed .gear{margin-left:auto;font-size:.5em;align-self:center;white-space:nowrap}
+.pd-tools .pd-fol{height:2.35em;padding:0 1em;border-radius:3px;background:var(--plate);color:#111;font-weight:700}.pd-tools .pd-fol:disabled{background:#ffffff1f;color:#fff;opacity:.8;cursor:default}

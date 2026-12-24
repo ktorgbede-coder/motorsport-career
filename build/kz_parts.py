@@ -15,7 +15,7 @@ def polar(g,radii,xs,n,keep,th,c=(0,0,0),tint=None,fine=False):   # ring shaped 
                 if not on:f.append((I(0,*p),I(1,*p),I(1,*e),I(0,*e)));uv.append([(0,0),(th,0),(th,.01),(0,.01)])
     add(g,np.array(vs)+np.array(c),f,uv,tint)
 # ================================================================ frame
-fr=.015;y0=.055;S2=(1,-1)
+fr=.016;y0=.055;S2=(1,-1)
 rail=lambda s:[(s*.33,y0+.035,-.065),(s*.33,y0+.012,.02),(s*.33,y0,.12),(s*.322,y0,.42),(s*.262,y0,.70),(s*.175,y0,.92),(s*.158,y0,1.12),(s*.14,y0+.005,1.33)]
 for s in S2:
     tube('frame',rail(s),fr,16,7)
@@ -27,9 +27,7 @@ for s in S2:
         rev('ano',[(-.004,.008),(-.004,.0165),(.004,.0165),(.004,.008)],(s*KX,FY+q*.052,WB),(0,q,0),20,fine=True)
     box('frame',(s*.354,FY-.002,WB),(.010,.086,.044),.003);weld((s*.352,FY-.045,WB),(.4*s,1,0),.016)
     # side bars: lower and upper
-    for zz,h in((.60,0),(.17 if s>0 else .20,0)):tube('frame',[(s*.31,y0,zz),(s*.40,.062,zz),(s*.50,.072,zz)],.010,12,2);weld((s*.335,y0+.002,zz),(1,0,0),.010)
-    tube('zinc',[(s*.42,.064,.60),(s*.56,.078,.60),(s*.60,.10,.57),(s*.61,.115,.46),(s*.61,.115,.32),(s*.60,.10,.23),(s*.56,.078,.20),(s*.42,.064,.20)],.0085,12)
-    tube('zinc',[(s*.60,.10,.56),(s*.605,.165,.545),(s*.605,.172,.46),(s*.605,.172,.32),(s*.605,.165,.245),(s*.60,.10,.235)],.0085,12)
+    for zz,h in((.655,0),(.180,0)):tube('frame',[(s*.31,y0,zz),(s*.40,.062,zz),(s*.50,.072,zz)],.010,12,2);weld((s*.335,y0+.002,zz),(1,0,0),.010)
     # bearing carriers of the rear axle
     v,f=bevelled(*(lambda P:(np.r_[np.c_[np.full(len(P),-.014),P[:,1],P[:,0]],np.c_[np.full(len(P),.014),P[:,1],P[:,0]]],[list(range(len(P))),list(range(len(P),2*len(P)))[::-1]]+[[i,(i+1)%len(P),(i+1)%len(P)+len(P),i+len(P)] for i in range(len(P))]))(hull([(0,0,.047),(-.038,-.052,.010),(.040,-.052,.010)],22)),.0025,2,40)
     add('magnesium',v+np.array([s*.33,RY,0]),f)
@@ -198,9 +196,11 @@ for s in S2:
         c=a+(b-a)*t;rev('steel',[(-.004,0),(-.004,.0072),(.004,.0072),(.004,0)],c,b-a,6,fine=True);rev('steel',[(-.0055,.0),(-.0055,.0095),(.0055,.0095),(.0055,0)],p,UP,16);bolt(p+V(0,.006,0),UP,.0034)
 # ================================================================ pedals and brake pumps
 for s in S2:
-    x=s*.172;tube('steel' if s<0 else 'alloy',[(x,.062,1.135),(x+s*.0,.105,1.185),(x,.17,1.222),(x,.262,1.214)],.0065,12);box('alloy',(x,.236,1.212),(.060,.052,.005),.002,R('x',8));rev('steel',[(-.026,0),(-.026,.0105),(.026,.0105),(.026,0)],(x,.062,1.135),LEFT,16)
-    if not LOD:
-        for yy in(.219,.236,.253):box('alloy',(x,yy,1.2085+(yy-.236)*.14),(.056,.003,.003),.0008,None,1,tint=.7)
+    x=s*.172;q=[(1.122,.050),(1.150,.050),(1.158,.085),(1.186,.120),(1.214,.165),(1.226,.215),(1.226,.252),(1.212,.262),(1.202,.250),(1.204,.215),(1.192,.176),(1.162,.142),(1.130,.112),(1.118,.080)]   # cut from alloy plate, a knurled bar for the foot
+    for o in(-.024,.024):plate('alloy',spline(q,3,True) if not LOD else q,.005,YZ,(x+o,0,0),[circ(1.172,.128,.0055,10),circ(1.206,.182,.0050,10),circ(1.137,.090,.0050,10)] if False else (),bev=.001)
+    rev('alloy',[(-.040,0),(-.040,.0105),(.040,.0105),(.040,0)],(x,.244,1.214),LEFT,20);rev('alloy',[(-.036,0),(-.036,.0085),(.036,.0085),(.036,0)],(x,.205,1.216),LEFT,16)
+    for k in range(9):rev('alloy',[(-.0014,.0104),(0,.0116),(.0014,.0104)],(x-.032+.008*k,.244,1.214),LEFT,18,tint=.8,fine=True)
+    rev('steel',[(-.032,0),(-.032,.0085),(.032,.0085),(.032,0)],(x,.062,1.135),LEFT,14);tube('chrome',[(x-s*.045,.055,1.02),(x-s*.045,.088,1.035),(x+s*.030,.088,1.035),(x+s*.030,.055,1.02)],.0055,10,3)
     spring('steel',(x-s*.02,.075,1.15),(x-s*.03,.075,1.30),.0055,9)
 rev('caliper',[(-.040,0),(-.040,.013),(.034,.013),(.040,.010),(.040,0)],(.150,.094,.89),FWD,20);rev('caliper',[(-.040,0),(-.040,.013),(.034,.013),(.040,.010),(.040,0)],(.182,.094,.89),FWD,20);box('caliper',(.166,.074,.89),(.060,.020,.050),.004);box('caliper',(.166,.092,.89),(.030,.018,.060),.003)
 tube('steel',[(.166,.094,.925),(.166,.100,1.03),(.172,.115,1.185)],.0035,8,2);rev('gold',[(-.012,0),(-.012,.007),(.012,.007),(.012,0)],(.166,.098,1.0),FWD,6);tube('steel',[(.150,.094,.928),(.182,.094,.928)],.005,8,1,False)
@@ -217,25 +217,30 @@ caliper(None,V(DX,RY,0)+V(0,math.cos(.75),-math.sin(.75))*.082,np.stack([LEFT,V(
 plate('alloy',[(-.075,.085),(-.02,.055),(.0,.050),(.02,-.04),(-.03,-.055),(-.075,.02)],.008,YZ,(.250,RY+.012,0),[circ(-.052,.055,.006,10)],bev=.0015);box('alloy',(.270,RY+.055,-.052),(.045,.016,.022),.003)
 box('black',(DX,.036,.0),(.030,.010,.17),.004)
 # ================================================================ seat
-C_=spline([(0,.098,.625),(0,.074,.52),(0,.068,.38),(0,.085,.24),(0,.16,.13),(0,.29,.065),(0,.40,.02),(0,.492,-.018)],12);s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C_,axis=0),axis=1))]
+C_=spline([(0,.098,.625),(0,.074,.52),(0,.068,.38),(0,.085,.24),(0,.16,.13),(0,.285,.066),(0,.375,.030),(0,.455,-.003)],12);s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C_,axis=0),axis=1))]
 def seat_at(t):
     q=t*s_[-1];p=V(0,np.interp(q,s_,C_[:,1]),np.interp(q,s_,C_[:,2]));e=.01*s_[-1];b=V(0,np.interp(q+e,s_,C_[:,1]),np.interp(q+e,s_,C_[:,2]));a=V(0,np.interp(q-e,s_,C_[:,1]),np.interp(q-e,s_,C_[:,2]));T=nrm(b-a);return p,nrm(np.cross(T,V(1,0,0)))*(1 if np.cross(T,V(1,0,0))@V(0,1,1)>0 else -1)
 A=[];nt,nu=[30,14][LOD],[3,1][LOD]
 for t in np.linspace(0,1,nt):
-    p,N=seat_at(t);w=np.interp(t,[0,.25,.5,.75,.92,1],[.138,.176,.179,.171,.140,.100]);h=np.interp(t,[0,.12,.3,.5,.72,.9,1],[.012,.05,.14,.20,.155,.062,.006]);pts=[(-1.03,1.0),(-1.0,.72),(-.985,.42),(-.9,.17),(-.68,.03),(-.35,.0),(0,0),(.35,0),(.68,.03),(.9,.17),(.985,.42),(1.0,.72),(1.03,1.0)];A.append(spline([p+V(a*w,0,0)+N*b*h for a,b in pts],nu))
-A=np.array(A);m,n=A.shape[:2];T1=np.gradient(A,axis=0);T2=np.gradient(A,axis=1);N=np.cross(T1,T2);N/=np.linalg.norm(N,axis=2,keepdims=True)+1e-9;c=A[m//2,n//2];N*=np.sign(N[m//2,n//2]@V(0,1,1));B_=A-N*.0052
+    p,N=seat_at(t);w=lerp(t,[0,.25,.5,.75,.92,1],[.138,.176,.179,.171,.140,.100]);h=lerp(t,[0,.12,.3,.5,.72,.9,1],[.012,.05,.14,.20,.155,.062,.006]);pts=[(-1.03,1.0),(-1.0,.72),(-.985,.42),(-.9,.17),(-.68,.03),(-.35,.0),(0,0),(.35,0),(.68,.03),(.9,.17),(.985,.42),(1.0,.72),(1.03,1.0)];A.append(spline([p+V(a*w,0,0)+N*b*h for a,b in pts],nu))
+A=np.array(A)
+for _ in range([6,2][LOD]):A[1:-1]=.25*A[:-2]+.5*A[1:-1]+.25*A[2:]
+m,n=A.shape[:2];T1=np.gradient(A,axis=0);T2=np.gradient(A,axis=1);N=np.cross(T1,T2);N/=np.linalg.norm(N,axis=2,keepdims=True)+1e-9;c=A[m//2,n//2];N*=np.sign(N[m//2,n//2]@V(0,1,1));B_=A-N*.0052
 u=np.cumsum(np.r_[0,np.linalg.norm(np.diff(A[m//2],axis=0),axis=1)]);uv=np.array([(u[k],i*s_[-1]/(m-1)) for i in range(m) for k in range(n)]);n0=m*n;f=quads(m,n,False);F=f+[[i+n0 for i in q[::-1]] for q in f];U=[uv[q] for q in f]+[uv[q[::-1]] for q in f]
 edge=[(0,k) for k in range(n)]+[(i,n-1) for i in range(1,m)]+[(m-1,k) for k in range(n-2,-1,-1)]+[(i,0) for i in range(m-2,0,-1)]
 for a,b in zip(edge,edge[1:]+edge[:1]):i,j=a[0]*n+a[1],b[0]*n+b[1];F.append([j,i,i+n0,j+n0]);U.append([(0,0),(.01,0),(.01,.01),(0,.01)])
 add('seat',np.r_[A.reshape(-1,3),B_.reshape(-1,3)],F,U,sharp=50)
-if not LOD:tube('cable',[ (A[i,k]+B_[i,k])/2 for i,k in edge[::2]],.0042,8,1,closed=True)                                          # rubber lip round the edge
+if not LOD:tube('seatedge',[ (A[i,k]+B_[i,k])/2 for i,k in edge[::2]],.0031,7,1,closed=True)                                          # rubber lip round the edge
 for s in S2:                                                                                                                          # seat stays and big washers
     for a,b,c in(((s*.174,.275,.105),(s*.25,.225,.05),(s*.318,RY+.045,.012)),((s*.172,.13,.25),(s*.22,.085,.27),(s*.30,.066,.27))):
         tube('zinc',[a,b,c],.0085,12,4);box('zinc',c,(.036,.012,.024),.003,fine=True);bolt(V(*a)+V(s*.010,0,0),(s,0,0),.0045);rev('black',[(-.008,.020),(-.004,.021),(.0,.020),(0,0)],V(*a)+V(s*.009,0,0),(s,0,0),20,fine=True)
     for z,y in((.40,.105),(.30,.115)):bolt((s*.186,y+.02,z),(s,0,0),.0045)
+for s in S2:                                                                                             # washers under the bolts of the stays, inside the shell
+    for t_,u_ in((.60,.90),(.70,.90),(.80,.88)):
+        i=int(t_*(m-1));k=int(round((.5+s*(u_-.5))*(n-1)));a0=A[i,k];d=np.cross(A[min(i+1,m-1),k]-A[i-1,k],A[i,min(k+1,n-1)]-A[i,k-1]);d=nrm(d)*np.sign(d@V(-s,0.0,.25));[rev(g_,q_,a0+d*o_,d,20,fine=True) for g_,q_,o_ in(('ano' if t_<.75 else 'black',[(0,.0150),(.0022,.0145),(.0030,.012),(.0030,0)],0),)];bolt(a0+d*.003,d,.0042,fine=True);bolt(a0-d*.006,-d,.0045,fine=True)
 q=V(0,.36,.032);decal('seat',q-nrm(V(0,.32,.95))*.0066+V(0,.02,-.012),(-1,0,0),nrm(V(0,.95,-.36)),.17,.060)
 box('steel',(0,.245,.068),(.13,.075,.014),.003,R('x',-27),tint=.45);[bolt((x,.245,.058),(0,.35,-1),.005) for x in(-.045,.045)]                    # lead ballast behind the seat
 
-# ================================================================ engine, on the driver's right. Clutch on the outside, chain on the inside, exhaust to the front, carburettor behind
+# ================================================================ engine, on the driver's right. Clutch on the outside, chain on the inside, carburettor and air box in front, exhaust to the rear
 exec(open('kz_engine.py').read())
 exec(open('kz_body.py').read())

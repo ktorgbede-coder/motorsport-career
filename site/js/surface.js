@@ -13,7 +13,7 @@ export const KERBS=[],EXITH=.4;
 for(const c of CORNERS){if(!c.no)continue;KERBS.push([c.a+n(1),c.b-c.a+n(c.r>30?3:1.5),c.s,'apex']);
   if(c.r<30&&(c.nextS!==c.s?c.next>24:c.next>30))KERBS.push([c.b+n(1),n(24),-c.s,'exit'])}
 export const KERB=[new Float32Array(N),new Float32Array(N)];   // height factor 0..1, profile height .055 m times this
-for(const[i0,l,s,k]of KERBS)for(let q=0;q<=l;q++){const b=s>0?0:1,i=m(i0+q),f=Math.min(1,q/5,(l-q)/5)*(k==='exit'?EXITH:1);KERB[b][i]=Math.max(KERB[b][i],f)}
+for(const[i0,l,s,k]of KERBS)for(let q=0;q<=l;q++){const b=s>0?0:1,i=m(i0+q),f=Math.min(1,q/5,(l-q)/5)*(k==='exit'?EXITH:1)*(T.info.kerbH||1)/* dunes: taller kerbs */;KERB[b][i]=Math.max(KERB[b][i],f)}
 // ---- where the lap passes over itself (track.cross): the lower road runs in a cutting between two walls, the upper one on embankments and a skew deck between them.
 // u, v: along and to the left of the lower road; p, e: the same for the upper one. LIMIT[side][node]: how far a kart gets before the wall, the parapet or the tyres that lead to them
 export const LIMIT=[new Float32Array(N).fill(99),new Float32Array(N).fill(99)];
