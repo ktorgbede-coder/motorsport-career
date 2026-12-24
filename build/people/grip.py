@@ -51,6 +51,6 @@ def grip(b,phi=8,dl=30,inn=.24):
     ids=np.unique(mh.F[sel]);inv=np.full(mh.NV,-1);inv[ids]=np.arange(len(ids));fc=inv[mh.F[sel]];ww=w[ids]/w[ids].sum(1,keepdims=True)
     global PAR
     import driver;keep=driver.PAR;driver.PAR=[0]+[0 if k%3==0 else k for k in range(15)]+[0];v=dqs(P0[ids],ww,bones);driver.PAR=keep
-    return dict(v=v,rest=P0[ids],f=fc,uv=mh.T0[mh.FT[sel]],w=ww,t=t[ids],wr=wr,C=C,p=p,W=W,A=A,fd=fd,q=q)
+    return dict(bones=bones,v=v,rest=P0[ids],f=fc,uv=mh.T0[mh.FT[sel]],w=ww,t=t[ids],wr=wr,C=C,p=p,W=W,A=A,fd=fd,q=q)
 if __name__=='__main__':
     for k in('kz','jr'):b=Body(k);g=grip(b);np.savez(T+f'hand_{k}.npz',v=g['v'],f=g['f'],rest=g['rest'],w=g['w'],wr=g['wr'])

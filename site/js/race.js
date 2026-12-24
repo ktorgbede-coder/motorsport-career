@@ -171,7 +171,7 @@ export class Race{
   // Without entries there are 34 karts. k.id is the place in entries. Without a grid the starting order comes from a simulated qualifying (race.quali).
   constructor(seed=1,wet=0,opt=null,career=null){const o0=typeof opt==='number'?{n:opt}:opt||{};this.session=o0.kind||o0.id?o0:null;const ent=o0.entries||makeField(Math.max(o0.n??34,14)),count=o0.n??ent.length;career=o0.career||career;
     this.kind=o0.format?.kind||o0.kind||'final';const LP=this.laps=o0.format?.laps||o0.laps||(this.kind==='qualifying'?3:LAPS),live=this.live=this.kind==='qualifying';this.end=live?LP+1:LP;
-    this.r=rng(seed*7919+13);this.wet=wet=cl(+wet||0,0,1);this.seed=seed;this.t=0;this.clock=0;this.tick=0;this.acc=0;this.state='grid';this.lightsOn=0;this.done=0;this.events=[];this.out=6+this.r()*.5;
+    {const T=o0.tender;this.TG=T?1+T.grip*2:1;this.TF=T?T.grip+T.power*.5:0;this.TW=T?T.wear:1}this.r=rng(seed*7919+13);this.wet=wet=cl(+wet||0,0,1);this.seed=seed;this.t=0;this.clock=0;this.tick=0;this.acc=0;this.state='grid';this.lightsOn=0;this.done=0;this.events=[];this.out=6+this.r()*.5;
     const W=weatherData(wet);this.W=W;this.RT=this.end*W.wetT;this.P=W.P;this.V=W.V;const R=this.r,rn=()=>(R()+R()+R()-1.5)*.8;                      // rn: bell-shaped, about -1..1
     // qualifying: one flying lap each
     let Q=ent.map((d,i)=>{const s=d.stats,m=cl((career?.[i]??career?.[d.uid])?.momentum??d.momentum??s.momentum??50,0,100);
@@ -289,7 +289,7 @@ export class Race{
 
   // ------------------------------------------------------------------------------------------------- one driver, 60 times a second
   think(k){
-    const b=k.b,q=k.q,v=b.vf,sp=Math.hypot(b.vx,b.vz),R=this.r,wet=this.wet,W=this.W,K=this.karts;
+    const b=k.b,q=k.q,v=b.vf,sp=Math.hypot(b.vx,b.vz),R=this.r,wet=this.wet,W=this.W,K=this.karts,{TG,TF,TW}=this;
     if(this.state==='grid'&&k.jump&&this.clock>this.out-k.jump){b.brkC=0;b.thrC=.75;b.steerC=0;if(!k.jumped&&b.vf>.5){k.jumped=1;this.ev('jump',k.id,null,{kind:'jump'})}return}
     if(this.state==='grid'){k.blip+=ADT;b.steerC=0;b.brkC=1;const up=this.lightsOn>=3;b.thrC=KZ?up?cl((9800+900*Math.sin(k.blip*3+k.i)-b.we*9.549)/2600,0,.55):Math.max(0,Math.sin(k.blip*2.2+k.i)-.6)*.5:up?cl(.10+.10*Math.sin(k.blip*7)+.05*Math.sin(k.blip*17),0,.22):Math.max(0,Math.sin(k.blip*2.2+k.i)-.8)*.6;return}
     {const c=b.fi;if(k.tc!==c){const g=(c-k.tc+N)%N;if(g<8)for(let i=1;i<=g;i++){const j=(k.tc+i)%N;k.tr[j]=v;k.tt[j]=this.t}k.tc=c}}      // where and when: what a follower sees
@@ -430,8 +430,8 @@ export class Race{
       if(u<.0052*c){k.err=1;k.errT=1.3+R()*.4;this.slip(k,-5)}else if(u<.0082*c){k.err=2;k.errT=1.5;this.slip(k,-7)}else if(u<.00852*c){k.err=3;k.errT=1.6;this.slip(k,-3)}}k.brz=zone;
 
     // ---- speed from the profile, blended between the three lines at the kart's own offset
-    const prog=this.t/this.RT;k.tyre=1-q.fade*prog*(1+.4*q.ag*.3);b.grip=k.tyre;
-    let f=q.f+q.steady+(b.slope<-.03?.006*q.brave:0)+k.noise-q.fade*.7*prog-(prog>.5?q.tire*(prog-.5)*2:0)-q.warm*Math.exp(-(this.t-(k.joinT||0))/q.warmT)+.0032*m5;
+    const prog=this.t/this.RT;k.tyre=1-q.fade*TW*prog*(1+.4*q.ag*.3);b.grip=k.tyre*TG;
+    let f=q.f+TF+q.steady+(b.slope<-.03?.006*q.brave:0)+k.noise-q.fade*.7*prog-(prog>.5?q.tire*(prog-.5)*2:0)-q.warm*Math.exp(-(this.t-(k.joinT||0))/q.warmT)+.0032*m5;
     const cornering=Math.abs(at(K1,me))>.02;if(cornering)f+=q.mid;
     if(this.live&&k.stage==='fly')f+=k.lapF;f-=ease*(nPair>1?1.6:1)+k.slow;if(wet&&racing&&this.t>10){const x=A&&!A.out&&!A.spin&&ag<46?cl((ag/Math.max(8,v)-.19)/.16,0,1):-.25;f+=.5*x*WX[2]*wet;b.grip*=1+x*WX[2]*wet}   // in the rain the kart ahead shows where the grip is; the first one has to find it
     if(BROAD&&A&&A.nT!==undefined&&!A.out&&ag<9&&nPairs(A))f+=.007*BROAD;                                     // two karts abreast punch a bigger hole: the third gets a run at both

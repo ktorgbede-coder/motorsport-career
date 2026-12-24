@@ -1,0 +1,1 @@
+cd /home/user/game; for k in kz jr;do timeout 600 python3 build/people/driver.py $k > test/people/driver/$k.log 2>&1;timeout 600 python3 build/people/driver2.py $k > test/people/driver/${k}2.log 2>&1;done; tail -n 1 test/people/driver/*2.log | cut -c1-60
