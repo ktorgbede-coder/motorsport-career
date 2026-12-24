@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/rc10/js/hud.css">
+<style>@font-face{font-family:x;src:local(x)}html,body{margin:0;height:100%;overflow:hidden}#bg{position:fixed;inset:0}#hud{position:fixed;inset:0}</style>
+<script type="importmap">{"imports":{"three/webgpu":"/rc10/lib/three.webgpu.js","three/tsl":"/rc10/lib/three.tsl.js","three":"/rc10/lib/three.webgpu.js"}}</script></head><body><canvas id="bg"></canvas><div id="hud"></div>
+<script type="module">
+import {HUD} from '/rc10/js/hud.js';import {Race} from '/rc10/js/race.js';import {Director} from '/rc10/js/director.js';import {PerspectiveCamera} from 'three/webgpu';
+// photo-like, bright: hazy sky, trees, sunlit track and grass
+const c=document.getElementById('bg'),g=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight;let q=g.createLinearGradient(0,0,0,h*.4);q.addColorStop(0,'#7fb0e6');q.addColorStop(1,'#f4f8fb');g.fillStyle=q;g.fillRect(0,0,w,h);
+let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<900;i++){g.fillStyle=`hsl(${85+r()*30} 35% ${18+r()*32}%)`;g.beginPath();g.arc(r()*w,h*(.36+r()*.08),8+r()*w*.02,0,7);g.fill()}
+g.fillStyle='#a9c26a';g.fillRect(0,h*.44,w,h);g.fillStyle='#d8d6d1';g.beginPath();g.moveTo(w*.42,h*.46);g.lineTo(w*.56,h*.46);g.lineTo(w*1.1,h);g.lineTo(w*.05,h);g.fill();for(let i=0;i<14000;i++){g.fillStyle=r()<.5?'#fff3':'#0002';g.fillRect(r()*w,h*.44+r()*h*.56,2,2)}
+let ses=null,D,R;const cb={travel:id=>{log.push(['travel',id]);return !!window.go}};window.log=[];for(const k of['mode','follow','weather','quality','restart','sound','speed'])cb[k]=(...a)=>{log.push([k,...a]);if(k==='mode')D.setMode(a[0]);if(k==='follow')D.follow(a[0]);if(k==='restart'||k==='weather'){if(a[0]?.entries)ses=a[0];R=new Race(9,0,ses);D?.reset?.()}if(k==='speed')window.sp=a[0]};
+R=new Race(+(new URLSearchParams(location.search).get('seed')||3),0);D=new Director(new PerspectiveCamera(30,w/h,.1,2000),null);const H=window.H=new HUD(document.getElementById('hud'),cb);H.setLoading(.62,'Loading the circuit');
+window.stage=()=>{cb.ceremony=(kind,data)=>{log.push(['cer',kind]);if(window.noCer)return false;window.cer={kind,data};H.ceremony({t:0,type:'start',kind});return true};cb.ceremonySkip=()=>{log.push(['skip']);H.ceremony({t:1,type:'end',skipped:true})}};window.run=(t,dt=1/30)=>{for(let i=0;i<t/dt;i++){R.step(dt*(window.sp??1));D.update(dt,R);H.update(dt,R,D)}};window.g=()=>({R,D,H});window.ok=true;
+</script></body></html>

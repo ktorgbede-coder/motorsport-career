@@ -44,8 +44,8 @@ tube('frame',[(-.33,y0+.035,-.06),(0,y0+.034,-.072),(.33,y0+.035,-.06)],fr,16,3)
 tube('frame',[(-.232,y0-.0,.76),(-.238,y0,.55),(-.24,y0,.30)],.0125,14,3)                      # fifth tube under the engine
 for x,z in((-.313,.30),(.313,.30),(-.234,.742),(.234,.742),(-.128,1.332),(.128,1.332),(-.312,-.063),(.312,-.063)):weld((x,y0+(.035 if z<0 else 0),z),(1,0,0),fr)
 for s in S2:                                                                                   # front bumper, two hoops
-    tube('zinc',[(s*.14,.06,1.29),(s*.152,.082,1.37),(s*.10,.092,1.425),(0,.094,1.43)],.0095,12);tube('zinc',[(s*.12,.06,1.25),(s*.165,.16,1.345),(s*.13,.215,1.385),(0,.222,1.392)],.008,12)
-    box('black',(s*.12,.155,1.435),(.034,.020,.10),.006);box('black',(s*.17,.225,1.392),(.030,.026,.030),.006);tube('steel',[(s*.17,.24,1.40),(s*.17,.25,1.36),(s*.17,.232,1.335)],.0035,8,3)
+    tube('zinc',[(s*.14,.06,1.29),(s*.152,.076,1.37),(s*.10,.084,1.425),(0,.086,1.43)],.0095,12);tube('zinc',[(s*.12,.06,1.25),(s*.135,.15,1.315),(s*.10,.190,1.345),(0,.195,1.350)],.008,12)
+    box('black',(s*.105,.198,1.335),(.036,.030,.040),.007);box('black',(s*.105,.225,1.300),(.030,.014,.075),.005);tube('steel',[(s*.105,.215,1.33),(s*.105,.228,1.285),(s*.105,.205,1.262)],.0035,8,3)
 # floor tray: sheet aluminium with turned up edges and holes for the heels to grip
 W_=[(.60,.255),(.70,.232),(.80,.205),(.92,.150),(1.05,.139),(1.20,.130),(1.325,.122)];vs=[];tt=[];nz,nx=[24,8][LOD],[12,6][LOD]
 for i in range(nz+1):
@@ -87,10 +87,10 @@ def chain():
         c=np.stack([np.full(n,SPX),Y,Z],1);T,U=frames(c,True);add('chain',np.concatenate([c+U*.005-T*0+LEFT*.006,c+U*.005-LEFT*.006,c-U*.005-LEFT*.006,c-U*.005+LEFT*.006]).reshape(4,n,3).transpose(1,0,2).reshape(-1,3),quads(n,4,True,wrap=True),tint=.55);return
     for i in range(n):
         a,b_=V(SPX,Y[i],Z[i]),V(SPX,Y[(i+1)%n],Z[(i+1)%n]);d_=nrm(b_-a);u=np.cross(LEFT,d_);L=np.linalg.norm(b_-a);o=.0062 if i%2 else .0048;r=.0056
-        g=[(r*math.cos(t),r*math.sin(t)) for t in np.linspace(math.pi/2,3*math.pi/2,6)]+[(L*.5,-r*.72)]+[(L+r*math.cos(t),r*math.sin(t)) for t in np.linspace(-math.pi/2,math.pi/2,6)]+[(L*.5,r*.72)];M=np.stack([d_,u,LEFT],1);k=.75+.35*rng.random()
+        g=[(r*math.cos(t),r*math.sin(t)) for t in np.linspace(math.pi/2,3*math.pi/2,5)]+[(L*.5,-r*.72)]+[(L+r*math.cos(t),r*math.sin(t)) for t in np.linspace(-math.pi/2,math.pi/2,5)]+[(L*.5,r*.72)];M=np.stack([d_,u,LEFT],1);k=.75+.35*rng.random()
         for s in S2:
-            m=len(g);v=np.array([(x,y,s*(o+.0007)) for x,y in g]+[(x,y,s*(o-.0007)) for x,y in g]);add('chain',v@M.T+a,[list(range(m))]+[[j,(j+1)%m,(j+1)%m+m,j+m] for j in range(m)],tint=k)
-        rev('chain',[(-.0045,.0042),(.0045,.0042)],a,LEFT,10,tint=k*.8);rev('chain',[(-.0080,0),(-.0080,.0018),(.0080,.0018),(.0080,0)],a,LEFT,6,tint=1.2)
+            m=len(g);v=np.array([(x,y,s*(o+.0007)) for x,y in g]+[(x,y,s*(o-.0007)) for x,y in g]);add('chain',v@M.T+a,[list(range(m))]+[[j,(j+1)%m,(j+1)%m+m,j+m] for j in range(m)],tint=k,sharp=100)
+        rev('chain',[(-.0045,.0042),(.0045,.0042)],a,LEFT,6,tint=k*.8,smooth=True);[rev('chain',[(.0066,.0019),(.0080,0)],a,LEFT*s,6,tint=1.2,smooth=True) for s in S2]
 chain()
 rev('steel',[(-.006,0),(-.006,.028),(-.0022,.0385),(.0022,.0385),(.006,.028),(.006,.016),(.012,.016),(.012,0)],(SPX,.135,.246),LEFT,34,rad=lambda t:1+.035*math.cos(17*t),tint=.7)
 G=[(-.080,RY+.040),(-.055,RY+.062),(.0,RY+.073),(.06,RY+.071),(.13,RY+.066),(.13,RY+.056),(.06,RY+.062),(0,RY+.064),(-.048,RY+.053),(-.070,RY+.035)];plate('black',spline(G,4,True),.026,YZ,(SPX,0,0),bev=.003,seg=2);bolt((SPX-.013,RY+.067,.04),(-1,0,0),.003)
@@ -106,7 +106,7 @@ def wheel(L,r,w,rim,inner,wall,rep):
         for i in range(n):
             tr=np.clip((P[i,1]-(r-.007))/.0045,0,1);e=abs(P[i,0])/hw;g=rng.random();c=1+tr*(.95+.35*g-(.35 if e>.62 else 0));mb=.0009*max(0,g-.72)*3 if .60<e<.92 and tr>.5 and not LOD else 0   # picked-up rubber on the shoulders
             vs.append((P[i,0],(P[i,1]+mb)*math.cos(t),(P[i,1]+mb)*math.sin(t)));uv.append((k/seg*cu/tl,l[i]/tl));tt.append((c*1.02,c,c*.97))
-    v=np.array(vs);add('tyre'+L,v,[q for q in quads(seg+1,n,False)],uv=uv,tint=tt,sharp=80)
+    v=np.array(vs);add('tyre'+L,v,quads(seg+1,n,False,flip=True),uv=uv,tint=tt,sharp=80)
     # printed ring on both sidewalls
     P2=P[P[:,0]>0];o=np.argsort(P2[:,1]);R_=P2[o];x_at=lambda q:float(np.interp(q,R_[:,1],R_[:,0]));a0,a1=rim+.0085,r-.0085;rr=np.linspace(a0,a1,[5,3][LOD]);xs=np.array([x_at(q) for q in rr]);m=len(rr);seg2=[64,24][LOD];K=seg2//rep
     for side in(1,-1):
@@ -201,7 +201,7 @@ for s in S2:
     x=s*.172;tube('steel' if s<0 else 'alloy',[(x,.062,1.135),(x+s*.0,.105,1.185),(x,.17,1.222),(x,.262,1.214)],.0065,12);box('alloy',(x,.236,1.212),(.060,.052,.005),.002,R('x',8));rev('steel',[(-.026,0),(-.026,.0105),(.026,.0105),(.026,0)],(x,.062,1.135),LEFT,16)
     if not LOD:
         for yy in(.219,.236,.253):box('alloy',(x,yy,1.2085+(yy-.236)*.14),(.056,.003,.003),.0008,None,1,tint=.7)
-    spring('steel',(x-s*.02,.075,1.15),(x-s*.03,.075,1.30),.0055,14)
+    spring('steel',(x-s*.02,.075,1.15),(x-s*.03,.075,1.30),.0055,9)
 rev('caliper',[(-.040,0),(-.040,.013),(.034,.013),(.040,.010),(.040,0)],(.150,.094,.89),FWD,20);rev('caliper',[(-.040,0),(-.040,.013),(.034,.013),(.040,.010),(.040,0)],(.182,.094,.89),FWD,20);box('caliper',(.166,.074,.89),(.060,.020,.050),.004);box('caliper',(.166,.092,.89),(.030,.018,.060),.003)
 tube('steel',[(.166,.094,.925),(.166,.100,1.03),(.172,.115,1.185)],.0035,8,2);rev('gold',[(-.012,0),(-.012,.007),(.012,.007),(.012,0)],(.166,.098,1.0),FWD,6);tube('steel',[(.150,.094,.928),(.182,.094,.928)],.005,8,1,False)
 for x in(.150,.182):

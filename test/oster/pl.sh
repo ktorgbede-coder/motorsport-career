@@ -1,0 +1,2 @@
+cp /home/user/game/oster9/js/venues/*.js /home/user/game/test/oster/w/site/js/venues/; cd /home/user/game/test/oster/w/test; VKR_TRACK=ostervelde node pl.mjs /tmp/claude-0/-home-user/a3d241c9-dfcb-580d-a80a-578c31aef3db/scratchpad/pl.ppm 2>/dev/null; python3 -c "
+from PIL import Image;Image.open('/tmp/claude-0/-home-user/a3d241c9-dfcb-580d-a80a-578c31aef3db/scratchpad/pl.ppm').resize((1360,1040)).save('/home/user/game/test/oster/out/plan.jpg')"

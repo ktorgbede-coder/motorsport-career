@@ -1,8 +1,16 @@
 // The agency page: your drivers, the day planner, scouting and conversations. Drawn into the paddock screen (report.js) with the data of days.js.
 import {ACTS,FOCUS,MAXDRIVERS,TESTCAP,START,money,dateName,saturday} from './days.js';
-import {licence} from './council.js';
+import {licence} from './council.js';import {GIVES} from './families.js';
 const el=(tag,cls,text,at)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(at)for(const k in at)e.setAttribute(k,at[k]);return e};
 const word=v=>v>=80?'very high':v>=62?'high':v>=42?'fair':v>=25?'low':'very low';
+// the family behind a driver: who looks for the money, who helps, and what it has cost so far
+export function kin(D,f){if(!f)return;const many=(n,a)=>`${n} ${a}${n===1?'':'s'}`,list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0]+'';D.append(el('h3','pd-h','Family and sponsors'));const u=el('dl','pd-run'),put=(k,v)=>u.append(el('dt','',k),el('dd','',v));
+  put('Who asks',`The ${f.who}, who ${f.job}`);
+  for(const d of f.now)put(d.firm,`Gives ${GIVES[d.kind]} until round ${d.to}`);if(!f.now.length)put('Sponsors','None at the moment');
+  const past=f.deals.filter(d=>!f.now.includes(d)&&d.end!=null);if(past.length)put('Earlier',past.map(d=>`${d.firm}${d.lost?' (left after poor results)':''}`).join(', '));
+  if(f.asked)put('Search',`Asked ${many(f.asked,'company').replace('companys','companies')}, ${f.no===f.asked?'all':f.no} said no`);
+  if(f.lean.length)put('Used tyres',`${f.lean.length>1?'Rounds':'Round'} ${list(f.lean.map(q=>q+1))}, money was short`);if(f.gone.length)put('Stayed home',`${f.gone.length>1?'Rounds':'Round'} ${list(f.gone.map(q=>q+1))}, no money for the entry`);
+  if(f.short)put('Money','Not enough for the rest of the season');D.append(u)}
 export class Desk{
   constructor(pad){this.p=pad;this.hud=pad.hud;this.c=pad.c;this.a=pad.c.ag;this.sel=null;this.di=null;this.said=null;this.scouting=false;this.root=el('div','ag');this.root.hidden=true}
   btn(t,c,f,at){return this.hud.btn(t,c,f,at)}
@@ -34,6 +42,7 @@ export class Desk{
     const l=el('label','ag-f');l.append(el('span','','Training focus'));const s=el('select',null,null,{'data-k':'foc'});for(const f of FOCUS)s.append(new Option(`${f.label} (${v.stats[f.key]})`,f.key));s.value=v.focus;s.addEventListener('change',()=>{a.focus(uid,s.value);this.redo()});l.append(s);D.append(l,el('p','ag-tip',FOCUS.find(f=>f.key===v.focus).hint));
     const f=el('dl','pd-facts');for(const[k,x]of[['Knows '+(v.where||'track'),v.know+'%'],['Test days',`${v.tests} of ${TESTCAP}`],['Season',v.starts?'P'+(v.cars?v.rank:c.standings(v.league).findIndex(r=>r.uid===uid)+1):'–'],['Grade',v.grade?.toFixed(1)??'–']]){const q=el('div');q.append(el('dt','',k),el('dd','',x));f.append(q)}D.append(f);
     if(v.trained.length)D.append(el('p','pd-char','Improved this season: '+v.trained.map(t=>`${t.label} +${t.v.toFixed(1)}`).join(', ')+'.'));if(v.deal)D.append(el('p','pd-char',`A sponsor pays ${money(v.deal)} every round.`));
+    if(!v.cars)kin(D,c.family(uid));
     if(v.cars)licence(D,c.wc.card(uid));
     const Z=a.roads(uid);if(Z&&!c.over){D.append(el('h3','pd-h','After this season'));const o=el('div','ag-acts');for(const[k,n,t]of[['karts','Stay in karts','Gearbox karts come next, from age 15.'],['cars','Move to National cars',Z.fee?`The first step to Grand Prix. You pay ${money(Z.fee)} for the seat.`:'The first step to Grand Prix. The seat is paid for.']]){const b=this.btn('','',()=>{a.road(uid,k);this.redo()},{'aria-pressed':String(Z.to===k),'data-k':'r'+k}),q=el('span','ag-a');q.append(el('b','',n),el('span','',t));b.append(q);o.append(b)}D.append(o)}
     const L=a.log(uid,12);if(L.length){D.append(el('h3','pd-h','What happened'));const u=el('ul','ag-log');for(const x of L){const li=el('li',x.tone);li.append(el('span','',x.date),el('p','',x.text));u.append(li)}D.append(u)}
