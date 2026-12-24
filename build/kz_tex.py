@@ -55,7 +55,7 @@ def sheet():
     def R(b,c):d.rectangle([b[0]*S,b[1]*S,(b[0]+b[2])*S-1,(b[1]+b[3])*S-1],fill=c)
     def D(k):x,y,w,h=TILES[k];return x,y,w,h,x+w/2,y+h/2
     for k,size,comp in(('wallR','11x7.10-5','KZ-M'),('wallF','10x4.60-5','KZ-M')):
-        x,y,w,h,cx,cy=D(k);R(TILES[k],(35,35,36));T('ARKOS',x+230,cy+2,66,(212,168,26));T(comp,x+520,cy-10,34,(200,198,190));T(size,x+520,cy+22,22,(150,149,144),H);T('MEDIUM',x+770,cy+2,42,(206,204,196));
+        x,y,w,h,cx,cy=D(k);R(TILES[k],(27,27,28));T('ARKOS',x+230,cy+2,66,(255,206,40));T(comp,x+520,cy-10,34,(250,250,246));T(size,x+520,cy+22,22,(215,215,210),H);T('MEDIUM',x+770,cy+2,42,(250,250,246));
         for i in range(11):T('TUBELESS  SLICK  NOT FOR HIGHWAY USE'.split('  ')[i%3],x+48+i*96,y+h-8,8,(66,66,67),H)
         d.rectangle([x*S,(y+3)*S,(x+w)*S,(y+4)*S],fill=(58,58,60));d.rectangle([x*S,(y+h-3)*S,(x+w)*S,(y+h-2)*S],fill=(54,54,56))
         for i in range(8):d.rectangle([(x+900+i*7)*S,(cy-14)*S,(x+900+i*7+(2 if i%3 else 4))*S,(cy+14)*S],fill=(205,200,190))

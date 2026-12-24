@@ -136,7 +136,7 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
 
   // ================================================================ who does what
   const men=[];for(let i=0;i<ND+NC;i++)men.push(new Man(S,crew.add({seed:i*13+5,cap:true,scale:1})));const Dv=men.slice(0,ND),Mr=men.slice(ND);
-  const SKIN=['#e6b191','#9c6644','#d9a07c','#4b2e22','#c68a63','#6d4430'];Mr.forEach((m,i)=>{m.a.scale=[1.0,.965,1.03,.98,1.015,.95][i];m.a.hs=1/m.a.scale;crew.dress(m.a,{seed:i*17+3,top:'#ff5a08',leg:'#ff5a08',accent:'#1b1c20',badge:'MARSHAL',bands:1,gloves:1,cap:true,capA:i%2?'#f2f2ee':'#ff5a08',capB:'#1b1c20',skin:SKIN[i],hairStyle:i===3?1:0})});
+  const NAT=['ITA','IND','POL','SEN','ESP','GHA'];Mr.forEach((m,i)=>{m.a.scale=[1.0,.965,1.03,.98,1.015,.95][i];m.a.hs=1/m.a.scale;crew.dress(m.a,{seed:i*17+3,top:'#ff5a08',leg:'#ff5a08',accent:'#1b1c20',badge:'MARSHAL',bands:1,gloves:1,cap:true,capA:i%2?'#f2f2ee':'#ff5a08',capB:'#1b1c20',nation:NAT[i],hairStyle:i===3?1:0})});
   const P2={// arms that ceremony.js does not have. f: where the fingers point, p: which way the palm looks
     cross:(a,s,t)=>({p:v3(-s*.075,1.135+(s>0?.035:-.01),.225+(s>0?.035:0)),q:hangq(SK[s>0?0:1],[-s,.18,-.10],[0,-.05,-1]),curl:.35,thumb:.3,el:.55,fq:1.5}),
     head:(a,s)=>{const j=SK[s>0?0:1],q=hq(j,v3(-s*.35,.85,-.25),v3(-s,-.15,.0)),h=a.headLocal||v3(0,1.6,0);return{q,p:hold(j,q,h.clone().add(v3(s*.150,.055,-.02))),curl:.35,thumb:.2,el:.9,abs:1,fq:2.2}},
@@ -146,7 +146,7 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
   const kp=(k,x,y,z)=>v3(x,y,z).applyMatrix4(S.kart(k)),grab=(k,x,y,z,f,p,o={})=>(a,s)=>{const j=SK[s>0?0:1],yw=wrap(k.yaw-a.yaw),q=hq(j,v3(...f).applyAxisAngle(Y,yw),v3(...p).applyAxisAngle(Y,yw));return{q,p:hold(j,q,a.toLocal(kp(k,x,y,z))),curl:.7,thumb:.5,el:.35,lock:1,abs:1,...o}};
   const set=(a,q,name,f)=>{const c=a.mode[q];if(c?.name===name)return;if(!f)delete a.mode[q];else a.mode[q]={name,f,t0:a.t};a.arm[q].b=Math.min(a.arm[q].b,.0+(c?.lock?0:0))},both=(a,n,f)=>{set(a,0,n,f);set(a,1,n,f)};
   let last=null,recs=new Map(),eye=v3(),fr=new THREE.Frustum(),PM=new THREE.Matrix4(),sph=new THREE.Sphere(v3(),2.6),busy=false;const IM=new THREE.Matrix4();
-  const reset=()=>{for(const m of men)m.free();for(const f of flags)f.on=false;for(const f of fixed)fold(f,false);for(const o of karts.K){o.empty=false;o.up=0}recs.clear();hel.visible=vis.visible=flagM.visible=false;for(const p of crew.parts)p.m.visible=false;busy=false};
+  const reset=()=>{for(const m of men)m.free();for(const f of flags)f.on=false;for(const f of fixed)fold(f,false);for(const o of karts.K){o.empty=false;o.up=0}recs.clear();hel.visible=vis.visible=flagM.visible=false;for(const p of[...crew.parts,...crew.heads.parts])p.m.visible=false;busy=false};
   const nextKart=(race,x,z)=>{let b=null,bd=3600;for(const k of race.karts){if(k.park||k.v<4)continue;const d=(k.x-x)**2+(k.z-z)**2;if(d<bd){bd=d;b=k}}return b};
 
   // ---- the driver of kart k
@@ -200,7 +200,7 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
   const fixFlag=(o,dt)=>{const F=o.flag;if(!F||!o.c)return;const a=o.c[0].a;if(!a.root||!a.arm[1].palm)return;const j=SK[1],q=a.arm[1].qh,hd=j.zc.clone().applyQuaternion(q),hb=a.arm[1].palm.clone().addScaledVector(hd,-.14),e=ss(0,1,o.belt||0),bp=a.chest(v3(-.10,.99,-.150)),bd=v3(.30,1,-.06).applyQuaternion(a.cq).normalize();const b=a.toWorld(hb.lerp(bp,e)),d=hd.lerp(bd,e).normalize().applyAxisAngle(Y,a.yaw);if(!F.on||o.new){F.show(b,d);o.new=0}const w=U.wind?.value??.5;F.step(b,d,o.furl||0,dt,{x:1.2+w*1.6,z:.6+w*.8})};
 
   return{root,men,crew,flags,S,recs,get tris(){return this.n||0},n:0,
-    update(dt,race,camera){if(race!==last){if(busy||last===null)reset();last=race}if(!race||!race.recs||!race.recs.length){if(busy)reset();return}busy=true;tick++;const n=Math.max(1,Math.ceil(dt/.034));eye.copy(camera.position);
+    update(dt,race,camera){if(race!==last){if(busy||last===null)reset();last=race}if(!race||!race.recs||!race.recs.length){if(busy)reset();return}busy=true;tick++;crew.load();const n=Math.max(1,Math.ceil(dt/.034));eye.copy(camera.position);
       for(const k of race.recs){if(!recs.has(k.id))recs.set(k.id,{k});const o=recs.get(k.id);o.k=k;driver(o,k,race,dt);crewOf(o,k,race,dt)}
       PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);fr.setFromProjectionMatrix(PM,camera.coordinateSystem);const tan=Math.tan(camera.fov*PI/360);
       // nobody poses for a camera that does not see them; coming back into view they are put straight first
@@ -209,4 +209,4 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
       let any=0;for(const f of flags){f.write();any|=f.on}flagM.visible=!!any;if(any)qa.needsUpdate=qb.needsUpdate=qc.needsUpdate=true;
       this.n=crew.list(eye,tan,3);let c=0;const M=new THREE.Matrix4(),yq=new Qt(),one=v3(1,1,1);for(const m of Dv)if(m.used&&m.a.on&&m.a.headLocal){const a=m.a;yq.setFromAxisAngle(Y,a.yaw);M.compose(a.toWorld(a.headLocal),a.headQ.clone().premultiply(yq),one);hel.setMatrixAt(c,M);vis.setMatrixAt(c,M);kid.setX(c,m.used.id);c++}hel.count=vis.count=c;hel.visible=vis.visible=c>0;if(c){kid.needsUpdate=hel.instanceMatrix.needsUpdate=vis.instanceMatrix.needsUpdate=true}},
     // round the warm-up frames of the loading screen
-    warm(on){for(const p of crew.parts){p.m.visible=on;p.g.instanceCount=on?1:0}hel.visible=vis.visible=flagM.visible=on;hel.count=vis.count=on?1:0}}}
+    warm(on){for(const p of[...crew.parts,...crew.heads.parts]){p.m.visible=on;p.g.instanceCount=on?1:0}hel.visible=vis.visible=flagM.visible=on;hel.count=vis.count=on?1:0}}}

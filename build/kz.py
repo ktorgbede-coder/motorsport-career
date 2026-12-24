@@ -13,10 +13,10 @@ I3=np.eye(3)
 MAT=dict(frame=([.02,.02,.022],.1,.34,1,'paint'),steel=([.56,.56,.56],1,.32,0,'machined'),zinc=([.62,.58,.46],1,.36,0,'machined'),alloy=([.66,.66,.67],1,.34,0,'machined'),brushed=([.62,.62,.63],1,.38,0,'brushed'),
  cast=([.43,.43,.435],.92,.56,0,'cast'),magnesium=([.115,.11,.10],.75,.58,0,'cast'),dark=([.020,.020,.022],.35,.42,0,'machined'),ano=([.50,.030,.016],1,.33,0,'machined'),gold=([.60,.36,.09],1,.32,0,'machined'),
  black=([.018,.018,.019],0,.50,0,'plastic'),rubber=([.017,.017,.0175],0,.78,0,'plastic'),hose=([.014,.030,.150],0,.36,0,'paint'),cable=([.012,.012,.013],0,.42,0,'paint'),braid=([.34,.34,.35],.9,.42,0,'weave'),tie=([.03,.03,.03],0,.5,0,'paint'),
- radiator=([.47,.475,.48],1,.44,0,'brushed'),exhaust=([.50,.47,.44],1,.36,0,'brushed'),carbon=([.055,.055,.060],.25,.22,0,'carbon'),core=([.40,.40,.41],.9,.50,0,'core'),tank=([.66,.61,.47],0,.30,0,'plastic'),seat=([.040,.040,.043],.15,.34,0,'weave'),pad=([.02,.02,.021],0,.9,0,'suede'),
+ radiator=([.47,.475,.48],1,.44,0,'brushed'),exhaust=([.50,.47,.44],1,.36,0,'brushed'),carbon=([.055,.055,.060],.25,.22,0,'carbon'),core=([.40,.40,.41],.9,.50,0,'core'),tank=([.74,.75,.74],0,.26,0,'plastic'),seat=([.56,.57,.58],.42,.22,0,'plastic'),seatedge=([.50,.52,.52],.1,.30,0,'plastic'),chrome=([.70,.70,.71],1,.11,0,'paint'),silver=([.36,.37,.385],.62,.38,0,'plastic'),clear=([.46,.46,.52],0,.12,0,'paint'),cord=([.62,.10,.010],0,.55,0,'plastic'),pad=([.02,.02,.021],0,.9,0,'suede'),
  tray=([.50,.50,.51],1,.44,0,'brushed'),decal=([1,1,1],0,.34,0,'sheet'),chain=([.30,.27,.23],1,.42,0,'machined'),disc=([.40,.39,.38],1,.27,0,'brushed'),caliper=([.024,.024,.026],.5,.40,0,'cast'),white=([.75,.75,.73],0,.4,0,'plastic'),
  wheelgrip=([.016,.016,.017],0,.93,0,'suede'),wheelhub=([.030,.030,.032],.9,.38,0,'machined'),dash=([.014,.014,.015],0,.46,0,'plastic'),screen=([1,1,1],0,.12,0,'sheet'),clutchlever=([.50,.50,.51],1,.43,0,'machined'),
- tyre=([.021,.021,.022],0,.80,0,'rubber'),mark=([.62,.62,.64],0,.74,0,'sheet'),rim=([.36,.29,.15],.95,.38,0,'machined'),nuts=([.6,.58,.5],1,.32,0,'machined'))
+ tyre=([.021,.021,.022],0,.80,0,'rubber'),mark=([1,1,1],0,.62,0,'sheet'),rim=([.36,.29,.15],.95,.38,0,'machined'),nuts=([.6,.58,.5],1,.32,0,'machined'))
 # node name -> (group, material). hard: stays with the chassis. wheel: turns with the steering wheel. F, R: one wheel (modelled for the left side; the right one is the same turned round by half a turn). upL, upR: front stub axle, steers but does not roll. axle: rolls with the rear wheels. lever: gear lever
 NODE={}
 def node(n,g,m=None,org=(0,0,0)):NODE[n]=dict(group=g,mat=m or n,org=np.array(org,float));return n
@@ -188,6 +188,7 @@ def spring(g,a,b,r=.0055,turns=11,wire=.0011):
     if LOD:return
     a,b=np.array(a,float),np.array(b,float);L=np.linalg.norm(b-a);d,u,v=basis(b-a);n=turns*5;t=np.arange(n+1)/n;C=a+d*((.14+.72*t)*L)[:,None]+r*(np.cos(t*turns*2*np.pi)[:,None]*u+np.sin(t*turns*2*np.pi)[:,None]*v);tube(g,np.r_[[a],[a+d*L*.10],C,[b-d*L*.10],[b]],wire,4,1,False)
 lerp=lambda x,a,b:float(PchipInterpolator(a,b)(min(max(x,a[0]),a[-1])))
+LEVER=[(-.075,.118,.612),(-.040,.184,.631),(-.014,.305,.632),(-.046,.383,.600),(-.112,.410,.573),(-.207,.417,.538)];KNOB=(-.206,.398,.440)
 UP,FWD,LEFT=V(0,1,0),V(0,0,1),V(1,0,0)
 exec(open('kz_parts.py').read())
 exec(open('kz_out.py').read())

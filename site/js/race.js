@@ -28,7 +28,7 @@ export const STATS=[
  {key:'composure',label:'Composure',group:'Mind and body',kind:'skill',hint:'Makes fewer mistakes when leading, when chased and on the last laps'},
  {key:'experience',label:'Experience',group:'Mind and body',kind:'skill',hint:'Makes fewer mistakes of any kind and judges risk better'},
  {key:'fitness',label:'Fitness',group:'Mind and body',kind:'skill',hint:'Does not tire and slow down in the second half of the race'},
- {key:'weight',label:'Weight',group:'Mind and body',kind:'physical',hint:'In kg. Light drivers carry ballast; above 52 kg the kart is over the minimum and accelerates a little less'},
+ {key:'weight',label:'Weight',group:'Mind and body',kind:'physical',hint:'In kg. Light drivers carry ballast. Above 52 kg in a junior kart, 66 kg in KZ and 71 kg in KZ2 the kart is over the minimum and accelerates a little less'},
  {key:'momentum',label:'Momentum',group:'Form',kind:'live',hint:'Rises with passes and clean fast laps, falls with mistakes and lost places; adds or takes a little confidence'}];
 const KEY=STATS.map(s=>s.key);
 // pace, craft, cons, brave: older summary fields, derived from the stats below.
@@ -180,14 +180,16 @@ export class Race{
     if(o0.grid)Q=o0.grid.map(i=>Q.find(q=>q.id===i)).filter(Boolean);
     this.quali=o0.grid||live?[]:Q.map(q=>({id:q.id,time:Math.round(q.time*1000)/1000,gap:Math.round((q.time-Q[0].time)*1000)/1000}));
     const n=Q.length;
-    this.karts=Q.map((o,p)=>{const a=ent[o.id],s=a.stats,b=new Body();b.place(GRID(p),p%2?-1.9:1.9);b.power=1+rn()*.004;b.mk=165/Math.max(165,113+s.weight);
+    // KZ: 170 kg with the driver and free brakes, KZ2: 175 kg and homologated ones
+    const top=/-kz$/.test(o0.league||'');
+    this.karts=Q.map((o,p)=>{const a=ent[o.id],s=a.stats,b=new Body();b.place(GRID(p),p%2?-1.9:1.9);b.power=1+rn()*.004;b.mk=KZ?M/Math.max(top?170:175,104+s.weight):165/Math.max(165,113+s.weight);
       const x=k=>(s[k]-78)/20;                                                                      // -1..1 or so
       const k={id:o.id,drv:a,dist:0,s:0,d:0,lap:0,pos:p+1,gap:0,gapAhead:0,last:0,best:0,fin:0,ft:0,x:0,y:0,z:0,yaw:0,pitch:0,roll:0,v:0,slip:0,steer:0,throttle:0,brake:1,rpm:3500,ax:0,ay:0,leanX:0,
         wheels:[0,1,2,3].map(()=>({load:1,slide:0,lift:0,ang:0,kerb:0,grass:0})),incident:null,out:null,retired:false,penalty:0,dmg:{nose:0,left:0,right:0,rear:0,steer:0,axle:0,chain:0,noseOff:0},momentum:o.m,tyre:1,
         race:{passes:0,passed:0,attempts:0,cleanPasses:0,defended:0,mistakes:0,contacts:0,caused:0,limits:0,bestLap:0,avgLap:0,gridPos:p+1},
         b,i:p,ri:p,lt:[],wide:null,jam:false,squeeze:0,solid:false,wq:-1,crowd:-1,crowdT:0,sdT:-1,pushed:0,lapDel:0,lv:{nose:0,left:0,right:0,rear:0},park:0,rub:0,seen:new Int32Array(n),
         // what the stats turn into
-        q:{f:live?.970+.0062*x('qualifying')+.004*wet*x('wet')+rn()*.0030+PREP*cl(a.prep||0,-.7,1):.966+.0040*x('racePace')+.004*wet*x('wet')+rn()*.0016+PREP*cl(a.prep||0,-.7,1),late:.75*x('braking'),bk:1+.02*x('braking'),mid:(.0045+.0025*PRECISE)*x('cornering'),thr:cl(.22-.19*x('traction'),0,.52),nz:(.0028-.0021*x('consistency'))*(1+.6*NARROW+.35*PRECISE),nl:cl((.12-.07*x('consistency')-.05*x('cornering'))*(1+.35*NARROW+.5*PRECISE),.02,.3),brave:NARROW*(s.aggression-68)/25,steady:NARROW*.0016*x('consistency'),
+        q:{f:live?.970+.0062*x('qualifying')+.004*wet*x('wet')+rn()*.0030+PREP*cl(a.prep||0,-.7,1):.966+.0040*x('racePace')+.004*wet*x('wet')+rn()*.0016+PREP*cl(a.prep||0,-.7,1),late:.75*x('braking'),bk:(top?1.02:1)+.02*x('braking'),mid:(.0045+.0025*PRECISE)*x('cornering'),thr:cl(.22-.19*x('traction'),0,.52),nz:(.0028-.0021*x('consistency'))*(1+.6*NARROW+.35*PRECISE),nl:cl((.12-.07*x('consistency')-.05*x('cornering'))*(1+.35*NARROW+.5*PRECISE),.02,.3),brave:NARROW*(s.aggression-68)/25,steady:NARROW*.0016*x('consistency'),
           fade:.0060*(1-1.1*x('tyres')),tire:cl(.0035*(1-1.5*x('fitness')),0,.012),warm:cl(.007*(1-1.3*x('adaptability')),.0005,.018),warmT:cl(45*(1-.6*x('adaptability')),14,90),
           err:cl(1-.55*x('experience')-(.45*NARROW+.35*PRECISE)*x('consistency'),.25,2.2)*(1-.25*wet*x('wet')),comp:cl(1-.9*x('composure'),.1,2.4),ovt:x('overtaking'),def:x('defending'),aw:x('awareness'),ag:(s.aggression-68)/25,exp:x('experience')},
         react:live?0:cl(.215-.075*x('starts')+R()*.13,.09,.6)+(R()<.05-.03*x('starts')?.22:0),launch:cl(.86+.10*x('starts')+rn()*.05,.55,1),
@@ -563,7 +565,7 @@ export class Race{
     k.dist=m(3,b.dist)-CGZ*cr;k.s=(k.dist%L+L)%L;k.d=m(4,b.d)-CGZ*(s*b.tz-c*b.tx);
     k.pitch=Math.atan(gf)+th;k.roll=Math.atan(sl*sr+bk*cr)+m(7,k.rr||0);
     k.y=m(8,b.y0)-gf*CGZ+m(5,k.rh||0)-CGZ*th;
-    k.v=Math.hypot(b.vx,b.vz)*(b.vf<-.3?-1:1);k.slip=k.v>1.5?Math.atan2(b.vl,Math.abs(b.vf)):0;k.steer=m(10,b.steer);k.throttle=b.shift>0?0:b.thr;k.gear=KZ?b.gear+1:0;if(KZ)k.shift=(k.shift||0)+((b.shift>0?(b.next>b.gear?-.12:.12):0)-(k.shift||0))*.3;k.brake=b.brk;k.rpm=Math.max(3300,m(11,b.we)*60/(2*Math.PI));
+    k.v=Math.hypot(b.vx,b.vz)*(b.vf<-.3?-1:1);k.slip=k.v>1.5?Math.atan2(b.vl,Math.abs(b.vf)):0;k.steer=m(10,b.steer);k.throttle=b.shift>0?0:b.thr;k.gear=KZ?b.gear+1:0;if(KZ)k.shift=(k.shift||0)+((b.shift>0?(b.next>b.gear?-.07:.07):0)-(k.shift||0))*.3;k.brake=b.brk;k.rpm=Math.max(3300,m(11,b.we)*60/(2*Math.PI));
     k.ax=b.ax;k.ay=b.ay;k.leanX=cl(-b.ay/21,-1,1);
     for(let w=0;w<4;w++){const q=k.wheels[w],u=b.fz[w]/(w<2?FS:RS);k.ld[w]+=(u-k.ld[w])*.45;q.load=k.ld[w];q.slide=cl((b.sl[w]-.75)/1.5,0,1)*(b.fz[w]>15?1:0)*Math.min(1,Math.abs(k.v)/2);q.lift=b.lift[w];q.ang=b.ang[w]-(w<2?b.wf[w]:b.wa)*H*(1-f);q.kerb=b.kerb[w];q.grass=b.grass[w]}
     if(k.park&&k.rec)k.rec.wheels(k);k.incident=k.spin?'spin':k.hitT>0?'contact':k.incT>0?k.inc:null}

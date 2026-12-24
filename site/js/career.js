@@ -19,8 +19,8 @@ export const KEY='vkr.career1',ROUNDS=10,WINDOW=10,GROUP=18,FINAL=36,HEATLAPS=Ma
 export const RUNGS=[
  {key:'cadet',name:'Cadet',next:'junior',need:520,ref:62,ages:[8,12],kg:[30,43],lap:54,text:'First step. Small engines, ages 8 to 12'},
  {key:'junior',name:'Junior',next:'kz2',need:560,ref:74,ages:[12,15],kg:[40,60],lap:47,text:'Direct drive karts, ages 12 to 15'},
- {key:'kz2',name:'KZ2',next:'kz',need:540,ref:78,ages:[15,24],kg:[56,80],lap:42,text:'Gearbox karts, six gears and front brakes'},
- {key:'kz',name:'KZ',next:null,need:0,ref:85,ages:[17,33],kg:[60,82],lap:41,text:'The top of karting'},
+ {key:'kz2',name:'KZ2',next:'kz',need:540,ref:78,ages:[15,24],kg:[56,80],lap:42,text:'Gearbox karts with six gears and front brakes, 175 kg with the driver. Homologated chassis and brakes'},
+ {key:'kz',name:'KZ',next:null,need:0,ref:85,ages:[17,33],kg:[60,82],lap:41,text:'The top of karting: factory prototypes, 170 kg with the driver, free chassis and brakes'},
  {key:'cars',name:'Cars',locked:true,steps:['Single-seaters','Touring cars','Endurance prototypes']},
  {key:'bikes',name:'Bikes',locked:true,steps:['Minibikes','Supersport','Grand Prix bikes']}];
 // race: championship points in the final. heats: championship points for the ranking after the heats.
@@ -85,7 +85,7 @@ export const LEAGUES=[
  ['corrada-kz','kz','Corrada KZ Grand Series','Corrada',89,'big'],['halvern-kz','kz','Halvern KZ Championship','Halvern',85,'big'],['miravel-kz','kz','Miravel KZ Open','Miravel Coast',81,'std']
 ].map(([key,rung,name,region,level,t])=>({key,kind:'kart',was:TOUR[region].split(' ').slice(0,t==='std'||t==='big'?5:4),tracks:/^kz/.test(rung)?KZTOUR[region].split(' '):TOUR[region].split(' ').slice(0,t==='std'||t==='big'?5:4),rung,name,region,level,size:/^(halvern-junior|corrada)/.test(key)?126:108,race:TAB[t].race,heats:TAB[t].heats}));
 // the league with the fourteen hand-made drivers, where every career begins. WATCH: the leagues that can be followed on screen
-export const WATCHED='veltro',WATCH=['veltro','valdoro-kz2'];
+export const WATCHED='veltro',WATCH=['veltro','valdoro-kz2','corrada-kz'];
 const rungOf=k=>RUNGS.find(r=>r.key===k);
 // how much a drive in a league of this level counts towards the next rung: doubles every 8 levels
 export const progressValue=(level,rung,ref=rungOf(rung).ref)=>cl(Math.round(20*2**((level-ref)/8))/20,.35,2.5);
@@ -325,7 +325,7 @@ export function evaluate(session,rows){const lg=session.league,n=rows.length,sig
 export class Meeting{
   // L: league with entries [{id: seat, driver}], mom(seat) momentum before this round
   constructor(L,r,seed,mom=()=>50,wet=null,track='valdoro',kit=()=>0,old=null,home=null){this.track=track;this.kit=kit;this.old=!!old;const ch=this.ch=old||CIRCUIT[track];this.L=L;this.r=r;this.seed=seed;this.mom=mom;const n=L.entries.length,R=rng(seed),a=L.entries.map(e=>e.id);for(let i=n-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
-    const g=this.g=Math.round(n/GROUP),wr=R();if(home){const stay=a.filter(i=>home(i));if(stay.length){this.stay=stay.sort((x,y)=>x-y);for(const i of stay)a.splice(a.indexOf(i),1)}}const n2=a.length;this.wet=wet??(wr<ch.rain?r1(.4+wr/ch.rain*.6):0);this.groups=Array.from({length:g},(_,i)=>({name:'ABCDEFGH'[i],seats:a.slice(Math.round(i*n2/g),Math.round((i+1)*n2/g))}));this.lap=ch.lap*LAPS[L.rung];this.res={};
+    const g=this.g=Math.round(n/GROUP),wr=R();if(home){const stay=a.filter(i=>home(i));if(stay.length){this.stay=stay.sort((x,y)=>x-y);for(const i of stay)a.splice(a.indexOf(i),1)}}const n2=a.length;this.wet=wet??(wr<ch.rain?r1(.4+wr/ch.rain*.6):0);this.groups=Array.from({length:g},(_,i)=>({name:'ABCDEFGH'[i],seats:a.slice(Math.round(i*n2/g),Math.round((i+1)*n2/g))}));this.lap=ch.lap*(L.rung==='kz'&&TRACKS[track].cls==='kz'?.885:LAPS[L.rung]);this.res={};
     this.sessions=this.groups.map(q=>({id:'q'+q.name,kind:'qualifying',name:'Qualifying '+q.name,laps:3,seats:q.seats}));
     // groups meet in turn, like a league table fixture list
     const c=[...Array(g+g%2).keys()],m=c.length,pl=Array(g+1).fill(0);for(let t=0;t<m-1;t++){for(let i=0;i<m/2;i++){let x=c[i],y=c[m-1-i];if(x>=g||y>=g)continue;if(pl[x]>pl[y]||pl[x]===pl[y]&&(t+i)%2)[x,y]=[y,x];pl[x]++;const lo=Math.min(x,y),hi=Math.max(x,y),N='ABCDEFGH';this.sessions.push({id:'h'+N[lo]+N[hi],kind:'heat',name:`Heat ${N[lo]}-${N[hi]}`,laps:HEATLAPS,pair:[x,y]})}c.splice(1,0,c.pop())}

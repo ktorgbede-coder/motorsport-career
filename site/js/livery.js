@@ -28,10 +28,10 @@ const shine=(c,W,H,g)=>{if(g>=1)return;c.save();c.globalCompositeOperation='dest
 export const glossOf=d=>!d.gear?1:[.12,.62,.86,1][d.gear.level]??1;
 
 // ================================================================ bodywork, 1024 x 1024. Nose: y 250 to 512, front lip at the bottom. Side pods: y 512 to 768, left and right half. Number panel: below, x up to 358. Rear bumper: the rest
-export function livery(c,d){const W=1024,H=1024,g=d.gear,num=String(d.num),last=d.last.toUpperCase();if(!g)return before(c,d.art??0,num,d.last);
+export function livery(c,d){const W=1024,H=1024,g=d.gear,num=String(d.num),last=d.last.toUpperCase();if(!g){before(c,d.art??0,num,d.last);if(KZ())fairing(c,d);return}
   const[a0,b0,c0]=g.col,L=g.level,seed=hash(d.last+num),R=rng(seed),txt=T_(c),poly=P_(c),X=512,sp=partners(g),w=g.wear??[.8,.3,.15,.05][L];
-  const pods=f=>{for(const s of[0,1]){const x0=s*512;c.save();c.beginPath();c.rect(x0,512,512,256);c.clip();f(x=>s?x0+512-x:x0+x,s);c.restore()}};
-  const plate=(x,y,W_,H_,s,rot=0,o={})=>{c.save();c.translate(x,y);c.rotate(rot);c.fillStyle=o.bg||WH;c.beginPath();c.roundRect(-W_/2,-H_/2,W_,H_,o.r??12);c.fill();if(o.edge){c.lineWidth=o.lw||7;c.strokeStyle=o.edge;c.stroke()}c.restore();txt(num,x,y+s*.03,s,'#0c0d10',W_*.9,{sy:.86,it:'',rot,f:o.f||F})};
+  const pods=f=>{for(const s of[0,1]){const x0=s*512;c.save();c.beginPath();c.rect(x0,512,512,256);c.clip();f(x=>{if(KZ())x=512-x;return s?x0+512-x:x0+x},s);c.restore()}};
+  const plate=(x,y,W_,H_,s,rot=0,o={})=>{c.save();c.translate(x,y);c.rotate(rot);c.fillStyle=o.bg||(KZ()?YEL:WH);c.beginPath();c.roundRect(-W_/2,-H_/2,W_,H_,o.r??12);c.fill();if(o.edge){c.lineWidth=o.lw||7;c.strokeStyle=o.edge;c.stroke()}c.restore();txt(num,x,y+s*.03,s,'#0c0d10',W_*.9,{sy:.86,it:'',rot,f:o.f||F})};
   if(L===0){ // bought used: one colour or bare white plastics, tape, one panel off another kart
     const bare=lum(a0)>.6,base=old_(a0,w*.8),ink=on(base),mark=old_(apart(b0,a0),w*.6),rot=()=>(R()-.5)*.15,odd=seed%3===2?-1:seed>>4&1,alien=old_(bare?['#2a4f9a','#a32020','#d8a81c','#24262b','#2f7d4c'][seed%7%5]:'#e4e3dc',w);
     c.fillStyle=base;c.fillRect(0,0,W,H);const tape=(x0,y0,x1,y1,s,col)=>{c.save();c.lineWidth=s;c.strokeStyle=col;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.lineWidth=1.5;c.strokeStyle='rgba(0,0,0,.28)';c.beginPath();const q=s/2;c.moveTo(x0,y0-q);c.lineTo(x1,y1-q+2);c.moveTo(x0,y0+q);c.lineTo(x1,y1+q-1);c.stroke();c.restore()};
@@ -65,7 +65,7 @@ export function livery(c,d){const W=1024,H=1024,g=d.gear,num=String(d.num),last=
         const s_=crisp?96:84;plate(m(82),606,122,116,104,0,{edge:k});const ground=p===0||p===7?b:a;txt(name,m(322),628,s_,on(ground),330,{sy:.86,out:p===3||p===5?0:on(ground)===DK?'#ffffff':DK});txt(last,m(110),716,40,on([3,4].includes(p)?b:a),180,{sy:.8,out:p===1||p===5||p===7||p===0?(on(a)===DK?'#ffffff':DK):0});txt(two,m(360),728,42,on([0,1,3,7].includes(p)?b:a),210,{sy:.8,out:p===2||p===5||p===4?(on(a)===DK?'#ffffff':DK):0});if(three)txt(three,m(330),548,30,on(ground),200,{sy:.8})});
       if(crisp){c.save();c.globalAlpha=.5;for(const[x0,y0]of[[0,262],[1024,262]])for(let i=0;i<11;i++)for(let j=0;j<6;j++){const z=7*(1-i/12);c.fillStyle=k;c.beginPath();c.arc(x0+(x0?-1:1)*(14+i*20+(j%2)*10),y0+j*17,z,0,7);c.fill()}c.restore();poly(k,[[0,506],[1024,506],[1024,512],[0,512]])}
       poly(p%2?b:k,[[358,940],[1024,940],[1024,1024],[358,1024]]);poly(p%2?k:b,[[358,930],[1024,930],[1024,942],[358,942]])}
-    const O=q=>q?0:'#ffffff',lt=mid||WH;txt(name,X,L===3?448:452,L===3?92:L===2?84:74,mid?on(mid):DK,p===6&&L>1?330:p===3&&L===1?230:300,{out:L>1&&mid&&p!==3?(on(mid)===DK?'#ffffff':DK):O(mid)});if(two)for(const s of[-1,1])txt(two,X+s*330,446,42,side?on(side):DK,180,{out:side&&p!==2&&p!==5&&p!==7?0:on(side||WH)===DK?'#ffffff':DK});
+    const O=q=>q?0:'#ffffff',lt=mid||WH;if(KZ())txt(name,X,487,44,mid?on(mid):DK,200,{out:mid?0:'#ffffff'});else txt(name,X,L===3?448:452,L===3?92:L===2?84:74,mid?on(mid):DK,p===6&&L>1?330:p===3&&L===1?230:300,{out:L>1&&mid&&p!==3?(on(mid)===DK?'#ffffff':DK):O(mid)});if(two)for(const s of[-1,1])txt(two,X+s*330,446,42,side?on(side):DK,180,{out:side&&p!==2&&p!==5&&p!==7?0:on(side||WH)===DK?'#ffffff':DK});
     // number panel in front of the driver
     c.fillStyle=a;c.fillRect(0,768,358,256);poly(b,[[0,1024],[0,L===1?968:944],[358,L===1?920:944],[358,1024]]);if(L>1){poly(k,[[0,936],[358,936],[358,946],[0,946]])}plate(179,856,206,144,162,0,{edge:L>1?k:0});txt(last,179,982,L===1?38:44,on(b),240,{sy:.82});
     // rear bumper
@@ -74,11 +74,23 @@ export function livery(c,d){const W=1024,H=1024,g=d.gear,num=String(d.num),last=
       const sh=short(B.short||B.name,9);poly(e,[[0,288],[1024,288],[1024,378],[0,378]]);poly(q,[[0,296],[1024,296],[1024,370],[0,370]]);for(const x of[150,X,874])txt(sh,x,335,70,z,210,{sy:.78});
       const disc=(x,y,r)=>{c.fillStyle='#ffffff';c.beginPath();c.arc(x,y,r+5,0,7);c.fill();c.fillStyle=q;c.beginPath();c.arc(x,y,r,0,7);c.fill();txt(sh,x,y+2,r*.95,z,r*1.7,{sy:.9})};disc(306,912,40);disc(52,912,40);
       pods(m=>{poly(e,[[m(420),512],[m(512),512],[m(512),586],[m(420),586]]);poly(q,[[m(426),512],[m(512),512],[m(512),580],[m(426),580]]);txt(sh,m(469),548,34,z,80,{sy:.9})});poly(q,[[590,768],[792,768],[770,802],[612,802]]);txt(sh,691,786,30,z,150,{sy:.9})}}
+  if(KZ())fairing(c,d);
   // use: scuffs, scratches, stone chips, rubber, and on old plastics long white grazes where it met others
   const n=60+w*420;for(let i=0;i<n;i++){const x=R()*W,y=R()*H;c.strokeStyle=`rgba(${R()<.6?'20,20,20':'225,225,220'},${R()*(.14+w*.3)})`;c.lineWidth=.5+R()*(1+w*1.6);c.beginPath();c.moveTo(x,y);c.lineTo(x+(R()-.5)*(40+w*90),y+(R()-.5)*(6+w*10));c.stroke()}
   for(let i=0;i<120+w*700;i++){c.fillStyle=`rgba(15,14,12,${R()*.42})`;c.fillRect(R()*W,440+R()*72,1+R()*2,1+R()*2)}
   if(w>.4){for(let i=0;i<w*16;i++){const x=R()*W,y=520+R()*240,l=30+R()*110;c.strokeStyle=`rgba(${i%3?'232,230,222':'28,27,25'},${.25+R()*.35})`;c.lineWidth=2+R()*5;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+l*.5,y+(R()-.5)*14,x+l,y+(R()-.5)*18);c.stroke()}const q=c.createLinearGradient(0,470,0,512);q.addColorStop(0,'rgba(38,33,26,0)');q.addColorStop(1,`rgba(38,33,26,${w*.5})`);c.fillStyle=q;c.fillRect(0,470,W,42)}
   shine(c,W,H,glossOf(d))}
+
+// gearbox karts: the long fairing over the nose lies on its side in y 0 to 240 (top end at x 12, 600 px to the metre, middle at y 120); yellow number fields are the rule in this class. Dark patches: insides of the panels
+const KZ=()=>globalThis.VKR_KZ,YEL='#ffd500';
+function fairing(c,d){const g=d.gear,L=g?g.level:2,w=g?g.wear??[.8,.3,.15,.05][L]:.1,q=kartColours(d),a=old_(q[0],w*.4),b=old_(apart(q[1],q[0],1.45),w*.4),k=old_(apart(q[2],b,1.45),w*.4),P=P_(c),t=T_(c),M=120,mir=(col,p)=>{for(const s of[-1,1])P(col,p.map(([x,y])=>[x,M+s*y]))},v=hash(g?.team||d.last)%3,name=short(g?(L===1?g.sponsor?.[0]:L>1?g.team:'')||'':BRANDS[(d.art??0)%8][0].split(' ')[0],10);
+  const up=(s,x,z,col,m,o={})=>t(s,x,M,z,col,m,{sy:.86,rot:-Math.PI/2,...o});c.save();c.beginPath();c.rect(0,0,690,240);c.clip();c.fillStyle=a;c.fillRect(0,0,690,240);
+  if(L>0){if(v===0){mir(k,[[0,86],[250,92],[420,30],[600,16],[600,0],[690,0],[690,130],[0,130]]);mir(b,[[0,96],[256,101],[440,40],[600,24],[690,24],[690,130],[0,130]])}
+    else if(v===1){mir(b,[[232,0],[300,130],[420,130],[330,0]]);mir(k,[[330,0],[420,130],[436,130],[346,0]]);mir(b,[[470,0],[560,130],[690,130],[690,0]])}
+    else{P(b,[[336,0],[690,0],[690,240],[336,240]]);mir(k,[[0,100],[336,64],[336,76],[0,112]]);mir(b,[[0,112],[336,76],[336,130],[0,130]]);mir(a,[[490,0],[560,30],[620,0]])}}
+  const f=o=>[[30-o,-44-o],[30-o,44+o],[66,78+o],[178,78+o],[226+o*1.4,34+o*.6],[226+o*1.4,-34-o*.6],[178,-78-o],[66,-78-o]].map(([x,y])=>[x,M+y]);P(L?k:a,f(5));P(YEL,f(0));t(String(d.num),124,M,150,'#0c0d10',134,{sy:.92,it:'',rot:-Math.PI/2});
+  if(name)up(name,284,38,v===1&&L>0?on(b):on(a),112,{out:v===1&&L>0?0:on(a)===DK?'#ffffff':DK});const base=v===2?b:a;if(name&&L>1)up(name,452,40,on(base),v===0?70:140);
+  c.restore();c.fillStyle='#0b0b0c';c.fillRect(700,4,64,56);c.fillRect(988,256,36,30);c.fillRect(0,752,1024,16)}
 
 // ================================================================ helmet, 1024 x 512, wrapped round: the design belongs to the driver for life; what changes is how much of it was paid for and who is printed on it
 export function helmet(c,d){const id=d.art??0,last=d.last.toUpperCase(),g=d.gear,L=g?g.level:-1,[a,b,c0]=own(id),v=(id*3+1)%5,alt=['#ffffff',DK,'#e9e2cf','#0f1b4d'][id%4],W=1024,H=512,y=t=>(90-t)/180*H,x=p=>W/2+p/360*W,ground=v%2?alt:a;c.fillStyle=L===0?old_(ground,(g.wear??.8)*.6):ground;c.fillRect(0,0,W,H);
