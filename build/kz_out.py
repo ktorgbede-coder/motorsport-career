@@ -28,7 +28,7 @@ for g,L in parts.items():
     bm.to_mesh(me);bm.free();ob=bpy.data.objects.new(g,me);sc.collection.objects.link(ob);ob.location=Bl(NODE[g]['org'][None])[0];objs[g]=ob;me.materials.append(bpy.data.materials.new(g))
 if LOD:                                                                                          # the far version keeps shapes, not small parts
     for g,ob in objs.items():
-        n=sum(len(p.vertices)-2 for p in ob.data.polygons);t={'frame':1100,'black':620,'body':2700,'seat':330,'cast':620,'exhaust':520,'hose':260,'cable':240,'zinc':520,'steel':420,'alloy':560,'tray':90,'tank':170,'decal':200,'core':90,'magnesium':260,'dark':260,'tyreF':520,'tyreR':520,'rimF':300,'rimR':300,'wheelgrip':200}.get(g,150)
+        n=sum(len(p.vertices)-2 for p in ob.data.polygons);t={'frame':900,'black':480,'body':2300,'seat':260,'cast':480,'exhaust':420,'hose':240,'cable':170,'zinc':330,'steel':280,'alloy':420,'tray':90,'tank':150,'decal':200,'core':90,'magnesium':180,'dark':180,'tyreF':400,'tyreR':400,'rimF':200,'rimR':200,'wheelgrip':170,'carbon':80}.get(g,96)
         if n>t:
             m=ob.modifiers.new('d','DECIMATE');m.ratio=t/n;m.use_collapse_triangulate=True;bpy.context.view_layer.objects.active=ob
             with bpy.context.temp_override(object=ob,active_object=ob):bpy.ops.object.modifier_apply(modifier='d')
@@ -71,14 +71,16 @@ def view(a,target=None,stride=None):
     bufs.append(b);views.append(v);return len(views)-1
 def put(name,pos,nor,uv,col,idx,org,ex,mat):   # uv: whole numbers; multiply by extras.uv for the hard parts, 0 to 1 for body, helmet, visor and the sheet
     n=len(pos);at={};q=lambda a,t,c,ty,norm,st:(accs.append(dict(bufferView=view(a,34962,st),componentType=c,count=n,type=ty,**({'normalized':True} if norm else {}),**({'min':pos.min(0).tolist(),'max':pos.max(0).tolist()} if t=='P' else {}))),len(accs)-1)[1]
-    at['POSITION']=q(np.ascontiguousarray(pos.astype('<f4')),'P',5126,'VEC3',False,12);nn=np.zeros((n,4),'<i2' if name in('body','helmet','visor') else 'i1');mx=np.iinfo(nn.dtype).max;nn[:,:3]=np.round(nor*mx);at['NORMAL']=q(nn,'N',5122 if mx>200 else 5120,'VEC3',True,nn.itemsize*4)
+    if 1:                                                                                           # whole numbers; the node carries the size, extras.org the turning point
+        mid=(pos.max(0)+pos.min(0))/2;k_=float(np.abs(pos-mid).max())+1e-6;p_=np.zeros((n,4),'<i2');p_[:,:3]=np.round((pos-mid)/k_*32767);pos=p_[:,:3];at['POSITION']=q(p_,'P',5122,'VEC3',True,8)
+    nn=np.zeros((n,4),'<i2' if name in('body','helmet','visor') else 'i1');mx=np.iinfo(nn.dtype).max;nn[:,:3]=np.round(nor*mx);at['NORMAL']=q(nn,'N',5122 if mx>200 else 5120,'VEC3',True,nn.itemsize*4)
     if uv is not None:
         if ex.get('group') in('body','drv') or ex.get('mat',[0])[-1]==-1:at['TEXCOORD_0']=q(np.ascontiguousarray(np.round(np.clip(uv,0,1)*65535).astype('<u2')),'U',5123,'VEC2',True,4)
         else:k=float(max(np.abs(uv).max(),1e-6))/32767;ex['uv']=k;at['TEXCOORD_0']=q(np.ascontiguousarray(np.round(uv/k).astype('<i2')),'U',5122,'VEC2',False,4)
     at['COLOR_0']=q(np.round(np.clip(col,0,1)*255).astype('u1'),'C',5121,'VEC4',True,4)
     big_=n>65535;accs.append(dict(bufferView=view(idx.astype('<u4' if big_ else '<u2'),34963),componentType=5125 if big_ else 5123,count=len(idx),type='SCALAR'));meshes.append(dict(name=name,primitives=[dict(attributes=at,indices=len(accs)-1,material=mat)]))
     nd=dict(mesh=len(meshes)-1,name=name,extras=ex)
-    if np.abs(org).max()>0 and ex.get('group') not in('F','R','drv'):nd['translation']=[round(float(x),5) for x in org]
+    ex['org']=[round(float(x),5) for x in org];nd['scale']=[k_]*3;nd['translation']=[float(x) for x in mid+org]
     nodes.append(nd);stat[name]=(len(idx)//3,n)
 for g,ob in objs.items():
     me=ob.data;me.calc_loop_triangles();nl=len(me.loops);lv=np.empty(nl,'i4');me.loops.foreach_get('vertex_index',lv);co=np.empty(len(me.vertices)*3,'f4');me.vertices.foreach_get('co',co);co=co.reshape(-1,3);cn=np.empty(nl*3,'f4');me.corner_normals.foreach_get('vector',cn);cn=cn.reshape(-1,3);uv=np.empty(nl*2,'f4');me.uv_layers[0].data.foreach_get('uv',uv);uv=uv.reshape(-1,2)
@@ -99,8 +101,6 @@ for g,ob in objs.items():
     if gr=='up':
         a=dict(ex,group='upL');put(g+'L',P,N,U,C,idx,org,a,mi);put(g+'R',P*[-1,1,1],N*[-1,1,1],U,C,idx.reshape(-1,3)[:,::-1].ravel(),org*[-1,1,1],dict(ex,group='upR'),mi)
     else:put(g,P,N,U,C,idx,org,ex,mi)
-for n in DRV:
-    a=KJ[n];c=a['COLOR_0'];c=np.c_[c,np.ones(len(c))] if c.shape[1]==3 else c;put(n,a['POSITION'],a['NORMAL'],a.get('TEXCOORD_0'),c,a['i'],V(0,0,0),dict(group='drv'),1)
 j=dict(asset=dict(version='2.0',generator='build/kz.py'),extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],scene=0,scenes=[dict(nodes=list(range(len(nodes))))],nodes=nodes,meshes=meshes,accessors=accs)
 j['materials']=[dict(name='kz_sheet'),dict(name='kz')]
 if not LOD:
@@ -109,4 +109,4 @@ if not LOD:
 j['bufferViews']=views;B_=b''.join(bufs);j['buffers']=[dict(byteLength=len(B_))];J=json.dumps(j,separators=(',',':')).encode();J+=b' '*(-len(J)%4)
 open(f'../site/a/kz{LOD}.glb','wb').write(struct.pack('<4sII',b'glTF',2,28+len(J)+len(B_))+struct.pack('<I4s',len(J),b'JSON')+J+struct.pack('<I4s',len(B_),b'BIN\0')+B_)
 for n,(t,p) in sorted(stat.items(),key=lambda x:-x[1][0]):print(f'{n:14s}{t:7d}{p:7d}')
-print('triangles',sum(t for t,_ in stat.values()),'points',sum(p for _,p in stat.values()),'kart only',sum(t for n,(t,_) in stat.items() if n not in DRV),'bytes',28+len(J)+len(B_))
+print('triangles',sum(t for t,_ in stat.values()),'points',sum(p for _,p in stat.values()),'bytes',28+len(J)+len(B_))

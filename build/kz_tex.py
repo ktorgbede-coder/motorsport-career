@@ -1,5 +1,5 @@
 # Textures of the KZ kart, all drawn here (no outside pictures). Run: python3 kz_tex.py <out folder>
-#  detail.jpg  512 wide, one 512 px tile below the other: red and green = surface normal, blue = height or colour variation (.5 = none)
+#  detail.jpg  384 wide, one 384 px tile below the other: red and green = surface normal, blue = height or colour variation (.5 = none)
 #  sheet.jpg   1024 x 1024 colour: stickers, dials and tyre sidewalls. TILES says where each one is (x,y,w,h in pixels)
 import numpy as np, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -90,4 +90,4 @@ def sheet():
     q=np.tile(band(2,30),(2,2));w=np.tile(np.clip(-scratches(70,70,1,1),0,1),(2,2))[...,None];a=a*(1+q[...,None]*.018);a=a*(1-w*.22)+w*.22*150
     return Image.fromarray(np.clip(a,0,255).astype('u1'))
 if __name__=='__main__':
-    o=sys.argv[1];Image.fromarray((detail()*255+.5).astype('u1')).save(o+'/detail.jpg',quality=64,subsampling=2,optimize=True);sheet().save(o+'/sheet.jpg',quality=86,optimize=True)
+    o=sys.argv[1];d_=detail();Image.fromarray((d_*255+.5).astype('u1')).resize((384,384*len(LAYERS)),Image.LANCZOS).save(o+'/detail.jpg',quality=66,subsampling=2,optimize=True);sheet().save(o+'/sheet.jpg',quality=80,optimize=True)

@@ -90,3 +90,11 @@ Owners: `js/teams.js` + `js/career.js` lead. `js/world.js` paddock block or a ne
 - The lanes PIT.in and PIT.out run through the paddock (z -86.9 west of x -28, z -89.9 behind the stand): keep them free.
 - `crowd.squad(list, rnd)` in crowd.js dresses a small group again without new shaders.
 - `dir.visit(spot|null)` returns true when the picture changed. Own shot kind `pad` ("Paddock", four moves in `PADS`): while the graphics introduce the grid, between pit lane pictures while the lane is closed, and in the round of pictures after the flag.
+
+## Gearbox karts (KZ), in work in kz9/ (base rc9; merge into site/ with git merge-file)
+A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then exports `KZ=true`, six `GEARS` (engine turns per axle turn), `BRK` (what a driver may count on); a `Body` has `gear` (0-5) and `shift` (>0 while the lever moves). race.js puts `k.gear` 1-6 (0 on junior karts) and drops `k.throttle` while shifting. main.js sets `globalThis.VKR_KZ` for audio.js. Tests: test/oster/{solo,race,snd}.mjs, test/oster/map.mjs.
+
+## Families (js/families.js; done 2026-12-24)
+- `season(o, r)` is a pure function of the career seed and the places so far: who asks, deals, rounds on used tyres (`lean`), rounds at home (`gone`), money left. Tune with `VALUE`, the wealth line and the odds in the search loop; measure with test/lead/fam.mjs `<seed> <seasons>`.
+- Measured in five seasons: about 35% of independents have a sponsor, in the Veltro Junior Cup 63 to 81% of the top quarter and 22 to 37% of the bottom quarter; 19 to 38 rounds a season missed worldwide; 21 to 36 families stop at the end of a season.
+- career.js: `family(uid, r)`, `absent(e, r)`; a report of a driver who stayed home has `absent:true, grade:null`. Rules start at the round stored in `S.fam.at`, so older saves keep their past.

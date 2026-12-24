@@ -73,12 +73,14 @@ export function funding(c,uid){const e=c.E[uid];if(!e)return null;const lg=c.L[e
   if(pr!=null){const extra=items.find(x=>x.key==='extra').cost;put(c.programs[pr].name,'program',PROG[pr].pays*(total-extra)+extra)}
   if(st==='f')put(name,'maker',left*(pr!=null?1:.92));
   else if(st==='t')put(name,'team',pr!=null?left*.4*m:total*(bg.key==='funded'?0:bg.key==='racing'?.05+.3*m:.05+.45*m));
-  const sponsor=left>0?left*cl((st==='i'?.05:.07)+R*.12+Math.min(.16,wins*.03),0,.35):0;if(sponsor>=300)put('Personal sponsors','sponsor',sponsor);
+  // what the parents have found: each firm for the rounds it helps. Before families.js decided it, and for works drivers, a rough share
+  const F=c.family(uid),deals=F?F.deals.map(d=>({...d,rounds:d.end-d.from,worth:near(left/10*d.value*(d.end-d.from))})):[];
+  if(F){const v=sum(deals.map(d=>d.worth));if(v)put(deals.length===1?deals[0].firm:'Sponsors','sponsor',v)}else{const sponsor=left>0?left*cl((st==='i'?.05:.07)+R*.12+Math.min(.16,wins*.03),0,.35):0;if(sponsor>=300)put('Personal sponsors','sponsor',sponsor)}
   if(left>0){pay.family={who:rich?'Family':'Family savings',kind:'family',amount:left};left=0}
   const payers=['program','maker','team','sponsor','family'].filter(q=>pay[q]).map(q=>({...pay[q],share:pay[q].amount/total})),lean=e.pos.map((_,i)=>c.lean(e,i)?i+1:0).filter(Boolean),fam=pay.family?.amount||0;
   const helped=sum(payers.filter(p=>/program|maker|team/.test(p.kind)).map(p=>p.amount));
   const text=st==='i'?(bg.key==='ordinary'?`The family pays ${euro(fam)} of ${euro(total)}. ${lean.length?`It was too little for new tyres in ${lean.length>1?'rounds':'round'} ${lean.join(' and ')}.`:'New tyres are bought when there is money for them.'}`:`The family pays ${euro(fam)} and could afford a team as well.`):pr!=null?`${c.programs[pr].name} pays ${Math.round(PROG[pr].pays*100)}% of the racing and all of the training. ${fam?`${euro(fam)} is left for the family.`:'The family pays nothing.'}`:st==='f'?`${name} pays for the racing. ${fam?`${euro(fam)} is left for the family, mostly travel.`:''}`:helped?`${name} puts in ${euro(helped)} of its own money, ${Math.round(helped/total*100)}% of the season. The rest is the driver's bill.`:`${name} adds nothing: the family pays the full price of the seat.`;
-  return{total,perRound:near(total/10),items,payers,helped,family:fam,lean,text:text.trim()}}
+  return{total,perRound:near(total/10),deals,items,payers,helped,family:fam,lean,text:text.trim()}}
 
 // ---- why the driver was picked --------------------------------------------------------------------------------------
 export function reasons(c,uid){const e=c.E[uid];if(!e||e.status==='i')return null;const pr=e.program,bg=c.background(uid),at=hired(c,e),x=evidence(c,e,at),out=[],add=(text,kind='good')=>out.push({text,kind}),who=pr!=null?c.programs[pr].name:e.team.name;
@@ -137,4 +139,4 @@ export function paddock(c,key,seats){const L=c.L[key],here=new Set(seats||[]),o=
 // ---- what the driver wears -------------------------------------------------------------------------------------------
 const SHOPS=['Hollis Tyres','Baxter Garage','Corner Bakery','Mill Road Autos','Petra Flooring','Delmar Plumbing','Nordhus Tools','Lakeside Café'],lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255},ink=(a,b)=>{const l=(lum(a)+lum(b))/2;return l>.5?'#14161c':'#ffffff'};
 export function gear(c,e){const st=e.status,bg=c.background(e.uid),h=hash(e.uid+'/gear'),pr=e.program,level=st==='f'?3:st==='t'?2:bg.key==='ordinary'?0:1,a=level===0&&h%3===0?'#e9e9e4':e.team.a,b=level===0&&h%3===0?e.team.a:e.team.b,p=pr!=null?PROG[pr]:null;
-  return{level,col:[a,b,ink(a,b)],suit:level===0?['#17191d','#23262c','#1c2a44'][h%3]:a,team:e.team.name,sponsor:level===0?h%5<3?[]:[SHOPS[h%8]]:level===1?[SHOPS[(h>>3)%8]]:[],badge:p?{name:c.programs[pr].name,short:c.programs[pr].short,a:p.colour[0],b:p.colour[1]}:null,wear:Math.round(100*[.6+.4*((h>>5)%100)/100,.3,.15,.05][level])/100}}
+  return{level,col:[a,b,ink(a,b)],suit:level===0?['#17191d','#23262c','#1c2a44'][h%3]:a,team:e.team.name,sponsor:level<2?(F=>F?.length?F.map(d=>d.firm):level===1?[SHOPS[(h>>3)%8]]:[])(c.family(e.uid)?.now):[],badge:p?{name:c.programs[pr].name,short:c.programs[pr].short,a:p.colour[0],b:p.colour[1]}:null,wear:Math.round(100*[.6+.4*((h>>5)%100)/100,.3,.15,.05][level])/100}}

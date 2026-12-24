@@ -68,15 +68,15 @@ def heat(q):
     a=np.array([.62,.50,.42]);b=np.array([.44,.42,.60]);c=np.array([.92,.80,.60]);d=np.array([1,.97,.93]);k=[0,.05,.12,.20,.34,.7,1];C=np.array([a*.55,a*.8,b,c*1.05,d,d*.93,d*.82]);return np.array([np.interp(q,k,C[:,i]) for i in range(3)])*(.93+.14*rng.random())
 Cx,Tx,sx,rx=tube('exhaust',PX,ex_r,34,10,tint=heat);L_=sx[-1]
 at=lambda q:(np.array([np.interp(q*L_,sx,Cx[:,i]) for i in range(3)]),nrm(np.array([np.interp(q*L_,sx,Tx[:,i]) for i in range(3)])),ex_r(q))
-for q in(.045,.14,.27,.335,.40,.47,.535,.60,.692,.775,.822,.868,.915):c,d,r=at(q);weld(c,d,r,.0022,'exhaust',tint=heat(q)*(.72,.66,.62))
+for q in(.045,.14,.27,.335,.40,.47,.535,.60,.692,.775,.822,.868,.915):c,d,r=at(q);weld(c,d,r,.0022,'exhaust',tint=heat(q)*(.86,.82,.78))
 if not LOD:                                                                                                         # the seam where the two pressed halves meet
     T,U=frames(Cx)
     for sg in S2:
         v=[];ids=[i for i in range(len(Cx)) if .045<sx[i]/L_<.915]
         for i in ids:u=nrm(np.cross(Tx[i],UP))*sg;w=np.cross(Tx[i],u);[v.append(Cx[i]+u*(rx[i]+a)+w*b) for a,b in((-.002,-.0011),(.0026,-.0009),(.0026,.0009),(-.002,.0011))]
-        add('exhaust',v,quads(len(ids),4,True),None,.85)
+        add('exhaust',v,quads(len(ids),4,True),None,.95)
 c,d,r=at(.045);rev('steel',[(-.022,.0225),(-.022,.0262),(.0,.0262),(.003,.0228)],c,d,26,tint=(.7,.6,.5))
-for sg in S2:u=nrm(np.cross(d,UP))*sg;spring('steel',W(sg*-.026,.112,.050)+DU*.0,c+d*.034+u*.0265,.0048,9);c2,d2,_=at(.92);spring('steel',c2+UP*sg*.018-d2*.02,V(-.052,.289+sg*.030,-.162),.0045,10)
+for sg in S2:u=nrm(np.cross(d,UP))*sg;spring('steel',W(sg*-.026,.112,.050)+DU*.0,c+d*.034+u*.0265,.0048,9);c2,d2,_=at(.92);spring('steel',c2+UP*sg*.0185-d2*.030,c2+UP*sg*.0235+d2*.026,.0042,9);box('exhaust',c2+UP*sg*.0165-d2*.030,(.004,.010,.004),.001,None,1);box('steel',c2+UP*sg*.022+d2*.028,(.004,.010,.004),.001,None,1)
 c,d,r=at(.70);u=nrm(np.cross(d,UP));u=u if u[0]<0 else -u;decal('homol',c+nrm(u+UP*.9)*(r+.0002),d*(1 if np.cross(d,UP)@u>0 else -1),nrm(UP-u*.9)*1,.055,.030,bend=0,n=1) if False else None
 # straps that hold the pipe
 c,d,r=at(.655);clampr=r+.001
@@ -87,6 +87,7 @@ for x in(.016,SL-.016):[rev('steel',[(0,.0026),(.0012,.0022),(.0016,.0)],SC+V(x,
 tube('exhaust',[SC+V(SL-.012,0,0),SC+V(SL+.030,-.001,-.002),SC+V(SL+.055,-.010,-.022),SC+V(SL+.062,-.022,-.050)],.0155,20,5,caps=False,tint=(.80,.74,.68));tube('black',[SC+V(SL-.012,0,0),SC+V(SL+.030,-.001,-.002),SC+V(SL+.055,-.010,-.022),SC+V(SL+.061,-.020,-.046)],.0140,14,4,tint=.3)
 rev('rubber',[(-.011,.0445),(-.011,.0475),(.011,.0475),(.011,.0445)],SC+V(.205,0,0),LEFT,36);rev('steel',[(-.008,.0474),(-.008,.0486),(.008,.0486),(.008,.0474)],SC+V(.205,0,0),LEFT,36);tube('zinc',[SC+V(.205,-.046,.005),SC+V(.21,-.085,.04),(.225,RY+.055,-.085),(.33,.105,-.09)],.0065,10)
 decal('halden' if False else 'homol',SC+V(.075,.012,-.0432),(-1,0,0),nrm(V(0,1,-.27)),.056,.0305);decal('warn',SC+V(.150,.012,-.0432),(-1,0,0),nrm(V(0,1,-.27)),.034,.024)
+node('radiator','hard')
 # ================================================================ radiator on the driver's left, two cores one behind the other
 RB,RT=V(.392,.092,.176),V(.392,.480,.046);ry=nrm(RT-RB);rn=np.cross(LEFT,ry);MR=np.stack([LEFT,ry,rn],1);RC=(RB+RT)/2;hw,hh=.116,np.linalg.norm(RT-RB)/2;Z_=lambda a,b,c:RC+LEFT*a+ry*b+rn*c
 for d in(.0125,-.0165):
@@ -97,15 +98,15 @@ for d in(.0125,-.0165):
     for z in(.0125,-.0125):p=np.array([Z_(a,b,d+z) for a,b in v]);add('core',p,[q if z>0 else q[::-1] for q in f],[np.array(uv)[q if z>0 else q[::-1]] for q in f])
     box('core',Z_(0,0,d),(2*hw-.014,2*hh-.054,.0235),0,MR,0,tint=.4)
     for s in S2:
-        box('alloy',Z_(s*(hw-.003),0,d),(.006,2*hh-.046,.027),.0015,MR)
+        box('radiator',Z_(s*(hw-.003),0,d),(.006,2*hh-.046,.027),.0015,MR)
 for s in S2:
-    v,f=bevelled(np.array([(x,y,z) for x in(-.5,.5) for y in(-.5,.5) for z in(-.5,.5)])*[2*hw+.004,.034,.060],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],.009,3);add('alloy',np.array([Z_(*(q+[0,s*(hh-.012),-.002])) for q in v]),f)
+    v,f=bevelled(np.array([(x,y,z) for x in(-.5,.5) for y in(-.5,.5) for z in(-.5,.5)])*[2*hw+.004,.034,.060],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],.009,3);add('radiator',np.array([Z_(*(q+[0,s*(hh-.012),-.002])) for q in v]),f)
     if not LOD:
-        for z in(.0275,-.0315):tube('alloy',[Z_(a,s*(hh-.0305),z) for a in np.linspace(-hw,hw,40)],lambda q:.0021+.0005*math.sin(q*300),6,1,False,tint=.8)
-rev('alloy',[(0,.014),(.010,.014),(.010,.0165),(.012,.0165),(.012,0)],Z_(.060,hh+.004,-.002),ry,24);rev('black',[(.012,.0205),(.020,.0205),(.022,.019),(.022,0)],Z_(.060,hh+.004,-.002),ry,28,rad=lambda t:1+.03*math.cos(12*t));decal('cap',Z_(.060,hh+.0262,-.002),-LEFT,-rn,.024,.024)
+        for z in(.0275,-.0315):tube('radiator',[Z_(a,s*(hh-.0305),z) for a in np.linspace(-hw,hw,40)],lambda q:.0021+.0005*math.sin(q*300),6,1,False,tint=.8)
+rev('radiator',[(0,.014),(.010,.014),(.010,.0165),(.012,.0165),(.012,0)],Z_(.060,hh+.004,-.002),ry,24);rev('black',[(.012,.0205),(.020,.0205),(.022,.019),(.022,0)],Z_(.060,hh+.004,-.002),ry,28,rad=lambda t:1+.03*math.cos(12*t));decal('cap',Z_(.060,hh+.0262,-.002),-LEFT,-rn,.024,.024)
 decal('radiator',Z_(0,hh-.012,.0282),LEFT*-1 if False else -LEFT,ry,.110,.026) if False else None
 decal('radiator',Z_(-.02,hh-.012,.0283),LEFT,ry,.105,.0265);decal('radiator',Z_(.0,hh-.012,-.0323),-LEFT,ry,.105,.0265)
-PIN=Z_(-hw-.004,hh-.014,-.002);POUT=Z_(-hw-.004,-hh+.014,-.002);[ (rev('alloy',[(-.006,.0105),(.018,.0105),(.020,.0118),(.023,.0105),(.023,0)],p,-LEFT,20),weld(p,-LEFT,.0105,.002,'alloy')) for p in(PIN,POUT)]
+PIN=Z_(-hw-.004,hh-.014,-.002);POUT=Z_(-hw-.004,-hh+.014,-.002);[ (rev('radiator',[(-.006,.0105),(.018,.0105),(.020,.0118),(.023,.0105),(.023,0)],p,-LEFT,20),weld(p,-LEFT,.0105,.002,'radiator')) for p in(PIN,POUT)]
 # blind that covers part of the core, held by rubber cords
 v=[];uv=[]
 for j in range(13):
@@ -132,7 +133,7 @@ S=[];
 for i,q in enumerate(np.linspace(0,1,[20,9][LOD])):
     z=.635+.215*q;top=lerp(q,[0,.45,.8,1],[.166,.168,.150,.120]);w=lerp(q,[0,.2,.8,1],[.206,.222,.218,.190])*(1-.018*(abs((q*5)%1-.5)<.12));k=math.sqrt(max(0,1-max(0,1-min(q,1-q)/.10)**2))*.16+.84 if q not in(0,1) else .80;c=V(0,(.042+top)/2,z);S.append(rr_sec(w*k,(top-.042)*k,0,c,28,4.6))
 S=np.array(S);fl=.118;tt=np.where(S.reshape(-1,3)[:,1:2]<fl,V(1.0,.80,.42)[None]*.80,V(1.05,1.06,1.10)[None]);loft('tank',S,None,sharp=70,tint=tt)
-rev('ano',[(0,.026),(.004,.026),(.005,.028),(.020,.028),(.022,.026),(.022,0)],(.0,.165,.705),UP,36,rad=lambda t:1+.025*math.cos(16*t));rev('steel',[(0,.0045),(.012,.0045),(.012,0)],(.055,.163,.70),UP,10);tube('tank',[(.055,.172,.70),(.075,.19,.69),(.11,.12,.665),(.128,.06,.64)],.0032,8,6,tint=(1,.95,.8))
+rev('ano',[(0,.026),(.004,.026),(.005,.028),(.020,.028),(.022,.026),(.022,0)],(.0,.165,.705),UP,36,rad=lambda t:1+.025*math.cos(16*t));rev('steel',[(0,.0045),(.012,.0045),(.012,0)],(.055,.163,.70),UP,10);tube('cable',[(.055,.172,.70),(.075,.19,.69),(.116,.13,.675),(.121,.07,.67),(.118,.037,.68)],.0032,8,6)
 tube('tank',[(-.05,.165,.68),(-.08,.185,.66),(-.135,.10,.62),(-.20,.075,.50),(-.262,.10,.32),(-.33,.18,.25),C0+D*.020-tw*.030+ts*.018],.0036,8,8,tint=(1,.80,.45));decal('tank',(0,.0,0),LEFT,UP,.001,.001) if False else None
 decal('tank',(-.085*0+.0,.1690,.770),(-1,0,0),(0,.16,1),.070,.038)
 box('rubber',(0,.170,.655),(.225,.0035,.018),.001);[tube('rubber',[(s*.112,.168,.655),(s*.114,.10,.655),(s*.105,.045,.655)],.004,6,3) for s in S2]

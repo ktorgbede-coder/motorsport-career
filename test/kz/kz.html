@@ -1,0 +1,30 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three/webgpu":"../../site/lib/three.webgpu.js","three/tsl":"../../site/lib/three.tsl.js","three":"../../site/lib/three.webgpu.js"}}</script>
+<script type="module">
+// the KZ kart (and the junior one) with the game's materials, sky, sun and film look. ?gl WebGL2, ?wx=gold|rain, ?raw no film look. shot(pos,target,fov,{lod,hide,bare,t}) -> window.png
+import * as THREE from 'three/webgpu';import {texture,positionWorld,vec3,mix,smoothstep,float,normalMap} from 'three/tsl';
+import {GLTFLoader} from '../../site/lib/loaders/GLTFLoader.js';import {HDRLoader} from '../../site/lib/loaders/HDRLoader.js';import {buildKarts} from './kart.js';import {DRIVERS} from '../../site/js/race.js';import valley from '../../site/js/venues/valley.js';import {buildPost} from '../../site/js/post.js';
+const Q=new URLSearchParams(location.search),W=+(Q.get('w')||1280),H=+(Q.get('h')||720),w=valley.weather[Q.get('wx')||'day'];
+const r=new THREE.WebGPURenderer({antialias:false,forceWebGL:Q.has('gl')});document.body.append(r.domElement);r.setPixelRatio(1);r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.toneMapping=THREE.AgXToneMapping;r.toneMappingExposure=w.exp;await r.init();
+const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,W/H,.1,600),t=await new HDRLoader().loadAsync('../../site/a/'+w.sky);t.mapping=THREE.EquirectangularReflectionMapping;s.background=s.environment=t;s.environmentIntensity=w.env;
+const a=(w.u-.5)*2*Math.PI,e=w.el*Math.PI/180,sd=new THREE.Vector3(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));
+const l=new THREE.DirectionalLight(w.c,w.I);l.position.copy(sd).multiplyScalar(30);l.castShadow=true;l.shadow.mapSize.set(3072,3072);Object.assign(l.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:80});l.shadow.camera.layers.enable(1);l.shadow.bias=-.00035;l.shadow.normalBias=.012;l.shadow.radius=2.2;s.add(l,l.target);
+const tl=new THREE.TextureLoader(),tx=async(f,k)=>{const q=await tl.loadAsync('../../site/a/'+f);q.wrapS=q.wrapT=THREE.RepeatWrapping;q.anisotropy=8;if(k)q.colorSpace=THREE.SRGBColorSpace;return q};
+const A={nz:await tx('nz.png')},[ac,an,ar]=[await tx('asp_c.jpg',1),await tx('asp_n.jpg'),await tx('asp_r.jpg')];
+const gm=new THREE.MeshStandardNodeMaterial(),p=positionWorld.xz,uvg=p.mul(.62);const big=texture(A.nz,p.mul(.07)).r;gm.colorNode=texture(ac,uvg).rgb.mul(mix(.72,1.02,big));gm.roughnessNode=texture(ar,uvg).r.mul(.4).add(.55);gm.normalNode=normalMap(texture(an,uvg),float(.8));
+const g=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-Math.PI/2),gm);g.receiveShadow=true;s.add(g);
+await Promise.all(['kart0','kart1','kz0','kz1'].map(async k=>A[k]=await new GLTFLoader().loadAsync('../../site/a/'+k+'.glb')));
+await document.fonts?.load('900 40px "Saira Semi Condensed"').catch(()=>{});
+const gear={level:3,col:['#c9162b','#f3f2ee','#14161b'],team:'Kestrel Racing',badge:null,sponsor:['NORDEN','PULSAR'],wear:.08};
+const D=DRIVERS.map((d,i)=>({...d,gear:i%4===0?gear:{...gear,col:[['#0b3c8f','#ff7a1a','#ffffff'],['#f2f2ee','#0e9b6b','#10131a'],['#15171c','#19c3e6','#ffffff']][i%3],team:['Halden Motorsport','Montera Corse','Solvane Racing'][i%3]}}));
+const n=+(Q.get('n')||1),KZ=buildKarts(A,s,D.slice(0,n),'kz'),JR=Q.has('jr')?buildKarts(A,s,D.slice(0,1)):null;
+const mk=(i,x,z,yaw,st)=>({id:i,drv:D[i],x,y:0,z,yaw,pitch:0,roll:0,v:0,steer:st,throttle:0,brake:0,rpm:6000,ax:0,ay:0,slip:0,leanX:0,wheels:[0,1,2,3].map(q=>({ang:.7+q*1.1,load:1,slide:0,lift:0}))});
+const race=L=>({karts:L,events:[],seed:1,order:L,state:'race',t:5});const RK=race(Array.from({length:n},(_,i)=>mk(i,Q.has('jr')?-.85:i?-(i%6)*1.9:0,i?-Math.floor(i/6)*2.8:0,0,+(Q.get('st')||.06)))),RJ=race([mk(0,.85,0,0,.06)]);window.G={r,s,c,KZ,A,THREE,l};
+const post=Q.has('raw')?null:buildPost(r,s,c,Q.get('q')||'high',{});if(post){post.u.warm.value.setRGB(...w.warm)}
+// positions are in the kart's own axes; yaw turns the kart in the light and the camera with it
+window.shot=async(P,T,f,o={})=>{const Y=o.yaw||0,tn=v=>new THREE.Vector3(...v).applyAxisAngle(new THREE.Vector3(0,1,0),Y);for(const R of[RK,RJ])for(const k of R.karts){k.p0??=[k.x,0,k.z];const v=tn(k.p0);k.x=v.x;k.z=v.z;k.yaw=Y}c.position.copy(tn(P));const q=tn(T);c.lookAt(q);c.fov=f;c.near=.05;c.updateProjectionMatrix();c.updateMatrixWorld();const O={max:5,lod:o.lod??20,bare:!!o.bare};
+  for(let i=0;i<12;i++){KZ.update(.05,RK,c,O);JR?.update(.05,RJ,c,O)}if(post){post.u.focus.value=o.focus??c.position.distanceTo(q);post.u.range.value=o.range??2.2;post.u.bokeh.value=o.bokeh??.35}
+  for(let i=0;i<(post?o.n??14:2);i++){KZ.update(0,RK,c,O);JR?.update(0,RJ,c,O);post?post.render():r.render(s,c);await new Promise(z=>setTimeout(z,8))}
+  // WebGL2 empties its canvas once the frame is shown, so draw once more and copy at once
+  post?post.render():r.render(s,c);const k=document.createElement('canvas');k.width=W;k.height=H;k.getContext('2d').drawImage(r.domElement,0,0,W,H);window.png=k.toDataURL('image/jpeg',.92);return JSON.stringify(r.info.render)};window.ok=1;
+</script>
