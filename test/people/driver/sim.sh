@@ -1,0 +1,1 @@
+cd /home/user/game;(timeout 600 python3 build/people/driver.py jr > test/people/driver/jr.log 2>&1 &); timeout 115 python3 build/people/driver.py kz > test/people/driver/kz.log 2>&1; sleep 3;bash test/people/driver/pair.sh "${1:-20 25} .75 0.08,.40,.35 suit_kz.npz hand_kz.npz@ rim" "${1:-20 25} .75 0.08,.38,.35 suit_jr.npz hand_jr.npz@ rim"
