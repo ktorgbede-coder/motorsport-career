@@ -192,24 +192,24 @@ def decim(v,t,n): # fewer triangles, on points of the full piece
 bpy.ops.wm.read_factory_settings(use_empty=True)
 hd['pieces']=[];hd['hair']=[]
 # loose locks over the hair model: narrow ribbons that lie along it, run past its edge and stand off a little, so that it stops looking like one shell
-def tufts(P,tris,style,r):
+def tufts(P,tris,style,r,solid):
     top=base[hd['top']];cr=top+np.array([.004,.0,-.028]);a,b,c=P[tris[:,0]],P[tris[:,1]],P[tris[:,2]];nn=np.cross(b-a,c-a);ar=np.linalg.norm(nn,axis=1)/2;nn/=ar[:,None]*2+1e-12;mid=(a+b+c)/3;o=mid-np.array([0,top[1]-.10,-.075+top[2]+.062]);nn=np.where(((nn*o).sum(1)<0)[:,None],-nn,nn)
-    skull=(mid[:,1]>top[1]-.17)&(np.linalg.norm(o,axis=1)<.17)&((nn*o/np.linalg.norm(o,axis=1,keepdims=True)).sum(1)>.35);skull&=~((np.abs(mid[:,0])>.052)&(mid[:,1]<top[1]-.125)&(mid[:,2]>-.03));w=ar*skull;n={'afro':1100,'pony':420,'braid':420,'long':520,'bob':620}.get(style,800);pick=r.choice(len(tris),n,p=w/w.sum());b0=r.random((n,2));fl=b0.sum(1)>1;b0[fl]=1-b0[fl];p=a[pick]+(b[pick]-a[pick])*b0[:,:1]+(c[pick]-a[pick])*b0[:,1:];q=nn[pick]
+    skull=(mid[:,1]>top[1]-.17)&(np.linalg.norm(o,axis=1)<.17)&((nn*o/np.linalg.norm(o,axis=1,keepdims=True)).sum(1)>.35);skull&=~((np.abs(mid[:,0])>.052)&(mid[:,1]<top[1]-.125)&(mid[:,2]>-.03));w=ar*skull*(solid>.55);n={'afro':1100,'pony':420,'braid':420,'long':520,'bob':620}.get(style,560);pick=r.choice(len(tris),n,p=w/w.sum());b0=r.random((n,2));fl=b0.sum(1)>1;b0[fl]=1-b0[fl];p=a[pick]+(b[pick]-a[pick])*b0[:,:1]+(c[pick]-a[pick])*b0[:,1:];q=nn[pick]
     d=p-cr;d[:,1]*=.6
     if style in('long','bob','braid'):d=np.stack([d[:,0]*.7,-.05-np.abs(d[:,1]),d[:,2]*.35],1)
     if style=='pony':d=np.array([0,top[1]-.075,cr[2]-.10])-p
     if style=='short04':d=np.stack([p[:,0]*.35,-.03-.25*np.clip(top[1]-p[:,1],0,1)*4*.03,-.10+0*p[:,0]],1)
     if style=='afro':d=q*1.+r.normal(size=(n,3))*.75
     d=d/np.linalg.norm(d,axis=1,keepdims=True)+(.13*np.sin(p@np.array([[70,31,-20],[25,-60,44],[-38,52,61]]).T+np.arange(3))*1.3+r.normal(size=(n,3))*(.15 if style=='messy' else .07))*(style!='afro');d-=q*(d*q).sum(1,keepdims=True)*(1 if style!='afro' else .3);d/=np.linalg.norm(d,axis=1,keepdims=True);sd=np.cross(q,d);sd/=np.linalg.norm(sd,axis=1,keepdims=True)+1e-9
-    L=r.uniform(.026,.050,n)*(.36 if style=='afro' else 1);wd=r.uniform(.0045,.0085,n)*(.8 if style=='afro' else 1);lift=r.uniform(.0004,.0026,n);end=r.uniform(-.001,.0055,n);tr=BVHTree.FromPolygons(P.tolist(),tris.tolist());V=[];U=[];I=[]
+    L=r.uniform(.018,.036,n)*(.36 if style=='afro' else 1);wd=r.uniform(.0035,.0068,n)*(.8 if style=='afro' else 1);lift=r.uniform(.0004,.0026,n);end=r.uniform(-.001,.0055,n);tr=BVHTree.FromPolygons(P.tolist(),tris.tolist());V=[];U=[];I=[]
     for i in range(n):
-        x=p[i].copy();dd=d[i].copy();u0=r.integers(4)/4
+        x=p[i].copy();dd=d[i].copy();run=1.;u0=r.integers(4)/4
         for k in range(4):
             h=tr.find_nearest(x.tolist());y=x
             if style!='afro' and h[0] is not None:
-                e=np.array(h[0]);y=e+q[i]*(lift[i]+end[i]*(k/3)**2) if np.linalg.norm(e-x)<.012 else x
+                e=np.array(h[0]);run*=.25 if np.linalg.norm(e-x)>.0025 or solid[h[2]]<.4 else 1.;y=e+q[i]*(lift[i]+end[i]*(k/3)**2) if np.linalg.norm(e-x)<.012 else x
             f=[.6,1,1,.7][k]*wd[i]/2;V+=[y-sd[i]*f,y+sd[i]*f];U+=[(u0+.004,1-k/3),(u0+.246,1-k/3)]
-            x=y+dd*L[i]/3;dd=dd-q[i]*.10+np.array([0,-.05,0]) if style!='afro' else dd+r.normal(size=3)*.35
+            x=y+dd*L[i]/3*run;dd=dd-q[i]*.10+np.array([0,-.05,0]) if style!='afro' else dd+r.normal(size=3)*.35
             if style=='afro':dd/=np.linalg.norm(dd)
         for k in range(3):z=i*8+k*2;I+=[[z,z+2,z+1],[z+1,z+2,z+3]]
     return np.array(V),np.array(U),np.array(I)
@@ -221,7 +221,8 @@ for j,(k,p,(cl,v,t,f,ft)) in enumerate(ps+hs):
         q=m@base+o;h=[trs.find_nearest(x.tolist()) for x in q];nn_=np.array([a[1] for a in h]);nn_*=np.sign((nn_*(q-np.array([0,ec[0][1],-.035]))).sum(1,keepdims=True));o=o+np.array([a[0] for a in h])+nn_*.0011-q
     P=m@base+o;u,tt=corners(f,ft);extra=0
     if j>=len(ps):
-        TV,TU,TI=tufts(P,u[tt][:,:,0],k,np.random.default_rng(j));nr=cKDTree(P).query(TV)[1];mt=m[nr];o=np.concatenate([o,TV-mt@base]);m=sp.vstack([m,mt]).tocsr();n0=len(v);v=np.concatenate([v,TV]);t=np.concatenate([t,TU]);u0=len(u);u=np.concatenate([u,np.stack([n0+np.arange(len(TV)),len(t)-len(TU)+np.arange(len(TV))],1)]);extra=len(TI);full=np.concatenate([tt,u0+TI]);P=np.concatenate([P,TV])
+        al=np.asarray(Image.open([x for x in sorted(glob.glob(os.path.dirname(p)+'/*.png')) if 'normal' not in x.lower()][0]).convert('RGBA').getchannel('A').resize((1024,1024))).astype('f4')/255;tc=t[u[:,1]][tt];sa=lambda w_:(lambda q:al[((1-q[:,1])*1024).astype(int)%1024,(q[:,0]*1024).astype(int)%1024])(np.tensordot(tc,np.array(w_),(1,0)));solid=np.minimum.reduce([sa(w_) for w_ in((.34,.33,.33),(.7,.15,.15),(.15,.7,.15),(.15,.15,.7))])
+        TV,TU,TI=tufts(P,u[tt][:,:,0],k,np.random.default_rng(j),solid);nr=cKDTree(P).query(TV)[1];mt=m[nr];o=np.concatenate([o,TV-mt@base]);m=sp.vstack([m,mt]).tocsr();n0=len(v);v=np.concatenate([v,TV]);t=np.concatenate([t,TU]);u0=len(u);u=np.concatenate([u,np.stack([n0+np.arange(len(TV)),len(t)-len(TU)+np.arange(len(TV))],1)]);extra=len(TI);full=np.concatenate([tt,u0+TI]);P=np.concatenate([P,TV])
     if k=='teeth':tt=decim(P[u[:,0]],tt,2600)
     n_=f'p{j}';csr(n_,m);put(n_+'O',np.round(o*1e5).clip(-32767,32767).astype('i2'));put(n_+'V',u[:,0].astype('u2'));put(n_+'U',np.round((t[u[:,1]]%1.0001)*65535).clip(0,65535).astype('u2'));put(n_+'T',(full if j>=len(ps) else tt).astype('u2'))
     lo_=decim(P[u[:,0]],tt,700) if j>=len(ps) else None
@@ -274,7 +275,7 @@ def cap():
         for j in range(12):F_.append([o+i*12+j,o+i*12+(j+1)%12,o+(i+1)*12+(j+1)%12,o+(i+1)*12+j])
     return np.array(P),np.array(Q),np.array(F_)
 CV,CU,CF=cap();ct=np.concatenate([CF[:,:3],CF[:,[0,2,3]]]);scal_=skinB[(base[skinB,1]>ec[0][1]+.02)];dd,ii=cKDTree(base[scal_]).query(CV,8);w=np.exp(-(dd/.03)**2)+1e-6;w/=w.sum(1,keepdims=True);m=sp.csr_matrix((w.ravel(),(np.repeat(np.arange(len(CV)),8),scal_[ii].ravel())),(len(CV),nB));csr('cap',m);put('capO',np.round((CV-m@base)*1e5).astype('i2'));put('capV',np.arange(len(CV)).astype('u2'));put('capU',CU.astype('f4'));put('capT',ct.astype('u2'));cl_=decim(CV,ct,700);put('capL',cl_.astype('u2'));hd['cap']=dict(k='cap',id='cap',nv=len(CV));print('cap',len(CV),len(ct),len(cl_));np.savez('/home/user/game/test/people/cap.npz',v=CV,f=CF,v0=fine,f0=tri_p)
-put('rl',decim(fine[rv],tri_s,1500).astype('u2'))
+put('rl',decim(fine[rv],tri_s,1500).astype('u2'));put('rm',decim(fine[rv],tri_s,7000).astype('u2'))
 j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*((4-len(j)%4)%4);raw=np.uint32(len(j)).tobytes()+j+bytes(blob);z=zlib.compress(raw,9);open(OUT+'human.bin','wb').write(z);print('human.bin raw',len(raw),'packed',len(z))
 # ---- pictures of hair, brows, lashes, teeth, eyes
 def grey(p,size,out,gain=1.):

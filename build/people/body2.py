@@ -11,8 +11,16 @@ Z=np.load(T+'suit14.npz');v,f,uv,w=Z['v'],Z['f'],Z['uv'],Z['w']
 def ease(v): # after the cloth step: shoulders slope and sit lower with the arms down, the neck opening goes in behind the collar
     v=v.copy()
     for s in(1,-1):
-        k=np.exp(-(np.linalg.norm(v-J[s]['sh']-V(s*.012,.045,0),axis=1)/.105)**2);v[:,1]-=k*.017;v[:,0]-=s*k*.011
-    y=v[:,1];x=v[:,0];z=v[:,2]+.008;r=np.hypot(x,z)+1e-9;R=.0535+np.clip(1.460-y,0,1)*2.6+np.clip(1.460-y,0,1)**2*30;t=(y>1.36)&(np.abs(x)<.15);k=np.where(t,np.minimum(1,R/r),1);v[:,0]=x*k;v[:,2]=z*k-.008;return v
+        k=np.exp(-(np.linalg.norm(v-J[s]['sh']-V(s*.012,.045,0),axis=1)/.105)**2);v[:,1]-=k*.004;v[:,0]+=s*k*.010
+    y=v[:,1];x=v[:,0];z=v[:,2]+.008;r=np.hypot(x,z)+1e-9;R=.0535+np.clip(1.460-y,0,1)*2.6+np.clip(1.460-y,0,1)**2*30;t=(y>1.36)&(np.abs(x)<.15);k=np.where(t,np.minimum(1,R/r),1);v[:,0]=x*k;v[:,2]=z*k-.008
+    # the chest runs up to the collar in one sweep instead of stepping in at the throat
+    y=v[:,1];ax=np.abs(v[:,0]);fr=(v[:,2]>.0)&(y>1.27)&(y<1.47)&(ax<.13);b=np.arange(0,.14,.01);zc=np.array([np.max(v[fr&(np.abs(ax-q)<.008)&(np.abs(y-1.31)<.012),2],initial=0) for q in b]);z0=np.interp(ax,b,zc);z1=np.sqrt(np.clip(.066**2-np.minimum(ax,.05)**2,0,1))-.010
+    t=np.clip((y-1.31)/(1.436-1.31),0,1);ln=z0+(z1-z0)*t**1.15;g=np.clip((.125-ax)/.075,0,1);g=g*g*(3-2*g)*np.clip((v[:,2]-.0)/.03,0,1);e_=ln-v[:,2];e_=e_*sst(1.33,1.385,y);v[:,2]+=fr*g*e_
+    # the fork: cloth crushed between the legs is eased out
+    ft_=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,3]],f[:,[3,0]]]);import scipy.sparse as sp_;A_=sp_.coo_matrix((np.ones(len(ft_)*2),(np.r_[ft_[:,0],ft_[:,1]],np.r_[ft_[:,1],ft_[:,0]])),shape=(len(v),)*2).tocsr();A_.data[:]=1;dg=np.maximum(np.asarray(A_.sum(1)).ravel(),1);W_=(np.exp(-(np.abs(v[:,0])/.045)**4)*sst(.55,.70,v[:,1])*(1-sst(.88,.93,v[:,1])))[:,None]*.6
+    bd_=np.zeros(len(v),bool);bd_[boundary_loops(f)]=True;W_=np.maximum(W_,(sst(1.345,1.385,v[:,1])*(1-sst(.13,.19,np.abs(v[:,0])))*~bd_)[:,None]*.6)
+    for _ in range(60):v=v+W_*((A_@v)/dg[:,None]-v)
+    return v
 v=ease(v)
 def vnorm(v,f):
     f=np.asarray(f);t=np.concatenate([f[:,:3],f[:,[0,2,3]]]) if f.shape[1]==4 else f;n=np.zeros_like(v);c=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]])
