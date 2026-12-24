@@ -2,7 +2,7 @@
 // Signs: yaw, steer, roll-rate and lateral values are + to the driver's LEFT. pitch + = nose up, roll + = left side up
 // (three.js: rotation.set(-pitch, yaw, roll, 'YXZ')).
 import {track as T,HALF} from './track.js';
-import {KERB,GRAVEL,GRAVEL1,TARMAC,WALLD,height} from './surface.js';
+import {KERB,GRAVEL,GRAVEL1,TARMAC,WALLD as WALLS,height,land} from './surface.js';
 export const HZ=240,H=1/HZ,G=9.81;
 export const WB=1.045,M=165,CGZ=.445,CGH=.262,TF=1.05,TR=1.22,RF=.128,RR=.139;       // CGZ: centre of mass ahead of the rear axle
 const A=WB-CGZ,IZ=24,IX=15,IY=22,KT=88000,CT=680,TWK=10500,JACK=.115;                   // tyre rate, damping, chassis torsion, steering jacking (m per rad)
@@ -20,6 +20,15 @@ export const muRoad=wet=>1.88*(1-.33*wet);
 // ---- surface tables ------------------------------------------------------------------------------------------------
 // Kerbs, asphalt run-off and gravel come from surface.js, the same tables the scenery is drawn from: [left,right][node].
 export {KERB};
+// Where the lap crosses itself the two roads lie over each other: every height belongs to the kart's own piece of road, found by distance along the lap, never by x,z.
+const LV=T.LEVEL||new Int8Array(N),CX=T.cross,NEARX=new Uint8Array(N);
+if(CX)for(let i=0;i<N;i++)for(const c of[CX.upper,CX.lower])if(Math.abs(((i-c+N*1.5)%N)-N/2)*DS<75)NEARX[i]=1;
+const offY=(i,a,x,z,y)=>{if(!NEARX[i])return height(x,z);if(LV[i])return y;const t=cl((a-HALF-1)/(14-HALF),0,1),f=t*t*(3-2*t);return(y-.02)*(1-f)+land(x,z)*f};
+// what stops a kart: the barriers of surface.js, and the parapets of the bridge and walls of the cutting, both PARA from the centre line
+export const PARA=CX?CX.cut:0,WALLD=WALLS.map(w=>{const o=Float32Array.from(w);if(CX)for(let i=0;i<N;i++){let g=99;for(const c of[CX.upper,CX.lower])g=Math.min(g,Math.abs(((i-c+N*1.5)%N)-N/2)*DS);if(g<30)o[i]=Math.min(o[i],PARA-.72+(g>18?(g-18)*.3:0))}return o});
+// how sharply the road curves upwards (+ in a dip, - over a crest), 1/m: at speed a dip presses the tyres down and a crest lifts them
+export const VC=(()=>{const q=Math.round(3/DS)||1;let c=Float64Array.from({length:N},(_,i)=>(T.Y[mod(i+q)]-2*T.Y[i]+T.Y[mod(i-q)])/(q*DS)**2);for(let n=0;n<3;n++)c=c.map((_,i)=>(c[mod(i-2)]+c[mod(i-1)]+c[i]+c[mod(i+1)]+c[mod(i+2)])/5);return c})();
+export const GRADE=Float64Array.from({length:N},(_,i)=>(T.Y[mod(i+2)]-T.Y[mod(i-2)])/(4*DS));
 const BN=8192,BUMP=new Float32Array(BN);                                                 // road roughness, metres, every 0.12 m, periodic
 {const P=[[3,1],[5,.8],[11,.9],[23,.7],[41,.55],[97,.45],[173,.5],[311,.42],[523,.33],[911,.24],[1507,.15],[2203,.08]];let m=0;
  for(let i=0;i<BN;i++){let y=0;P.forEach(([f,a],q)=>y+=a*Math.sin(i/BN*2*Math.PI*f*7%(2*Math.PI)+q*2.399*q));BUMP[i]=y;m=Math.max(m,Math.abs(y))}for(let i=0;i<BN;i++)BUMP[i]/=m}
@@ -32,10 +41,12 @@ function surf(s,i,d,x,z,ybase,wet){
   if(k>0&&e<1.0){const hh=.055*k;S.kerb=1;S.mu=.95-.22*wet;S.rr=.024;
     S.h+=e<.1?.004+(e/.1)*(.008+hh*.35):e<.55?.012+hh*(.35+.65*(e-.1)/.45):.012+hh-(e-.55)/.45*(.006+hh*.3);
     S.h+=.0028*k*Math.max(0,Math.sin(s*2*Math.PI/.42));return}
-  if(a<TARMAC[b][i]){S.mu=.97;S.rr=.021;if(e>1)S.h+=(height(x,z)-ybase)*slopeOff(a);return}
+  if(a<TARMAC[b][i]||LV[i]){S.mu=.97;S.rr=.021;if(e>1)S.h+=(offY(i,a,x,z,ybase)-ybase)*slopeOff(a);return}
   S.grass=1;const g0=GRAVEL[b][i],gr=g0>0&&a>g0&&a<GRAVEL1[b][i];S.mu=gr?.52:.50-.17*wet;S.rr=gr?.23:.085+.05*wet;
   S.h+=.010*bump(s*.55,d*3)+.006*bump(s*1.4,d*11+400)-.02;
-  if(e>1)S.h+=(height(x,z)-ybase)*slopeOff(a)}
+  if(e>1)S.h+=(offY(i,a,x,z,ybase)-ybase)*slopeOff(a)}
+// height of the ground over the road surface at this place: what a kart beside the track stands on
+export const groundOff=(i,d,x,z,y)=>{const a=Math.abs(d);return a>HALF+1?(offY(i,a,x,z,y)-y)*slopeOff(a):0};
 const slopeOff=a=>{const f=cl((a-HALF-1)/(14-HALF),0,1);return f*f*(3-2*f)};
 export const WALL=HALF+8.7;
 
@@ -58,12 +69,14 @@ const line=(lo,hi)=>{const E=relax(lo,hi);return{E,K:curv(E)}};
 // LINES[0] right-hand lane, [1] ideal line, [2] left-hand lane. LINES[1].E is where the rubber should be.
 export const LINES=[line(-(HALF-.86),-.90),line(-(HALF-.82),HALF-.82),line(.90,HALF-.86)];
 export function driveForce(v){const r=v/RR*RATIO*RPM;return torque(Math.max(r,7600))*RATIO/RR*.93-.5*RHO*CDA*v*v-.018*M*G}
+// cornering grip in g on a banked road
+export const banked=(i,k,g)=>{const b=k>0?-T.BANK[i]:T.BANK[i];return b?(g+b)/(1-g*b):g};
 export function profile(ln,g,brk){const V=new Float64Array(N);                           // achievable speed: grip g (in g), braking brk (m/s2)
-  for(let i=0;i<N;i++)V[i]=Math.min(35,Math.sqrt(g*(1-(globalThis.KT??0)*Math.abs(ln.K[i]))*G/Math.max(1e-4,Math.abs(ln.K[i]))));
-  const ell=(i,v)=>Math.sqrt(Math.max(.04,1-(Math.abs(ln.K[i])*v*v/(g*G*(globalThis.EL??1.02)))**2));
+  for(let i=0;i<N;i++){const e=banked(i,ln.K[i],g);V[i]=Math.min(35,Math.sqrt(e*G/Math.max(1e-4,Math.abs(ln.K[i])-e*cl(VC[i],-.02,.004))))};
+  const ell=(i,v)=>Math.sqrt(Math.max(.04,1-(Math.abs(ln.K[i])*v*v/(g*G*1.02))**2));
   const step=i=>DS*(1-T.K[i]*ln.E[i]);
-  for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const n=mod(i+1),v=V[n];V[i]=Math.min(V[i],Math.sqrt(v*v+2*step(i)*(brk*ell(n,v)+.0025*v*v)))}
-  const B=V.slice();for(let r=0;r<2;r++)for(let i=0;i<N;i++){const n=mod(i+1),v=V[i];V[n]=Math.min(V[n],Math.sqrt(Math.max(9,v*v+2*step(i)*driveForce(v)/M)))}
+  for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const n=mod(i+1),v=V[n];V[i]=Math.min(V[i],Math.sqrt(v*v+2*step(i)*Math.max(1,brk*ell(n,v)+.0025*v*v+G*GRADE[i])))}
+  const B=V.slice();for(let r=0;r<2;r++)for(let i=0;i<N;i++){const n=mod(i+1),v=V[i];V[n]=Math.min(V[n],Math.sqrt(Math.max(9,v*v+2*step(i)*(driveForce(v)/M-G*GRADE[i]))))}
   let t=0;for(let i=0;i<N;i++)t+=step(i)/V[i];
   return{V:B,real:V,time:t}}                                                             // V: limit to brake for, real: with engine
 
@@ -74,7 +87,7 @@ export class Body{
     this.wf=[0,0];this.wa=0;this.we=3500/RPM;this.lock=false;this.sy=[0,0,0,0];
     this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.sl=[0,0,0,0];this.lift=[0,0,0,0];this.ang=[0,0,0,0];this.kerb=[0,0,0,0];this.grass=[0,0,0,0];this.gh=[0,0,0,0];
     this.steer=0;this.sr=0;this.thr=0;this.brk=0;this.steerC=0;this.thrC=0;this.brkC=0;
-    this.fi=0;this.s=0;this.d=0;this.dist=0;this.vf=0;this.vl=0;this.ax=0;this.ay=0;this.y0=0;this.slope=0;this.tx=0;this.tz=1;
+    this.fi=0;this.s=0;this.d=0;this.dist=0;this.vf=0;this.vl=0;this.ax=0;this.ay=0;this.y0=0;this.slope=0;this.vc=0;this.bk=0;this.tx=0;this.tz=1;
     this.draft=0;this.power=1;this.mk=1;this.grip=1;this.bend=0;this.air=1;this.gf=1;this.gr=1;this.wob=0;this.push=0;this.pushYaw=0;this.pushV=0;this.hit=0;this.wall=0}
   place(s,d){const o=T.pos(s,d,{});this.yaw=o.h;this.x=o.x+Math.sin(o.h)*CGZ;this.z=o.z+Math.cos(o.h)*CGZ;this.dist=s+CGZ;this.locate()}
   // distance and lateral offset of the centre of mass, tracked from the last known place (never jumps to another part of the track)
@@ -83,7 +96,7 @@ export class Body{
       const tx=T.TX[i]*u+T.TX[j]*t,tz=T.TZ[i]*u+T.TZ[j]*t,l=1/Math.sqrt(tx*tx+tz*tz),dx=this.x-(T.X[i]*u+T.X[j]*t),dz=this.z-(T.Z[i]*u+T.Z[j]*t);
       this.tx=tx*l;this.tz=tz*l;const al=dx*this.tx+dz*this.tz,la=dx*this.tz-dz*this.tx;this.d=la;
       const k=T.K[i]*u+T.K[j]*t,mv=cl(al/cl(1-k*la,.35,2),-3,3);this.dist+=mv;f=((f+mv/DS)%N+N)%N;
-      this.k=k;this.y0=T.Y[i]*u+T.Y[j]*t;this.slope=((T.Y[j]-T.Y[(i+N-1)%N])*u+(T.Y[(i+2)%N]-T.Y[i])*t)/(2*DS)}
+      this.k=k;this.bk=Math.abs(la)<HALF+1?T.BANK[i]*u+T.BANK[j]*t:0;this.y0=T.yAt(i,la)*u+T.yAt(j,la)*t;this.vc=VC[i]*u+VC[j]*t;this.slope=((T.Y[j]-T.Y[(i+N-1)%N])*u+(T.Y[(i+2)%N]-T.Y[i])*t)/(2*DS)}
     this.fi=Math.floor(f)%N;this.s=f*DS}
   step(wet){
     const sy=Math.sin(this.yaw),cy=Math.cos(this.yaw),sp=Math.hypot(this.vx,this.vz);
@@ -124,12 +137,12 @@ export class Body{
     // live rear axle: one speed for both rear wheels, brake on the axle only
     {const Ie=I+CR;let w=this.wa+(axT-sumR)*H/Ie;const b=this.brk*285*H/Ie;w=Math.abs(w)<=b?0:w-Math.sign(w)*b;this.wa=w;this.ang[2]+=w*H;this.ang[3]=this.ang[2];if(this.lock)this.we=Math.max(2600/RPM,w*RATIO)}
     // air, slope, a marshal's push
-    const drag=.5*RHO*CDA*this.air*(1-this.draft)*vf*Math.abs(vf);Fz-=drag;Fz-=M*G*this.slope*cosr;Fx-=M*G*this.slope*-sinr;
+    const drag=.5*RHO*CDA*this.air*(1-this.draft)*vf*Math.abs(vf);Fz-=drag;Fz-=M*G*(this.slope*cosr+this.bk*sinr);Fx-=M*G*(this.bk*cosr-this.slope*sinr);
     if(this.push){Fz+=cl((this.pushV-vf)*500,-450,650);Mz+=cl((this.pushYaw-r)*1500,-1500,1500);Fx-=vl*200} // two marshals lift the bumper and swing it round
     const af=(Fz+(1-this.mk)*drag)/M,as=Fx/M;this.ax+=(af-this.ax)*.12;this.ay+=(as-this.ay)*.12;
     this.vx+=(af*sy+as*cy)*H;this.vz+=(af*cy-as*sy)*H;this.r+=Mz/IZ*H;
     if(sp<.6){this.r*=.97}
-    this.hd+=((Fv-M*G)/M)*H;this.pd+=(Mr+CGH*Fx)/IX*H;this.td+=(Mp+CGH*Fz)/IY*H;
+    {const gs=M*G*this.slope,gb=M*G*this.bk;this.hd+=(Fv/M-G-cl(vf*vf*(this.vc-this.k*this.bk),-6,14))*H;this.pd+=(Mr+CGH*(Fx+gb*cosr-gs*sinr))/IX*H;this.td+=(Mp+CGH*(Fz+gs*cosr+gb*sinr))/IY*H} // the slope pulls at the centre of mass, the tyres push at the ground: uphill the rear carries more
     this.hv=cl(this.hv+this.hd*H,-.12,.35);this.ph=cl(this.ph+this.pd*H,-.3,.3);this.th=cl(this.th+this.td*H,-.25,.25);
     // frame twist follows the difference between the moments at the two axles
     this.tw+=(cl((Mf-Mb)/(2*TWK),-.03,.03)-this.tw)*.25;

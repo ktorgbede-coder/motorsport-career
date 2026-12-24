@@ -1,0 +1,9 @@
+site/lib/
+site/a/
+assets/
+node_modules/
+package-lock.json
+*.png
+*.webp
+*.jpg
+*.html

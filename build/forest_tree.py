@@ -1,5 +1,5 @@
-# Trees of the forest venue. python3 forest_tree.py <kind> : pin (Scots pine, Poly Haven pine_tree_01, CC0), spr (spruce, Poly Haven fir_tree_01, CC0), bir (birch, generated here)
-# Writes site/a/forest_<kind>_imp.webp (4x2 views, each 512 wide and 1024 high: a card is W wide and 2 W high), _impn.jpg and, for pin and bir, the near tree (.glb .json _cl.webp _bark.jpg)
+# Trees of the forest venue. python3 forest_tree.py <kind> : pin (Scots pine, Poly Haven pine_tree_01 a, CC0), spr (spruce, fir_tree_01 a), pi2 (pines b and c), sp2 (fir_tree_01 b and fir_sapling_medium a, full to the ground), bir (birch, generated here: no scan of one exists)
+# Writes site/a/forest_<kind>_imp.webp (4x2 views, each 512 wide and 1024 high: a card is W wide and 2 W high), _impn.jpg and, for pin and spr, the near tree (.glb .json _cl.webp _bark.jpg)
 import bpy,sys,numpy as np,math,json,os
 from PIL import Image
 from scipy.spatial import cKDTree
@@ -45,25 +45,30 @@ def birch(seed,H,bare):
             for z in range(7):
                 d2=d2+np.array([0,0,-.30]);d2/=np.linalg.norm(d2);p2=p2+d2*L2/7;pp.append(p2.copy())
             tube(pp,[.0055*(1-.8*z/7)+.0012 for z in range(8)],3,1,lambda p,a,k:(.09,.06,.05))
-            for z in range(int(74*L2)):
+            for z in range(int(52*L2)):
                 w=.8+r.random()*6.2;z0=min(6,int(w));leaf.append(pp[z0]+(pp[z0+1]-pp[z0])*(w-z0)+r.normal(size=3)*np.array([.075,.075,.06]))
     leaf=np.array(leaf);n=len(leaf);print('leaves',n);s=(.036+.022*r.random(n))[:,None];ax=r.normal(size=(n,3));ax[:,2]-=.9;ax/=np.linalg.norm(ax,axis=1)[:,None];sd=np.cross(ax,r.normal(size=(n,3)));sd/=np.linalg.norm(sd,axis=1)[:,None]
-    q=np.stack([leaf-ax*s,leaf+sd*s*.62-ax*s*.2,leaf+ax*s*1.25,leaf-sd*s*.62-ax*s*.2],1).reshape(-1,3);b=len(co);g=r.random((n,1));c=np.array([.085,.155,.030])*(1-g)+np.array([.19,.235,.045])*g;yl=r.random((n,1))<.05;c=np.where(yl,[.36,.27,.04],c)
+    q=np.stack([leaf-ax*s,leaf+sd*s*.62-ax*s*.2,leaf+ax*s*1.25,leaf-sd*s*.62-ax*s*.2],1).reshape(-1,3);b=len(co);g=r.random((n,1));c=np.array([.060,.098,.026])*(1-g)+np.array([.115,.145,.040])*g;yl=r.random((n,1))<.03;c=np.where(yl,[.26,.20,.05],c)
     co2=np.r_[np.array(co),q];col2=np.r_[np.array(col),np.repeat(c,4,0)];fc.extend([(b+4*i,b+4*i+1,b+4*i+2,b+4*i+3) for i in range(n)]);mi.extend([2]*n)
     ms=[]
     for nm in('trunk','branches','leaves'):
         m=bpy.data.materials.new(nm);m.use_nodes=True;nt=m.node_tree;at=nt.nodes.new('ShaderNodeVertexColor');at.layer_name='Col';bs=[x for x in nt.nodes if x.type=='BSDF_PRINCIPLED'][0];nt.links.new(at.outputs[0],bs.inputs['Base Color']);ms.append(m)
     return raw('birch%d'%seed,co2.tolist(),fc,ms,np.array(mi,'i4'),col2)
+FIT={} # height of each variant in the picture, so that both fill their cell
 if kind=='bir':objs=[birch(3,15.2,.24)];W=7.8
 else:
-    bpy.ops.import_scene.gltf(filepath=P+('4/pine_tree_01/1k/pine_tree_01_1k.gltf' if kind=='pin' else '2/fir_tree_01/1k/fir_tree_01_1k.gltf'))
-    ms=sorted([o for o in sc.objects if o.type=='MESH'],key=lambda o:o.name);objs=ms[:1] if kind=='pin' else ms[:2]
-    for o in ms:
-        if o not in objs:bpy.data.objects.remove(o)
-    W=10.2 if kind=='pin' else 9.7
-    for o in objs:o.matrix_world=o.matrix_world.copy();mw=o.matrix_world.copy();mw.translation=(0,0,0);o.data.transform(mw);o.matrix_world.identity()
+    src={'pin':[(P+'4/pine_tree_01/1k/pine_tree_01_1k.gltf',(0,))],'spr':[(P+'2/fir_tree_01/1k/fir_tree_01_1k.gltf',(0,))],'pi2':[(P+'4/pine_tree_01/1k/pine_tree_01_1k.gltf',(1,2))],'sp2':[(P+'2/fir_tree_01/1k/fir_tree_01_1k.gltf',(1,)),('/home/user/src/ph/fir_sapling_medium/fir_sapling_medium.gltf',(0,))]}[kind];objs=[]
+    for f,pick_ in src:
+        old=set(sc.objects);bpy.ops.import_scene.gltf(filepath=f);ms=sorted([o for o in sc.objects if o.type=='MESH' and o not in old],key=lambda o:o.name)
+        for i,o in enumerate(ms):
+            if i in pick_:mw=o.matrix_world.copy();mw.translation=(0,0,0);o.data.transform(mw);o.parent=None;o.matrix_world.identity();objs.append(o)
+            else:d=o.data;bpy.data.objects.remove(o);bpy.data.meshes.remove(d)
+    W={'pin':10.2,'spr':9.7,'pi2':8.9,'sp2':7.2}[kind]
     for n in list(bpy.data.objects):
         if n.type!='MESH':bpy.data.objects.remove(n)
+kin='pin' if kind in('pin','pi2') else 'spr' if kind!='bir' else 'bir'
+AL=bpy.data.images.load('/home/user/src/ph/fir_sapling_medium/alpha.png') if kind=='sp2' else None
+if AL:AL.colorspace_settings.name='Non-Color'
 def isleaf(n):return 'leaves' in n or 'twig' in n
 def emi(o,k,ao=True):
     for m in o.data.materials:
@@ -71,17 +76,19 @@ def emi(o,k,ao=True):
         if k=='c':
             s=b.inputs['Base Color'].links[0].from_socket
             mul=lambda a,c:(lambda x:(setattr(x,'operation','MULTIPLY'),nt.links.new(a,x.inputs[0]),(nt.links.new(c,x.inputs[1]) if hasattr(c,'links') else setattr(x.inputs[1],'default_value',c)),x.outputs[0])[-1])(N('ShaderNodeVectorMath'))
-            if kind=='pin' and not isleaf(m.name): # the bark of a Scots pine turns from grey plates to thin orange flakes on its way up
+            if kin=='pin' and not isleaf(m.name): # the bark of a Scots pine turns from grey plates to thin orange flakes on its way up
                 g=N('ShaderNodeNewGeometry');z=N('ShaderNodeSeparateXYZ');nt.links.new(g.outputs['Position'],z.inputs[0]);r=N('ShaderNodeMapRange');r.inputs[1].default_value=4.5;r.inputs[2].default_value=10.5;nt.links.new(z.outputs[2],r.inputs[0]);mx=N('ShaderNodeMix');mx.data_type='VECTOR';nt.links.new(r.outputs[0],mx.inputs[0]);mx.inputs[4].default_value=(1.25,1.2,1.2);mx.inputs[5].default_value=(4.0,2.15,1.15);s=mul(s,mx.outputs[1])
-            elif not isleaf(m.name) and kind=='spr':s=mul(s,(1.35,1.25,1.2))
+            elif not isleaf(m.name) and kin=='spr':s=mul(s,(1.35,1.25,1.2))
             if ao:
                 a=N('ShaderNodeAmbientOcclusion');a.inputs['Distance'].default_value=1.5;a.samples=4;r=N('ShaderNodeMapRange');r.inputs[3].default_value=.30;r.inputs[2].default_value=.75;r.inputs[4].default_value=1.12;nt.links.new(a.outputs['AO'],r.inputs[0]);v=N('ShaderNodeCombineXYZ');[nt.links.new(r.outputs[0],v.inputs[i]) for i in range(3)];s=mul(s,v.outputs[0])
             nt.links.new(s,e.inputs[0])
         else:
             g=N('ShaderNodeNewGeometry');x=N('ShaderNodeVectorTransform');x.vector_type='NORMAL';x.convert_from='WORLD';x.convert_to='CAMERA';nt.links.new(g.outputs['Normal'],x.inputs[0]);q=N('ShaderNodeVectorMath');q.operation='MULTIPLY_ADD';q.inputs[1].default_value=(.5,.5,-.5);q.inputs[2].default_value=(.5,.5,.5);nt.links.new(x.outputs[0],q.inputs[0]);nt.links.new(q.outputs[0],e.inputs[0])
-        nt.links.new(e.outputs[0],outn.inputs[0])
+        if AL and 'sapling' in m.name and isleaf(m.name):
+            x=N('ShaderNodeMixShader');t=N('ShaderNodeTexImage');t.image=AL;nt.links.new(t.outputs[0],x.inputs[0]);nt.links.new(N('ShaderNodeBsdfTransparent').outputs[0],x.inputs[1]);nt.links.new(e.outputs[0],x.inputs[2]);nt.links.new(x.outputs[0],outn.inputs[0])
+        else:nt.links.new(e.outputs[0],outn.inputs[0])
 cam=bpy.data.cameras.new('c');cam.type='ORTHO';cam.sensor_fit='VERTICAL';co_=bpy.data.objects.new('c',cam);sc.collection.objects.link(co_);sc.camera=co_;cam.ortho_scale=2*W
-sc.render.engine='CYCLES';sc.cycles.samples=12;sc.render.use_persistent_data=True;sc.cycles.use_denoising=False;sc.render.film_transparent=True;sc.render.resolution_x=512;sc.render.resolution_y=1024;sc.render.image_settings.color_mode='RGBA';sc.render.threads_mode='FIXED';sc.render.threads=int(os.environ.get('TH','2'))
+sc.render.engine='CYCLES';sc.cycles.samples=12;sc.cycles.transparent_max_bounces=32;sc.render.use_persistent_data=kind!='pi2';sc.cycles.use_denoising=False;sc.render.film_transparent=True;sc.render.resolution_x=512;sc.render.resolution_y=1024;sc.render.image_settings.color_mode='RGBA';sc.render.threads_mode='FIXED';sc.render.threads=int(os.environ.get('TH','2'))
 def bleed(a,al):
     # colour under the transparent parts: the nearest leaves', so that smaller mip levels keep the right edge colour
     s=0;w=0
@@ -92,20 +99,20 @@ for k in ('' if os.environ.get('NEAR') else 'cn'): # NEAR=1: keep the views, mak
     A=Image.new('RGBA',(2048,2048));sc.view_settings.view_transform='Standard' if k=='c' else 'Raw'
     for v,o in enumerate(objs):
         for q in objs:q.hide_render=q is not o
-        emi(o,k);n=8//len(objs)
+        emi(o,k);n=8//len(objs);w_=max(v.co.z for v in o.data.vertices)*.502 if len(objs)>1 else W;cam.ortho_scale=2*w_
         for i in range(n):
-            a=2*math.pi*i/n;co_.location=(math.sin(a)*60,-math.cos(a)*60,W-.05);co_.rotation_euler=(math.pi/2,0,a);f=f'{TMP}_{k}{v}{i}.png';sc.render.filepath=f;bpy.ops.render.render(write_still=True);j=v*n+i;A.paste(Image.open(f).convert('RGBA'),((j%4)*512,(j//4)*1024))
+            a=2*math.pi*i/n;co_.location=(math.sin(a)*60,-math.cos(a)*60,w_-.05);co_.rotation_euler=(math.pi/2,0,a);f=f'{TMP}_{k}{v}{i}.png';sc.render.filepath=f;bpy.ops.render.render(write_still=True);j=v*n+i;A.paste(Image.open(f).convert('RGBA'),((j%4)*512,(j//4)*1024))
     a=np.array(A).astype(float);al=a[...,3:]/255
     if k=='c':
         a[...,:3]=bleed(a,al);a[...,3]*=.80;Image.fromarray(np.clip(a,0,255).astype('u1')).save(OUT+'_imp.webp',quality=80,alpha_quality=70,method=6)
     else:Image.fromarray(np.where(al>.05,a[...,:3],[128,128,255]).astype('u1')).resize((1024,1024)).save(OUT+'_impn.jpg',quality=82)
 print('IMP',kind,os.path.getsize(OUT+'_imp.webp'),flush=True)
-if kind=='spr':sys.exit()
+if kind in('pi2','sp2','bir'):sys.exit()
 # ---- near version
 o=objs[0];me=o.data;names=[m.name for m in me.materials];F=len(me.polygons)
 mi=np.empty(F,'i4');me.polygons.foreach_get('material_index',mi);ls=np.empty(F,'i4');me.polygons.foreach_get('loop_start',ls);lv=np.empty(len(me.loops),'i4');me.loops.foreach_get('vertex_index',lv);co=np.empty(len(me.vertices)*3,'f4');me.vertices.foreach_get('co',co);co=co.reshape(-1,3)
 lt=np.diff(np.r_[ls,len(lv)]);leafm=[i for i,x in enumerate(names) if isleaf(x)];cen=co[lv[ls]];lp=cen[np.isin(mi,leafm)]
-H=float(co[:,2].max());cs=(20.4*.115 if kind=='pin' else 15.2*.125);sub=lp[rg.choice(len(lp),15000)];T=cKDTree(sub);dens=np.array([len(q) for q in T.query_ball_point(sub[:3000],cs*.5)])*(np.hypot(sub[:3000,0],sub[:3000,1])>.8);pick=[]
+H=float(co[:,2].max());cs=1.30 if kind=='pin' else 1.45;sub=lp[rg.choice(len(lp),60000)];T=cKDTree(sub);dens=np.array([len(q) for q in T.query_ball_point(sub[:3000],cs*.5)])*(np.hypot(sub[:3000,0],sub[:3000,1])>.8);pick=[]
 for i in np.argsort(-dens):
     if all(np.linalg.norm(sub[i]-sub[j])>cs*1.2 for j in pick):pick.append(i)
     if len(pick)==4:break
@@ -124,7 +131,7 @@ for k,i in enumerate(pick):
         cr=ca.domain=='CORNER';ar=np.empty((len(lv) if cr else len(co))*4,'f4');ca.data.foreach_get('color',ar);dm.color_attributes.new(ca.name,ca.data_type,ca.domain).data.foreach_set('color',ar.reshape(-1,4)[lk if cr else uq].ravel())
     dm.update();d=bpy.data.objects.new('d',dm);sc.collection.objects.link(d);o.hide_render=True;co_.location=(p[0],p[1]-20,p[2]);co_.rotation_euler=(math.pi/2,0,0);sc.render.filepath=f'{TMP}_cl{k}.png';bpy.ops.render.render(write_still=True);At.paste(Image.open(sc.render.filepath).convert('RGBA'),((k%2)*512,(k//2)*512));bpy.data.objects.remove(d)
 a=np.array(At).astype(float);al=a[...,3:]/255;a[...,:3]=bleed(a,al);Image.fromarray(np.clip(a,0,255).astype('u1')).save(OUT+'_cl.webp',quality=82);print('coverage',al.mean(),flush=True)
-q=sub[rg.permutation(len(sub))];rad=cs*.28;cap=760
+q=sub[rg.permutation(len(sub))];rad=cs*.22;cap=1150
 while True:
     pts=[];G={}
     for p in q:
@@ -132,7 +139,8 @@ while True:
         if all(((z-p)**2).sum()>=rad*rad for dx in(-1,0,1) for dy in(-1,0,1) for dz in(-1,0,1) for z in G.get((c[0]+dx,c[1]+dy,c[2]+dz),())):G.setdefault(c,[]).append(p);pts.append(p)
     if len(pts)<=cap:break
     rad*=1.12
-print('cards',len(pts));json.dump(dict(size=round(cs*1.15*(.74 if kind=='bir' else 1),3),H=round(H,2),S=W,p=[[round(float(p[0]),2),round(float(p[2]),2),round(float(-p[1]),2)] for p in pts]),open(OUT+'.json','w'))
+pts=np.asarray(pts);_t=cKDTree(pts);_n=np.array([len(q) for q in _t.query_ball_point(pts,1.1)]);_r=np.random.default_rng(3);_d=np.hypot(pts[:,0],pts[:,1]);pts=pts[((_n+_r.normal(size=len(pts))*2>=np.quantile(_n,.34))&(_r.random(len(pts))>.14))|(_d>np.quantile(_d,.93))]  # open gaps between the pads of needles
+print('cards',len(pts));json.dump(dict(size=.92 if kind=='pin' else .98,H=round(H,2),S=W,p=[[round(float(p[0]),2),round(float(p[2]),2),round(float(-p[1]),2)] for p in pts]),open(OUT+'.json','w'))
 for w,nm in enumerate(names):
     if isleaf(nm):continue
     pk=mi==w
@@ -152,8 +160,8 @@ for x in list(objs)+[co_]:bpy.data.objects.remove(x)
 bpy.ops.export_scene.gltf(filepath=OUT+'.glb',export_format='GLB',export_materials='PLACEHOLDER',export_animations=False)
 # bark picture 512 x 2048, foot of the tree at the bottom
 w,h=512,2048;y=np.linspace(H,0,h)[:,None]
-if kind=='pin':
-    b=np.array(Image.open(P+'4/pine_tree_01/1k/textures/pine_tree_01_bark_diff_1k.jpg').convert('RGB').resize((512,512))).astype(float);b=np.tile(b,(4,1,1))/255;t=np.clip((y-4.5)/6,0,1)[...,None];lin=b**2.2;lin=lin*((1-t)*np.array([1.6,1.5,1.45])+t*np.array([5.0,2.6,1.35]));a=np.clip(lin,0,1)**(1/2.2)
+if kind!='bir':
+    b=np.array(Image.open(P+('4/pine_tree_01/1k/textures/pine_tree_01' if kind=='pin' else '2/fir_tree_01/1k/textures/fir_tree_01')+'_bark_diff_1k.jpg').convert('RGB').resize((512,512))).astype(float);b=np.tile(b,(4,1,1))/255;t=np.clip((y-4.5)/6,0,1)[...,None]*(kind=='pin');lin=b**2.2;lin=lin*((1-t)*np.array([1.6,1.5,1.45])+t*np.array([5.0,2.6,1.35]));a=np.clip(lin,0,1)**(1/2.2)
 else:
     a=np.ones((h,w,3))*np.array([.80,.78,.73]);n=gaussian_filter(rg.normal(size=(h,w)),(1.2,26),mode='wrap');n/=n.std();n2=gaussian_filter(rg.normal(size=(h,w)),(9,20),mode='wrap');n2/=n2.std();n3=gaussian_filter(rg.normal(size=(h,w)),(40,60),mode='wrap');n3/=n3.std()
     a*=(1+.05*n2+.05*n3)[...,None];d=np.clip((n+.35*n3-1.55)*3,0,1);foot=np.clip(1.3-y/1.1,0,1);d=np.clip(d+np.clip(n2*1.4+foot*3.2-1.6,0,1),0,1)[...,None];a=a*(1-d)+np.array([.17,.16,.15])*d;a=np.clip(a,0,1)

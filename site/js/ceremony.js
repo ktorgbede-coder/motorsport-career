@@ -7,7 +7,8 @@ const V=THREE.Vector3,Qt=THREE.Quaternion,PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,s
 export const NB=26,MAXA=36;
 const FONT='"Saira Semi Condensed","Arial Narrow",Impact,sans-serif';
 // ---------------------------------------------------------------- the body file: see build/podium.py
-export async function loadBody(url='a/podium.glb'){const b=await fetch(url).then(r=>{if(!r.ok)throw new Error('podium.glb '+r.status);return r.arrayBuffer()}),d=new DataView(b),jl=d.getUint32(12,true),E=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,jl))).extras,o=20+jl+8;
+let BODY=null;export const loadBody=()=>BODY??=readBody().catch(e=>{BODY=null;throw e}); // read once, shared with marshals.js
+async function readBody(url='a/podium.glb'){const b=await fetch(url).then(r=>{if(!r.ok)throw new Error('podium.glb '+r.status);return r.arrayBuffer()}),d=new DataView(b),jl=d.getUint32(12,true),E=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,jl))).extras,o=20+jl+8;
   E.lod=E.lod.map(L=>{const n=L.n,q=new Int16Array(b.slice(o+L.pos,o+L.pos+n*8)),m=new Int8Array(b,o+L.nor,n*4),c=new Uint8Array(b,o+L.col,n*4),s=new Uint8Array(b,o+L.si,n*4),w=new Uint8Array(b,o+L.sw,n*4),I=new Uint16Array(b.slice(o+L.idx,o+L.idx+L.m*2));
     const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*4),S=new Float32Array(n*4),W=new Float32Array(n*3);for(let i=0;i<n;i++){for(let e=0;e<3;e++){P[i*3+e]=q[i*4+e]/32767*2;N[i*3+e]=m[i*4+e]/127;W[i*3+e]=w[i*4+e]/255}for(let e=0;e<4;e++){C[i*4+e]=c[i*4+e]/255;S[i*4+e]=s[i*4+e]}}
     const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,3),mk:new THREE.BufferAttribute(C,4),si:new THREE.BufferAttribute(S,4),sw:new THREE.BufferAttribute(W,3)},g={};
@@ -16,12 +17,12 @@ export async function loadBody(url='a/podium.glb'){const b=await fetch(url).then
 
 // rest skeleton
 const D1=v3(.643,-.766,0).normalize(),D2=v3(.60,-.78,.17).normalize();
-const SK=[1,-1].map(s=>{const f=v=>v.set(v.x*s,v.y,v.z),sh=v3(.172,1.385,-.012),el=sh.clone().addScaledVector(D1,.262),wr=el.clone().addScaledVector(D2,.245),zc=v3(0,0,1).addScaledVector(D2,-D2.z).normalize(),pn=D2.clone().cross(zc).normalize();if(pn.x>0)pn.negate();
+export const SK=[1,-1].map(s=>{const f=v=>v.set(v.x*s,v.y,v.z),sh=v3(.172,1.385,-.012),el=sh.clone().addScaledVector(D1,.262),wr=el.clone().addScaledVector(D2,.245),zc=v3(0,0,1).addScaledVector(D2,-D2.z).normalize(),pn=D2.clone().cross(zc).normalize();if(pn.x>0)pn.negate();
   const j={s,cl:v3(.03,1.395,0),sh,el,wr,kn:wr.clone().addScaledVector(D2,.092),k2:wr.clone().addScaledVector(D2,.130),th:wr.clone().addScaledVector(D2,.022).addScaledVector(zc,.026),hip:v3(.088,.93,0),knee:v3(.098,.50,.018),ank:v3(.105,.085,-.012),ball:v3(.116,.0,.082),d1:D1.clone(),d2:D2.clone(),zc,pn};for(const k in j)if(j[k].isVector3)f(j[k]);
   j.l1=.262;j.l2=.245;j.k1=j.hip.distanceTo(j.knee);j.k2l=j.knee.distanceTo(j.ank);j.e1=j.knee.clone().sub(j.hip).normalize();j.e2=j.ank.clone().sub(j.knee).normalize();
   // frame of the resting hand: fingers, thumb side, palm
   j.R0=new THREE.Matrix4().makeBasis(j.d2.clone(),j.zc.clone(),j.d2.clone().cross(j.zc));j.q0i=new Qt().setFromRotationMatrix(j.R0).invert();j.flip=j.d2.clone().cross(j.zc).dot(j.pn);return j});
-const PEL=v3(0,.95,0),SP=v3(0,1.04,0),CH=v3(0,1.18,-.01),NK=v3(0,1.440,-.012),HC=v3(0,1.615,.004);
+export const PEL=v3(0,.95,0),SP=v3(0,1.04,0),CH=v3(0,1.18,-.01),NK=v3(0,1.440,-.012),HC=v3(0,1.615,.004);
 export const LEG=.98; // hip height that leaves the knees easy
 class Spring{constructor(f,z=1){this.x=0;this.v=0;this.w=2*PI*f;this.z=z}to(t,dt){const n=dt>.012?Math.ceil(dt/.012):1,h=dt/n;for(let i=0;i<n;i++){this.v+=(this.w*this.w*(t-this.x)-2*this.z*this.w*this.v)*h;this.x+=this.v*h}return this.x}set(x){this.x=x;this.v=0}}
 class SpringV{constructor(f,z=1){this.a=[0,1,2].map(()=>new Spring(f,z));this.p=v3()}to(t,dt,f){if(f)for(const s of this.a)s.w=2*PI*f;return this.p.set(this.a[0].to(t.x,dt),this.a[1].to(t.y,dt),this.a[2].to(t.z,dt))}set(t){this.a[0].set(t.x);this.a[1].set(t.y);this.a[2].set(t.z);this.p.copy(t)}}
@@ -46,19 +47,29 @@ export class Actor{
   // a landing place with the whole sole on one level
   land(p,yaw){const n=Math.sin(yaw),c=Math.cos(yaw),g=this.ground,k=this.scale;for(const d of[0,.03,-.03,.06,-.06,.09,-.09,.12,-.12,.15,-.15,.18,-.18,.22,-.22]){const x=p.x+n*d,z=p.z+c*d,a=g(x+n*.15*k,z+c*.15*k),b=g(x,z),e=g(x-n*.075*k,z-c*.075*k);if(Math.abs(a-b)<.03&&Math.abs(e-b)<.03){p.x=x;p.z=z;return b}}return g(p.x,p.z)}
   legs(dt){const k=this.scale;let v=0;const w=this.path;
-    if(w){const left=w.len-w.s,tv=Math.min(w.v,Math.sqrt(2*1.5*Math.max(0,left))+.05);this.speed+=cl(tv-this.speed,-2.4*dt,1.7*dt);w.s+=this.speed*dt;const[x,z,h]=this.at(w.s),end=left<.02||w.s>=w.len;this.pos.x=x;this.pos.z=z;const near=ss(.42,.05,left),want=h+wrap(w.yaw-h)*near;this.yaw+=wrap(want-this.yaw)*Math.min(1,dt*7);v=this.speed;if(end){this.path=null;this.speed=0;w.done&&w.done()}}
+    if(this.ext){const e=this.ext;this.pos.x=e.x;this.pos.z=e.z;this.goal=e.yaw;this.yaw+=wrap(e.yaw-this.yaw)*Math.min(1,dt*9);v=this.speed=e.v;this.fy=this.yaw} // somebody else decides where this one goes: {x,z,yaw,dir,v,rem}
+    else if(w){const left=w.len-w.s,tv=Math.min(w.v,Math.sqrt(2*1.5*Math.max(0,left))+.05);this.speed+=cl(tv-this.speed,-2.4*dt,1.7*dt);w.s+=this.speed*dt;const[x,z,h]=this.at(w.s),end=left<.02||w.s>=w.len;this.pos.x=x;this.pos.z=z;const near=ss(.42,.05,left),want=h+wrap(w.yaw-h)*near;this.yaw+=wrap(want-this.yaw)*Math.min(1,dt*7);v=this.speed;if(end){this.path=null;this.speed=0;w.done&&w.done()}}
     else this.yaw+=wrap(this.goal-this.yaw)*Math.min(1,dt*3.2);
     const F=this.f;
-    if(v>.25){ // one full cycle is two steps
-      const cyc=lerp(1.02,1.30,cl(v/k/1.3,0,1))*k,sd=.40;{let bk=0;for(const f of F)if(!f.sw)bk=Math.max(bk,((this.pos.x-f.p.x)*Math.sin(this.yaw)+(this.pos.z-f.p.z)*Math.cos(this.yaw))/k);this.phase+=v*dt/cyc*(1+2.2*ss(.30,.52,bk))}for(const i of[0,1]){const f=F[i],ph=(this.phase+(i?.5:0))%1;f.ph=ph;const T_=cyc/v;
-        if(ph<sd){if(!f.sw){f.sw=1;f.a.copy(f.p);f.ay=f.y;f.a0=f.yaw}f.b0=this.fy;const t=ph/sd,rem=(sd-ph)*T_,ah=v*(rem+(1-sd)*T_*.5);this.ahead(f.b,i,ah);f.by=this.land(f.b,this.fy);f.t=t;const e=t*t*(3-2*t);f.p.lerpVectors(f.a,f.b,e);const hi=Math.max(f.ay,f.by),up=Math.abs(f.by-f.ay)>.05;f.y=lerp(f.ay,f.by,up?(f.by>f.ay?ss(0,.55,t):ss(.45,1,t)):e)+Math.sin(PI*t)*(.055+(up?.055:0))*k;f.yaw=f.a0+wrap(this.fy+(i?-.09:.09)-f.a0)*e;f.th=t<.3?lerp(.75,.45,t/.3):lerp(.45,-.22,ss(.3,.92,t))}
-        else{if(f.sw){f.sw=0;f.p.copy(f.b);f.y=f.by}const t=(ph-sd)/(1-sd);f.th=t<.16?-.22*(1-t/.16):.75*ss(.66,1,t)}}}
-    else{ // standing: put the feet right one after the other
+    if(this.ext&&v>.25)this.stride(dt,v);
+    else if(v>.25){ // one full cycle is two steps
+      const rn=this.rn=ss(1.95,2.6,v/k),lnd=lerp(-.22,-.05,rn),dw=this.ext?this.ext.dir:this.yaw,cyc=(lerp(1.02,1.30,cl(v/k/1.3,0,1))+(this.ext?.45*Math.max(0,v/k-1.3):0))*(this.short||1)*k,sd=lerp(.40,.64,rn);{let bk=0;for(const f of F)if(!f.sw)bk=Math.max(bk,((this.pos.x-f.p.x)*Math.sin(dw)+(this.pos.z-f.p.z)*Math.cos(dw))/k);this.phase+=v*dt/cyc*(1+2.2*ss(.30+.16*rn,.52+.2*rn,bk))}for(const i of[0,1]){const f=F[i],ph=(this.phase+(i?.5:0))%1;f.ph=ph;const T_=cyc/v;
+        if(ph<sd){if(!f.sw){f.sw=1;f.a.copy(f.p);f.ay=f.y;f.a0=f.yaw}f.b0=this.fy;const t=ph/sd,rem=(sd-ph)*T_,ah=v*(rem+(1-sd)*T_*.5);this.ahead(f.b,i,ah);f.by=this.land(f.b,this.fy);f.t=t;const e=t*t*(3-2*t);f.p.lerpVectors(f.a,f.b,e);const hi=Math.max(f.ay,f.by),up=Math.abs(f.by-f.ay)>.05;f.y=lerp(f.ay,f.by,up?(f.by>f.ay?ss(0,.55,t):ss(.45,1,t)):e)+Math.sin(PI*t)*(.055+(up?.055:0)+.10*rn)*k;f.yaw=f.a0+wrap(this.fy+(i?-.09:.09)-f.a0)*e;{const w0=t<.3?lerp(.75,.45,t/.3):lerp(.45,lnd,ss(.3,.92,t)),r0=t<.32?lerp(.75,1.3,t/.32):lerp(1.3,lnd,ss(.32,.92,t));f.th=lerp(w0,r0,rn)}}
+        else{if(f.sw){f.sw=0;f.p.copy(f.b);f.y=f.by}const t=(ph-sd)/(1-sd);f.th=t<.16?lnd*(1-t/.16):.75*ss(.66,1,t)}}}
+    else{this.rn=0; // standing: put the feet right one after the other
       for(const i of[0,1]){const f=F[i],o=F[1-i];if(f.sw){f.t=Math.min(1,(f.t||0)+dt/.36);const t=f.t,e=t*t*(3-2*t);f.p.lerpVectors(f.a,f.b,e);f.y=lerp(f.ay,f.by,e)+Math.sin(PI*t)*.045*k;f.yaw=f.a0+wrap(f.b0-f.a0)*e;f.th=Math.sin(PI*Math.min(1,t*1.3))*.22;if(t>=1){f.sw=0;f.th=0;f.p.copy(f.b);f.y=f.by}}
         else{f.th*=Math.exp(-dt*14);if(!o.sw){this.spot(i,f.b);const w=this.goal+(i?-.14:.14),er=Math.hypot(f.b.x-f.p.x,f.b.z-f.p.z),ey=Math.abs(wrap(this.yaw+(i?-.14:.14)-f.yaw));if(er>.055*k||ey>.30){f.by=this.land(f.b,this.yaw);if(Math.hypot(f.b.x-f.p.x,f.b.z-f.p.z)>.03||ey>.3){f.sw=1;f.t=0;f.a.copy(f.p);f.ay=f.y;f.a0=f.yaw;f.b0=w}}}}}
       this.phase=F[0].sw?0:.5}
     this.v=v}
-  ahead(o,i,d){const w=this.path,[x,z,h]=w?this.at(w.s+d):[this.pos.x,this.pos.z,this.yaw],over=w?Math.max(0,w.s+d-w.len):0,yw=this.fy=w&&over>0?h+wrap(w.yaw-h)*ss(.0,.25,over):h,s=(i?-1:1)*.085*this.scale;o.set(x+Math.cos(yw)*s,0,z-Math.sin(yw)*s)}
+  // walking and running after a point that somebody else moves: a foot leaves the ground when the body has passed it far enough, whatever the speed does
+  stride(dt,v){const k=this.scale,F=this.f,e=this.ext,q=v/k,rn=this.rn=ss(1.95,2.6,q),lnd=lerp(-.22,-.05,rn),cyc=(lerp(1.02,1.30,cl(q/1.3,0,1))+.45*Math.max(0,q-1.3))*(this.short||1)*k,sd=lerp(.40,.64,rn),T_=cyc/v,lim=(1-sd)*cyc*.5,sx=Math.sin(e.dir),sz=Math.cos(e.dir),bk=F.map(f=>(this.pos.x-f.p.x)*sx+(this.pos.z-f.p.z)*sz),was=this.v>.25;this.fy=this.yaw;
+    for(const i of[0,1]){const f=F[i],o=F[1-i];if(!f.sw){const first=!was&&!o.sw&&(bk[i]>bk[1-i]||bk[i]===bk[1-i]&&i),free=!o.sw||(rn>.3?o.t>.42:o.t>.92);if(first||bk[i]>=lim&&free||bk[i]>lim*1.7&&(!o.sw||o.t>.2)){f.sw=1;f.t=0;f.a.copy(f.p);f.ay=f.y;f.a0=f.yaw;f.a1=f.th}}
+      if(f.sw){f.t=Math.min(1,f.t+dt/(sd*T_));f.b0=this.fy;const t=f.t;this.ahead(f.b,i,v*(1-t)*sd*T_+lim);f.by=this.land(f.b,this.fy);const E_=t*t*(3-2*t);f.p.lerpVectors(f.a,f.b,E_);const up=Math.abs(f.by-f.ay)>.05;f.y=lerp(f.ay,f.by,up?(f.by>f.ay?ss(0,.55,t):ss(.45,1,t)):E_)+Math.sin(PI*t)*(.055+(up?.055:0)+.10*rn)*k;f.yaw=f.a0+wrap(this.fy+(i?-.09:.09)-f.a0)*E_;
+        const a1=f.a1||0,w0=t<.3?lerp(a1,.45,t/.3):lerp(.45,lnd,ss(.3,.92,t)),r0=t<.32?lerp(a1,1.3,t/.32):lerp(1.3,lnd,ss(.32,.92,t));f.th=lerp(w0,r0,rn);if(t>=1){f.sw=0;f.p.copy(f.b);f.y=f.by}}
+      else{const u=cl(bk[i]/lim*.5+.5,0,1.2);f.th=u<.16?Math.min(0,Math.max(f.th,lnd)*(1-u/.16)):.75*ss(.66,1,u)}
+      f.ph=f.sw?f.t*sd:sd+(1-sd)*cl(bk[i]/lim*.5+.5,0,1)}
+    const w=F[0].ph,d=w-this.phase%1;this.phase+=v*dt/cyc;this.phase+=(d-Math.round(d)-v*dt/cyc)*Math.min(1,dt*10)}
+  ahead(o,i,d){if(this.ext){const e=this.ext,s=(i?-1:1)*(e.wide||.085)*this.scale,q=Math.min(d,(e.rem??9)+.05);o.set(this.pos.x+Math.sin(e.dir)*q+Math.cos(this.yaw)*s,0,this.pos.z+Math.cos(e.dir)*q-Math.sin(this.yaw)*s);this.fy=this.yaw;return}const w=this.path,[x,z,h]=w?this.at(w.s+d):[this.pos.x,this.pos.z,this.yaw],over=w?Math.max(0,w.s+d-w.len):0,yw=this.fy=w&&over>0?h+wrap(w.yaw-h)*ss(.0,.25,over):h,s=(i?-1:1)*.085*this.scale;o.set(x+Math.cos(yw)*s,0,z-Math.sin(yw)*s)}
   toLocal(p){const q=p.clone().sub(this.root);q.applyAxisAngle(Y,-this.yaw);return q.divideScalar(this.scale)}
   toWorld(p){return p.clone().multiplyScalar(this.scale).applyAxisAngle(Y,this.yaw).add(this.root)}
   dirLocal(d){return d.clone().applyAxisAngle(Y,-this.yaw)}
@@ -69,17 +80,21 @@ export class Actor{
     this.root=v3(this.pos.x,S.h.to(lerp(base,hi,.55),h),this.pos.z);
     if(this.hop){this.hop.t+=dt;const T_=.44,n=this.hop.n,q=(this.hop.t-.16)/T_;if(q>=n){this.hop=null}else this.jump=this.hop.t<.16?-.07*Math.sin(PI*this.hop.t/.32):this.hop.h*4*(q%1)*(1-q%1)-(q%1<.12?.05*(1-q%1/.12):0)-(q%1>.88?.05*(q%1-.88)/.12:0)}else this.jump=(this.jump||0)*Math.exp(-dt*12);
     const up=Math.max(0,this.jump||0),sq=Math.max(0,-(this.jump||0));
-    const bob=go*.014*Math.cos(this.phase*4*PI+.5),mx=v>.25?-go*.022*Math.cos((this.phase-.2)*2*PI):0;
-    const sx=S.sx.to(this.wt*.042,h)+mx,rl=S.roll.to(-this.wt*.065,h),lean=S.lean.to(this.lean+go*.035,h),tw=S.twist.to(this.twist,h),sd=S.side.to(this.wt*.03+(this.side||0),h),gait=go*Math.cos((this.phase-.18)*2*PI);
+    const rn=this.rn||0,bob=go*(1-rn)*.014*Math.cos(this.phase*4*PI+.5)-rn*(.022*Math.cos((this.phase-.82)*4*PI)+.080),mx=v>.25?-go*.022*Math.cos((this.phase-.2)*2*PI):0;
+    const sx=S.sx.to(this.wt*.042,h)+mx,rl=S.roll.to(-this.wt*.065,h),lean=S.lean.to(this.lean+go*.035+rn*.20,h),tw=S.twist.to(this.twist,h),sd=S.side.to(this.wt*.03+(this.side||0),h),gait=go*Math.cos((this.phase-.18)*2*PI);
     const br=Math.sin(t*1.75)*.5+.5,n1=Math.sin(t*.61)+Math.sin(t*1.37+2),n2=Math.sin(t*.53+1)+Math.sin(t*1.13+4);
     const qp=qe(lean*.18+(this.bow||0)*.55,-gait*.085,rl+go*.03*Math.sin((this.phase-.18)*2*PI)),qb=qp.clone().multiply(qe(lean*.4+(this.bow||0)*.2,tw*.4+gait*.09,-rl*.7+sd*.4)),qc=qb.clone().multiply(qe(lean*.45-this.arch+.010*br+(this.bow||0)*.25,tw*.6+gait*.10+n2*.006,-rl*.75+sd*.6+n1*.006));
     let py=PEL.y-.014-this.crouch-sq+bob-go*.012;const pel=v3(sx,py+up,S.sz.to((this.shove||0)-.0,h)-(this.crouch*.35)-(this.bow||0)*.10);
     // the pelvis never stands higher than both legs allow
     const foot=F.map((f,q)=>{const j=SK[q],lp=this.toLocal(v3(f.p.x,f.y,f.p.z)),ry=wrap(f.yaw-this.yaw),Q=qe(f.th,ry,0),th=Math.max(0,f.th),piv=f.th>=0?j.ball:v3(j.ank.x,0,-.055),off=j.ank.clone().sub(piv).applyQuaternion(Q),bp=piv.clone().sub(v3(j.ank.x,0,j.ank.z)).applyQuaternion(qe(0,ry,0)).add(lp);bp.y=lp.y+up;return{an:bp.add(off),Q,Qt:qe(Math.min(0,f.th),ry,0),ry}});
+    // a pose worked out elsewhere (climbing out of a kart, over a barrier), blended in by its weight w
+    const X=this.free?this.free(this,h):null;if(X){const w=X.w;pel.lerp(X.pel,w);qp.slerp(X.qp,w);qb.slerp(X.qb,w);qc.slerp(X.qc,w);foot.forEach((f,q)=>{f.an.lerp(X.an[q],w);f.Q.slerp(X.fQ[q],w);f.Qt.slerp(X.fQ[q],w);f.ry=lerp(f.ry,X.ry[q],w);f.pu=(X.pu||0)*w})}
+    if(this.ext&&!X&&this.hipY&&v>.25)pel.y=Math.min(pel.y,(this.hipY-this.root.y)/k+.75*h);
     for(let r=0;r<2;r++)foot.forEach((f,q)=>{const j=SK[q],hip=j.hip.clone().sub(PEL).applyQuaternion(qp).add(pel),L=(j.k1+j.k2l)*.9965,dx=f.an.x-hip.x,dz=f.an.z-hip.z,m=Math.sqrt(Math.max(.01,L*L-dx*dx-dz*dz)),dy=hip.y-f.an.y-m;if(dy>0)pel.y-=dy});
     const B=c.bone.bind(c,i,this),pt=(q,o,a)=>(p=>p.clone().sub(a).applyQuaternion(q).add(o));B(0,qp,PEL,pel);const spw=pt(qp,pel,PEL)(SP);B(1,qb,SP,spw);const chw=pt(qb,spw,SP)(CH);B(2,qc,CH,chw);const chest=pt(qc,chw,CH);this.chest=chest;this.cq=qc;
+    this.hipY=pel.y*k+this.root.y;
     // legs
-    foot.forEach((f,q)=>{const j=SK[q],hip=pt(qp,pel,PEL)(j.hip),A=f.an.clone().sub(hip),l=Math.min(A.length(),(j.k1+j.k2l)*.9995);A.normalize();const a=(j.k1*j.k1-j.k2l*j.k2l+l*l)/(2*l),hh=Math.sqrt(Math.max(0,j.k1*j.k1-a*a)),ky=f.ry*.7,pole=v3(Math.sin(ky)+j.s*.06,0,Math.cos(ky));pole.addScaledVector(A,-pole.dot(A)).normalize();const kn=hip.clone().addScaledVector(A,a).addScaledVector(pole,hh);
+    foot.forEach((f,q)=>{const j=SK[q],hip=pt(qp,pel,PEL)(j.hip),A=f.an.clone().sub(hip),l=Math.min(A.length(),(j.k1+j.k2l)*.9995);A.normalize();const a=(j.k1*j.k1-j.k2l*j.k2l+l*l)/(2*l),hh=Math.sqrt(Math.max(0,j.k1*j.k1-a*a)),ky=f.ry*.7,pole=v3(Math.sin(ky)+j.s*.06,f.pu||0,Math.cos(ky));pole.addScaledVector(A,-pole.dot(A)).normalize();const kn=hip.clone().addScaledVector(A,a).addScaledVector(pole,hh);
       // turn the whole leg to where the foot points, then bend
       const side0=v3(1,0,0),fr=(d,pl)=>{const y=d.clone().negate(),x=y.clone().cross(pl).normalize(),z=x.clone().cross(y);return new Qt().setFromRotationMatrix(HM_.makeBasis(x,y,z))},r0=fr(j.e1,v3(0,0,1)),r1=fr(j.e2,v3(0,0,1)),d1=kn.clone().sub(hip).normalize(),d2=f.an.clone().sub(kn).normalize(),q1=fr(d1,pole).multiply(r0.invert()),q2=fr(d2,pole).multiply(r1.invert()),b=18+q*3;
       B(b,q1,j.hip,hip);B(b+1,q2,j.knee,kn);B(b+2,f.Q,j.ank,f.an);const ball=v3(j.ball.x,.03,j.ball.z);B(24+q,f.Qt,ball,ball.clone().sub(j.ank).applyQuaternion(f.Q).add(f.an))});
@@ -90,7 +105,7 @@ export class Actor{
     this.gT-=dt;if(this.gT<0){this.gT=.4+this.R()*1.8;this.gz=[(this.R()-.5)*.5,(this.R()-.5)*.22]}this.blink-=dt;if(this.blink<-.13)this.blink=1.4+this.R()*4;const lid=this.blink<0?Math.sin(PI*cl(-this.blink/.13,0,1)):0;
     c.eye(i,cl(S.gx.to(this.gz[0]+(hy-ry)*1.6,h),-1,1),cl(S.gy.to(this.gz[1]-(hp-rp),h),-1,1),lid,this.smile);
     // arms
-    for(const q of[0,1]){const j=SK[q],s=j.s,A=this.arm[q];let m=this.mode[q]||this.mode.both,T_=m?m.f(this,s,this.t-m.t0,dt,q):null;if(!T_){const sw=gait*s*go;T_={p:v3(s*(.212+.012*Math.sin(t*.7+q)+go*.012),.905+.010*n1*.5+Math.abs(sw)*.03,.040-sw*.20+.012*Math.sin(t*.8+q*2)),curl:.55,el:.0,free:1};if(T_.p.z>.1)T_.p.y+=(T_.p.z-.1)*.5}
+    for(const q of[0,1]){const j=SK[q],s=j.s,A=this.arm[q];let m=this.mode[q]||this.mode.both,T_=m?m.f(this,s,this.t-m.t0,dt,q):null;if(!T_&&rn>.02){const sw=gait*s*go,a=lerp(.2,1,rn);T_={p:v3(s*(.215-.05*sw*a),lerp(.93,1.10,rn)+(-sw*.10)*a,lerp(.05,.17,rn)-sw*lerp(.20,.27,rn)),curl:lerp(.55,.85,rn),el:.12,free:1,fq:3.2}}if(!T_){const sw=gait*s*go;T_={p:v3(s*(.212+.012*Math.sin(t*.7+q)+go*.012),.905+.010*n1*.5+Math.abs(sw)*.03,.040-sw*.20+.012*Math.sin(t*.8+q*2)),curl:.55,el:.0,free:1};if(T_.p.z>.1)T_.p.y+=(T_.p.z-.1)*.5}
       let tg=T_.p.clone();if(T_.chest)tg.copy(chest(tg));else if(!T_.abs){tg.x+=sx*.8;tg.z+=(chest(NK).z-NK.z)*.5;tg.y+=(chest(NK).y-NK.y)*.8}
       if(!A.init){A.p.set(tg);A.init=true;A.c.set(T_.curl??.5)}
       const fr=A.p.to(tg,h,T_.fq||1.7).clone();A.b=lerp(A.b,T_.lock?1:0,1-Math.exp(-dt*(T_.lock?7:9)));if(T_.lock&&A.b>.97)A.b=1;A.want=tg;const wr=T_.lock||A.b>.01?fr.clone().lerp(tg,T_.lock?A.b:A.b):fr;if(T_.lock&&A.b===1)A.p.set(tg);
@@ -109,7 +124,7 @@ export class Actor{
       const b=4+q*7;B(b,qcl,j.cl,co);B(b+1,q1,j.sh,sh);B(b+2,q2t,j.el,el);B(b+3,Qh,j.wr,wr);const cu=A.c.to(T_.curl??.4,h),hw=p=>p.clone().sub(j.wr).applyQuaternion(Qh).add(wr),cx=j.zc;
       // fingers close towards the palm round the axis across the hand
       const axw=v=>v.clone().applyQuaternion(Qh),cr=new Qt().setFromAxisAngle(axw(cx),j.cd*cu*1.15),qf=cr.clone().multiply(Qh),kw=hw(j.kn);B(b+4,qf,j.kn,kw);const k2=j.k2.clone().sub(j.kn).applyQuaternion(qf).add(kw),qg=new Qt().setFromAxisAngle(axw(cx),j.cd*cu*1.35).multiply(qf);B(b+5,qg,j.k2,k2);
-      const ta_=(T_.thumb??cu*.7),qt=new Qt().setFromAxisAngle(axw(j.d2),j.ct*ta_*.95).multiply(Qh);B(b+6,qt,j.th,hw(j.th));A.wr=wr.clone();A.qh=Qh;A.palm=hw(j.wr.clone().addScaledVector(j.d2,.075).addScaledVector(j.pn,.035))}
+      const ta_=(T_.thumb??cu*.7),qt=new Qt().setFromAxisAngle(axw(j.d2),j.ct*ta_*.95).multiply(Qh);B(b+6,qt,j.th,hw(j.th));A.wr=wr.clone();A.el=el;A.qh=Qh;A.palm=hw(j.wr.clone().addScaledVector(j.d2,.075).addScaledVector(j.pn,.035))}
   }
 }
 // which way round the fingers and thumbs close: worked out once from the rest pose
@@ -123,20 +138,20 @@ export class Crew{
   // colours: driver suits come from the same tables as in the kart
   dress(a,o){const P=(c,rgb,w=0)=>{const q=new THREE.Color(rgb);this.pal.set([q.r,q.g,q.b,w],(a.i*this.PW+c)*4)},R=rng(Math.floor((o.seed||a.i*37+5)));R();a.o=o;a.k={hair:o.hairStyle?'hairl':'hair',cap:o.cap!==false,helm:!!o.helmet};
     const SKN=['#e6b191','#d9a07c','#c68a63','#9c6644','#6d4430','#4b2e22','#f0c3a6'],HR=['#1a1210','#2d1c12','#4c3019','#7a5228','#0f0d0d','#5d2f18','#a37b45'];P(4,o.skin??SKN[Math.floor(R()*7)]);P(5,o.hair??HR[Math.floor(R()*7)]);
-    if(o.drv){const n=o.drv.art??0,[ca,cb,cc]=KM.kartColours(n),z=n%3;P(0,z===0?'#f1f1ee':z===1?ca:cc,0);P(1,z===0?ca:z===1?cc:ca,o.gloves?1:0);P(2,cb);P(3,z===0?'#14161c':'#ffffff',1);P(6,o.capA??ca);P(7,o.capB??cb,a.k.cap&&!a.k.helm?1:0);this.badge(a.i,n,o.drv.last)}
-    else{P(0,o.top??'#1b2436',1);P(1,o.leg??'#22252b',0);P(2,o.accent??'#c8102e');P(3,'#ffffff',o.badge?1:0);P(6,o.capA??o.top??'#1b2436');P(7,o.capB??o.accent??'#c8102e',a.k.cap?1:0);if(o.badge)this.badge(a.i,-1,o.badge)}
+    if(o.drv){const n=o.drv.art??0,[ca,cb,cc]=KM.kartColours(n),z=n%3;P(0,z===0?'#f1f1ee':z===1?ca:cc,0);P(1,z===0?ca:z===1?cc:ca,o.gloves?1:0);P(2,cb);P(3,z===0?'#14161c':'#ffffff',1);P(6,o.capA??ca);P(7,o.capB??cb,a.k.cap&&!a.k.helm?1:0);this.pal[(a.i*this.PW+9)*4]=0;this.badge(a.i,n,o.drv.last)}
+    else{P(0,o.top??'#1b2436',1);P(1,o.leg??'#22252b',o.gloves?1:0);P(2,o.accent??'#c8102e');P(3,'#ffffff',o.badge?1:0);this.pal[(a.i*this.PW+9)*4]=o.bands?1:0;P(6,o.capA??o.top??'#1b2436');P(7,o.capB??o.accent??'#c8102e',a.k.cap?1:0);if(o.badge)this.badge(a.i,-1,o.badge)}
     this.ptex.needsUpdate=true}
   badge(i,n,last){const c=this.logo.image.getContext('2d'),x=i%4*256,y=Math.floor(i/4)*128;c.clearRect(x,y,256,128);c.save();c.beginPath();c.rect(x,y,256,128);c.clip();c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';if(n>=0){c.font=`900 italic 46px ${FONT}`;c.fillText(BRANDS[n%8][0].split(' ')[0],x+128,y+35,235);c.font=`800 42px ${FONT}`;c.fillText(last.toUpperCase(),x+128,y+96,235)}else{c.font=`900 italic 40px ${FONT}`;c.fillText(last,x+128,y+66,235)}c.restore();this.logo.needsUpdate=true}
   eye(i,x,y,l,s){const o=(i*this.PW+8)*4;this.pal[o]=x;this.pal[o+1]=y;this.pal[o+2]=l;this.pal[o+3]=s}
   bone(row,A,b,q,a,to){const o=(row*this.W+b*3)*4,d=this.data,k=A.scale,cy=Math.cos(A.yaw),sy=Math.sin(A.yaw),r=A.root,x=q.x,y=q.y,z=q.z,w=q.w;
     let a0=1-2*(y*y+z*z),a1=2*(x*y-z*w),a2=2*(x*z+y*w),b0=2*(x*y+z*w),b1=1-2*(x*x+z*z),b2=2*(y*z-x*w),c0=2*(x*z-y*w),c1=2*(y*z+x*w),c2=1-2*(x*x+y*y);if(b===3){const f=A.hs;a0*=f;a1*=f;a2*=f;b0*=f;b1*=f;b2*=f;c0*=f;c1*=f;c2*=f}const tx=to.x-(a0*a.x+a1*a.y+a2*a.z),ty=to.y-(b0*a.x+b1*a.y+b2*a.z),tz=to.z-(c0*a.x+c1*a.y+c2*a.z);
     d[o]=k*(cy*a0+sy*c0);d[o+1]=k*(cy*a1+sy*c1);d[o+2]=k*(cy*a2+sy*c2);d[o+3]=k*(cy*tx+sy*tz)+r.x;d[o+4]=k*b0;d[o+5]=k*b1;d[o+6]=k*b2;d[o+7]=k*ty+r.y;d[o+8]=k*(-sy*a0+cy*c0);d[o+9]=k*(-sy*a1+cy*c1);d[o+10]=k*(-sy*a2+cy*c2);d[o+11]=k*(-sy*tx+cy*tz)+r.z}
-  update(dt){const h=this.W*4*this.n;this.data.copyWithin(h,0,h);for(const a of this.A)a.update(dt);this.tex.needsUpdate=this.ptex.needsUpdate=true}
+  update(dt){const h=this.W*4*this.n;this.data.copyWithin(h,0,h);for(const a of this.A)a.update(dt);for(const a of this.A)if(a.fresh&&a.on){a.fresh=0;this.data.copyWithin(h+a.i*this.W*4,a.i*this.W*4,(a.i+1)*this.W*4)}this.tex.needsUpdate=this.ptex.needsUpdate=true} // fresh: just appeared, so it has no motion yet
   // who is drawn, and how finely. eyePos and tan in the space of the stage
   list(eye,tan,hiMax=9){const S=this.A.filter(a=>a.on&&a.root);for(const a of S)a.d=eye.distanceTo(a.root)*tan;const H=S.filter(a=>a.d<(a.hi?2.0:3.0)&&!a.lo).sort((a,b)=>a.d-b.d).slice(0,hiMax);for(const a of S)a.hi=H.includes(a);let tris=0;
     for(const p of this.parts){let c=0;for(const a of S){if(!p.sh&&(p.lod===0)!==a.hi)continue;const w=a.k;if(p.k!=='body'&&w.helm&&(p.k!=='head'))continue;if(p.k==='head'&&w.helm)continue;if((p.k==='hair'||p.k==='hairl')&&w.hair!==p.k)continue;if(p.k==='cap'&&!w.cap)continue;p.ar.array[c++]=a.i}p.g.instanceCount=c;p.m.visible=c>0;p.ar.needsUpdate=true;tris+=c*p.tris}return tris}
   material(){const m=new THREE.MeshStandardNodeMaterial(),mk=attribute('mk','vec4'),si=attribute('si','vec4'),sw=attribute('sw','vec3'),row=attribute('ar','float').add(.5).floor(),pg=positionGeometry,ng=normalGeometry,N=this.n;
-    const fr=varying(row).add(.5).floor(),pl=c=>textureLoad(this.ptex,ivec2(int(c),int(fr.add(.5)))).toVar(),p0=pl(0),p1=pl(1),p2=pl(2),p3=pl(3),sk=pl(4),hr=pl(5),ca=pl(6),cb=pl(7),ey=pl(8),kl=varying(si.w),e=x=>smoothstep(.42,.58,x),civ=p0.w;this.fill=uniform(0);this.fillDir=uniform(v3(0,.3,1).normalize());this.wet=U.wet;
+    const fr=varying(row).add(.5).floor(),pl=c=>textureLoad(this.ptex,ivec2(int(c),int(fr.add(.5)))).toVar(),p0=pl(0),p1=pl(1),p2=pl(2),p3=pl(3),sk=pl(4),hr=pl(5),ca=pl(6),cb=pl(7),ey=pl(8),hv=pl(9).x,kl=varying(si.w),e=x=>smoothstep(.42,.58,x),civ=p0.w;this.fill=uniform(0);this.fillDir=uniform(v3(0,.3,1).normalize());this.wet=U.wet;
     const kd=(a,b)=>step(a-.5,kl).mul(step(kl,b+.5));
     const logoAt=u=>{const c=u.clamp(.004,.996);return texture(this.logo,vec2(fr.mod(4).add(c.x).div(4),float(1).sub(fr.div(4).floor().add(c.y.oneMinus()).div(8)))).a};
     // suit
@@ -147,9 +162,11 @@ export class Crew{
     s=mix(s,p3.rgb.mul(.8),lg.mul(civ.oneMinus()));
     // ordinary clothes for the people who run the show: jacket, trousers, zip, and a small badge on the chest
     const bd=vec2(pg.x.sub(.085).div(.085).add(.5),pg.y.sub(1.30).div(.043).add(.5));let cv=mix(p0.rgb,p1.rgb,smoothstep(.968,.962,pg.y).mul(step(abs(pg.x),.27)));cv=mix(cv,vec3(.02),smoothstep(.0045,.003,abs(pg.x)).mul(step(.97,pg.y)).mul(step(0,ng.z)));cv=mix(cv,p2.rgb,smoothstep(1.4445,1.4475,pg.y).add(smoothstep(.006,.004,abs(pg.y.sub(.985))).mul(step(abs(pg.x),.27))).clamp(0,1));cv=mix(cv,p3.rgb,logoAt(bd).mul(inn(bd)).mul(step(.1,ng.z)).mul(p3.w));
+    // reflecting bands on the overalls of the marshals: silver between two yellow edges
+    const bn=(x,c)=>smoothstep(.0345,.0335,abs(x.sub(c))),bm=(x,c)=>smoothstep(.0235,.0225,abs(x.sub(c))),tb=arm.oneMinus().mul(step(1.0,q.y)),ll=arm.oneMinus().mul(step(q.y,.9)),bo=f=>max(tb.mul(max(f(q.y,1.075),f(q.y,1.205))),max(ll.mul(max(f(q.y,.30),f(q.y,.42))),arm.mul(max(f(uu,.185),f(ff,.115)))));cv=mix(mix(cv,vec3(.62,.66,.04),bo(bn).mul(hv)),vec3(.60,.61,.62),bo(bm).mul(hv));
     s=mix(s,cv.mul(.85),civ);
     // glove or bare hand, boots
-    const glove=mix(mix(dk,p1.rgb.mul(.8),e(mk.x).mul(.9)),p2.rgb.mul(.8),e(mk.y)),nail=mk.x,hand=mix(sk.rgb.mul(vec3(1.02,.93,.9)),glove,p1.w),boot=mix(mix(mix(dk,p1.rgb.mul(.8),e(mk.y).mul(civ.oneMinus())),vec3(.03),e(mk.x)),vec3(.32),e(mk.z).mul(.8));
+    const glove=dk.mul(1.5),nail=mk.x,hand=mix(sk.rgb.mul(vec3(1.02,.93,.9)),glove,p1.w),boot=mix(mix(mix(dk,p1.rgb.mul(.8),e(mk.y).mul(civ.oneMinus())),vec3(.03),e(mk.x)),vec3(.32),e(mk.z).mul(.8));
     // the face is painted by position, so it stays sharp close up
     const ax=abs(pg.x),X=ax.sub(.031),YY=pg.y.sub(1.6012),front=smoothstep(.040,.052,pg.z),sg=pg.x.sign();
     const lid=ey.z,top=X.mul(X).mul(-26).add(.0062).add(X.mul(.05)).mul(lid.mul(1.9).oneMinus()),bot=X.mul(X).mul(20).sub(.0046),open=smoothstep(-.0007,.0007,top.sub(YY)).mul(smoothstep(-.0007,.0007,YY.sub(bot))).mul(front).mul(step(abs(X),.0165));
@@ -178,7 +195,7 @@ export class Crew{
 }
 
 // ================================================================ Part 2: what the arms do. Points are in body space: x left, y up, z ahead, feet on 0
-const hangq=(j,f,p)=>hq(j,v3(...f),v3(...p)),hold=(j,q,pt)=>pt.clone().sub(j.d2.clone().multiplyScalar(.075).addScaledVector(j.pn,.030).applyQuaternion(q)); // wrist that puts the palm on a point
+export const hangq=(j,f,p)=>hq(j,v3(...f),v3(...p)),hold=(j,q,pt)=>pt.clone().sub(j.d2.clone().multiplyScalar(.075).addScaledVector(j.pn,.030).applyQuaternion(q)); // wrist that puts the palm on a point
 export const POSE={
   fists:(a,s,t)=>({p:v3(s*.31,1.80+.055*Math.sin(t*9),.07),curl:1,thumb:.9,el:.7,fq:2.6}),
   fist:(a,s,t)=>({p:v3(s*(.27),1.62+.10*Math.sin(t*8.5),.17),curl:1,thumb:.9,el:.5,fq:2.8}),

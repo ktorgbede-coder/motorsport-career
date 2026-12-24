@@ -1,0 +1,1 @@
+cd /home/user/game/test/world; NEW=1 TRACK=akamori SKY=day W=640 H=360 CAMS="Turn 1 kerb,Turn 6 head,Flyover" bash ../render.sh timeout 1500 node t.cjs ev/k_ '[{"name":"lawn","p":[20,3,-36],"t":[60,1,60],"fov":55}]' > ev/k.log 2>&1; python3 ev/cs.py ev/c.jpg 2 ev/k_*.png

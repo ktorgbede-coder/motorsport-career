@@ -2,6 +2,7 @@
 cd /home/user/game/test/world;cp -r ../../site/js w/site/;[ -e w/site/a ]||ln -s ../../../../site/a w/site/a;[ -e w/site/lib ]||ln -s ../../../../site/lib w/site/lib;for f in world director surface race sites bridge;do [ "$1" != live ]&&[ -e new/$f.js ]&&cp new/$f.js w/site/js/;done;[ "$1" != live ]&&[ -d new/venues ]&&mkdir -p w/site/js/venues&&cp new/venues/*.js w/site/js/venues/;cp ../coverage/coverage.mjs ../coverage/world.mjs w/test/coverage/
 sed -i "s/new THREE.Scene()/(globalThis.__sc=new THREE.Scene())/" w/test/coverage/world.mjs
 sed -i "s#return buildWorld(A,\(.*\))}#let V;if(process.env.VENUE!=='valley')try{V=(await import('../../site/js/venues/'+(process.env.VENUE||T.info.theme)+'.js')).default}catch(e){if(!/Cannot find module/.test(e.message))throw e}return buildWorld(A,\1,V)}#" w/test/coverage/world.mjs
+sed -i "s/'sit','walk'\]/'sit','walk','pocket','wave','point','drink','rail']/" w/test/coverage/world.mjs
 python3 - <<'P'
 p='/home/user/game/test/world/w/test/coverage/world.mjs';s=open(p).read()
 a="typeof k==='string'?(o[k]=new THREE.Texture()):undefined";assert a in s

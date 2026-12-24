@@ -3,7 +3,7 @@
 import {Vector3} from 'three/webgpu';
 import {track as T,HALF} from './track.js';
 import {LINES} from './physics.js';
-import {PIT,CORNERS} from './surface.js';
+import {PIT,CORNERS,CROSS} from './surface.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,mod=(a,n)=>((a%n)+n)%n,lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>{a=mod(a+Math.PI,2*Math.PI);return a-Math.PI},sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},DEG=Math.PI/180,L=T.L,num=(x,d=0)=>Number.isFinite(x)?x:d;
 const GX=Math.max(200,Math.ceil(Math.max(...T.X.map(Math.abs))/2)*2+44),GZ=Math.max(150,Math.ceil(Math.max(...T.Z)/2)*2+44); // half size of the survey grid
 const LE=LINES?.[1]?.E||T.E,LK=LINES?.[1]?.K||T.RK; // the line the karts really take
@@ -62,16 +62,22 @@ const VALDORO=[ // 1,379 m lap, corner numbers as on the boards at the track
 const{x:LX,z:LZ}=PIT.at(PIT.out,PIT.light,{});
 const NOQ=new Float32Array(NS),PITCAM={exit:{name:'Pit exit',x:LX+14.6,z:LZ-2.1,h:.62,view:3.3,shake:1},entry:{name:'Pit entry',x:-41,z:-68.05,h:2.3,view:4.6,shake:.8}};
 const stage=k=>k.stage||(k.fin?'done':num(k.lap)<2?'out':'fly');
-const inLane=k=>num(k.z,99)<-64&&k.x>-84&&k.x<34&&T.dist(k.x,k.z)>5.4; // in the pit lane or the paddock behind it
+const inLane=k=>num(k.z,99)<-64&&k.x>-84&&k.x<34&&T.dist(k.x,k.z)>HALF+.9; // in the pit lane or the paddock behind it
 // the first four belong to the main straight, which is the same everywhere
-function planFor(){const P=[{...VALDORO[0],win:[L-83,L-7]},{...VALDORO[1],win:[L-57,L+23]},{...VALDORO[2]},{...VALDORO[3]}],C=CORNERS.filter(c=>c.no),R=Math.round,ds=T.ds,add=(name,type,win,at,d,h,view,o)=>P.push({name,type,win:win.map(R),at:at.map(R),d,h,view,shake:type==='tower'?.5:type==='crane'?.35:type==='kerb'?1.1:1,...o});
+function planFor(){const P=[{...VALDORO[0],win:[L-83,L-7]},{...VALDORO[1],win:[L-57,L+23]},{...VALDORO[2]},{...VALDORO[3]}],C=CORNERS.filter(c=>c.no),R=Math.round,ds=T.ds,W2=HALF-4.5,add=(name,type,win,at,d,h,view,o)=>P.push({name,type,win:win.map(R),at:at.map(R),d:d.map(v=>v+Math.sign(v)*W2),h,view,shake:type==='tower'?.5:type==='crane'?.35:type==='kerb'?1.1:1,...o});
   C.forEach((c,k)=>{const a=c.a*ds,b=c.b*ds,n='Turn '+c.no,run=Math.min(c.run,95),o=-c.s,len=b-a;
     if(run>21)add(n+(run>30?' head-on':' long lens'),'long',[a-run*.95,a+Math.min(len,18)],[a+6,b+16],[o*16.2,o*17,o*12,o*9,-o*9,-o*12],run>30?2.8:2,run>30?4.7:4.6,{far:run>55?150:130});
     else if(k%3===2)add(n+' long lens','long',[a-46,b-4],[b+3,b+24],[9,-9,12,-12,15.6,-15.6],2,4.6);
     if(k%4===0||c.run>60)add(n+' crane','crane',[a-24,b+30],[a-2,b+12],[-12,12,-15,15,-10,10,-18,18],7,6.5);else add(n+' tower','tower',[a-34,b+40],[a-6,b+16],[o*12,o*15,-o*12,-o*15,16,-16],6,6);
     if(c.r<17&&(c.run>40||k%2===0))add(n+' kerb','kerb',[a-26,b-2],[b-3,b+9],[c.s*5.9,c.s*6.5,c.s*7.2],.42,3.4);
     if(c.next>30&&k<C.length-1)add(n+' exit','fence',[b-4,b+Math.min(c.next,70)],[b+Math.min(c.next,70)*.6,b+Math.min(c.next,84)],[8,-8,10,-10],1.6,4.4)});
+  if(CROSS){const l=CROSS.lower*ds,u=CROSS.upper*ds,h={far:120,hero:1};add('Flyover','long',[l-42,l+22],[l+24,l+46],[9.5,-9.5,11.5,-11.5,8,-8],2.6,9.5,h);add('Flyover, from below','fence',[l-20,l+30],[l+16,l+30],[8.6,-8.6,10,-10],1.5,6.2,h);add('Flyover, over the top','tower',[u-46,u+34],[u-34,u+38],[13,-13,16,-16,19,-19,23,-23],8,8.5,h);add('Flyover, deck','long',[u-14,u+40],[u+38,u+62],[9,-9,12,-12,15.6,-15.6],3,5)}
   return P}
+// the deck of a flyover hides what is behind it: does the line a-b pass through the slab or its parapets and fences?
+const DQ={},deckHit=CROSS?(ax,ay,az,bx,by,bz)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,q=CROSS.loc(ax,az,DQ),v0=q.v,e0=q.e,p0=q.p,w=CROSS.loc(bx,bz,DQ),dv=w.v-v0,de=w.e-e0,Y=CROSS.yu(0),F=CROSS.EDGE+.32,V=CROSS.END+.4;
+  for(const y of[Y-.46,Y-.02]){const t=(y-ay)/(dy||1e-9);if(t>0&&t<1&&Math.abs(v0+dv*t)<V&&Math.abs(e0+de*t)<F)return true}
+  for(const e of[-F+.15,F-.15]){const t=(e-e0)/(de||1e-9);if(t>0&&t<1&&Math.abs(v0+dv*t)<V){const y=ay+dy*t;if(y>Y-.5&&y<Y+(t*Math.hypot(dx,dz)<1.4?.5:1.1))return true}}return false}:()=>false;
+const nearDeck=CROSS?(x,y,z,g)=>{const q=CROSS.loc(x,z,DQ),Y=CROSS.yu(0);return Math.abs(q.v)<CROSS.END+g&&Math.abs(q.e)<CROSS.EDGE+.4+g&&y>Y-.5-g&&y<Y+2.6+g}:()=>false;
 const PLAN=T.info&&T.info.id!=='valdoro'?planFor():VALDORO;
 const TREE={jac:[11.6,10.2,1.6,19.8,.42],isl:[2.6,2.6,.62,5.1,.09],sml:[2.2,2.2,1.3,4.8,.09],fir:[4.2,4.2,1.5,20,.3]}; // crown radii, bottom, top, trunk radius per unit scale
 const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on'};
@@ -98,6 +104,7 @@ export class Director{
     for(const p of W.tyres||[]){raise(p[0],p[1],.75);mark(p[0],p[1])}
     for(const p of W.marshals||[]){raise(p[0],p[1],1.8);mark(p[0],p[1])}
     const F=W.fence||[];for(let i=0;i<F.length;i++){const a=F[i],b=F[(i+1)%F.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>8)continue;for(let k=0;k<=l;k+=.6){const x=a[0]+(b[0]-a[0])*k/l,z=a[1]+(b[1]-a[1])*k/l;raise(x,z,2.45);mark(x,z)}}
+    if(CROSS)for(let v=-CROSS.END;v<=CROSS.END;v+=.5)for(let e=-CROSS.EDGE-.6;e<=CROSS.EDGE+.6;e+=.5)mark(...CROSS.up(CROSS.pv(v,e),e));
     if(W.stand){const[x,z,w,r]=W.stand;box(x-w/2-1,x+w/2+1,z-r*.85-1,z+2.2,9)}
     for(const p of W.low||[]){raise(p[0],p[1],p[2]);mark(p[0],p[1])}
     for(const b of W.solids||[])box(b.x0,b.x1,b.z0,b.z1,b.h); // optional: anything else the track side adds
@@ -106,11 +113,11 @@ export class Director{
     this.cams=PLAN.map((c,n)=>this.place({...c,n,kind:'fixed'})).filter(c=>c.score>(PLAN===VALDORO?0:c.n<4?.2:.42));
     if(PLAN!==VALDORO)this.fill();
     this.pit={};for(const n in PITCAM){const c=PITCAM[n];this.pit[n]={...c,y:this.h(c.x,c.z)+c.h,type:'kerb',kind:'fixed',pit:n,q:NOQ}}
-    this.q3={};for(const m of['drone','lead']){const Q=this.q3[m]=new Float32Array(NS);for(let i=0;i<NS;i++){const s=i*SD,c=this.fly(m,s,{x:0,y:0,z:0}),p=T.pos(s,T.at(s,LE),{});Q[i]=this.inTree(c.x,c.y,c.z,.6)||!this.los(c.x,c.y,c.z,p.x,p.y+.6,p.z)?0:1}}}
+    this.q3={};for(const m of['drone','lead']){const Q=this.q3[m]=new Float32Array(NS);for(let i=0;i<NS;i++){const s=i*SD,c=this.fly(m,s,{x:0,y:0,z:0}),p=T.pos(s,T.at(s,LE),{});Q[i]=this.inTree(c.x,c.y,c.z,.6)||nearDeck(c.x,c.y,c.z,1)||!this.los(c.x,c.y,c.z,p.x,p.y+.6,p.z)?0:1}}}
   fly(m,s,o){if(m==='drone'){path(s-13.5,o);o.y+=7.6}else{path(s+12.5,o);o.y+=3.1}return o}
   inTree(x,y,z,g=0){for(const c of this.crowns){const dx=x-c[0],dz=z-c[2],r=dx*dx+dz*dz;if(y<c[1]&&r<(c[5]+g)**2)return true;if(r/(c[3]+g)**2+(y-c[1])**2/(c[4]+g)**2<1)return true}return false}
   // clear line of sight from the lens to a point
-  los(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,D=Math.hypot(dx,dy,dz);if(!(D>.1))return true;
+  los(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,D=Math.hypot(dx,dy,dz);if(!(D>.1))return true;if(deckHit(ax,ay,az,bx,by,bz))return false;
     for(const c of this.crowns){const ex=ax-c[0],ez=az-c[2],lx=dx*dx+dz*dz,t0=cl(-(ex*dx+ez*dz)/(lx||1),0,1),r2=(ex+dx*t0)**2+(ez+dz*t0)**2;if(r2>c[3]*c[3])continue;
       if(r2<c[5]*c[5]&&ay+dy*t0<c[1]&&ay+dy*t0>c[6])return false;
       const R=1/(c[3]*c[3]),H=1/(c[4]*c[4]),ey=ay-c[1],A=lx*R+dy*dy*H,B=(ex*dx+ez*dz)*R+ey*dy*H,C=(ex*ex+ez*ez)*R+ey*ey*H-1,q=B*B-A*C;if(q>0){const s=Math.sqrt(q),u=(-B-s)/A,v=(-B+s)/A;if(v>0&&u<1)return false}}
@@ -125,17 +132,18 @@ export class Director{
   grade(x,y,z,step,from,to,out,lim=1.75,far=108){let sum=0,n=0;for(let i=from;i<to;i+=step){const s=i*SD,e=T.at(s,LE),p=T.pos(s,e,this.pb),dx=x-p.x,dy=y-p.y-.5,dz=z-p.z,D=Math.hypot(dx,dy,dz);let q=0;
       if(D>4&&D<far){const fx=Math.sin(p.h),fz=Math.cos(p.h),front=(dx*fx+dz*fz)/D,v=T.at(s,this.V),pan=v*Math.sqrt(Math.max(0,1-front*front))/D;
         q=sm(lim,lim*.43,pan)*(1-.5*sm(45,75,D)-.5*sm(far-33,far,D))*sm(4,7,D)*(.66+.34*sm(-.8,.5,front));
-        if(q>.02&&!this.los(x,y,z,p.x,p.y+WHEEL,p.z))q=0;if(q>.02&&step===1){const a=T.pos(s,cl(e+(e>0?-3.4:3.4),-3.4,3.4),this.pb);if(!this.los(x,y,z,a.x,a.y+WHEEL,a.z))q*=.35}}
+        if(q>.02&&!this.los(x,y,z,p.x,p.y+WHEEL,p.z))q=0;if(q>.02&&step===1){const a=T.pos(s,cl(e+(e>0?-3.4:3.4),1.1-HALF,HALF-1.1),this.pb);if(!this.los(x,y,z,a.x,a.y+WHEEL,a.z))q*=.35}}
       if(out)out[mod(i,NS)]=q;sum+=q;n++}return n?sum/n:0}
   place(c){let best=0,bp=null;const a=Math.floor(c.win[0]/SD),b=Math.ceil(c.win[1]/SD),o={};
     for(let s=c.at[0];s<=c.at[1];s+=4)for(const d of c.d)for(const up of c.type==='gantry'?[0]:c.type==='kerb'?[0,.25,.6]:[0,1.2,2.4,3.6]){T.pos(s,d,o);const y=(c.type==='gantry'?o.y:this.h(o.x,o.z))+c.h+up;if(!this.legal(o.x,y,o.z,c))continue;if(T.dist(o.x,o.z)>HALF+12&&c.h<4&&c.type!=='gantry'&&this.top[Math.round(o.z+this.oz)*this.gx+Math.round(o.x+this.ox)]>this.h(o.x,o.z)+1)continue;
       const q=this.grade(o.x,y,o.z,3,a,b,null,c.pan,c.far)-up*(c.type==='kerb'?.12:.018)-c.d.indexOf(d)*(c.name.endsWith('head-on')&&Math.abs(d)<13?.09:.012);if(q>best){best=q;bp=[o.x,y,o.z,s,d]}}
     c.score=best;if(bp){[c.x,c.y,c.z,c.s,c.off]=bp;c.q=new Float32Array(NS);this.grade(c.x,c.y-(c.type==='crane'?1:0),c.z,1,0,NS,c.q,c.pan,c.far);for(let r=0;r<1;r++){const k=c.q.slice();for(let i=0;i<NS;i++)c.q[i]=Math.min(k[i],Math.max(k[mod(i-1,NS)],k[mod(i+1,NS)]))}}return c}
   // every metre of the lap needs a camera of its own: stretch the window of one that sees the gap, or put up another tower
-  fill(){for(let t=0;t<30;t++){let g=0,w=0;for(let i=0,run=0;i<NS*2;i++){const j=i%NS,s=(j+.5)*SD;run=this.cams.some(c=>c.q[j]>.25&&mod(s-c.win[0],L)<c.win[1]-c.win[0])?0:run+1;if(run>w&&run<=NS){w=run;g=i-(run-1)/2}}if(!w)return;
+  fill(){const skip=new Uint8Array(NS);for(let t=0;t<44;t++){let g=0,w=0;for(let i=0,run=0;i<NS*2;i++){const j=i%NS,s=(j+.5)*SD;run=skip[j]||this.cams.some(c=>c.q[j]>.25&&mod(s-c.win[0],L)<c.win[1]-c.win[0])?0:run+1;if(run>w&&run<=NS){w=run;g=i-(run-1)/2}}if(!w)return;
       const s=mod((g+.5)*SD,L),h=w*SD/2;let e=null,eg=1e9;if(w<9)for(const c of this.cams){let ok=true;for(let u=-h+SD/2;u<h;u+=SD)if(!(c.q[ix(s+u)]>.25))ok=false;if(!ok)continue;const l=c.win[1]-c.win[0],a=mod(s-c.win[0],L)-l,b=mod(c.win[0]-s,L),v=Math.min(Math.abs(a),b);if(v<eg&&v<40){eg=v;e=[c,Math.abs(a)<b]}}
       if(e){const c=e[0],l=c.win[1]-c.win[0];if(e[1])c.win=[c.win[0],c.win[0]+mod(s-c.win[0],L)+h+1];else c.win=[c.win[0]-mod(c.win[0]-s,L)-h-1,c.win[1]];if(c.win[1]-c.win[0]<=l)return;continue}
-      const H=Math.max(18,h+10),c=this.place({name:'Tower at '+Math.round(s)+' m',type:'tower',win:[s-H,s+H],at:[s-20,s+34],d:[12,-12,15,-15,18,-18,9,-9,22,-22],h:6,view:6,shake:.5,n:this.cams.length,kind:'fixed'});if(!(c.score>.1&&c.q[ix(s)]>.25))return;this.cams.push(c)}}
+      const tower=(H,b,f,d,h)=>this.place({name:'Tower at '+Math.round(s)+' m',type:'tower',win:[s-H,s+H],at:[s-b,s+f],d,h,view:6,shake:.5,n:this.cams.length,kind:'fixed'}),good=c=>c.score>.1&&c.q[ix(s)]>.25;
+      const H=Math.min(60,Math.max(18,h+10));let c=tower(H,20,34,[12,-12,15,-15,18,-18,9,-9,22,-22].map(v=>v+Math.sign(v)*(HALF-4.5)),6);if(!good(c))c=tower(H,46,60,[26,-26,30,-30,36,-36,18,-18,22,-22],7.5);if(!good(c)){for(let u=-6;u<=6;u+=SD)skip[ix(s+u)]=1;continue}this.cams.push(c)}}
   // seconds a fixed camera keeps a usable picture of a kart from here on, and the mean quality of that stretch
   remain(q,k,max=12){let t=0,s=num(k.dist),v=Math.max(0,num(k.v)),sum=0;while(t<max){const i=ix(s),x=q[i];if(x<.2)break;v+=cl((T.at(s,this.V)*1.03-v),-14*.15,5*.15);if(k.incident)v=Math.min(v,num(k.v)+3);v=Math.max(v,.5);sum+=x*.15;t+=.15;s+=v*.15}return[t,t?sum/t:0]}
   // ------------------------------------------------------------ kart pose, tolerant of an incomplete simulation
@@ -236,7 +244,7 @@ export class Director{
       if(cur&&cur.type===c.type)w-=.16;if(c.type==='kerb'||c.type==='stand'||c.type==='gantry')w+=.42*sm(60,140,used(c.name));if(c.type==='fence')w+=.14;if(battle&&c.type==='long')w+=.12;if(inc&&(c.type==='tower'||c.type==='crane'))w+=.1;
       const own=mod(num(k.dist)-c.win[0],L)<c.win[1]-c.win[0];if(own)w+=.3;else w-=.3*sm(45,85,Math.hypot(c.x-px,c.z-pz));
       if(this.story==='last lap'||this.story==='finish'||this.story==='line'){const tl=(L-mod(num(k.dist),L))/Math.max(10,v);if(tl<7&&c.name==='Finish line')w+=3}
-      add(c,w)}
+      if(c.hero)w+=.5*sm(35,100,used(c.name));add(c,w)}
     // a broadcast mixes fixed positions with pictures from the air and from the karts
     const sinceAir=this.now-num(this.last.air,-20),sinceKart=this.now-num(this.last.kart,-20),flying=(S.length?0:.2)+.55*sm(14,38,sinceAir),mounted=.75*sm(28,70,sinceKart)*(num(race.t)>18?1:0);
     const mv=(m,w,cd)=>{if(cur&&cur.kind===m)return;const u=used(m);add({kind:m,name:LABEL[m],type:m,rigid:m==='hoop'||m==='nose'||m==='helmet'},w-(u<cd?.9*(1-u/cd)+.25:0))};
@@ -317,8 +325,8 @@ export class Director{
   operate(dt,race,c,k,p,v,fx,fz){const o=this.o,op=this.op,cam=this.cam,asp=cl(num(cam.aspect,1.78),.4,5),t0=num(race.clock);const time=this.now+op.phase;
     let view=(c.view||5)*.9,shake=c.shake??.5,tx=p.x,ty=p.y+.5,tz=p.z,r=this.rival,fixedFov=0,stiff=c.type==='tower'||c.type==='crane'?5.2:6.6,wide=45;const A=this.simAge;
     if(c.kind==='fixed'){o.x=c.x;o.y=c.y;o.z=c.z;if(c.type==='crane')o.y+=1.1*Math.cos(Math.min(1,A/7)*Math.PI)}
-    else if(c.kind==='grid'){const q=T.pos(1.5-A*2.6,-5.5,this.q);o.x=q.x;o.z=q.z;o.y=q.y+1.05+.05*A;const g=T.pos(-7.5-A*3,.4,this.pb);tx=g.x;ty=g.y+.45;tz=g.z;fixedFov=33;shake=.7;r=null}
-    else if(c.kind==='lights'){const q=T.pos(-29,-5.8,this.q);o.x=q.x;o.z=q.z;o.y=q.y+1.55;const go=race.state!=='grid'?sm(0,1.4,num(race.t)):0,g=T.pos(1.2+go*12,-.6,this.pb);tx=g.x;ty=g.y+2.55-go*1.7;tz=g.z;fixedFov=17.5;shake=.8;r=null}
+    else if(c.kind==='grid'){const q=T.pos(1.5-A*2.6,-HALF-1,this.q);o.x=q.x;o.z=q.z;o.y=q.y+1.05+.05*A;const g=T.pos(-7.5-A*3,.4,this.pb);tx=g.x;ty=g.y+.45;tz=g.z;fixedFov=33;shake=.7;r=null}
+    else if(c.kind==='lights'){const q=T.pos(-29,-HALF-1.3,this.q);o.x=q.x;o.z=q.z;o.y=q.y+1.55;const go=race.state!=='grid'?sm(0,1.4,num(race.t)):0,g=T.pos(1.2+go*12,-.6,this.pb);tx=g.x;ty=g.y+2.55-go*1.7;tz=g.z;fixedFov=17.5;shake=.8;r=null}
     else if(c.kind==='queue'){const x=-1.5-A*1.7,z=LZ+2.35;o.x=x;o.z=z;o.y=this.h(x,z)+1.95;tx=x-4.6;tz=LZ;ty=this.h(tx,tz)+.55;fixedFov=36;shake=.6;r=null} // along the pit wall, down the file
     else if(c.kind==='head'){const x=LX+9.5-A*.12,z=LZ+.95;o.x=x;o.z=z;o.y=this.h(x,z)+1.45;tx=LX-3;tz=LZ-.35;ty=this.h(tx,tz)+1.05;fixedFov=25;shake=.8;r=null}
     else if(c.kind==='heli'){const H=this.heli;H.a+=.045*dt;const tg=num(k.dist);H.s=this.cut?tg:H.s+(tg-H.s)*(1-Math.exp(-dt*1.6));if(Math.abs(tg-H.s)>60)H.s=tg;const q=path(H.s,this.q);H.h+=((this.lost>.05?38:25)-H.h)*(1-Math.exp(-dt*.8));o.x=q.x+Math.sin(H.a)*20;o.z=q.z+Math.cos(H.a)*20;o.y=q.y+H.h;view=11;shake=.35;stiff=3.6}

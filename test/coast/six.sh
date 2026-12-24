@@ -1,0 +1,1 @@
+cd /home/user/game/test/coast; for t in $@; do X=;[ $t = brisa ]&&X=",Turn 4 tower@day,Turn 3 head-on@day,Turn 2 head-on@gold"; W=960 H=540 Q=high SKY=day TRACK=$t CAMS="Main straight@gold,Turn 3 exit@gold,Turn 6 head-on@rain$X" bash ../render.sh timeout 2400 node t.cjs six_${t}_ "$(cat six.json)" > six_$t.log 2>&1; done

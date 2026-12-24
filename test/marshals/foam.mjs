@@ -1,0 +1,3 @@
+// which walls lie where foam stands: counts of sit / deep
+import fs from 'fs';const J='../../site/js/',{track:T,HALF}=await import(J+'track.js');const w=JSON.parse(fs.readFileSync('w_'+T.info.id+'.json')),t=w.tyres;let m=t.length;while(m>1&&Math.hypot(t[m-1][0]-t[m-2][0],t[m-1][1]-t[m-2][1])>1.35)m--;m--;
+const h={};for(let i=m;i<t.length;i++){const p=t[i],n=T.nearest(...p),tx=T.TX[n],tz=T.TZ[n];let b=9;for(let j=0;j<m;j++){const dx=t[j][0]-p[0],dz=t[j][1]-p[1];if(Math.abs(dx*tx+dz*tz)<.9)b=Math.min(b,Math.abs(dx*tz-dz*tx))}const k=b.toFixed(1);h[k]=(h[k]||0)+1}console.log('distance foam middle to tyre middle',h)

@@ -1,6 +1,6 @@
 // The drivers' bodies: a small skeleton per driver, moved by springs, with arms that hold the steering wheel and reactions to what happens in the race.
 import * as THREE from 'three/webgpu';
-const V=THREE.Vector3,Qt=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI));
+const V=THREE.Vector3,Qt=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI)),lp=(a,b,t)=>a+(b-a)*t;
 const GAIN=15;
 export const BONES=12; // 0 pelvis, 1 chest, 2-4 left arm (upper, fore, hand), 5-7 right arm, 8-9 left leg, 10-11 right leg
 export const SW=new V(0,.455,.505),SA=new V(0,.62,-.78).normalize();
@@ -41,7 +41,7 @@ export class Rig{
         const hit=b.dist>a.dist?[b,B]:[a,A],hot=(hit[0].drv.stats?.aggression??hit[0].drv.brave??60)/100;if((e.force||0)>1.7&&Math.random()<.25+.6*hot)hit[1].angry=1.1+Math.random()}
       else if(e.type==='overtake'&&b){A.mood=1;A.moodT=2;if(e.mistake||Math.random()<.35){B.mood=-1;B.moodT=1.8}}
       else if(e.type==='spin'){A.angry=0;A.gone=1}
-      else if(e.type==='finish'){if(e.pos===1){A.ges=null;this.gesture(A,'pump',5.5)}else if(e.pos<=3)this.gesture(A,'pump',2.6);else if(e.pos<9)this.gesture(A,'wave',2.4);else{A.mood=-1;A.moodT=4}}}}
+      else if(e.type==='finish'){if(a.gesture!==undefined){if(e.pos>8){A.mood=-1;A.moodT=4}}else if(e.pos===1){A.ges=null;this.gesture(A,'pump',5.5)}else if(e.pos<=3)this.gesture(A,'pump',2.6);else if(e.pos<9)this.gesture(A,'wave',2.4);else{A.mood=-1;A.moodT=4}}}}
   update(dt,race,W){this.t+=dt;this.listen(race);const n=this.n,W4=this.W*4;this.data.copyWithin(n*W4,0,n*W4);const h=Math.min(dt,.05);if(h>0)for(const k of race.karts)this.pose(this.D[k.id],k,h,race);else for(const k of race.karts)if(!this.D[k.id].posed)this.pose(this.D[k.id],k,.016,race);this.tex.needsUpdate=true}
   pose(d,k,dt,race){d.posed=true;const t=this.t+d.seed,st=k.drv.stats||{},hot=(st.aggression??k.drv.brave??60)/100,v=k.v||0,ay=k.ay||0,ax=k.ax||0,w=k.wheels||[];
     // rough ground under the wheels throws the driver about
@@ -57,7 +57,8 @@ export class Rig{
     // now and then a glance: at the kart alongside, or over the shoulder when somebody is right behind
     d.next-=dt;if(d.next<0&&d.lookT<=0){d.next=1.4+Math.random()*3.2;if(!racing){d.look=(Math.random()*2-1)*1.0;d.lookT=.5+Math.random()*.9}else if(side&&turn<.6){d.look=cl(d.rel,-1.25,1.25);d.lookT=.35+Math.random()*.35;d.next*=.5}else if(def&&straight>.4){d.look=(Math.random()<.5?-1:1)*1.35;d.lookT=.42;d.next=1.2+Math.random()}else if(straight>.8&&Math.random()<.18){d.look=(Math.random()<.5?-1:1)*.9;d.lookT=.3}}
     d.lookT-=dt;d.moodT-=dt;const mood=d.moodT>0?d.mood:0;
-    if(d.angry>0&&turn<.35&&k.brake<.1&&v>6){this.gesture(d,'fist',1.3);d.look=cl((d.rel||1),-1,1);d.lookT=.9;d.angry=0}else if(d.angry>0)d.angry-=dt*.25;
+    const rg=k.gest||0;d.shake=k.gesture===2?rg:0;if(k.gesture===1&&!d.ges){d.ges=k.fin===1||k.pos===1?'pump':'wave';d.gesL=d.gesT=9;d.byRace=1}if(d.byRace){if(!k.gesture&&rg<=.01){d.ges=null;d.byRace=0}else d.gesT=Math.max(d.gesT,1)}
+    if(d.angry>0&&k.gesture===undefined&&turn<.35&&k.brake<.1&&v>6){this.gesture(d,'fist',1.3);d.look=cl((d.rel||1),-1,1);d.lookT=.9;d.angry=0}else if(d.angry>0)d.angry-=dt*.25;
     if(d.gone&&v<2){d.gone=0;this.gesture(d,'throw',1.7)}
     // body: thrown outwards by cornering, leaning on the outside wheels, forward under braking, down out of the wind on the straight
     const out=cl(-g,-2.4,2.4),push=atk?side*.05*(1-turn):0,tense=!racing&&race.lightsOn>=3?1:0;
@@ -66,7 +67,7 @@ export class Rig{
     E.set(pitch,twist,-roll,'YXZ');const C=Qa.setFromEuler(E).clone();const root=T0.set(PV.x+sideX*.35,PV.y+up*.6,PV.z).clone(),row=d.i;const chest=p=>p.clone().sub(PV).applyQuaternion(C).add(root).add(T1.set(sideX*.65,up*.4,0));
     this.set(row,0,Qb.identity(),PV,T1.set(PV.x+sideX*.25,PV.y+up*.4,PV.z));this.set(row,1,C,PV,chest(PV));
     // hands
-    const gm=d.ges,ph=gm?(d.gesL-d.gesT):0;if(gm){d.gesT-=dt;if(d.gesT<=0)d.ges=null}const env=gm?ss(0,.28,ph)*ss(0,.35,d.gesT):0;const both=gm==='throw',hand1=gm?(gm==='fist'?(d.rel>0?0:1):1):-1;
+    const gm=d.ges,ph=gm?(d.gesL-d.gesT):0;if(gm){d.gesT-=dt;if(d.gesT<=0)d.ges=null}const env=gm?(d.byRace?ss(0,1,rg):ss(0,.28,ph)*ss(0,.35,d.gesT)):0;const both=gm==='throw',hand1=gm?(gm==='fist'?(d.rel>0?0:1):1):-1;
     const elb=d.elb>0?(d.elb-=dt*.7,.6):0,lift=d.el.to(turn*.55+(atk?.35:0)+(off?.7:0)+elb+(1-straight)*.05,dt);
     for(const j of J){const o=j.s>0?0:1,spr=o?d.gr:d.gl,on=cl(spr.to(gm&&(both||hand1===o)?1:0,dt),0,1)*(gm?Math.max(env,.0):1);const sh=chest(j.sh);sh.y+=lift*.012;
       const gp=T1.copy(j.gr).sub(SW).applyAxisAngle(SA,wa).add(SW).clone(),qh=new Qt().setFromAxisAngle(SA,wa*.72);const wr=T2.copy(j.wr).sub(j.gr).applyQuaternion(qh).add(gp).clone();let qhand=qh;
@@ -81,5 +82,5 @@ export class Rig{
       const r1=new Qt().setFromUnitVectors(j.e1,T2.copy(kn).sub(hip).normalize()),r2=new Qt().setFromUnitVectors(T1.copy(j.e2).applyQuaternion(r1),T2.copy(an).sub(kn).normalize()).multiply(r1),lb=8+o*2;this.set(row,lb,r1,j.hip,hip);this.set(row,lb+1,r2,j.kn,kn)}
     // head: looks into the corner, stays level while the body leans, bobs over bumps
     let yaw=cl(wa*.42+g*.10,-.75,.75),nod=.03+straight*-.10+cl(-ax*.010,-.10,.14),tilt=cl(g*.075,-.17,.17);if(d.lookT>0){yaw=d.look;nod+=.03}if(off&&!d.ges){yaw=cl(yaw+Math.sin(t*2.3)*.2,-1,1);nod+=.05}if(spin)yaw=cl(-(k.slip||0)*.8,-1,1);
-    if(mood<0){nod+=.12;yaw+=Math.sin(t*9)*.22*ss(0,.4,d.moodT)}if(mood>0)nod-=.04;if(!racing&&!tense)nod+=.06*Math.sin(t*.9);if(gm==='throw')nod-=.16;
+    if(mood<0){nod+=.12;yaw+=Math.sin(t*9)*.22*ss(0,.4,d.moodT)}if(mood>0)nod-=.04;if(d.shake>0){yaw+=Math.sin(t*11)*.34*d.shake;nod+=.05*d.shake}if(!racing&&!tense)nod+=.06*Math.sin(t*.9);if(gm==='throw')nod-=.16;if(k.rec){d.lookT=0;nod=lp(nod,.46,d.slump=Math.min(1,(d.slump||0)+dt*1.1));yaw*=1-d.slump}else d.slump=0; // it is over: head down, hands still on the wheel
     E.set(d.hp.to(nod,dt)+pitch*.35,d.hy.to(yaw,dt)+twist*.3,-roll*.35+d.hr.to(tilt,dt)*-1,'YXZ');Qc.setFromEuler(E);const nk=chest(NECK);d.head.compose(T1.copy(HEAD).sub(NECK).applyQuaternion(Qc).add(nk),Qc,T2.set(1,1,1))}}
