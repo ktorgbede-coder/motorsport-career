@@ -16,5 +16,5 @@ r("normalWorld,positionWorld,time,uv,","normalWorld,normalView,positionWorld,tra
 r("curl:lerp(.55,.85,rn)","curl:lerp(.32,.80,rn)")
 r("curl:.55,el:.0,free:1}","curl:.27,thumb:.10,el:.0,free:1}")
 r("bx_(uu,.046,.078)","bx_(uu,.044,.078)")
-r("max(bx_(q.y,1.452,9),bx_(q.x,-9,.0022)","max(this.folds?step(uv().x,-.5).max(bx_(q.y,1.452,9).mul(step(length(pg.xz.add(vec2(0,.008))),.066))):bx_(q.y,1.452,9),bx_(q.x,-9,.0022)")
+r("max(bx_(q.y,1.452,9),bx_(q.x,-9,.0022)","max(this.folds?step(uv().x,-.5).max(bx_(q.y,1.452,9).mul(step(length(pg.xz.add(vec2(0,.008))),.058))):bx_(q.y,1.452,9),bx_(q.x,-9,.0022)")
 open(sys.argv[2],'w').write(s)

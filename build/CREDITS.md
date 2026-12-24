@@ -1,0 +1,97 @@
+# Outside material used for people
+
+Everything below is MakeHuman community data released as CC0. It was read as data by our own scripts in `build/people/`; no MakeHuman or MPFB program code is run, imported or shipped.
+Skin pictures are cropped to head and neck in the build step (`head.py`); no full-body skin picture is in `site/`. The bare body model is only an obstacle inside the cloth step and is not written out.
+
+## Base model, shapes, weights, small masks (mpfb2 `src/mpfb/data/`)
+- `3dobjs/base.obj`, `mesh_metadata/basemesh_vertex_groups.json`, `rigs/standard/weights.default.json`
+- `targets/` (`.target.gz`): macrodetails, head, forehead, nose, mouth, chin, cheek, eyes, eyebrows, ears, neck, asym, expression units, as named in `build/people/head.py` and `mh.py`
+
+## mpfb2 data
+- `textures/mpfb_ears.jpg`
+- `textures/mpfb_eyelids.jpg`
+- `textures/mpfb_lips.jpg`
+
+## makehuman_system_assets (official pack `makehuman_system_assets_cc0.zip`)
+- `eyebrows/eyebrow001/eyebrow001.mhclo`
+- `eyebrows/eyebrow001/eyebrow001.obj`
+- `eyebrows/eyebrow001/eyebrow001.png`
+- `eyebrows/eyebrow002/eyebrow002.mhclo`
+- `eyebrows/eyebrow002/eyebrow002.obj`
+- `eyebrows/eyebrow002/eyebrow002.png`
+- `eyebrows/eyebrow009/eyebrow009.mhclo`
+- `eyebrows/eyebrow009/eyebrow009.obj`
+- `eyebrows/eyebrow009/eyebrow009.png`
+- `eyebrows/eyebrow010/eyebrow010.mhclo`
+- `eyebrows/eyebrow010/eyebrow010.obj`
+- `eyebrows/eyebrow010/eyebrow010.png`
+- `eyebrows/eyebrow011/eyebrow011.mhclo`
+- `eyebrows/eyebrow011/eyebrow011.obj`
+- `eyebrows/eyebrow011/eyebrow011.png`
+- `eyebrows/eyebrow012/eyebrow012.mhclo`
+- `eyebrows/eyebrow012/eyebrow012.obj`
+- `eyebrows/eyebrow012/eyebrow012.png`
+- `eyelashes/eyelashes01/eyelashes01.mhclo`
+- `eyelashes/eyelashes01/eyelashes01.obj`
+- `eyelashes/eyelashes01/eyelashes01.png`
+- `eyes/materials/blue_eye.png`
+- `eyes/materials/bluegreen_eye.png`
+- `eyes/materials/brown_eye.png`
+- `eyes/materials/brownlight_eye.png`
+- `eyes/materials/deepblue_eye.png`
+- `eyes/materials/green_eye.png`
+- `eyes/materials/grey_eye.png`
+- `eyes/materials/lightblue_eye.png`
+- `hair/afro01/afro01.mhclo`
+- `hair/afro01/afro01.obj`
+- `hair/afro01/afro_diffuse.png`
+- `hair/bob01/bob01.mhclo`
+- `hair/bob01/bob01.obj`
+- `hair/bob01/bob01_diffuse.png`
+- `hair/braid01/braid01.mhclo`
+- `hair/braid01/braid01.obj`
+- `hair/braid01/braid01_diffuse.png`
+- `hair/long01/long01.mhclo`
+- `hair/long01/long01.obj`
+- `hair/long01/long01_diffuse.png`
+- `hair/ponytail01/ponytail01.mhclo`
+- `hair/ponytail01/ponytail01.obj`
+- `hair/ponytail01/ponytail01_diffuse.png`
+- `hair/short01/short01.mhclo`
+- `hair/short01/short01.obj`
+- `hair/short01/short01_diffuse.png`
+- `hair/short02/short02.mhclo`
+- `hair/short02/short02.obj`
+- `hair/short02/short02_diffuse.png`
+- `hair/short03/short03.mhclo`
+- `hair/short03/short03.obj`
+- `hair/short03/short03_diffuse.png`
+- `hair/short04/short04.mhclo`
+- `hair/short04/short04.obj`
+- `hair/short04/short04_diffuse.png`
+- `skins/middleage_african_male/middleage_darkskinned_male_diffuse.png`
+- `skins/middleage_asian_male/middleage_lightskinned_male_diffuse2.png`
+- `skins/middleage_caucasian_female/middleage_lightskinned_female_diffuse.png`
+- `skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png`
+- `skins/old_caucasian_male/old_lightskinned_male_diffuse.png`
+- `skins/young_african_female/young_darkskinned_female_diffuse.png`
+- `skins/young_african_male/young_darkskinned_male_diffuse.png`
+- `skins/young_asian_female/young_lightskinned_female_diffuse3.png`
+- `skins/young_asian_male/young_lightskinned_male_diffuse3.png`
+- `skins/young_caucasian_female/young_lightskinned_female_diffuse.png`
+- `skins/young_caucasian_female2/young_lightskinned_female_diffuse2.png`
+- `skins/young_caucasian_male/young_lightskinned_male_diffuse.png`
+- `skins/young_caucasian_male2/young_lightskinned_male_diffuse2.png`
+- `teeth/teeth_base/teeth.png`
+- `teeth/teeth_base/teeth_base.mhclo`
+- `teeth/teeth_base/teeth_base.obj`
+- `tongue/tongue01/tongue01.mhclo`
+- `tongue/tongue01/tongue01.obj`
+
+## skins01 (official pack `skins01_cc0.zip`)
+- `skins/cutoff3d_indian_female_skin/indian_skin2e.png`
+
+## skins02 (official pack `skins02_cc0.zip`)
+- `skins/toigo_light_skin_male_freckles/young_lightskinned_male_diffuse_Freckles.png`
+
+Left out on purpose: files whose own header names the AGPL (for example `culturalibre_hair_02`, `callharvey3d_midtoned_female`), although the pack page lists them as CC0.
