@@ -91,3 +91,10 @@ Skin pictures are cropped to head and neck in the build step (`head.py`); no ful
   Author MargaretToigo. The official page of the pack (static.makehumancommunity.org/assets/assetpacks/skins02.html) lists it as "asset repo CC0", so it is used.
 
 Left out on purpose: files whose own header names the AGPL (for example `culturalibre_hair_02`, `callharvey3d_midtoned_female`), although the pack page lists them as CC0.
+
+# Dunes venue (Ostervelde Ring): `a/dunes_*`
+All from Poly Haven, https://polyhaven.com, licence CC0 1.0. Built by `dunes_sky.py`, `dunes_tex.py`, `dunes_plants.py`.
+- Skies: `aristea_wreck_puresky` (day), `scythian_tombs_puresky` (low sun), `mud_road_puresky` (rain)
+- Ground, brick, concrete, tiles: `sand_03`, `aerial_sand`, `withered_grass`, `grass_ground`, `leafy_grass`, `forrest_sand_01`, `coast_land_rocks_01`, `clay_roof_tiles_03`, `concrete_wall_007`, `brick_wall_006`, `brick_wall_09`, `brick_wall_10`, `whitewashed_brick`, `pine_bark`
+- Plants, taken apart and put together again: `grass_medium_02`, `shrub_02`, `shrub_03`, `tree_small_02`, `pine_tree_01`
+- The sea uses the wave and foam pictures of the coast venue (`coast_wat.jpg`, `coast_foam.jpg`).

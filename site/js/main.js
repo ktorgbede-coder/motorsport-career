@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import {GLTFLoader} from '../lib/loaders/GLTFLoader.js';import {HDRLoader} from '../lib/loaders/HDRLoader.js';
 import {Fn,positionPrevious,fog,uniform,densityFogFactor,color,vec3,mix,positionWorld,cameraPosition,smoothstep,positionView,exp,float} from 'three/tsl';
 import {TRACKS,current} from './tracks.js';import valley from './venues/valley.js';import {buildWorld,U} from './world.js';import {buildKarts} from './kart.js';import {buildFX} from './fx.js';import {buildPost} from './post.js';import {Race} from './race.js';import {Director} from './director.js';import {HUD} from './hud.js';import {Sound,prepare} from './audio.js';import {Ceremony} from './ceremony.js';import {buildMarshals} from './marshals.js';
-const Q=new URLSearchParams(location.search),app=document.getElementById('view');
+globalThis.VKR_KZ=current.cls==='kz';const Q=new URLSearchParams(location.search),app=document.getElementById('view');
 const S={weather:Q.get('w')||'day',quality:Q.get('q')||'high',speed:1,run:false};
 const renderer=new THREE.WebGPURenderer({antialias:false,powerPreference:'high-performance',forceWebGL:Q.has('gl')});app.append(renderer.domElement);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.AgXToneMapping;
@@ -39,9 +39,9 @@ async function load(){V=await venue(current.theme);
   for(const e of[['asp_c','asp_c.jpg',1,1],['asp_n','asp_n.jpg',0,1],['asp_r','asp_r.jpg',0,1],['asp2_c','asp2_c.jpg',1,1],['nz','nz.png',0,1],...V.textures])tex(...e);
   for(const k in V.species){const f=V.species[k];tex(k+'_imp',k+'_imp.webp',1,0);tex(k+'_impn',k+'_impn.jpg',0,0);if(f.far)continue;tex(k+'_bark',k+'_bark.jpg',1,1);tex(k+'_cl',k+'_cl.webp',1,0);L.push(fetch(`a/${k}.json`).then(r=>r.json()).then(j=>A[k+'_j']=j),gl.loadAsync(`a/${k}.glb`).then(g=>A[k]=g))}
   for(const[k,f]of V.models||[])L.push(gl.loadAsync('a/'+f).then(g=>A[k]=g));
-  for(const k of['kart0','kart1','people'])L.push(gl.loadAsync(`a/${k}.glb`).then(g=>A[k]=g));L.push(weather(S.weather,true));L.push(document.fonts?.load('900 40px "Saira Semi Condensed"').catch(()=>{}));
+  for(const k of['kart0','kart1','people',...(current.cls==='kz'?['kz0','kz1']:[])])L.push(gl.loadAsync(`a/${k}.glb`).then(g=>A[k]=g));L.push(weather(S.weather,true));L.push(document.fonts?.load('900 40px "Saira Semi Condensed"').catch(()=>{}));
   let n=0;L.forEach(p=>p.then(()=>hud.setLoading(.7*++n/L.length,'Loading the circuit')));await Promise.all(L);const tick=()=>new Promise(r=>setTimeout(r,20));
-  hud.setLoading(.74,'Laying the track');await tick();world=buildWorld(A,scene,V);hud.setLoading(.82,'Preparing the karts');await tick();karts=buildKarts(A,scene,lineup(new Race(seed,0,session)));fx=buildFX(scene);cer=new Ceremony({scene,world,A,karts,sun,on:e=>{hud.ceremony?.(e);snd?.ceremony?.(e)}});await cer.build().catch(e=>{console.warn(e);cer=null});mar=await buildMarshals({scene,world,A,karts}).catch(e=>{console.warn(e);return null});
+  hud.setLoading(.74,'Laying the track');await tick();world=buildWorld(A,scene,V);hud.setLoading(.82,'Preparing the karts');await tick();karts=buildKarts(A,scene,lineup(new Race(seed,0,session)),current.cls==='kz'?'kz':'kart');fx=buildFX(scene);cer=new Ceremony({scene,world,A,karts,sun,on:e=>{hud.ceremony?.(e);snd?.ceremony?.(e)}});await cer.build().catch(e=>{console.warn(e);cer=null});mar=await buildMarshals({scene,world,A,karts}).catch(e=>{console.warn(e);return null});
   // things that sway or face the camera stay put in the world: tell the smoothing filter so, otherwise it thinks they jump about
   {const seen=new Set();scene.traverse(o=>{for(const m of[].concat(o.material||[])){const n=m.positionNode;if(!n||n.moves||seen.has(m))continue;seen.add(m);m.positionNode=Fn(()=>{const p=n.toVar();positionPrevious.assign(p);return p})()}})}
   const cd=positionView.length(),hz=float(1).sub(exp(cd.mul(U.haze).negate()));scene.fogNode=fog(U.hazeCol,hz.mul(.92));

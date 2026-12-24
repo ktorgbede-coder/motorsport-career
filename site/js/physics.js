@@ -1,20 +1,27 @@
 // Kart physics: rigid chassis on four sprung tyres, live rear axle, centrifugal clutch, contact. No rendering, no randomness.
 // Signs: yaw, steer, roll-rate and lateral values are + to the driver's LEFT. pitch + = nose up, roll + = left side up
 // (three.js: rotation.set(-pitch, yaw, roll, 'YXZ')).
-import {track as T,HALF} from './track.js';
+import {track as T,HALF} from './track.js';import {current} from './tracks.js';
 import {KERB,GRAVEL,GRAVEL1,TARMAC,WALLD as WALLS,height,land} from './surface.js';
 export const HZ=240,H=1/HZ,G=9.81;
-export const WB=1.045,M=165,CGZ=.445,CGH=.262,TF=1.05,TR=1.22,RF=.128,RR=.139;       // CGZ: centre of mass ahead of the rear axle
+// Two machines: the direct-drive junior kart, and the KZ gearbox kart (six speeds, front brakes). A circuit belongs to one of them (cls in tracks.js), so they are constants here.
+export const KZ=current.cls==='kz';
+export const WB=1.045,M=KZ?175:165,CGZ=.445,CGH=.262,TF=1.05,TR=1.22,RF=.128,RR=.139;       // CGZ: centre of mass ahead of the rear axle
 const A=WB-CGZ,IZ=24,IX=15,IY=22,KT=88000,CT=680,TWK=10500,JACK=.115;                   // tyre rate, damping, chassis torsion, steering jacking (m per rad)
-const RATIO=6.45,IENG=.0042,IAX=.13,IFW=.022,CDA=.74,RHO=1.2;
+const IENG=KZ?.0046:.0042,IAX=KZ?.135:.13,IFW=KZ?.031:.022,CDA=KZ?.78:.74,RHO=1.2;
+// KZ: primary 18/71 and the six pairs of the homologated TM gearbox, final drive 17/25; engine turns per turn of the axle
+export const GEARS=KZ?[33/13,29/16,27/18,27/22,23/22,25/27].map(g=>g*71/18*25/17):[6.45],RATIO=GEARS[GEARS.length-1],NG=GEARS.length-1;
+const UP=13900,DOWN=12900,SHIFT=.065;                                                    // rpm at which the lever is pulled, highest rpm a lower gear may be asked for, s without drive
+// brakes, Nm at full pedal: each front wheel, rear axle. dec: m/s2 at full pedal, bk: what a driver counts on, max: how far the pedal goes down on a dry road
+const FB=KZ?128:0,RB=KZ?92:285;export const BRK=KZ?{dec:15.3,bk:10.8,max:.86}:{dec:12.4,bk:6.6,max:.62};
 const PC=1.4,PB=2.0765;                                                                  // slip curve: peak at 1, slides at 81 %
 export const AP=.165,KP=.105;                                                            // peak slip: lateral (tan), longitudinal
 const RPM=60/(2*Math.PI);
-const TQ=[[0,0],[2500,3],[3500,6],[5000,10.5],[6500,14],[8000,17.2],[9500,19],[10500,19.4],[11500,18.6],[13000,16],[14000,13.6],[15000,9.6],[15400,0],[30000,0]];
+const TQ=KZ?[[0,0],[3000,6],[5000,10],[7000,14],[8500,18.5],[10000,23],[11000,25.4],[12000,26.4],[13000,26],[13800,24.8],[14400,21],[15000,13],[15500,0],[30000,0]]:[[0,0],[2500,3],[3500,6],[5000,10.5],[6500,14],[8000,17.2],[9500,19],[10500,19.4],[11500,18.6],[13000,16],[14000,13.6],[15000,9.6],[15400,0],[30000,0]];
 const TQT=new Float32Array(301);{let j=0;for(let i=0;i<=300;i++){const r=i*100;while(j<TQ.length-2&&TQ[j+1][0]<r)j++;const a=TQ[j],b=TQ[j+1];TQT[i]=a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(r-a[0])/(b[0]-a[0])))}}
 export const torque=rpm=>{const f=Math.max(0,Math.min(299.9,rpm/100)),i=f|0;return TQT[i]+(TQT[i+1]-TQT[i])*(f-i)};
 const cl=(x,a,b)=>x<a?a:x>b?b:x,N=T.N,L=T.L,DS=T.ds,mod=i=>(i%N+N)%N;
-const bite=rpm=>23*cl((rpm-5500)/3500,0,1.5);                                            // what the centrifugal clutch can carry, Nm
+const bite=rpm=>KZ?48*cl((rpm-8600)/2400,0,1):23*cl((rpm-5500)/3500,0,1.5);                                            // what the centrifugal clutch can carry, Nm
 export const muRoad=wet=>1.88*(1-.33*wet);
 
 // ---- surface tables ------------------------------------------------------------------------------------------------
@@ -68,11 +75,14 @@ function curv(E){const R=new Float64Array(N),q=k=>{k=mod(k);return[T.X[k]+NX(k)*
 const line=(lo,hi)=>{const E=relax(lo,hi);return{E,K:curv(E)}};
 // LINES[0] right-hand lane, [1] ideal line, [2] left-hand lane. LINES[1].E is where the rubber should be.
 export const LINES=[line(-(HALF-.86),-.90),line(-(HALF-.82),HALF-.82),line(.90,HALF-.86)];
-export function driveForce(v){const r=v/RR*RATIO*RPM;return torque(Math.max(r,7600))*RATIO/RR*.93-.5*RHO*CDA*v*v-.018*M*G}
+// the best gear for a speed, and what the rear tyres can put down in it
+const pull=v=>{let f=0;for(const g of GEARS)f=Math.max(f,torque(Math.max(v/RR*g*RPM,g===GEARS[0]?KZ?9500:7600:0))*g/RR*.93);return KZ?Math.min(f*.965,1.62*M*G*A/WB/(1-1.62*CGH/WB)):f};
+const PULL=KZ&&Float32Array.from({length:480},(_,i)=>pull(i/10));
+export function driveForce(v){return(KZ?PULL[Math.min(479,Math.round(v*10))]:pull(v))-.5*RHO*CDA*v*v-.018*M*G}
 // cornering grip in g on a banked road
 export const banked=(i,k,g)=>{const b=k>0?-T.BANK[i]:T.BANK[i];return b?(g+b)/(1-g*b):g};
 export function profile(ln,g,brk){const V=new Float64Array(N);                           // achievable speed: grip g (in g), braking brk (m/s2)
-  for(let i=0;i<N;i++){const e=banked(i,ln.K[i],g);V[i]=Math.min(35,Math.sqrt(e*G/Math.max(1e-4,Math.abs(ln.K[i])-e*cl(VC[i],-.02,.004))))};
+  for(let i=0;i<N;i++){const e=banked(i,ln.K[i],g);V[i]=Math.min(KZ?44:35,Math.sqrt(e*G/Math.max(1e-4,Math.abs(ln.K[i])-e*cl(VC[i],-.02,.004))))};
   const ell=(i,v)=>Math.sqrt(Math.max(.04,1-(Math.abs(ln.K[i])*v*v/(g*G*1.02))**2));
   const step=i=>DS*(1-T.K[i]*ln.E[i]);
   for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const n=mod(i+1),v=V[n];V[i]=Math.min(V[i],Math.sqrt(v*v+2*step(i)*Math.max(1,brk*ell(n,v)+.0025*v*v+G*GRADE[i])))}
@@ -84,7 +94,7 @@ export function profile(ln,g,brk){const V=new Float64Array(N);                  
 export class Body{
   constructor(){this.x=0;this.z=0;this.yaw=0;this.vx=0;this.vz=0;this.r=0;               // centre of mass, world velocity, yaw rate
     this.hv=0;this.hd=0;this.ph=0;this.pd=0;this.th=0;this.td=0;this.tw=0;               // heave, roll, pitch, chassis twist
-    this.wf=[0,0];this.wa=0;this.we=3500/RPM;this.lock=false;this.sy=[0,0,0,0];
+    this.gear=0;this.shift=0;this.next=0;this.wf=[0,0];this.wa=0;this.we=3500/RPM;this.lock=false;this.sy=[0,0,0,0];
     this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.sl=[0,0,0,0];this.lift=[0,0,0,0];this.ang=[0,0,0,0];this.kerb=[0,0,0,0];this.grass=[0,0,0,0];this.gh=[0,0,0,0];
     this.steer=0;this.sr=0;this.thr=0;this.brk=0;this.steerC=0;this.thrC=0;this.brkC=0;
     this.fi=0;this.s=0;this.d=0;this.dist=0;this.vf=0;this.vl=0;this.ax=0;this.ay=0;this.y0=0;this.slope=0;this.vc=0;this.bk=0;this.tx=0;this.tz=1;
@@ -108,11 +118,16 @@ export class Body{
     const fzs=this.fz,FS=M*G*CGZ/WB/2,RS=M*G*A/WB/2,tn=this.tx,tm=this.tz,cx=T.X,sinr=sy*tm-cy*tn; // sinr: heading left of the track
     const cosr=sy*tn+cy*tm;let Fx=0,Fz=0,Mz=0,Fv=0,Mp=0,Mr=0,Mf=0,Mb=0,fwL=0,sumR=0,CR=0;
     // engine and clutch
-    const wa=this.wa*RATIO,rpm=this.we*RPM;let te=this.thr*torque(rpm)*this.power*this.mk-(1-this.thr)*(1.6+rpm*.00022);
+    // KZ gearbox: one gear at a time by the hand lever, foot off for an instant; the clutch only gets the kart off the line
+    if(KZ){const g=this.gear,road=Math.max(0,vf)/RR*RPM;
+      if(this.shift>0){this.shift-=H;if(this.shift<=0){this.gear=this.next;this.lock=true;this.we=Math.max(3000/RPM,this.wa*GEARS[this.gear])}}
+      else if(this.lock||g>0){if(g<NG&&this.thr>.25&&road*GEARS[g]>UP){this.next=g+1;this.shift=SHIFT;this.lock=false}
+        else if(g>0&&road*GEARS[g-1]<(this.brk>.12?DOWN:DOWN-700)&&(this.brk>.12||road*GEARS[g]<10600)){this.next=g-1;this.shift=SHIFT*1.25;this.lock=false}}}
+    const RATIO=GEARS[this.gear],wa=this.wa*RATIO,rpm=this.we*RPM;let te=this.thr*torque(rpm)*this.power*this.mk-(1-this.thr)*(1.6+rpm*.00022);
     if(rpm<3500)te=Math.max(te,(3500-rpm)*.004);
-    let axT=0,I=IAX;
-    if(this.lock){I+=IENG*RATIO*RATIO;axT=te*RATIO*.93;if(wa*RPM<5000||bite(wa*RPM)<te)this.lock=false}
-    else{const cap=bite(rpm),tc=cap*cl((this.we-wa)/40,-1,1);this.we+=(te-tc)/IENG*H;axT=tc*RATIO*.93;if(this.we<2600/RPM)this.we=2600/RPM;if(wa*RPM>5400&&this.we<=wa+22&&bite(wa*RPM)>te+.5)this.lock=true}
+    let axT=0,I=IAX;const off=KZ&&(this.shift>0||this.brk>.5&&vf<2);if(this.shift>0)te=-(1.6+rpm*.00022);   // clutch in, or between two gears
+    if(this.lock){I+=IENG*RATIO*RATIO;axT=te*RATIO*.93;if(KZ?this.gear===0&&wa*RPM<6400||off:wa*RPM<5000||bite(wa*RPM)<te)this.lock=false}
+    else{const cap=off?0:bite(rpm),tc=cap*cl((this.we-wa)/40,-1,1);this.we+=(te-tc)/IENG*H;axT=tc*RATIO*.93;if(this.we<2600/RPM)this.we=2600/RPM;if(!off&&wa*RPM>(KZ?6800:5400)&&this.we<=wa+22&&(KZ||bite(wa*RPM)>te+.5))this.lock=true}
     const spanV=vf<0?-1:1;
     for(let w=0;w<4;w++){const fr=w<2,left=(w&1)===0,xl=(fr?TF:TR)*(left?.5:-.5),zf=fr?A:-CGZ;
       // place on the track
@@ -132,10 +147,10 @@ export class Body{
       const fl=f*k,ft=f*a,rr=-S.rr*fz*cl(vlo*2,-1,1);this.sl[w]=s;
       // wheel spin, integrated implicitly so the stiff tyre stays stable at walking pace
       const stiff=f*rad*rad/(den*KP)*H;
-      if(fr){this.wf[w]+=-fl*rad*H/(IFW+stiff);this.ang[w]+=this.wf[w]*H}else{sumR+=fl*rad;CR+=stiff}
+      if(fr){this.wf[w]+=-fl*rad*H/(IFW+stiff);if(FB){const b=this.brk*FB*H/(IFW+stiff),o=this.wf[w];this.wf[w]=Math.abs(o)<=b?0:o-Math.sign(o)*b}this.ang[w]+=this.wf[w]*H}else{sumR+=fl*rad;CR+=stiff}
       const flo=fl+rr,ff=flo*cd2-ft*sd,fs=flo*sd+ft*cd2;Fz+=ff;Fx+=fs;Mz+=fs*zf-ff*xl}
     // live rear axle: one speed for both rear wheels, brake on the axle only
-    {const Ie=I+CR;let w=this.wa+(axT-sumR)*H/Ie;const b=this.brk*285*H/Ie;w=Math.abs(w)<=b?0:w-Math.sign(w)*b;this.wa=w;this.ang[2]+=w*H;this.ang[3]=this.ang[2];if(this.lock)this.we=Math.max(2600/RPM,w*RATIO)}
+    {const Ie=I+CR;let w=this.wa+(axT-sumR)*H/Ie;const b=this.brk*RB*H/Ie;w=Math.abs(w)<=b?0:w-Math.sign(w)*b;this.wa=w;this.ang[2]+=w*H;this.ang[3]=this.ang[2];if(this.lock)this.we=Math.max(2600/RPM,w*RATIO)}
     // air, slope, a marshal's push
     const drag=.5*RHO*CDA*this.air*(1-this.draft)*vf*Math.abs(vf);Fz-=drag;Fz-=M*G*(this.slope*cosr+this.bk*sinr);Fx-=M*G*(this.bk*cosr-this.slope*sinr);
     if(this.push){Fz+=cl((this.pushV-vf)*500,-450,650);Mz+=cl((this.pushYaw-r)*1500,-1500,1500);Fx-=vl*200} // two marshals lift the bumper and swing it round

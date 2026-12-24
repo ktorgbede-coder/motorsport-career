@@ -4,7 +4,7 @@
 import {track as T,HALF} from './track.js';
 import {KERBS,PIT,POSTS,BIG} from './surface.js';
 import {decide,classify} from './stewards.js';
-import {banked,Body,collide,HIT,LINES,WALLD,groundOff,profile,muRoad,H,M,G,CGZ,WB,AP} from './physics.js';
+import {banked,Body,collide,HIT,LINES,WALLD,groundOff,profile,muRoad,H,M,G,CGZ,WB,AP,BRK,GEARS,KZ} from './physics.js';
 export function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 const cl=(x,a,b)=>x<a?a:x>b?b:x;
@@ -82,7 +82,7 @@ const LANEV=11.1,laneOf=A=>{const n=A.length,k=new Float32Array(n),v=new Float32
 const LANE={out:laneOf(PIT.out),in:laneOf(PIT.in)},SEC=[L/3,2*L/3,L];
 const cache=new Map();                                                                            // speed profiles depend only on the weather
 function weatherData(wet){const key=wet.toFixed(3);let w=cache.get(key);if(w)return w;
-  const g=1.80*muRoad(wet)/muRoad(0)*(1-.02*wet),bk=6.6*muRoad(wet)/muRoad(0),P=PATH.map(l=>profile(l,g,bk)),V=P[1].V,R=P[1].real;
+  const g=1.80*muRoad(wet)/muRoad(0)*(1-.02*wet),bk=BRK.bk*muRoad(wet)/muRoad(0),P=PATH.map(l=>profile(l,g,bk)),V=P[1].V,R=P[1].real;
   // passing zones: where the ideal line has to lose a lot of speed. zn: metres to the next one, zi: its number, ins: inside, ap: metres to the slowest point
   const Z=[];for(let i=0;i<N;i++){const a=(i+N-1)%N,b=(i+1)%N;if(R[i]>=R[a]&&R[i]>R[b]){let j=i,q=i,c=0;while(R[q]<R[j]+3.5&&c++<240){q=(q+1)%N;if(R[q]<R[j])j=q}c=(j-i+N)%N;if(R[i]-R[j]>5&&!Z.some(z=>(i-z.i+N)%N<=(z.j-z.i+N)%N))Z.push({i,j,c:c*DS,s:K1[j]>0?1:-1,hard:0})}}   // a corner with two apexes is one zone
   // how hard a corner is to attack: little room to draw alongside before it, or a line that already covers the inside
@@ -232,12 +232,12 @@ export class Race{
     const g=stop-k.l;vt=Math.min(vt,g<=.02?Math.max(0,ov-.4):Math.sqrt(ov*ov*.8+2*2.2*g));const a=cl((vt-k.rv)*4,g<1.5&&k.rv>vt+.6?-7:-4.2,2.4);k.rv=Math.max(0,k.rv+a*H);if(vt===0&&k.rv<.25)k.rv=0;k.l+=k.rv*H;
     k.e0*=Math.exp(-k.rv*H/6);k.e1*=Math.exp(-k.rv*H/4);k.lat=lat;k.ra=a;this.railPose(k);
     if(k.rail==='in'&&k.rv===0&&k.stage!=='parked'&&k.l>PIT.park(k.slot,n)-1.5&&(!k.slot||this.inn[k.slot-1].stage==='parked')){k.stage='parked';this.ev('parked',k.id)}
-    if(k.rail==='out'&&k.l>=q.L-.4){k.rail=null;k.stage='out';k.lap=1;k.lapStart=this.t;k.joinT=this.t;const b=k.b;b.dist=T.near?b.dist:PIT.join.s+CGZ;b.locate();k.tc=b.fi;k.dv=b.d-at(E1,b.dist);k.dvv=k.dva=0;b.sy=[0,0,0,0];b.we=Math.max(366,b.wa*6.45);b.lock=false;b.hv=b.ph=b.th=b.hd=b.pd=b.td=0;this.snap(k)}}
+    if(k.rail==='out'&&k.l>=q.L-.4){k.rail=null;k.stage='out';k.lap=1;k.lapStart=this.t;k.joinT=this.t;const b=k.b;b.dist=T.near?b.dist:PIT.join.s+CGZ;b.locate();k.tc=b.fi;k.dv=b.d-at(E1,b.dist);k.dvv=k.dva=0;b.sy=[0,0,0,0];b.we=Math.max(366,b.wa*GEARS[b.gear]);b.lock=false;b.hv=b.ph=b.th=b.hd=b.pd=b.td=0;this.snap(k)}}
   railPose(k){const q=LANE[k.rail],b=k.b,o=PIT.at(q.A,k.l,k.tp),i=Math.min(q.A.length-1,Math.max(0,Math.round(k.l/q.L*(q.A.length-1)))),lat=k.lat+(k.e0||0),h=o.h+(k.e1||0)-cl((k.lat-(k.latO??k.lat))/Math.max(.004,k.rv*H),-.3,.3),s=Math.sin(o.h),c=Math.cos(o.h),v=k.rv;k.latO=k.lat;
     const hx=Math.sin(h),hz=Math.cos(h),x=o.x+c*lat,z=o.z-s*lat;b.yaw+=wrap(h-b.yaw);b.x=x+hx*CGZ;b.z=z+hz*CGZ;b.vx=hx*v;b.vz=hz*v;b.vf=v;b.vl=0;b.r=q.k[i]*v;b.tx=hx;b.tz=hz;b.y0=o.y;b.slope=0;b.d=T.z0-z;b.bk=0;
     {const base=k.lapB??=k.rail==='out'?0:Math.round((b.dist-(x+10))/L)*L;b.dist=base+x+10+CGZ*hx;b.s=(b.dist%L+L)%L;b.fi=Math.floor(b.s/DS)%N}
     const st=Math.atan(WB*q.k[i])*(v>.3?1:.4);b.steer+=(st-b.steer)*.03;b.wa=v/.139;b.wf[0]=b.wf[1]=v/.128;for(let w=0;w<4;w++){b.fz[w]=w<2?FS:RS;b.ang[w]+=(w<2?b.wf[w]:b.wa)*H;b.sl[w]=0;b.lift[w]=0;b.kerb[w]=0;b.grass[w]=0}
-    const idle=3500+(this.state==='grid'&&this.live?0:0),rp=Math.max(idle,b.wa*6.45*9.549+(v>.5&&(k.ra||0)>.3?1800:0));b.we+=(rp/9.549-b.we)*.02;b.thr+=(((k.ra||0)>.3?.4:v>.5?.12:0)-b.thr)*.05;b.brk+=((k.rv<.05||(k.ra||0)<-1?.35:0)-b.brk)*.05;b.ax+=((k.ra||0)-b.ax)*.05;b.ay+=(b.r*v-b.ay)*.05;b.draft=0;
+    const idle=3500+(this.state==='grid'&&this.live?0:0),rp=Math.max(idle,b.wa*GEARS[b.gear]*9.549+(v>.5&&(k.ra||0)>.3?1800:0));b.we+=(rp/9.549-b.we)*.02;b.thr+=(((k.ra||0)>.3?.4:v>.5?.12:0)-b.thr)*.05;b.brk+=((k.rv<.05||(k.ra||0)<-1?.35:0)-b.brk)*.05;b.ax+=((k.ra||0)-b.ax)*.05;b.ay+=(b.r*v-b.ay)*.05;b.draft=0;
     k.rh=(k.rh||0)*.98;k.rp=(k.rp||0)*.98;k.rr=(k.rr||0)*.98}
   coming(sec){for(const o of this.karts){if(o.rail||o.park||!(o.stage==='fly'||o.stage==='out'&&o.b.dist>L*.5))continue;const g=((PIT.join.s-o.b.dist)%L+L)%L;if(g<Math.max(20,o.b.vf*sec)&&g>Math.max(0,o.b.vf*(sec-3.6)))return true}return false}  // somebody on a fast lap would arrive as I join
   // on the last lap home: turn off into the lane where it leaves the track
@@ -289,9 +289,9 @@ export class Race{
   think(k){
     const b=k.b,q=k.q,v=b.vf,sp=Math.hypot(b.vx,b.vz),R=this.r,wet=this.wet,W=this.W,K=this.karts;
     if(this.state==='grid'&&k.jump&&this.clock>this.out-k.jump){b.brkC=0;b.thrC=.75;b.steerC=0;if(!k.jumped&&b.vf>.5){k.jumped=1;this.ev('jump',k.id,null,{kind:'jump'})}return}
-    if(this.state==='grid'){k.blip+=ADT;b.steerC=0;b.brkC=1;const up=this.lightsOn>=3;b.thrC=up?cl(.10+.10*Math.sin(k.blip*7)+.05*Math.sin(k.blip*17),0,.22):Math.max(0,Math.sin(k.blip*2.2+k.i)-.8)*.6;return}
+    if(this.state==='grid'){k.blip+=ADT;b.steerC=0;b.brkC=1;const up=this.lightsOn>=3;b.thrC=KZ?up?cl((9800+900*Math.sin(k.blip*3+k.i)-b.we*9.549)/2600,0,.55):Math.max(0,Math.sin(k.blip*2.2+k.i)-.6)*.5:up?cl(.10+.10*Math.sin(k.blip*7)+.05*Math.sin(k.blip*17),0,.22):Math.max(0,Math.sin(k.blip*2.2+k.i)-.8)*.6;return}
     {const c=b.fi;if(k.tc!==c){const g=(c-k.tc+N)%N;if(g<8)for(let i=1;i<=g;i++){const j=(k.tc+i)%N;k.tr[j]=v;k.tt[j]=this.t}k.tc=c}}      // where and when: what a follower sees
-    if(this.t<k.react&&!k.jumped){b.brkC=1;b.thrC=.15;return}
+    if(this.t<k.react&&!k.jumped){b.brkC=1;b.thrC=KZ?cl((10400-b.we*9.549)/2600,0,.55):.15;return}
     const h=wrap(b.yaw-Math.atan2(b.tx,b.tz)),off=Math.abs(b.d)-HALF,beta=sp>2.5?Math.atan2(b.vl,b.vf):0;
     b.push=0;k.cool-=ADT;k.errT-=ADT;
     if(k.fin&&!k.out&&this.turnIn(k))return;
@@ -467,8 +467,8 @@ export class Race{
     if(er===3&&k.errT>.9)st+=.1*Math.sign(kd);
     b.steerC=cl(st,-.55,.55);
     // ---- pedals: brake for what is coming, correct for the rest
-    const e=vt-v,corner=Math.abs(need),bmax=(.62-.23*wet)*q.bk*Math.sqrt(1.04-Math.min(1,corner*corner));
-    let br=cl((-ff-1.1)/12.4*(e<1.2?1:0)+(-e-(held?.03:.20))*(held?.55:.40),0,bmax),th=br>.015?0:cl(.42+e*.75,0,1);if(br<.03)br=0;
+    const e=vt-v,corner=Math.abs(need),bmax=(BRK.max-.23*wet)*q.bk*Math.sqrt(1.04-Math.min(1,corner*corner));
+    let br=cl((-ff-1.1)/BRK.dec*(e<1.2?1:0)+(-e-(held?.03:.20))*(held?.55:.40),0,bmax),th=br>.015?0:cl(.42+e*.75,0,1);if(br<.03)br=0;
     if(b.grass[2]+b.grass[3]&&v>8)br*=b.grass[2]+b.grass[3]>1?.35:.7;
     if(corner>.45&&e>.3&&W.past[ix]<30)th*=1-q.thr*cl((corner-.45)*1.8,0,1);                                     // waits for the kart to straighten before full throttle
     if(this.t<k.react+2.2&&v<9)th=Math.min(th,k.launch*(1-.35*wet));
@@ -563,7 +563,7 @@ export class Race{
     k.dist=m(3,b.dist)-CGZ*cr;k.s=(k.dist%L+L)%L;k.d=m(4,b.d)-CGZ*(s*b.tz-c*b.tx);
     k.pitch=Math.atan(gf)+th;k.roll=Math.atan(sl*sr+bk*cr)+m(7,k.rr||0);
     k.y=m(8,b.y0)-gf*CGZ+m(5,k.rh||0)-CGZ*th;
-    k.v=Math.hypot(b.vx,b.vz)*(b.vf<-.3?-1:1);k.slip=k.v>1.5?Math.atan2(b.vl,Math.abs(b.vf)):0;k.steer=m(10,b.steer);k.throttle=b.thr;k.brake=b.brk;k.rpm=Math.max(3300,m(11,b.we)*60/(2*Math.PI));
+    k.v=Math.hypot(b.vx,b.vz)*(b.vf<-.3?-1:1);k.slip=k.v>1.5?Math.atan2(b.vl,Math.abs(b.vf)):0;k.steer=m(10,b.steer);k.throttle=b.shift>0?0:b.thr;k.gear=KZ?b.gear+1:0;if(KZ)k.shift=(k.shift||0)+((b.shift>0?(b.next>b.gear?-.12:.12):0)-(k.shift||0))*.3;k.brake=b.brk;k.rpm=Math.max(3300,m(11,b.we)*60/(2*Math.PI));
     k.ax=b.ax;k.ay=b.ay;k.leanX=cl(-b.ay/21,-1,1);
     for(let w=0;w<4;w++){const q=k.wheels[w],u=b.fz[w]/(w<2?FS:RS);k.ld[w]+=(u-k.ld[w])*.45;q.load=k.ld[w];q.slide=cl((b.sl[w]-.75)/1.5,0,1)*(b.fz[w]>15?1:0)*Math.min(1,Math.abs(k.v)/2);q.lift=b.lift[w];q.ang=b.ang[w]-(w<2?b.wf[w]:b.wa)*H*(1-f);q.kerb=b.kerb[w];q.grass=b.grass[w]}
     if(k.park&&k.rec)k.rec.wheels(k);k.incident=k.spin?'spin':k.hitT>0?'contact':k.incT>0?k.inc:null}

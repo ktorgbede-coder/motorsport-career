@@ -229,7 +229,7 @@ for j,(k,p,(cl,v,t,f,ft)) in enumerate(ps+hs):
         TV,TU,TI=tufts(P,u[tt][:,:,0],k,np.random.default_rng(j),solid);nr=cKDTree(P).query(TV)[1];mt=m[nr];o=np.concatenate([o,TV-mt@base]);m=sp.vstack([m,mt]).tocsr();n0=len(v);v=np.concatenate([v,TV]);t=np.concatenate([t,TU]);u0=len(u);u=np.concatenate([u,np.stack([n0+np.arange(len(TV)),len(t)-len(TU)+np.arange(len(TV))],1)]);extra=len(TI);full=np.concatenate([tt,u0+TI]);P=np.concatenate([P,TV])
     if k=='teeth':tt=decim(P[u[:,0]],tt,1400,False)
     n_=f'p{j}';csr(n_,m);put(n_+'O',np.round(o*1e5).clip(-32767,32767).astype('i2'));put(n_+'V',u[:,0].astype('u2'));put(n_+'U',np.round((t[u[:,1]]%1.0001)*65535).clip(0,65535).astype('u2'));put(n_+'T',(full if j>=len(ps) else tt).astype('u2'))
-    lo_=decim(P[u[:,0]],tt,800,False) if j>=len(ps) else None
+    lo_=decim(P[u[:,0]],tt,1500 if k in('pony','braid','long') else 900,False) if j>=len(ps) else None
     if j>=len(ps): # how much of the skin this hair covers, softly ending past its edge: the hairline is painted from it
         bc=np.random.default_rng(3).dirichlet((1,1,1),14);q0=P[u[:,0]][tt];g0=t[u[:,1]][tt];PT=np.concatenate([np.tensordot(q0,w_,(1,0)) for w_ in bc]);GT=np.concatenate([np.tensordot(g0,w_,(1,0)) for w_ in bc]);on_=al[((1-GT[:,1])*1024).astype(int)%1024,(GT[:,0]*1024).astype(int)%1024]>.5
         d_=cKDTree(PT[on_]).query(fine)[0];put(n_+'C',np.round(255*np.clip(1-(d_-.006)/.013,0,1)).astype('u1'))

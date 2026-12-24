@@ -11,7 +11,7 @@
 
 const KF=20,KN=40,HEAD=24; // floats per kart, max karts, header floats in a frame message
 
-function makeDSP(){
+function makeDSP(kz){ // kz: the gearbox kart, more compression, a longer and fatter tuned pipe, straight-cut gears
 const TAU=Math.PI*2,C=343,FS=48000;
 const cl=(x,a,b)=>x<a?a:x>b?b:x, mix=(a,b,t)=>a+(b-a)*t, sm=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
 const mkr=s=>{let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -21,17 +21,17 @@ const RPM0=3000,STEP=.066,NB=26,I0=13,REVS=192; // banks I0..NB-1 cover 7100 rpm
 const sprOf=i=>Math.round(60*FS/(RPM0*Math.exp(STEP*i)));
 
 // pipe radius (m) along the tuned pipe: header, diffuser, belly, baffle cone, stinger
-const pipeR=x=>x<.25?.0185+.012*x:x<.55?mix(.0215,.054,Math.pow((x-.25)/.30,1.15)):x<.66?.054:x<.86?mix(.054,.0118,(x-.66)/.20):.0118;
+const pipeR=x=>kz?x<.27?.0205+.013*x:x<.58?mix(.024,.064,Math.pow((x-.27)/.31,1.15)):x<.69?.064:x<.90?mix(.064,.0128,(x-.69)/.21):.0128:x<.25?.0185+.012*x:x<.55?mix(.0215,.054,Math.pow((x-.25)/.30,1.15)):x<.66?.054:x<.86?mix(.054,.0118,(x-.66)/.20):.0118;
 const CP=540; // speed of sound in hot exhaust gas
 
 // One loop of exhaust sound. load 1 = open throttle, 0 = closed. Yields now and then so it can also run in slices.
 // With opt, the crank turns at opt.crank rpm, waits, and opt.pr(rev) gives the cylinder pressure: isolated firings.
 function* exhaust(spr,load,revs,seed,opt){
   const os=2,fs=FS*os,S=spr*os,R=mkr(seed),rpm=60*FS/spr,cell=CP/fs,M=4;
-  const nS=Math.round(1.12/(cell*M)),area=new Float64Array(nS);for(let i=0;i<nS;i++)area[i]=pipeR((i+.5)*cell*M)**2;
+  const nS=Math.round((kz?1.18:1.12)/(cell*M)),area=new Float64Array(nS);for(let i=0;i<nS;i++)area[i]=pipeR((i+.5)*cell*M)**2;
   const refl=new Float64Array(nS);for(let i=1;i<nS;i++)refl[i]=(area[i-1]-area[i])/(area[i-1]+area[i]);
   const fw=new Float64Array(nS*M),bw=new Float64Array(nS*M),S0=Math.PI*area[0],belly=Math.floor(.6/(cell*M));
-  const dt=1/fs,Vc=125e-6*.62,EO=86,EC=274,hdr=new Float64Array(256);
+  const dt=1/fs,Vc=125e-6*(kz?.54:.62),EO=kz?82:86,EC=kz?278:274,hdr=new Float64Array(256);
   const total=(revs+1+10)*S,skip=10*S,out=new Float32Array(Math.ceil((revs+1)*S/os));
   const lg=.42*cl(rpm/8500,.2,1);let br=0,sil=0,lo=0,fo=0,Pc=.2,charge=load?.8:.4,purity=.4,plug=0,suck=0,np=0,ns=0,lpr=0,le=0,uo1=0,nz=0,nz2=0,pbel=0;
   // pipe shell ringing: three lightly damped modes give the tinny edge
@@ -49,7 +49,7 @@ function* exhaust(spr,load,revs,seed,opt){
     // --- cylinder event: decide what this revolution burns just before the port opens
     const pth=th-dth;
     if(pth<EO&&th>=EO){
-      if(load){jit=1+(R()-.5)*.24;fire=1;if(rpm<7500&&R()<.10*(7500-rpm)/4500)fire=.35;Pc=(2.55+1.15*charge)*charge*jit*fire+.25}
+      if(load){jit=1+(R()-.5)*.24;fire=1;if(rpm<7500&&R()<.10*(7500-rpm)/4500)fire=.35;Pc=((kz?3.25:2.55)+1.15*charge)*charge*jit*fire+.25}
       else{ // closed throttle: fresh charge is diluted, so it only lights every second to fifth turn ("four-stroking")
         purity+=mix(.23,.44,idle)*(.7+R()*.6);
         if(purity>.68+R()*.22){Pc=1.05+1.0*purity+R()*.35;purity=R()*.12}else Pc=.16+R()*.07}
@@ -98,7 +98,7 @@ function* intake(spr,revs,seed){
     const src=fl*.9+dfl*.5+nz*fl*2.2;
     const hit=(Math.abs(ph-.03)<1.5/spr?q*9:0)+(Math.abs(ph-.53)<1.5/spr?-q*6:0)+(R()-.5)*.25;
     const ch=Math.sin(TAU*10*ph)*.05*cj+Math.sin(TAU*20*ph+1)*.025;
-    const y=st(box,src)*2.6+st(b2,src)*1.0+st(b3,src)*.6+(st(k1,hit)*.5+st(k2,hit)*.42+st(k3,hit)*.3)*mix(.7,1.25,rpm/15000)+ch;
+    const y=st(box,src)*2.6+st(b2,src)*1.0+st(b3,src)*.6+(st(k1,hit)*.5+st(k2,hit)*.42+st(k3,hit)*.3)*mix(.7,1.25,rpm/15000)+ch+(kz?(Math.sin(TAU*18*ph)*.075+Math.sin(TAU*36*ph+.7)*.03)*mix(.5,1.2,rpm/15000):0);
     if(i>=skip)out[i-skip]=y}
   return out;
 }
@@ -509,22 +509,22 @@ function workletMain(D){
 function workerMain(D){self.onmessage=()=>{const t0=performance.now();postMessage({k:'hi'});const it=D.build((k,i,d)=>postMessage({k,i,d},Array.isArray(d)?d.map(q=>q.buffer):d.on?[d.on.buffer,d.off.buffer,d.inn.buffer]:[d.d.buffer]));while(!it.next().done);postMessage({k:'done',ms:performance.now()-t0})}}
 
 if(typeof AudioWorkletProcessor==='function'&&typeof registerProcessor==='function')workletMain(makeDSP());
-else if(typeof WorkerGlobalScope==='function'&&self instanceof WorkerGlobalScope&&self.name==='kart-sound-bank')workerMain(makeDSP());
+else if(typeof WorkerGlobalScope==='function'&&self instanceof WorkerGlobalScope&&/^kart-sound-bank/.test(self.name))workerMain(makeDSP(/kz$/.test(self.name)));
 
 // Banks are rendered once per page, starting as soon as the first Sound is created (or prepare() is called).
-let BANK=null;
+let BANK=null;const kzPage=()=>!!globalThis.VKR_KZ;   // set by main.js: this file imports nothing
 function banks(){
   if(BANK)return BANK;const B=BANK={list:[],subs:new Set(),done:false,ms:0,via:'',mainMs:0};
   const got=m=>{if(m.k==='done'){B.done=true;B.ms=m.ms;return}B.list.push(m);B.subs.forEach(f=>f(m))};
   const slices=()=>{ // no worker allowed: render in 5 ms slices on the main thread
-    if(B.via==='slices')return;B.via='slices';B.list.length=0;const D=makeDSP(),t0=performance.now(),it=D.build((k,i,d)=>got({k,i,d}));
+    if(B.via==='slices')return;B.via='slices';B.list.length=0;const D=makeDSP(kzPage()),t0=performance.now(),it=D.build((k,i,d)=>got({k,i,d}));
     const go=()=>{const t=performance.now();let r;do r=it.next();while(!r.done&&performance.now()-t<5);B.mainMs=Math.max(B.mainMs,performance.now()-t);if(r.done)got({k:'done',ms:performance.now()-t0});else setTimeout(go,7)};go()};
   const tryW=(make,next,name)=>{let w,ok=false;const fail=()=>{if(ok)return;ok=true;try{w&&w.terminate()}catch{}next()};
     try{w=make()}catch{return next()}
     const to=setTimeout(fail,6000);w.onerror=e=>{e.preventDefault&&e.preventDefault();clearTimeout(to);fail()};
     w.onmessage=e=>{if(e.data.k==='hi'){if(ok)return w.terminate();ok=true;clearTimeout(to);B.via=name;return}got(e.data);if(e.data.k==='done')w.terminate()};w.postMessage(0)};
-  const viaBlob=()=>{const u=URL.createObjectURL(new Blob([`(${workerMain})((${makeDSP})())`],{type:'text/javascript'}));const w=new Worker(u,{name:'kart-sound-bank'});setTimeout(()=>URL.revokeObjectURL(u),20000);return w};
-  const viaUrl=()=>new Worker(import.meta.url,{type:'module',name:'kart-sound-bank'});
+  const viaBlob=()=>{const u=URL.createObjectURL(new Blob([`(${workerMain})((${makeDSP})(${kzPage()}))`],{type:'text/javascript'}));const w=new Worker(u,{name:'kart-sound-bank'});setTimeout(()=>URL.revokeObjectURL(u),20000);return w};
+  const viaUrl=()=>new Worker(import.meta.url,{type:'module',name:'kart-sound-bank'+(kzPage()?'-kz':'')});
   if(Sound.force.worker==='slices')slices();else if(Sound.force.worker==='url')tryW(viaUrl,slices,'module worker');else tryW(viaBlob,()=>tryW(viaUrl,slices,'module worker'),'blob worker');
   return B;
 }

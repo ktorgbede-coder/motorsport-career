@@ -236,6 +236,6 @@ for s in S2:                                                                    
 q=V(0,.36,.032);decal('seat',q-nrm(V(0,.32,.95))*.0066+V(0,.02,-.012),(-1,0,0),nrm(V(0,.95,-.36)),.17,.060)
 box('steel',(0,.245,.068),(.13,.075,.014),.003,R('x',-27),tint=.45);[bolt((x,.245,.058),(0,.35,-1),.005) for x in(-.045,.045)]                    # lead ballast behind the seat
 
-# ================================================================ engine, on the driver's right. Clutch on the outside, chain on the inside, exhaust to the front, carburettor behind
+# ================================================================ engine, on the driver's right. Clutch on the outside, chain on the inside, carburettor and air box in front, exhaust to the rear
 exec(open('kz_engine.py').read())
 exec(open('kz_body.py').read())
