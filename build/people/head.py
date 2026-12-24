@@ -18,7 +18,7 @@ print('faces',len(F))
 # ---- pieces hung on the head
 PIECES=[('lash',S+'eyelashes/eyelashes01/eyelashes01'),('teeth',S+'teeth/teeth_base/teeth_base'),('tongue',S+'tongue/tongue01/tongue01')]
 BROW=['009','012','010','002','001','011'];BR=[('brow',S+f'eyebrows/eyebrow{b}/eyebrow{b}') for b in BROW]
-HAIR=[('short01',S+'hair/short01/short01'),('short02',S+'hair/short02/short02'),('short03',S+'hair/short03/short03'),('short04',S+'hair/short04/short04'),('messy',H1+'hair/culturalibre_hair_02/culturalibre_hair_02'),('afro',S+'hair/afro01/afro01'),('pony',S+'hair/ponytail01/ponytail01'),('bob',S+'hair/bob01/bob01'),('braid',S+'hair/braid01/braid01'),('long',S+'hair/long01/long01')]
+HAIR=[('short01',S+'hair/short01/short01'),('short02',S+'hair/short02/short02'),('short03',S+'hair/short03/short03'),('short04',S+'hair/short04/short04'),('afro',S+'hair/afro01/afro01'),('pony',S+'hair/ponytail01/ponytail01'),('bob',S+'hair/bob01/bob01'),('braid',S+'hair/braid01/braid01'),('long',S+'hair/long01/long01')]
 def load(p):
     cl=mh.mhclo(src(p+'.mhclo'));o=cl[2].get('obj_file',os.path.basename(p)+'.obj');v,t,f,ft,g=mh.obj(src(os.path.join(os.path.dirname(p),o)));assert len(cl[0])==len(v),(p,len(cl[0]),len(v));return cl,v,t,f,ft
 ps=[(k,p,load(p)) for k,p in PIECES+BR];hs=[(k,p,load(p)) for k,p in HAIR]
@@ -64,7 +64,7 @@ def ex(*L):
         if n[0]=='!':o=o+w*mh.target(n[1:]);continue
         for m in([n.replace('@',s) for s in('left','right')] if '@' in n else [n]):o=o+w*sum(mh.target(f'expression/units/{r}/{m}') for r in RACE)/3
     return o
-EX=dict(blink=[(1,'eye-@-closure')],smile=[(1.15,'mouth-corner-puller'),(.10,'mouth-elevation'),(.30,'eye-@-slit'),(.20,'nose-@-dilatation'),(.45,'!cheek/l-cheek-trans-up'),(.45,'!cheek/r-cheek-trans-up'),(.25,'!cheek/l-cheek-volume-incr'),(.25,'!cheek/r-cheek-volume-incr'),(.35,'!mouth/mouth-laugh-lines-in'),(.25,'!mouth/mouth-dimples-in')],teeth=[(.42,'mouth-part-later'),(.30,'mouth-upward-retraction')],open=[(1,'mouth-open')],up=[(1,'eyebrows-@-up')],frown=[(1,'eyebrows-@-down')],sad=[(1,'eyebrows-@-inner-up'),(.8,'mouth-depression')],press=[(1,'mouth-compression'),(.5,'eye-@-slit')])
+EX=dict(blink=[(1,'eye-@-closure')],smile=[(.95,'mouth-corner-puller'),(.10,'mouth-elevation'),(.30,'eye-@-slit'),(.20,'nose-@-dilatation'),(.45,'!cheek/l-cheek-trans-up'),(.45,'!cheek/r-cheek-trans-up'),(.25,'!cheek/l-cheek-volume-incr'),(.25,'!cheek/r-cheek-volume-incr'),(.35,'!mouth/mouth-laugh-lines-in'),(.25,'!mouth/mouth-dimples-in')],teeth=[(.42,'mouth-part-later'),(.30,'mouth-upward-retraction')],open=[(1,'mouth-open')],up=[(1,'eyebrows-@-up')],frown=[(1,'eyebrows-@-down')],sad=[(1,'eyebrows-@-inner-up'),(.8,'mouth-depression')],press=[(1,'mouth-compression'),(.5,'eye-@-slit')])
 for k,l in EX.items():add(k,ex(*l),'e')
 print('shapes',len(T))
 # ---- refine once (Catmull-Clark): every fine point is a fixed mix of base points
@@ -122,7 +122,7 @@ tri_s=split(iv,d1<=d2);tri_p=split(Q2,d1<=d2);print('skin corners',len(rv),'tris
 # ---- pictures of the skin, head only
 SK=[('cm1','young_caucasian_male/young_lightskinned_male_diffuse'),('cm2','young_caucasian_male2/young_lightskinned_male_diffuse2'),('am','young_asian_male/young_lightskinned_male_diffuse3'),('fm','young_african_male/young_darkskinned_male_diffuse'),
  ('cf1','young_caucasian_female/young_lightskinned_female_diffuse'),('cf2','young_caucasian_female2/young_lightskinned_female_diffuse2'),('af','young_asian_female/young_lightskinned_female_diffuse3'),('ff','young_african_female/young_darkskinned_female_diffuse'),
- ('frm','x_skins02/skins/toigo_light_skin_male_freckles/young_lightskinned_male_diffuse_Freckles'),('mid','x_skins01/skins/callharvey3d_midtoned_female/harvey_midtoned_female_diffuse'),('ind','x_skins01/skins/cutoff3d_indian_female_skin/indian_skin2e'),
+ ('frm','x_skins02/skins/toigo_light_skin_male_freckles/young_lightskinned_male_diffuse_Freckles'),('ind','x_skins01/skins/cutoff3d_indian_female_skin/indian_skin2e'),
  ('mcm','middleage_caucasian_male/middleage_lightskinned_male_diffuse'),('mcf','middleage_caucasian_female/middleage_lightskinned_female_diffuse'),('mfm','middleage_african_male/middleage_darkskinned_male_diffuse'),('mam','middleage_asian_male/middleage_lightskinned_male_diffuse2'),('ocm','old_caucasian_male/old_lightskinned_male_diffuse')]
 pnf=np.cross(fine[Q2[:,1]]-fine[Q2[:,0]],fine[Q2[:,3]]-fine[Q2[:,0]]);pnf/=np.linalg.norm(pnf,axis=1,keepdims=True)
 n=1024;ux,vy=unwarp(n);from scipy.ndimage import map_coordinates,gaussian_filter,distance_transform_edt
@@ -144,7 +144,7 @@ Image.fromarray(at).save(OUT+'human_skin.webp',quality=84,method=6);print('cheek
 # relief, from the fine light and dark of a young and of an old skin; masks
 def relief(a,s=1.):
     l=a.mean(-1);h=l-gaussian_filter(l,5);h=np.clip(h/ (np.abs(h)[M].std()*3+1e-6),-1.5,1.5);h=gaussian_filter(h,.6);gy,gx=np.gradient(h);return np.stack([-gx,-gy],-1)*s
-yn=relief(L16[1]);on=relief(L16[15]);nn=np.concatenate([yn,on],-1);nn=np.clip(nn*.5+.5,0,1)
+yn=relief(L16[1]);on=relief(L16[-1]);nn=np.concatenate([yn,on],-1);nn=np.clip(nn*.5+.5,0,1)
 TX=mh.D+'textures/';mk=[bleed(sample(src(TX+f'mpfb_{q}.jpg'),'L'))[...,0] for q in('lips','ears','eyelids')]
 rgb=np.stack([nn[...,0]*255,nn[...,1]*255,nn[...,2]*255],-1);Image.fromarray(np.concatenate([rgb,np.stack([nn[...,3]*255,gaussian_filter(mk[0],1.),gaussian_filter(mk[1],3)],-1)],1).clip(0,255).astype('u1')).save(OUT+'human_rel.webp',quality=90,method=6)
 print('relief',os.path.getsize(OUT+'human_rel.webp'))
