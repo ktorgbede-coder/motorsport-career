@@ -83,7 +83,8 @@ def bleed(a,al):
         k=gaussian_filter(al[...,0],g)[...,None]+1e-6;c=np.stack([gaussian_filter(a[...,i]*al[...,0],g) for i in range(3)],-1)/k;t=np.clip(k*200,0,1) if g<60 else 1;s=s+c*t*(1-w);w=w+t*(1-w)
     return np.where(al>.35,a[...,:3],s)
 def shot(f):sc.render.filepath=f;bpy.ops.render.render(write_still=True);return Image.open(f).convert('RGBA')
-for k in'cn':
+ONLY=os.environ.get('ONLY')   # ONLY=cl: just the needle cushions
+for k in'' if ONLY else 'cn':
     A=Image.new('RGBA',(2048,1024));sc.view_settings.view_transform='Standard' if k=='c' else 'Raw';shade(tw,k);shade(bk,k)
     for i in range(8):a=2*math.pi*i/8;co.location=(math.sin(a)*60,-math.cos(a)*60,S/2);co.rotation_euler=(math.pi/2,0,a);A.paste(shot(f'{TMP}_{k}{i}.png'),((i%4)*512,(i//4)*512))
     a=np.array(A).astype(float);al=a[...,3:]/255
@@ -94,10 +95,11 @@ for o in objs:bpy.data.objects.remove(o)
 wood.hide_render=True;shade(tw,'c');shade(bk,'c');sc.view_settings.view_transform='Standard';CS=1.7;cam.ortho_scale=CS;At=Image.new('RGBA',(1024,1024))
 for k in range(4):
     t=[]
-    for j in range(11):
-        a=r.random()*6.283;q=math.sqrt(r.random())*.56;p=np.array([math.cos(a)*q,math.sin(a)*q*.8,.12-.60*q*q+r.normal()*.13]);t.append(put(p,nrm(np.array([p[0],p[1],.6])),.72))
+    for j in range(17):
+        a=r.random()*6.283;q=math.sqrt(r.random())*.66;p=np.array([math.cos(a)*q,math.sin(a)*q*.8,.06-.45*q*q+r.normal()*.24]);t.append(put(p,nrm(np.array([p[0],p[1],.6])),.44))
     co.location=(0,-20,3.5);co.rotation_euler=(math.pi/2-.17,0,0);At.paste(shot(f'{TMP}_cl{k}.png'),((k%2)*512,(k//2)*512));[bpy.data.objects.remove(o) for o in t]
 a=np.array(At).astype(float);al=a[...,3:]/255;a[...,:3]=bleed(a,al);Image.fromarray(np.clip(a,0,255).astype('u1')).save(OUT+'_cl.webp',quality=86);print('coverage',al.mean())
+if ONLY:sys.exit()
 q=np.array(sites);q=q[r.permutation(len(q))];rad=.36
 while True:
     pts=[];G={}
@@ -107,6 +109,6 @@ while True:
     if len(pts)<=(620 if old else 480):break
     rad*=1.06
 print('cards',len(pts));json.dump(dict(size=1.15,H=H,S=round(S,2),p=[[round(float(p[0]),2),round(float(p[2]),2),round(float(-p[1]),2)] for p in pts]),open(OUT+'.json','w'))
-bpy.data.objects.remove(co);bpy.ops.export_scene.gltf(filepath=OUT+'.glb',export_format='GLB',export_materials='PLACEHOLDER',export_animations=False)
+bpy.data.objects.remove(co);bpy.context.view_layer.objects.active=wood;q=wood.modifiers.new('d','DECIMATE');q.ratio=min(1,(5200 if old else 3800)/(len(F)*2));bpy.ops.object.modifier_apply(modifier='d');bpy.ops.export_scene.gltf(filepath=OUT+'.glb',export_format='GLB',export_materials='PLACEHOLDER',export_animations=False)
 b=np.array(Image.open(BARK).convert('RGB').resize((768,768),Image.LANCZOS)).astype(float)/255;Image.fromarray((np.clip(b**2.2*np.array([1.25,1.12,1.05]),0,1)**(1/2.2)*255).astype('u1')).save(OUT+'_bark.jpg',quality=82)
 print({x:os.path.getsize(OUT+x) for x in('.glb','.json','_cl.webp','_bark.jpg','_imp.webp','_impn.jpg')},'wood tris',len(F)*2,'S',S)

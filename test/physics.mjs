@@ -4,7 +4,8 @@ import {Race,LAPS,DRIVERS,STATS,OVERALL,makeField} from '../site/js/race.js';imp
 if(process.argv[2]==='--stats'){process.argv=[process.argv[0],process.argv[1],process.argv[3]||'14'];await import('./physics/stats.mjs')}
 else{
 const seeds=+(process.argv[2]||4),N=+(process.argv[3]||34),bad=[];const pct=(a,p)=>{a=[...a].sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(a.length*p))]??0},need=(ok,t)=>{if(!ok)bad.push(t);return ok?'ok  ':'BAD '};
-const over=(a,b)=>{const c=.52,x=b.x+Math.sin(b.yaw)*c-a.x-Math.sin(a.yaw)*c,z=b.z+Math.cos(b.yaw)*c-a.z-Math.cos(a.yaw)*c;if(x*x+z*z>5.4)return 0;const D=Math.sin(b.yaw-a.yaw),C=Math.cos(b.yaw-a.yaw),s=Math.abs(D),q=Math.abs(C);
+// not counted: one kart on the bridge and one under it; a kart freed from behind a wreck after 2.5 s at a standstill (race.js lets it through)
+const over=(a,b)=>{if(Math.abs(a.y-b.y)>1||a.solid&&b.still>=2.5||b.solid&&a.still>=2.5)return 0;const c=.52,x=b.x+Math.sin(b.yaw)*c-a.x-Math.sin(a.yaw)*c,z=b.z+Math.cos(b.yaw)*c-a.z-Math.cos(a.yaw)*c;if(x*x+z*z>5.4)return 0;const D=Math.sin(b.yaw-a.yaw),C=Math.cos(b.yaw-a.yaw),s=Math.abs(D),q=Math.abs(C);
   const o=k=>{const S=Math.sin(k.yaw),W=Math.cos(k.yaw);return Math.min(BL+BL*q+BW*s-Math.abs(x*S+z*W),BW+BW*q+BL*s-Math.abs(x*W-z*S))};return Math.max(0,Math.min(o(a),o(b)))};
 function run(seed,wet){const r=new Race(seed,wet,{entries:makeField(N)}),m={nan:0,ov:0,stuck:0,ms:0,top:0,near:[],grp:[],cov:[],sa:[],sf:[],ja:[],jf:[]},still={},pv={};let f=0;
   while(r.state!=='done'&&f<60*700){const t0=performance.now();r.step(1/60);m.ms+=performance.now()-t0;f++;

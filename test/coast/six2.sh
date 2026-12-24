@@ -1,0 +1,1 @@
+cd /home/user/game/test/coast; W=960 H=540 Q=high SKY=gold TRACK=brisa CAMS="Main straight@gold,Turn 3 exit@gold,Turn 4 exit@gold,Turn 9 head-on@gold,Turn 6 head-on@rain" bash ../render.sh timeout 2400 node t.cjs six_brisa_ '[{"name":"grid_r","w":"rain","go":0.4,"s":[-24,5,2.0],"l":[20,0,0.7],"fov":42}]' > six_brisa.log 2>&1
