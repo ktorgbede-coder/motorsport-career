@@ -51,6 +51,8 @@ def pose(P,girth=1.): # MakeHuman body (decimetres) onto the rest skeleton, metr
     for b in range(NB):
         w=W0[:,b]
         if w.any():out+=w[:,None]*(Q@T[b][0].T+T[b][1])
+    for s in(1,-1): # the point of the shoulder sits lower once the arm hangs: take a little off its top and outside
+        q=out-J[s]['sh'];a=W0[:,[4,5] if s>0 else [11,12]].sum(1);r_=np.linalg.norm(q,axis=1);k=a*np.exp(-(r_/.085)**2);out[:,1]-=k*np.clip(q[:,1],0,1)*.42;out[:,0]-=k*np.clip(q[:,0]*s,0,1)*.38*s
     return out,g
 # ---------------------------------------------------------------- the race suit
 def subdiv(v,f,uv,fuv,w,n):
@@ -81,6 +83,7 @@ def suit(P,g,seed=1,frames=44,grow=.045,name='suit'):
     y=co[:,1];ax=np.abs(co[:,0]);arm=w2[:,[5,6,7,12,13,14]].sum(1);leg=w2[:,[18,19,20,21,22,23]].sum(1)
     j=J[1];qq=np.stack([ax,y,co[:,2]],1);af=(qq-j['el'])@j['d2'];shin=(y<.5)&(arm<.5)
     fit=np.zeros(n)+.010;fit+=.006*sst(.10,.5,leg)*(1-sst(.25,.14,y))+.005*sst(.6,1,arm)*sst(-.20,-.08,af)*(1-sst(.16,.235,af))   # looser over thighs and arms
+    fit-=.005*np.exp(-((np.linalg.norm(qq-j['sh'],axis=1))/.08)**2)
     co=co+no*fit[:,None]
     if P[:,1].max()>0: # flat front: cloth bridges the hollows between chest, belly and crotch
         pass

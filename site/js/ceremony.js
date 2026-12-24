@@ -2,7 +2,7 @@
 // Part 1: people. A skeleton of 26 bones per person, walking with planted feet, hands that hold what they hold.
 import * as THREE from 'three/webgpu';
 import {Fn,attribute,texture,textureLoad,ivec2,int,float,vec2,vec3,vec4,mix,smoothstep,step,dot,abs,max,min,sin,cos,fract,floor,length,varying,uniform,positionGeometry,positionLocal,positionPrevious,normalLocal,normalGeometry,normalWorld,positionWorld,time,uv,normalize,cross,cameraViewMatrix} from 'three/tsl';
-import * as KM from './kart.js';import {canvas,BRANDS,U} from './world.js';import {track as T} from './track.js';
+import * as LV from './livery.js';import {canvas,BRANDS,U} from './world.js';import {track as T} from './track.js';
 const V=THREE.Vector3,Qt=THREE.Quaternion,PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>a-2*PI*Math.round(a/(2*PI)),v3=(x=0,y=0,z=0)=>new V(x,y,z);
 export const NB=26,MAXA=36;
 const FONT='"Saira Semi Condensed","Arial Narrow",Impact,sans-serif';
@@ -138,10 +138,10 @@ export class Crew{
   // colours: driver suits come from the same tables as in the kart
   dress(a,o){const P=(c,rgb,w=0)=>{const q=new THREE.Color(rgb);this.pal.set([q.r,q.g,q.b,w],(a.i*this.PW+c)*4)},R=rng(Math.floor((o.seed||a.i*37+5)));R();a.o=o;a.k={hair:o.hairStyle?'hairl':'hair',cap:o.cap!==false,helm:!!o.helmet};
     const SKN=['#e6b191','#d9a07c','#c68a63','#9c6644','#6d4430','#4b2e22','#f0c3a6'],HR=['#1a1210','#2d1c12','#4c3019','#7a5228','#0f0d0d','#5d2f18','#a37b45'];P(4,o.skin??SKN[Math.floor(R()*7)]);P(5,o.hair??HR[Math.floor(R()*7)]);
-    if(o.drv){const n=o.drv.art??0,[ca,cb,cc]=KM.kartColours(n),z=n%3;P(0,z===0?'#f1f1ee':z===1?ca:cc,0);P(1,z===0?ca:z===1?cc:ca,o.gloves?1:0);P(2,cb);P(3,z===0?'#14161c':'#ffffff',1);P(6,o.capA??ca);P(7,o.capB??cb,a.k.cap&&!a.k.helm?1:0);this.pal[(a.i*this.PW+9)*4]=0;this.badge(a.i,n,o.drv.last)}
-    else{P(0,o.top??'#1b2436',1);P(1,o.leg??'#22252b',o.gloves?1:0);P(2,o.accent??'#c8102e');P(3,'#ffffff',o.badge?1:0);this.pal[(a.i*this.PW+9)*4]=o.bands?1:0;P(6,o.capA??o.top??'#1b2436');P(7,o.capB??o.accent??'#c8102e',a.k.cap?1:0);if(o.badge)this.badge(a.i,-1,o.badge)}
+    if(o.drv){const u=LV.suitOf(o.drv);P(0,u.s[0],0);P(1,u.s[1],o.gloves?1:0);P(2,u.s[2]);P(3,u.ink,1);P(6,o.capA??u.cap[0]);P(7,o.capB??u.cap[1],a.k.cap&&!a.k.helm?1:0);this.pal[(a.i*this.PW+9)*4]=0;this.badge(a.i,o.drv)}
+    else{P(0,o.top??'#1b2436',1);P(1,o.leg??'#22252b',o.gloves?1:0);P(2,o.accent??'#c8102e');P(3,'#ffffff',o.badge?1:0);this.pal[(a.i*this.PW+9)*4]=o.bands?1:0;P(6,o.capA??o.top??'#1b2436');P(7,o.capB??o.accent??'#c8102e',a.k.cap?1:0);if(o.badge)this.badge(a.i,null,o.badge)}
     this.ptex.needsUpdate=true}
-  badge(i,n,last){const c=this.logo.image.getContext('2d'),x=i%4*256,y=Math.floor(i/4)*128;c.clearRect(x,y,256,128);c.save();c.beginPath();c.rect(x,y,256,128);c.clip();c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';if(n>=0){c.font=`900 italic 46px ${FONT}`;c.fillText(BRANDS[n%8][0].split(' ')[0],x+128,y+35,235);c.font=`800 42px ${FONT}`;c.fillText(last.toUpperCase(),x+128,y+96,235)}else{c.font=`900 italic 40px ${FONT}`;c.fillText(last,x+128,y+66,235)}c.restore();this.logo.needsUpdate=true}
+  badge(i,d,text){const c=this.logo.image.getContext('2d'),x=i%4*256,y=Math.floor(i/4)*128;if(d)LV.print(c,x,y,256,128,d);else{c.save();c.clearRect(x,y,256,128);c.beginPath();c.rect(x,y,256,128);c.clip();c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.font=`900 italic 40px ${FONT}`;c.fillText(text,x+128,y+66,235);c.restore()}this.logo.needsUpdate=true}
   eye(i,x,y,l,s){const o=(i*this.PW+8)*4;this.pal[o]=x;this.pal[o+1]=y;this.pal[o+2]=l;this.pal[o+3]=s}
   bone(row,A,b,q,a,to){const o=(row*this.W+b*3)*4,d=this.data,k=A.scale,cy=Math.cos(A.yaw),sy=Math.sin(A.yaw),r=A.root,x=q.x,y=q.y,z=q.z,w=q.w;
     let a0=1-2*(y*y+z*z),a1=2*(x*y-z*w),a2=2*(x*z+y*w),b0=2*(x*y+z*w),b1=1-2*(x*x+z*z),b2=2*(y*z-x*w),c0=2*(x*z-y*w),c1=2*(y*z+x*w),c2=1-2*(x*x+y*y);if(b===3){const f=A.hs;a0*=f;a1*=f;a2*=f;b0*=f;b1*=f;b2*=f;c0*=f;c1*=f;c2*=f}const tx=to.x-(a0*a.x+a1*a.y+a2*a.z),ty=to.y-(b0*a.x+b1*a.y+b2*a.z),tz=to.z-(c0*a.x+c1*a.y+c2*a.z);

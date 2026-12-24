@@ -82,3 +82,11 @@ Owners: `js/teams.js` + `js/career.js` lead. `js/world.js` paddock block or a ne
 - `funding(uid)` -> `{total,perRound,items:[{key,label,cost}],payers:[{who,kind:'program'|'maker'|'team'|'sponsor'|'family',amount,share}],helped,family,lean,text}` in euros for the season.
 - `reasons(uid)` -> null for independents, else `{who,since,list:[{text,kind:'good'|'plain'}]}`: why this driver.
 - `outlook(uid)` -> `{role,verdict,tone:'good'|'bad'|'plain',view,target,now,steps:[text],work:[text],risk,review}`: what they see ahead; targets are the real rules of the season reviews.
+
+### Paddock (js/paddock.js, built from world.js; done 2026-12-24)
+- Fixed places on every circuit, `PLACES`: 5 large (x -37..37, z -106), 13 for kart teams (z -106 and z -91), 12 for families (z -85.5, open side towards the teams). The large ones take programs and factories, then the best teams; families use places teams leave free. Whoever still has none gets `spot(id) = null` (so `canVisit` is false). A setup keeps its place as long as it is on the list.
+- `W.paddock.dress(list)` queues the work: the picture first, then one block of places per frame (five blocks), then the static shade map once. Nothing happens for setups that did not change. `W.paddock.now(list)` does it all at once (tests). `W.paddock.ids()`, `W.paddock.stats()`.
+- Without a list there are made-up teams (`MADE_UP`). Two chassis per driver from tier 2 up, so karts stay in the tents while the drivers race.
+- The lanes PIT.in and PIT.out run through the paddock (z -86.9 west of x -28, z -89.9 behind the stand): keep them free.
+- `crowd.squad(list, rnd)` in crowd.js dresses a small group again without new shaders.
+- `dir.visit(spot|null)` returns true when the picture changed. Own shot kind `pad` ("Paddock", four moves in `PADS`): while the graphics introduce the grid, between pit lane pictures while the lane is closed, and in the round of pictures after the flag.

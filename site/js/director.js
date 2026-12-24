@@ -80,7 +80,9 @@ const DQ={},deckHit=CROSS?(ax,ay,az,bx,by,bz)=>{const dx=bx-ax,dy=by-ay,dz=bz-az
 const nearDeck=CROSS?(x,y,z,g)=>{const q=CROSS.loc(x,z,DQ),Y=CROSS.yu(0);return Math.abs(q.v)<CROSS.END+g&&Math.abs(q.e)<CROSS.EDGE+.4+g&&y>Y-.5-g&&y<Y+2.6+g}:()=>false;
 const PLAN=T.info&&T.info.id!=='valdoro'?planFor():VALDORO;
 const TREE={jac:[11.6,10.2,1.6,19.8,.42],isl:[2.6,2.6,.62,5.1,.09],sml:[2.2,2.2,1.3,4.8,.09],fir:[4.2,4.2,1.5,20,.3]}; // crown radii, bottom, top, trunk radius per unit scale
-const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on'};
+const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock'};
+// slow shots through the paddock (js/paddock.js): from, to, what the lens looks at from there and at the end, field of view
+const PADS=[{p:[-31,1.75,-100.2],q:[-22,1.70,-101.2],a:[-14,1.7,-109],b:[-5,1.6,-109.5],f:42},{p:[84.6,1.8,-88.4],q:[74,1.65,-88.1],a:[60,1.5,-88.0],b:[48,1.4,-88.4],f:36},{p:[-46,6.4,-98.6],q:[-41,3.4,-101.6],a:[-66,1.2,-100],b:[-66,1.5,-104],f:46},{p:[13,2.0,-99.2],q:[24,1.7,-100.6],a:[22,1.8,-109],b:[35,1.7,-109.5],f:42}];
 // centre line with corners softened, for flying cameras
 const PX=new Float64Array(T.N),PZ=new Float64Array(T.N),PY=new Float64Array(T.N);{const w=16;for(let i=0;i<T.N;i++){let x=0,z=0,y=0,q=0;for(let k=-w;k<=w;k++){const j=T.m(i+k),a=1+Math.cos(k/w*Math.PI);x+=T.X[j]*a;z+=T.Z[j]*a;y+=T.Y[j]*a;q+=a}PX[i]=x/q;PZ[i]=z/q;PY[i]=y/q}}
 const path=(s,o)=>{o.x=T.at(s,PX);o.y=T.at(s,PY);o.z=T.at(s,PZ);return o};
@@ -148,6 +150,10 @@ export class Director{
   remain(q,k,max=12){let t=0,s=num(k.dist),v=Math.max(0,num(k.v)),sum=0;while(t<max){const i=ix(s),x=q[i];if(x<.2)break;v+=cl((T.at(s,this.V)*1.03-v),-14*.15,5*.15);if(k.incident)v=Math.min(v,num(k.v)+3);v=Math.max(v,.5);sum+=x*.15;t+=.15;s+=v*.15}return[t,t?sum/t:0]}
   // ------------------------------------------------------------ kart pose, tolerant of an incomplete simulation
   pose(k,o){if(k&&Number.isFinite(k.x)&&Number.isFinite(k.z)){o.x=k.x;o.z=k.z;o.y=Number.isFinite(k.y)?k.y:this.h(k.x,k.z);o.yaw=num(k.yaw);o.pitch=num(k.pitch);o.roll=num(k.roll)}else{T.pos(num(k&&k.dist),num(k&&k.d),o);o.yaw=o.h+Math.atan2(num(k&&k.dd),Math.max(4,num(k&&k.v)));o.roll=0}return o}
+  // a look at one place in the paddock, spot = {p, t, fov} from world.paddock.spot(id); null goes back to the race. The race may run on, be paused or not have started
+  visit(s){const ok=!!(s&&s.p&&s.t&&[...s.p,...s.t].every(Number.isFinite));if(!ok&&!this.guest)return false;this.guest=ok?s:null;this.gT=0;this.force=true;if(!ok)this.shot=null;return ok}
+  stay(dt,race){const g=this.guest,o=this.o,first=this.gT===0;this.gT+=dt;const t=this.gT,dx=g.t[0]-g.p[0],dz=g.t[2]-g.p[2],D=Math.hypot(dx,dz)||1,ux=dx/D,uz=dz/D,a=Math.sin(t*.16)*.17*D,f=(1-Math.cos(Math.min(t,22)/22*Math.PI))*.09*D;this.cut=first;this.shotName=LABEL.visit;this.hideHelmet=false;this.sees=true;this.lost=0;this.ev=race&&race.events?race.events.length:0;if(race){this.clock=race.clock;this.race=race;if(!this.focus&&race.karts)this.focus=race.karts[0]}
+    o.x=g.p[0]+ux*f-uz*a;o.z=g.p[2]+uz*f+ux*a;o.y=Math.max(g.p[1]+this.shake(t,.8)*.012,this.h(o.x,o.z)+1.2);this.up.set(0,1,0);const L_=Math.hypot(g.t[0]-o.x,g.t[2]-o.z);this.put(g.t[0]-uz*a*.35+this.shake(t+9,.7)*.018,g.t[1]+this.shake(t+4,.8)*.012,g.t[2]+ux*a*.35,g.fov||42,.1);this.subject.set(g.t[0],g.t[1]-.6,g.t[2]);this.focusDist=L_*.9}
   setMode(m){if(!['tv','chase','onboard','helmet','heli'].includes(m))return;if(m==='onboard'&&this.mode==='onboard')this.nose=!this.nose;else this.nose=false;this.mode=m;this.force=true}
   follow(id){this.followId=id==null?null:id;this.hold=0;this.alert=null;this.force=true}
   // ------------------------------------------------------------ story
@@ -188,12 +194,12 @@ export class Director{
     if(bw>this.worth(race,f)+(this.story==='line'?-9:hot?.12:this.hold>0?.6:.1)&&!(this.story==='incident'&&this.hold>0))return pick(b,why,8+this.rnd()*5);return false}
   qualiShot(race){const cur=this.shot,k=this.focus,why=this.story,min=this.age>=MIN_SHOT,sp=(kind,o)=>({kind,name:LABEL[kind],type:kind,...o});
     if(why==='wrap'||race.state==='done')return undefined;
-    if(why==='queue'||why==='follow'&&stage(k)==='pit'&&k.x>-26.5&&k.x<LX+1){const kd=cur&&cur.kind;if(kd==='queue')return this.age>6.5?sp('head'):null;if(kd==='head')return this.age>8?sp('queue'):null;return sp('queue')}
+    if(why==='queue'||why==='follow'&&stage(k)==='pit'&&k.x>-26.5&&k.x<LX+1){const kd=cur&&cur.kind;if(kd==='queue')return this.age>6.5?sp('head'):null;if(kd==='head')return this.age>8?(race.pit&&race.pit.green||this.followId!=null?sp('queue'):this.pad()):null;if(kd==='pad')return this.age>6.4?sp('queue'):null;return sp('queue')}
     if(inLane(k)||why==='leaving'){const n=stage(k)==='in'||stage(k)==='done'||k.x<-26.5&&stage(k)!=='out'?'entry':'exit',c=this.pit[n];
       if(cur&&cur.kind==='head'&&!this.force&&k.x<LX+6&&this.age<9)return null; // stay for the green light and the first metres
       if(n==='entry'&&(k.x<-86||k.z<-76||k.x>-30))return cur&&cur.kind==='chase'?null:sp('chase');
       if(cur===c){if(this.changed)this.op.whip=.9;return null}return min||!cur||this.force||cur.pit||cur.kind==='queue'||cur.kind==='head'?c:(this.changed?this.defer():0,null)}
-    if(cur&&(cur.pit||cur.kind==='queue'||cur.kind==='head'))return this.choose(race);
+    if(cur&&(cur.pit||cur.kind==='queue'||cur.kind==='head'||cur.kind==='pad'))return this.choose(race);
     if(!cur||this.force)return undefined;
     const st=stage(k);
     if(this.changed){if(st==='fly'&&why!=='incident'){const tl=(L-mod(num(k.dist),L))/Math.max(10,num(k.v)),c=this.cams.find(c=>c.name==='Finish line');if(c&&tl<5&&this.remain(c.q,k)[0]>1.2){this.story='line';if(cur===c){this.op.whip=.7;this.len=this.age+8;return null}return min?c:(this.defer(),null)}}return undefined}
@@ -223,7 +229,7 @@ export class Director{
     if(this.alert&&this.now-this.alert.t>.18&&this.mode==='tv'){const a=this.alert;this.alert=null;if(this.now-a.t<2.5&&!(this.story==='last lap'&&race.order[0]!==a.k)&&this.story!=='finish'){this.last.inc=this.now;pick(a.k,a.other,'incident',4.6);return old!==a.k}}
     if(race.state==='grid'||!race.order.length){pick(race.order[0]||K[0],null,'grid',0);return old!==this.focus}
     n=this.best(race);if(!n)return false;
-    if(race.state==='done'){const c=Math.floor(this.wrapT/5.2)%4;pick(race.order[Math.min(c,2,race.order.length-1)],null,c===3?'field':'wrap',0);if(c!==this.wrapN){this.wrapN=c;return true}return false}
+    if(race.state==='done'){const c=Math.floor(this.wrapT/5.2)%5;pick(race.order[Math.min(c,2,race.order.length-1)],null,c===3?'field':c===4?'paddock':'wrap',0);if(c!==this.wrapN){this.wrapN=c;return true}return false}
     if(!this.focus){pick(n.k,n.rival,n.why,6);return true}
     if(n.k===this.focus){this.rival=n.rival||(this.rival&&Math.abs(num(this.rival.dist)-num(old.dist))<18?this.rival:null);this.story=this.hold>0&&this.story==='incident'?'incident':n.why;return false}
     // the two karts of a battle swapped places: same story
@@ -233,6 +239,7 @@ export class Director{
     if(this.rival&&Math.abs(num(this.rival.dist)-num(old.dist))>22)this.rival=null;return false}
   scoreOf(race,k){const O=race.order,i=O.indexOf(k),g=this.gapAhead(race,k);if(k.fin&&O.some(o=>!o.fin))return 0;let w=.28*(1-.045*i)+(i?0:.12);if(g<1.15)w=(.52+.5*(1-g/1.15))*(1-.045*i);if(O[i+1]&&this.gapAhead(race,O[i+1])<.6)w=Math.max(w,.7*(1-.045*i));return w}
   // ------------------------------------------------------------ choosing the next shot
+  pad(){const n=this.padN=num(this.padN)+1;return{kind:'pad',name:LABEL.pad,type:'pad',n:n%PADS.length}}
   axis(x,z,k){const p=this.pose(k,this.pa),dx=p.x-x,dz=p.z-z,D=Math.hypot(dx,dz)||1;return(dx*Math.cos(p.yaw)-dz*Math.sin(p.yaw))/D} // + kart crosses frame one way, - the other, 0 head-on
   choose(race){const k=this.focus,need=(MIN_SHOT+.25)*Math.max(1,this.rate),cur=this.shot,S=[],v=num(k.v),battle=!!this.rival&&Math.abs(num(this.rival.dist)-num(k.dist))<14,inc=this.story==='incident';
     const p=this.pose(k,this.p),px=p.x,pz=p.z,ca=cur?cur.axis:0;let bear=null;if(cur&&!cur.rigid){bear=Math.atan2(this.o.x-px,this.o.z-pz)}
@@ -261,10 +268,11 @@ export class Director{
       w+=.8*Math.cos(wrap(a-(p.yaw+Math.PI)))-(this.shot&&Math.abs(this.shot.axis||0)>.3&&Math.sign(Math.sin(wrap(a-p.yaw)))*this.shot.axis>0?.0:0);if(w>best){best=w;ba=a}}this.heli={a:ba,h:25,s:num(k.dist)}}
   tv(race){if(race.live&&race.state!=='done'&&(race.pit||race.state!=='grid')&&!(this.shot&&(this.shot.kind==='grid'||this.shot.kind==='lights'))){const n=this.qualiShot(race);if(n!==undefined)return n}
     const st=race.state,cur=this.shot,special=(kind,o={})=>({kind,name:LABEL[kind],type:kind,...o});
-    if(st==='grid'){const c=num(race.clock);if(!cur||!['grid','lights'].includes(cur.kind))return special(c<1.6?'grid':'lights');if(cur.kind==='grid'&&(num(race.lightsOn)>=1||c>2.8)&&this.age>=MIN_SHOT)return special('lights');return null}
+    if(st==='grid'){const c=num(race.clock);if(cur&&cur.kind==='grid'&&this.age<.25&&this.held>0)return this.pad(); // the paddock first, then the walk along the grid
+      if(cur&&this.held>.6&&c<1.4&&(cur.kind==='grid'||cur.kind==='pad')){if(this.age<(cur.kind==='pad'?4.3:5))return null;return cur.kind==='pad'?special('grid'):this.pad()}if(cur&&cur.kind==='pad'&&this.held<.6&&this.age<1.2)return null;if(!cur||!['grid','lights'].includes(cur.kind))return special(c<1.6?'grid':'lights');if(cur.kind==='grid'&&(num(race.lightsOn)>=1||c>2.8)&&this.age>=MIN_SHOT)return special('lights');return null}
     if(cur&&cur.kind==='lights'){if(num(race.t)>1&&this.age>=MIN_SHOT||num(race.t)>2.5){const c=this.cams.find(c=>c.name==='Main straight');return c&&num(this.focus.dist)<45&&this.remain(c.q,this.focus)[0]>=MIN_SHOT?c:this.choose(race)}return null}
     if(cur&&cur.kind==='grid')return this.choose(race);
-    if(st==='done')return cur&&(!this.changed&&['orbit','heli'].includes(cur.kind)||this.age<MIN_SHOT&&!this.defer())?null:this.story==='field'?special('heli'):special('orbit');
+    if(st==='done')return cur&&(!this.changed&&['orbit','heli','pad'].includes(cur.kind)||this.age<MIN_SHOT&&!this.defer())?null:this.story==='paddock'?this.pad():this.story==='field'?special('heli'):special('orbit');
     if(!cur||this.force)return this.choose(race);
     const k=this.focus,ch=this.changed,min=this.age>=MIN_SHOT;
     if(ch){ // new subject: pan to it if this camera already has it, otherwise cut
@@ -280,8 +288,9 @@ export class Director{
     if(cur.kind==='drone'||cur.kind==='lead'){const[t]=this.remain(this.q3[cur.kind],k,2);if(t<.4)return this.choose(race)}
     if(this.lost>.7||this.age>this.len||(cur.rigid||cur.kind==='chase')&&(num(k.v)<5||k.incident))return this.choose(race);return null}
   // ------------------------------------------------------------ per frame
-  update(dt,race){dt=cl(num(dt),0,1);this.cut=false;if(!race||!race.karts||!race.karts.length)return;
+  update(dt,race){dt=cl(num(dt),0,1);this.cut=false;if(this.guest)return this.stay(dt,race);if(!race||!race.karts||!race.karts.length)return;
     let sdt=dt;if(Number.isFinite(race.clock)){if(this.clock!=null&&race.clock>=this.clock)sdt=race.clock-this.clock;else if(this.clock!=null)this.reset();this.clock=race.clock}
+    this.held=sdt>0&&sdt<dt*.3?num(this.held)+dt:0; // the graphics introduce the grid and let the clock creep
     if(race!==this.race){if(this.race)this.reset();this.race=race}
     if(race.state==='done'){sdt=Math.max(sdt,dt);this.wrapT=num(this.wrapT)+dt}else this.wrapT=0;
     if(dt>1e-4&&sdt>0)this.rate+=(cl(sdt/dt,.1,8)-this.rate)*Math.min(1,dt*3);
@@ -301,9 +310,9 @@ export class Director{
     if(!Number.isFinite(p.x+p.y+p.z+p.yaw))return;
     this.hideHelmet=c.kind==='helmet';this.subject.set(p.x,p.y+.55,p.z);
     if(c.rigid)this.mounted(dt,c,k,p,v);else if(c.kind==='chase')this.chase(dt,k,p,v);else this.operate(dt,race,c,k,p,v,fx,fz);
-    const D=Math.hypot(o.x-p.x,o.y-p.y-.5,o.z-p.z),fd=c.kind==='helmet'||c.kind==='hoop'?14:D;this.focusDist=this.cut?fd:this.focusDist+(fd-this.focusDist)*(1-Math.exp(-dt*7));
+    const D=Math.hypot(o.x-p.x,o.y-p.y-.5,o.z-p.z),fd=c.kind==='pad'?Math.hypot(o.x-this.tgt.x,o.y-this.tgt.y,o.z-this.tgt.z):c.kind==='helmet'||c.kind==='hoop'?14:D;this.focusDist=this.cut?fd:this.focusDist+(fd-this.focusDist)*(1-Math.exp(-dt*7));
     // is the picture still doing its job
-    const f=cam.fov*DEG/2,asp=cl(num(cam.aspect,1.78),.4,5);if(!c.rigid&&c.kind!=='grid'&&c.kind!=='lights'&&c.kind!=='queue'&&c.kind!=='head'){const tx=this.tgt.x-o.x,ty=this.tgt.y-o.y,tz=this.tgt.z-o.z,l=Math.hypot(tx,ty,tz)||1,hx=Math.hypot(tx,tz)||1,dx=p.x-o.x,dy=p.y+.5-o.y,dz=p.z-o.z,dep=(dx*tx+dy*ty+dz*tz)/l,rx=(dx*-tz+dz*tx)/hx,uy=(dy*hx*hx-ty*(dx*tx+dz*tz))/(hx*l);
+    const f=cam.fov*DEG/2,asp=cl(num(cam.aspect,1.78),.4,5);if(!c.rigid&&c.kind!=='grid'&&c.kind!=='lights'&&c.kind!=='queue'&&c.kind!=='head'&&c.kind!=='pad'){const tx=this.tgt.x-o.x,ty=this.tgt.y-o.y,tz=this.tgt.z-o.z,l=Math.hypot(tx,ty,tz)||1,hx=Math.hypot(tx,tz)||1,dx=p.x-o.x,dy=p.y+.5-o.y,dz=p.z-o.z,dep=(dx*tx+dy*ty+dz*tz)/l,rx=(dx*-tz+dz*tx)/hx,uy=(dy*hx*hx-ty*(dx*tx+dz*tz))/(hx*l);
       this.nx=rx/dep/(Math.tan(f)*asp);this.ny=uy/dep/Math.tan(f);this.sees=this.los(o.x,o.y,o.z,p.x,p.y+.25,p.z);const bad=dep<.5||Math.abs(this.nx)>.92||Math.abs(this.ny)>.92||!this.sees;this.lost=bad?this.lost+dt:Math.max(0,this.lost-dt*2)}else{this.nx=this.ny=0;this.sees=true;this.lost=0}
     c.axis=c.rigid?0:this.axis(o.x,o.z,k)}
   put(tx,ty,tz,fov,near){const o=this.o,c=this.cam;if(!Number.isFinite(o.x+o.y+o.z+tx+ty+tz+fov))return;this.tgt.set(tx,ty,tz);c.position.set(o.x,o.y,o.z);c.up.copy(this.up);c.lookAt(tx,ty,tz);c.up.set(0,1,0);if(Math.abs(c.fov-fov)>1e-4||c.near!==near||c.far!==2600){c.fov=fov;c.near=near;c.far=2600;c.updateProjectionMatrix()}}
@@ -329,6 +338,7 @@ export class Director{
     else if(c.kind==='lights'){const q=T.pos(-29,-HALF-1.3,this.q);o.x=q.x;o.z=q.z;o.y=q.y+1.55;const go=race.state!=='grid'?sm(0,1.4,num(race.t)):0,g=T.pos(1.2+go*12,-.6,this.pb);tx=g.x;ty=g.y+2.55-go*1.7;tz=g.z;fixedFov=17.5;shake=.8;r=null}
     else if(c.kind==='queue'){const x=-1.5-A*1.7,z=LZ+2.35;o.x=x;o.z=z;o.y=this.h(x,z)+1.95;tx=x-4.6;tz=LZ;ty=this.h(tx,tz)+.55;fixedFov=36;shake=.6;r=null} // along the pit wall, down the file
     else if(c.kind==='head'){const x=LX+9.5-A*.12,z=LZ+.95;o.x=x;o.z=z;o.y=this.h(x,z)+1.45;tx=LX-3;tz=LZ-.35;ty=this.h(tx,tz)+1.05;fixedFov=25;shake=.8;r=null}
+    else if(c.kind==='pad'){const g=PADS[c.n||0],u=sm(-1.5,8.5,A),m=(i)=>g.p[i]+(g.q[i]-g.p[i])*u,n=i=>g.a[i]+(g.b[i]-g.a[i])*u;o.x=m(0);o.z=m(2);o.y=this.h(o.x,o.z)+m(1);tx=n(0);tz=n(2);ty=this.h(tx,tz)+n(1);fixedFov=g.f;shake=.45;stiff=9;r=null;this.subject.set(tx,ty,tz)}
     else if(c.kind==='heli'){const H=this.heli;H.a+=.045*dt;const tg=num(k.dist);H.s=this.cut?tg:H.s+(tg-H.s)*(1-Math.exp(-dt*1.6));if(Math.abs(tg-H.s)>60)H.s=tg;const q=path(H.s,this.q);H.h+=((this.lost>.05?38:25)-H.h)*(1-Math.exp(-dt*.8));o.x=q.x+Math.sin(H.a)*20;o.z=q.z+Math.cos(H.a)*20;o.y=q.y+H.h;view=11;shake=.35;stiff=3.6}
     else if(c.kind==='drone'||c.kind==='lead'){let s=num(k.dist);if(this.cut||this.fs==null)this.fs=s;this.fs+=(s+v*.12-this.fs)*(1-Math.exp(-dt*5));if(Math.abs(s-this.fs)>20)this.fs=s;this.fly(c.kind,this.fs,o);view=c.kind==='drone'?7.2:5;shake=.35;stiff=5}
     else if(c.kind==='orbit'){this.orb+=(this.orb>0?-.11:.11)*dt;const a=p.yaw+this.orb;o.x=p.x+Math.sin(a)*5.2;o.z=p.z+Math.cos(a)*5.2;o.y=Math.max(p.y,this.h(o.x,o.z))+1.25;view=2.9;shake=.45;r=null}

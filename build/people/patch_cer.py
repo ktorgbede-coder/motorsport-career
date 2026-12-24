@@ -13,4 +13,8 @@ r("o=vec3(0).toVar(),pv=vec3(0).toVar(),nn=vec3(0).toVar();","o=vec3(0).toVar(),
 r(".mul(w));nn.addAssign(",".mul(w));if(rr)rr.forEach((v,q)=>v.addAssign(M[q].xyz.mul(w)));nn.addAssign(")
 r("m.positionNode=Fn(()=>{const P0=vec4(pg,1).toVar(),o=","const fx=this.folds?[0,1,2].map(q=>varyingProperty('vec3','fold'+q)):null;m.positionNode=Fn(()=>{const P0=vec4(pg,1).toVar(),o=")
 r("normalWorld,positionWorld,time,uv,","normalWorld,normalView,positionWorld,transformNormalToView,varyingProperty,time,uv,")
+r("curl:lerp(.55,.85,rn)","curl:lerp(.32,.80,rn)")
+r("curl:.55,el:.0,free:1}","curl:.27,thumb:.10,el:.0,free:1}")
+r("bx_(uu,.046,.078)","bx_(uu,.044,.078)")
+r("max(bx_(q.y,1.452,9),bx_(q.x,-9,.0022)","max(this.folds?step(uv().x,-.5).max(bx_(q.y,1.452,9).mul(step(length(pg.xz.add(vec2(0,.008))),.066))):bx_(q.y,1.452,9),bx_(q.x,-9,.0022)")
 open(sys.argv[2],'w').write(s)

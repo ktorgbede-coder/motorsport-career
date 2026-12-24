@@ -4,7 +4,7 @@ from mathutils import Vector
 from PIL import Image
 D=json.load(open(sys.argv[1]));A='/home/user/game/site/a/';ang=math.radians(float(sys.argv[3]) if len(sys.argv)>3 else 0);n=len(D['p']);RX=int(sys.argv[4]) if len(sys.argv)>4 else 300
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;c=math.cos(ang);s=math.sin(ang)
-for w in['human_skin','human_bits','human_teeth']+['human_h_'+h['k'] for h in D['hair']]:
+for w in['human_skin','human_strands','human_bits','human_teeth']+['human_h_'+h['k'] for h in D['hair']]:
     im=Image.open(A+w+'.webp');im.save(f'/tmp/{w}.png')
 def img(w):return bpy.data.images.get(w+'.png') or bpy.data.images.load(f'/tmp/{w}.png')
 def mat(tex,tint,alpha=0,ro=.5,sss=0,grey=0):
@@ -28,9 +28,10 @@ for i,p in enumerate(D['p']):
         elif e['k']=='brow':
             if bi==p['brow']:add(X,V,np.stack([.5+(bi%2+U[:,0])*.25,1-(bi//2+1-U[:,1])*.25],1),T,mat('human_bits',[x*1.2 for x in H],1),dx)
             bi+=1
-        else:add(X,V,U,T,mat('human_teeth' if e['k']=='teeth' else None,(.8,.8,.75) if e['k']=='teeth' else (.4,.12,.1)),dx)
+        else:add(X,V,U,T,mat('human_teeth' if 0 else None,(.62,.58,.5) if e['k']=='teeth' else (.4,.12,.1)),dx)
     if p['hs']>=0:
-        h=D['hair'][p['hs']];add(X,np.array(h['V'])+D['h0'],np.array(h['U']).reshape(-1,2)/65535,np.array(h['T']).reshape(-1,3),mat('human_h_'+h['k'],[x*3.4 for x in H],1,.55),dx)
+        h=D['hair'][p['hs']];T=np.array(h['T']).reshape(-1,3);lk=T[:,0]>=h['c0']
+        for w_,mm in((~lk,'human_h_'+h['k']),(lk,'human_strands')):add(X,np.array(h['V'])+D['h0'],np.array(h['U']).reshape(-1,2)/65535,T[w_],mat(mm,[x*3.4 for x in H],1,.6),dx)
     ei=p['eye']
     for k in(0,1):
         C=X[D['eyeV']+k];q=[];uu=[];T=[];R=.0135

@@ -5,20 +5,20 @@ import mh,numpy as np,json,zlib,glob,os,bpy
 import scipy.sparse as sp
 from mathutils.bvhtree import BVHTree
 from PIL import Image,ImageDraw,ImageFilter
-S='/home/user/mhpacks/x_makehuman_system_assets/';H1='/home/user/mhpacks/x_hair01/';OUT='/home/user/game/site/a/'
+S='/home/user/mhpacks/x_makehuman_system_assets/';H1='/home/user/mhpacks/x_hair01/';OUT='/home/user/game/test/people/out/'
 Image.MAX_IMAGE_PIXELS=None
 used=set()
 def src(p):used.add(p);return p
 RACE=['caucasian','asian','african'];AGE=['baby','child','young','old'];SEX=['male','female']
 neu=mh.macro(15,.5,{r:1/3 for r in RACE})
 # ---- which faces: head and neck
-nk=mh.joint(neu,'neck');c=neu[mh.F].mean(1);sel=mh.faces('body')&(c[:,1]>nk[1]-.30)&((np.hypot(c[:,0],c[:,2]-nk[2])<1.0)|(c[:,1]>nk[1]+.30))&(np.abs(c[:,0])<1.3)
+nk=mh.joint(neu,'neck');c=neu[mh.F].mean(1);sel=mh.faces('body')&(c[:,1]>nk[1]-.30)&((np.hypot(c[:,0],c[:,2]-nk[2])<1.0)|(c[:,1]>nk[1]-.02)&(np.hypot(c[:,0],c[:,2]-nk[2])<1.55)|(c[:,1]>nk[1]+.30))&(np.abs(c[:,0])<1.3)
 F=mh.F[sel];FT=mh.FT[sel]
 print('faces',len(F))
 # ---- pieces hung on the head
-PIECES=[('lash',S+'eyelashes/eyelashes02/eyelashes02'),('teeth',S+'teeth/teeth_base/teeth_base'),('tongue',S+'tongue/tongue01/tongue01')]
-BROW=['001','003','005','008','009','012'];BR=[('brow',S+f'eyebrows/eyebrow{b}/eyebrow{b}') for b in BROW]
-HAIR=[('short01',S+'hair/short01/short01'),('short02',S+'hair/short02/short02'),('short03',S+'hair/short03/short03'),('short04',S+'hair/short04/short04'),('messy',H1+'hair/culturalibre_hair_02/culturalibre_hair_02'),('afro',S+'hair/afro01/afro01'),('pony',S+'hair/ponytail01/ponytail01'),('bob',S+'hair/bob01/bob01'),('braid',S+'hair/braid01/braid01'),('long',S+'hair/long01/long01')]
+PIECES=[('lash',S+'eyelashes/eyelashes01/eyelashes01'),('teeth',S+'teeth/teeth_base/teeth_base'),('tongue',S+'tongue/tongue01/tongue01')]
+BROW=['009','012','010','002','001','011'];BR=[('brow',S+f'eyebrows/eyebrow{b}/eyebrow{b}') for b in BROW]
+HAIR=[('short01',S+'hair/short01/short01'),('short02',S+'hair/short02/short02'),('short03',S+'hair/short03/short03'),('short04',S+'hair/short04/short04'),('afro',S+'hair/afro01/afro01'),('pony',S+'hair/ponytail01/ponytail01'),('bob',S+'hair/bob01/bob01'),('braid',S+'hair/braid01/braid01'),('long',S+'hair/long01/long01')]
 def load(p):
     cl=mh.mhclo(src(p+'.mhclo'));o=cl[2].get('obj_file',os.path.basename(p)+'.obj');v,t,f,ft,g=mh.obj(src(os.path.join(os.path.dirname(p),o)));assert len(cl[0])==len(v),(p,len(cl[0]),len(v));return cl,v,t,f,ft
 ps=[(k,p,load(p)) for k,p in PIECES+BR];hs=[(k,p,load(p)) for k,p in HAIR]
@@ -61,9 +61,10 @@ for f in AS:
 def ex(*L):
     o=0
     for w,n in L:
+        if n[0]=='!':o=o+w*mh.target(n[1:]);continue
         for m in([n.replace('@',s) for s in('left','right')] if '@' in n else [n]):o=o+w*sum(mh.target(f'expression/units/{r}/{m}') for r in RACE)/3
     return o
-EX=dict(blink=[(1,'eye-@-closure')],smile=[(1.0,'mouth-corner-puller'),(.35,'mouth-elevation'),(.30,'eye-@-slit'),(.25,'nose-@-dilatation')],teeth=[(.85,'mouth-part-later'),(.35,'mouth-upward-retraction')],open=[(1,'mouth-open')],up=[(1,'eyebrows-@-up')],frown=[(1,'eyebrows-@-down')],sad=[(1,'eyebrows-@-inner-up'),(.8,'mouth-depression')],press=[(1,'mouth-compression'),(.5,'eye-@-slit')])
+EX=dict(blink=[(1,'eye-@-closure')],smile=[(.95,'mouth-corner-puller'),(.10,'mouth-elevation'),(.30,'eye-@-slit'),(.20,'nose-@-dilatation'),(.45,'!cheek/l-cheek-trans-up'),(.45,'!cheek/r-cheek-trans-up'),(.25,'!cheek/l-cheek-volume-incr'),(.25,'!cheek/r-cheek-volume-incr'),(.35,'!mouth/mouth-laugh-lines-in'),(.25,'!mouth/mouth-dimples-in')],teeth=[(.42,'mouth-part-later'),(.30,'mouth-upward-retraction')],open=[(1,'mouth-open')],up=[(1,'eyebrows-@-up')],frown=[(1,'eyebrows-@-down')],sad=[(1,'eyebrows-@-inner-up'),(.8,'mouth-depression')],press=[(1,'mouth-compression'),(.5,'eye-@-slit')])
 for k,l in EX.items():add(k,ex(*l),'e')
 print('shapes',len(T))
 # ---- refine once (Catmull-Clark): every fine point is a fixed mix of base points
@@ -121,7 +122,7 @@ tri_s=split(iv,d1<=d2);tri_p=split(Q2,d1<=d2);print('skin corners',len(rv),'tris
 # ---- pictures of the skin, head only
 SK=[('cm1','young_caucasian_male/young_lightskinned_male_diffuse'),('cm2','young_caucasian_male2/young_lightskinned_male_diffuse2'),('am','young_asian_male/young_lightskinned_male_diffuse3'),('fm','young_african_male/young_darkskinned_male_diffuse'),
  ('cf1','young_caucasian_female/young_lightskinned_female_diffuse'),('cf2','young_caucasian_female2/young_lightskinned_female_diffuse2'),('af','young_asian_female/young_lightskinned_female_diffuse3'),('ff','young_african_female/young_darkskinned_female_diffuse'),
- ('frm','x_skins02/skins/toigo_light_skin_male_freckles/young_lightskinned_male_diffuse_Freckles'),('mid','x_skins01/skins/callharvey3d_midtoned_female/harvey_midtoned_female_diffuse'),('ind','x_skins01/skins/cutoff3d_indian_female_skin/indian_skin2e'),
+ ('frm','x_skins02/skins/toigo_light_skin_male_freckles/young_lightskinned_male_diffuse_Freckles'),('ind','x_skins01/skins/cutoff3d_indian_female_skin/indian_skin2e'),
  ('mcm','middleage_caucasian_male/middleage_lightskinned_male_diffuse'),('mcf','middleage_caucasian_female/middleage_lightskinned_female_diffuse'),('mfm','middleage_african_male/middleage_darkskinned_male_diffuse'),('mam','middleage_asian_male/middleage_lightskinned_male_diffuse2'),('ocm','old_caucasian_male/old_lightskinned_male_diffuse')]
 pnf=np.cross(fine[Q2[:,1]]-fine[Q2[:,0]],fine[Q2[:,3]]-fine[Q2[:,0]]);pnf/=np.linalg.norm(pnf,axis=1,keepdims=True)
 n=1024;ux,vy=unwarp(n);from scipy.ndimage import map_coordinates,gaussian_filter,distance_transform_edt
@@ -143,7 +144,7 @@ Image.fromarray(at).save(OUT+'human_skin.webp',quality=84,method=6);print('cheek
 # relief, from the fine light and dark of a young and of an old skin; masks
 def relief(a,s=1.):
     l=a.mean(-1);h=l-gaussian_filter(l,5);h=np.clip(h/ (np.abs(h)[M].std()*3+1e-6),-1.5,1.5);h=gaussian_filter(h,.6);gy,gx=np.gradient(h);return np.stack([-gx,-gy],-1)*s
-yn=relief(L16[1]);on=relief(L16[15]);nn=np.concatenate([yn,on],-1);nn=np.clip(nn*.5+.5,0,1)
+yn=relief(L16[1]);on=relief(L16[-1]);nn=np.concatenate([yn,on],-1);nn=np.clip(nn*.5+.5,0,1)
 TX=mh.D+'textures/';mk=[bleed(sample(src(TX+f'mpfb_{q}.jpg'),'L'))[...,0] for q in('lips','ears','eyelids')]
 rgb=np.stack([nn[...,0]*255,nn[...,1]*255,nn[...,2]*255],-1);Image.fromarray(np.concatenate([rgb,np.stack([nn[...,3]*255,gaussian_filter(mk[0],1.),gaussian_filter(mk[1],3)],-1)],1).clip(0,255).astype('u1')).save(OUT+'human_rel.webp',quality=90,method=6)
 print('relief',os.path.getsize(OUT+'human_rel.webp'))
@@ -164,7 +165,7 @@ def put(name,a):
     while len(blob)%4:blob.append(0)
     hd[name]=[str(a.dtype),len(blob),int(a.size)];blob.extend(a.tobytes())
 def csr(name,m):
-    m=m.tocsr();put(name+'P',m.indptr.astype('u4'));put(name+'I',m.indices.astype('u2'));put(name+'W',m.data.astype('f4'))
+    m=m.tocsr();put(name+'P',m.indptr.astype('u4'));put(name+'I',m.indices.astype('u2'));put(name+'W',np.round(m.data*10000).clip(-32767,32767).astype('i2'))
 put('base',base.astype('f4'));SC=2e-5;names=[]
 for i,(nm,k,d) in enumerate(T):
     nzr=np.where(np.abs(d).max(1)>SC)[0] if k!='m' else np.arange(nB);names.append([nm,k,len(nzr)])
@@ -190,14 +191,91 @@ def decim(v,t,n): # fewer triangles, on points of the full piece
     j=cKDTree(v).query(P)[1];f=j[np.array(f)];bpy.data.objects.remove(o);return f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 hd['pieces']=[];hd['hair']=[]
+# loose locks over the hair model: narrow ribbons that lie along it, run past its edge and stand off a little, so that it stops looking like one shell
+def tufts(P,tris,style,r,solid):
+    top=base[hd['top']];cr=top+np.array([.004,.0,-.028]);a,b,c=P[tris[:,0]],P[tris[:,1]],P[tris[:,2]];nn=np.cross(b-a,c-a);ar=np.linalg.norm(nn,axis=1)/2;nn/=ar[:,None]*2+1e-12;mid=(a+b+c)/3;o=mid-np.array([0,top[1]-.10,-.075+top[2]+.062]);nn=np.where(((nn*o).sum(1)<0)[:,None],-nn,nn)
+    skull=(mid[:,1]>top[1]-.17)&(np.linalg.norm(o,axis=1)<.17)&((nn*o/np.linalg.norm(o,axis=1,keepdims=True)).sum(1)>.35);skull&=~((np.abs(mid[:,0])>.052)&(mid[:,1]<top[1]-.125)&(mid[:,2]>-.03));w=ar*skull*(solid>.55);n={'afro':1100,'pony':420,'braid':420,'long':520,'bob':620}.get(style,560);pick=r.choice(len(tris),n,p=w/w.sum());b0=r.random((n,2));fl=b0.sum(1)>1;b0[fl]=1-b0[fl];p=a[pick]+(b[pick]-a[pick])*b0[:,:1]+(c[pick]-a[pick])*b0[:,1:];q=nn[pick]
+    d=p-cr;d[:,1]*=.6
+    if style in('long','bob','braid'):d=np.stack([d[:,0]*.7,-.05-np.abs(d[:,1]),d[:,2]*.35],1)
+    if style=='pony':d=np.array([0,top[1]-.075,cr[2]-.10])-p
+    if style=='short04':d=np.stack([p[:,0]*.35,-.03-.25*np.clip(top[1]-p[:,1],0,1)*4*.03,-.10+0*p[:,0]],1)
+    if style=='afro':d=q*1.+r.normal(size=(n,3))*.75
+    d=d/np.linalg.norm(d,axis=1,keepdims=True)+(.13*np.sin(p@np.array([[70,31,-20],[25,-60,44],[-38,52,61]]).T+np.arange(3))*1.3+r.normal(size=(n,3))*(.15 if style=='messy' else .07))*(style!='afro');d-=q*(d*q).sum(1,keepdims=True)*(1 if style!='afro' else .3);d/=np.linalg.norm(d,axis=1,keepdims=True);sd=np.cross(q,d);sd/=np.linalg.norm(sd,axis=1,keepdims=True)+1e-9
+    L=r.uniform(.018,.036,n)*(.36 if style=='afro' else 1);wd=r.uniform(.0035,.0068,n)*(.8 if style=='afro' else 1);lift=r.uniform(.0004,.0026,n);end=r.uniform(-.001,.0055,n);tr=BVHTree.FromPolygons(P.tolist(),tris.tolist());V=[];U=[];I=[]
+    for i in range(n):
+        x=p[i].copy();dd=d[i].copy();run=1.;u0=r.integers(4)/4
+        for k in range(4):
+            h=tr.find_nearest(x.tolist());y=x
+            if style!='afro' and h[0] is not None:
+                e=np.array(h[0]);run*=.25 if np.linalg.norm(e-x)>.0025 or solid[h[2]]<.4 else 1.;y=e+q[i]*(lift[i]+end[i]*(k/3)**2) if np.linalg.norm(e-x)<.012 else x
+            f=[.6,1,1,.7][k]*wd[i]/2;V+=[y-sd[i]*f,y+sd[i]*f];U+=[(u0+.004,1-k/3),(u0+.246,1-k/3)]
+            x=y+dd*L[i]/3*run;dd=dd-q[i]*.10+np.array([0,-.05,0]) if style!='afro' else dd+r.normal(size=3)*.35
+            if style=='afro':dd/=np.linalg.norm(dd)
+        for k in range(3):z=i*8+k*2;I+=[[z,z+2,z+1],[z+1,z+2,z+3]]
+    return np.array(V),np.array(U),np.array(I)
+from scipy.spatial import cKDTree
+trs=BVHTree.FromPolygons(fine.tolist(),tri_p.tolist())
 for j,(k,p,(cl,v,t,f,ft)) in enumerate(ps+hs):
-    m,o=piece(cl,len(v));P=m@base+o;u,tt=corners(f,ft);
-    if k=='teeth':tt=decim(P[u[:,0]],tt,1500)
-    n_=f'p{j}';csr(n_,m);put(n_+'O',o.astype('f4'));put(n_+'V',u[:,0].astype('u2'));put(n_+'U',np.round((t[u[:,1]]%1.0001)*65535).clip(0,65535).astype('u2'));put(n_+'T',tt.astype('u2'))
+    m,o=piece(cl,len(v));
+    if k=='brow':
+        q=m@base+o;h=[trs.find_nearest(x.tolist()) for x in q];nn_=np.array([a[1] for a in h]);nn_*=np.sign((nn_*(q-np.array([0,ec[0][1],-.035]))).sum(1,keepdims=True));o=o+np.array([a[0] for a in h])+nn_*.0011-q
+    P=m@base+o;u,tt=corners(f,ft);extra=0
+    if j>=len(ps):
+        al=np.asarray(Image.open([x for x in sorted(glob.glob(os.path.dirname(p)+'/*.png')) if 'normal' not in x.lower()][0]).convert('RGBA').getchannel('A').resize((1024,1024))).astype('f4')/255;tc=t[u[:,1]][tt];sa=lambda w_:(lambda q:al[((1-q[:,1])*1024).astype(int)%1024,(q[:,0]*1024).astype(int)%1024])(np.tensordot(tc,np.array(w_),(1,0)));solid=np.minimum.reduce([sa(w_) for w_ in((.34,.33,.33),(.7,.15,.15),(.15,.7,.15),(.15,.15,.7))])
+        TV,TU,TI=tufts(P,u[tt][:,:,0],k,np.random.default_rng(j),solid);nr=cKDTree(P).query(TV)[1];mt=m[nr];o=np.concatenate([o,TV-mt@base]);m=sp.vstack([m,mt]).tocsr();n0=len(v);v=np.concatenate([v,TV]);t=np.concatenate([t,TU]);u0=len(u);u=np.concatenate([u,np.stack([n0+np.arange(len(TV)),len(t)-len(TU)+np.arange(len(TV))],1)]);extra=len(TI);full=np.concatenate([tt,u0+TI]);P=np.concatenate([P,TV])
+    if k=='teeth':tt=decim(P[u[:,0]],tt,2600)
+    n_=f'p{j}';csr(n_,m);put(n_+'O',np.round(o*1e5).clip(-32767,32767).astype('i2'));put(n_+'V',u[:,0].astype('u2'));put(n_+'U',np.round((t[u[:,1]]%1.0001)*65535).clip(0,65535).astype('u2'));put(n_+'T',(full if j>=len(ps) else tt).astype('u2'))
     lo_=decim(P[u[:,0]],tt,700) if j>=len(ps) else None
     if lo_ is not None:put(n_+'L',lo_.astype('u2'))
-    e=dict(k=k,id=n_,nv=len(v),tris=len(tt));print(e);(hd['hair'] if j>=len(ps) else hd['pieces']).append(e)
-put('rl',decim(fine[rv],tri_s,1500).astype('u2'))
+    e=dict(k=k,id=n_,nv=len(v),tris=len(tt)+extra);
+    if extra:e['c0']=int(u0)
+    print(e);(hd['hair'] if j>=len(ps) else hd['pieces']).append(e)
+# ---- the cap: hung on the scalp like the hair, so it fits every head
+def cap():
+    e=(ec[0]+ec[1])/2;top=fine[:,1].max();c0=np.array([0,e[1]+.030,(fine[:,2].max()-.020+fine[:,2].min())/2]);tr=BVHTree.FromPolygons(fine.tolist(),tri_p.tolist());A,Bn=96,22
+    ph=np.arange(A)/A*2*np.pi   # 0 = front
+    edge=lambda a:.001+.004*np.cos(a)-.010*(1-np.cos(a))/2     # height of the lower edge against c0
+    R=np.zeros((Bn+1,A));dirs=np.zeros((Bn+1,A,3))
+    for i in range(Bn+1):
+        for j,a in enumerate(ph):
+            t=i/Bn;el=np.arctan2(edge(a),.085)*(1-t)+np.pi/2*t;d=np.array([np.sin(a)*np.cos(el),np.sin(el),np.cos(a)*np.cos(el)]);dirs[i,j]=d;h=tr.ray_cast((c0+d*.3).tolist(),(-d).tolist(),.3);R[i,j]=.3-h[3] if h[3] is not None else .09
+    from scipy.ndimage import gaussian_filter
+    R=np.maximum(R,gaussian_filter(R,(2.5,5),mode=('nearest','wrap')))
+    R=gaussian_filter(R,(1.2,3),mode=('nearest','wrap'))
+    t=np.linspace(0,1,Bn+1)[:,None];fr=np.clip(np.cos(ph),0,1)[None]**.7
+    R=R+.0085+.0095*np.sin(np.pi*np.clip(t*1.15,0,1))*fr+.0035*np.sin(np.pi*t)              # stiff front panel, air over the crown
+    seam=np.exp(-((np.abs((ph[None]/(2*np.pi)*6)%1-.0+.5)%1-.5)/.035)**2);R-=.0011*seam*(1-t**6)
+    V=(c0+dirs*R[...,None]);V[-1]=V[-1].mean(0);U=np.stack([np.broadcast_to(ph/(2*np.pi),R.shape),np.broadcast_to(t*.98,R.shape)],-1)
+    P=[*V.reshape(-1,3)];Q=[*U.reshape(-1,2)];F_=[]
+    for i in range(Bn):
+        for j in range(A):F_.append([i*A+j,i*A+(j+1)%A,(i+1)*A+(j+1)%A,(i+1)*A+j])
+    # hem turned inwards
+    o=len(P)
+    for r_,y_ in((.0015,-.0012),(.0035,.0),(.0045,.012)):
+        for j in range(A):q=V[0,j]-dirs[0,j]*r_*[1,0,1];P.append(q+np.array([0,y_,0]));Q.append([ph[j]/(2*np.pi),-.02])
+    for i in range(3):
+        for j in range(A):a=(o+(i-1)*A if i else 0)+j;b=(o+(i-1)*A if i else 0)+(j+1)%A;c=o+i*A+(j+1)%A;d=o+i*A+j;F_.append([a,d,c,b])
+    # the peak
+    M,K=40,9;half=1.02;rim=[];o=len(P)
+    for side in(1,-1):
+        for k in range(K+1):
+            for m in range(M+1):
+                a=(m/M*2-1)*half;j=a/(2*np.pi)*A;j0=int(np.floor(j))%A;w=j-np.floor(j);b=V[0,j0]*(1-w)+V[0,(j0+1)%A]*w;s_=k/K;L=.070*np.clip(1-(abs(a)/half)**3.2,0,1)**.62
+                p_=b+np.array([np.sin(a)*.30,0,np.cos(a)*.35+.65])*L*s_+np.array([0,.0035,.0]);x=p_[0];p_[1]+=-(x/.075)**2*.0125*(.35+.65*s_)-.0125*s_**1.4*(L/.07)-(0 if side>0 else .0026)*(1-.55*(s_>.99));P.append(p_);Q.append([2+(m/M)*.9,(.0 if side>0 else 1.02)+s_*.96])
+    for q in(0,1):
+        for k in range(K):
+            for m in range(M):
+                a=o+q*(K+1)*(M+1)+k*(M+1)+m;z=[a,a+M+1,a+M+2,a+1];F_.append(z if q==0 else z[::-1])
+    for m in range(M):a=o+K*(M+1)+m;b=a+(K+1)*(M+1);F_.append([a,b,b+1,a+1])
+    # button
+    o=len(P);tp=V[-1,0]
+    for i,(r_,y_) in enumerate(((.0068,-.001),(.0066,.0016),(.0045,.0032),(.0,.0036))):
+        for j in range(12):P.append(tp+np.array([np.sin(j/6*np.pi)*r_,y_,np.cos(j/6*np.pi)*r_]));Q.append([4.5,.5])
+    for i in range(3):
+        for j in range(12):F_.append([o+i*12+j,o+i*12+(j+1)%12,o+(i+1)*12+(j+1)%12,o+(i+1)*12+j])
+    return np.array(P),np.array(Q),np.array(F_)
+CV,CU,CF=cap();ct=np.concatenate([CF[:,:3],CF[:,[0,2,3]]]);scal_=skinB[(base[skinB,1]>ec[0][1]+.02)];dd,ii=cKDTree(base[scal_]).query(CV,8);w=np.exp(-(dd/.03)**2)+1e-6;w/=w.sum(1,keepdims=True);m=sp.csr_matrix((w.ravel(),(np.repeat(np.arange(len(CV)),8),scal_[ii].ravel())),(len(CV),nB));csr('cap',m);put('capO',np.round((CV-m@base)*1e5).astype('i2'));put('capV',np.arange(len(CV)).astype('u2'));put('capU',CU.astype('f4'));put('capT',ct.astype('u2'));cl_=decim(CV,ct,700);put('capL',cl_.astype('u2'));hd['cap']=dict(k='cap',id='cap',nv=len(CV));print('cap',len(CV),len(ct),len(cl_));np.savez('/home/user/game/test/people/cap.npz',v=CV,f=CF,v0=fine,f0=tri_p)
+put('rl',decim(fine[rv],tri_s,1500).astype('u2'));put('rm',decim(fine[rv],tri_s,7000).astype('u2'))
 j=json.dumps(hd,separators=(',',':')).encode();j+=b' '*((4-len(j)%4)%4);raw=np.uint32(len(j)).tobytes()+j+bytes(blob);z=zlib.compress(raw,9);open(OUT+'human.bin','wb').write(z);print('human.bin raw',len(raw),'packed',len(z))
 # ---- pictures of hair, brows, lashes, teeth, eyes
 def grey(p,size,out,gain=1.):
@@ -206,12 +284,25 @@ def grey(p,size,out,gain=1.):
     g=Image.fromarray(l.clip(0,1).__mul__(255).astype('u1')).resize(size,Image.LANCZOS);A_=im.getchannel('A').resize(size,Image.LANCZOS);return g,A_
 for k,p,(cl,*_) in hs:
     d=os.path.dirname(p);pick=[x for x in sorted(glob.glob(d+'/*.png')) if 'normal' not in x.lower()][0];g,a=grey(pick,(1024,1024),k);Image.merge('RGBA',(g,g,g,a)).save(OUT+f'human_h_{k}.webp',quality=80,method=6);print(k,pick,os.path.getsize(OUT+f'human_h_{k}.webp'))
+# pores: irregular little pits, one tile
+r=np.random.default_rng(9);N_=256;pp=r.random((1500,2));from scipy.spatial import cKDTree as KT
+gx,gy=np.meshgrid((np.arange(N_)+.5)/N_,(np.arange(N_)+.5)/N_);tl=np.concatenate([pp+[a,b] for a in(-1,0,1) for b in(-1,0,1)]);d_=KT(tl).query(np.stack([gx.ravel(),gy.ravel()],1),2)[0];hh=np.clip(d_[:,0]/.020,0,1).reshape(N_,N_)**1.3-.55*np.exp(-((d_[:,1]-d_[:,0])/.004)**2).reshape(N_,N_);hh=gaussian_filter(hh,.8,mode='wrap');gy_,gx_=[(np.roll(hh,-1,a)-np.roll(hh,1,a)) for a in(0,1)];Image.fromarray(np.stack([gx_*.9+.5,gy_*.9+.5,hh*.6+.3],-1).clip(0,1).__mul__(255).astype('u1')).save(OUT+'human_pores.webp',quality=90)
+# strands for the loose locks: four ribbons side by side, root at the top
+r=np.random.default_rng(5);sx=Image.new('L',(1024,1024));sl=Image.new('L',(1024,1024),110)
+for q in range(4):
+    for h in range(34):
+        x0=q*256+128+np.clip(r.normal()*48,-105,105);x1=q*256+128+(x0-q*256-128)*r.uniform(.25,1.1)+r.normal()*14;y1=1024*r.uniform(.55,1.);y0=1024*max(0,r.normal()*.05+.02);bend=r.normal()*16;pts=[(x0+(x1-x0)*z+bend*np.sin(z*3.1),y0+(y1-y0)*z) for z in np.linspace(0,1,24)];b=int(np.clip(r.normal(118,34),40,235))
+        for z in range(23):
+            w=max(1,int(round(4.6*(1-(z/23)**2.2))));ImageDraw.Draw(sx).line([pts[z],pts[z+1]],fill=255,width=w);ImageDraw.Draw(sl).line([pts[z],pts[z+1]],fill=b,width=w+4)
+sx=sx.resize((512,512),Image.LANCZOS);sl=sl.resize((512,512),Image.LANCZOS);Image.merge('RGBA',(sl,sl,sl,sx)).save(OUT+'human_strands.webp',quality=82,method=6)
 sh=Image.new('RGBA',(1024,1024));
 for i,(k,p,_) in enumerate([ps[0]]+ps[3:]):
-    g,a=grey(p+'.png',(512,512) if i==0 else (256,256),k);x,y=(0,0) if i==0 else (512+(i-1)%2*256,(i-1)//2*256);sh.paste(Image.merge('RGBA',(g,g,g,a)),(x,y))
+    g,a=grey(p+'.png',(512,512) if i==0 else (256,256),k);g=Image.new('L',a.size,110);x,y=(0,0) if i==0 else (512+(i-1)%2*256,(i-1)//2*256);sh.paste(Image.merge('RGBA',(g,g,g,a)),(x,y))
 for i,e in enumerate(['brown','brownlight','blue','grey','green','bluegreen','lightblue','deepblue']):
     im=Image.open(src(S+f'eyes/materials/{e}_eye.png')).convert('RGB');s=im.size[0]/500
     im=im.crop([int(x*s) for x in(147-126,354-126,147+126,354+126)]).resize((256,256),Image.LANCZOS);sh.paste(im.convert('RGBA'),(i%4*256,768) if i<4 else ((i-4)%2*256,512+0) if i<6 else (0,0) ) if i<6 else None
 sh.save(OUT+'human_bits.webp',quality=88,method=6);tt=Image.open(src(S+'teeth/teeth_base/teeth.png')).convert('RGB').resize((512,512),Image.LANCZOS);tt.save(OUT+'human_teeth.webp',quality=82)
 json.dump(sorted(used),open('/home/user/game/test/people/used.json','w'),indent=0)
 for f in sorted(glob.glob(OUT+'human*')):print(os.path.basename(f),os.path.getsize(f))
+import shutil
+for f in glob.glob(OUT+'human*'):shutil.copy(f,'/home/user/game/site/a/'+os.path.basename(f)+'.new');os.replace('/home/user/game/site/a/'+os.path.basename(f)+'.new','/home/user/game/site/a/'+os.path.basename(f))   # all at once, so nobody loads half a set
