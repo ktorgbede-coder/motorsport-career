@@ -9,21 +9,23 @@ const PILES=[[144,28,1.45],[-128,58,1.9],[142,132,.65],[36,80,.35]],BOX={x0:-52,
 let den=null; // density of the wood at a point, filled in by woods()
 const PLK=0.0592; // mean brightness of the scanned boards
 const K=1.5,MX=300,MZ=290; // picture of the forest floor: K metres a cell, x -300..300, z -290..290
+const SKIP=[[-43.4,-1]]; // places of near trees that are not used
 export default {id:'forest',models:[['fscan','forest_scan.glb']],
   weather:{
-    day:{sky:'forest_day.hdr',u:.603,el:39,I:7.0,c:0xfff1de,exp:.72,env:1.15,haze:[.42,.56,.74],hd:.00035,wet:0,warm:[1,1,1],fx:[1.2,1.24,1.25],lamp:.12,wind:.8},
-    gold:{sky:'forest_gold.hdr',u:.6,el:10,I:9.6,c:0xffb878,exp:.74,env:.80,haze:[.92,.76,.60],hd:.0005,wet:0,warm:[1.03,1,.94],fx:[1.25,.96,.66],lamp:.75,wind:.4},
+    day:{sky:'forest_day.hdr',u:.603,el:39,I:6.8,c:0xfff1de,exp:.72,env:1.4,haze:[.42,.56,.74],hd:.00035,wet:0,warm:[1,1,1],fx:[1.2,1.24,1.25],lamp:.12,wind:.8},
+    gold:{sky:'forest_gold.hdr',u:.638,el:10,I:10.5,c:0xffb878,exp:.88,env:1.05,haze:[.76,.70,.66],hd:.0003,wet:0,warm:[1.03,1,.94],fx:[1.25,.96,.66],lamp:.75,wind:.4},
     rain:{sky:'forest_rain.hdr',u:.619,el:38,I:.30,c:0xdfe8f2,exp:.80,env:.82,haze:[.52,.57,.61],hd:.0022,wet:1,warm:[.97,1,1.02],fx:[.72,.77,.82],lamp:.9,wind:.9}},
   odds:{day:.42,gold:.23,rain:.35},
   textures:[['gr_c','forest_gr_c.jpg',1,1],['gr_n','gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['lit_c','forest_lit_c.jpg',1,1],['mos_c','forest_mos_c.jpg',1,1],['und','forest_und.webp',1,0],['scan_c','forest_scan_c.jpg',1,0],['scan_n','forest_scan_n.jpg',0,0],['plk_c','forest_plk_c.jpg',1,1],['plk_n','forest_plk_n.jpg',0,1],['rof_c','forest_rof_c.jpg',1,1],['rof_n','forest_rof_n.jpg',0,1]],
   // the pictures are twice as high as wide, so every far tree is planted with a stretch of 2; `half` below undoes that for the cameras and shadows, which know the real height
+  // crowns are given at half height, because every tree is planted with a stretch of about 2
   species:{
-    forest_pin:{size:1,hue:[.54,.80,.86],leaf:[1.0,1.7,1.5],crown:[3.6,3.6,6,20,.24]},
-    forest_spr:{size:1,hue:[.42,.54,.62],leaf:[.62,.80,.66],crown:[3,3,5,19.3,.24]},
-    forest_pi2:{size:1,hue:[.54,.80,.86],far:true,height:8.9,crown:[3.2,3.2,6,17.6,.22]},
-    forest_sp2:{size:1,hue:[.42,.54,.62],far:true,height:7.2,crown:[2.8,2.8,1,14.2,.24]},
-    forest_bir:{size:1,hue:[.80,.84,.74],far:true,height:7.8,crown:[2.4,2.4,4,15.2,.12],keep:true}},
-  near:{isl:'forest_pin',sml:'forest_spr'},
+    forest_pin:{size:1,hue:[.59,.86,.92],far:true,height:10.2,crown:[3.6,3.6,3,10,.24]},
+    forest_spr:{size:1,hue:[.46,.50,.59],far:true,height:9.7,crown:[3,3,2.5,9.6,.24]},
+    forest_pi2:{size:1,hue:[.59,.86,.92],far:true,height:8.9,crown:[3.2,3.2,3,8.8,.22]},
+    forest_sp2:{size:1,hue:[.46,.50,.59],far:true,height:7.2,crown:[2.8,2.8,.5,7.1,.24]},
+    forest_bir:{size:1,hue:[.66,.67,.60],far:true,height:7.8,crown:[2.4,2.4,2,7.6,.12],keep:true}},
+  near:null, // the photographed trees look better than built ones even at 12 m; scatter() plants them at the places of the near trees, landmarks() gives those a live shadow
   clear:[...CABINS.map(([x,z,w,d])=>[x-w*.5-3.4,x+w*.5+3.4,z-d*.5-4.6,z+d*.5+4.6]),[78,300,-123,-89],...PILES.map(([x,z])=>[x-7,x+7,z-7,z+7])],
   brands:[['SKOGSTAD','#14432d','#fff'],['FJÄRD OIL','#0b3c7d','#fff'],['BRISKO','#f2b90f','#15202b'],['TALLVIND','#f1eee2','#14432d'],['LUMIKA','#8c1d18','#fff'],['NORRHED','#15202b','#f2b90f'],['GRANITA','#dfe2e0','#8c1d18'],['ISLYKTA','#1b4965','#cfeaf5']],
   look:{kerb:[[.030,.085,.29],[.60,.59,.56]],barrier:[[.03,.085,.29],[.58,.57,.54],[.56,.36,.03],[.58,.57,.54]],seats:[[.03,.085,.29],[.56,.36,.03]],roof:[.20,.23,.22],fascia:['#14322a'],wall:0x7d2318,
@@ -39,7 +41,7 @@ export default {id:'forest',models:[['fscan','forest_scan.glb']],
         const t=H.fl=new H.THREE.DataTexture(d,w,h);t.minFilter=t.magFilter=H.THREE.LinearFilter;t.needsUpdate=true}
       const n=nz(p,71),n2=nz(p,8.3),n3=nz(p,2.1),n5=nz(p,23.7),m=texture(H.fl,p.add(vec2(MX,MZ)).div(vec2(MX*2,MZ*2)));
       // the fine pictures fade to their mean colour with distance, so that the drone sees no repeating pattern
-      const fa=smoothstep(26,120,length(cameraPosition.xz.sub(p)).add(cameraPosition.y.mul(1.5))),two=(t,s1,s2,k,mean)=>mix(texture(t,p.div(s1)).rgb.mul(.58).add(texture(t,vec2(p.y.negate(),p.x).div(s2)).rgb.mul(.42)).mul(k),vec3(...mean),fa);
+      const fa=smoothstep(16,75,length(cameraPosition.xz.sub(p)).add(cameraPosition.y.mul(1.5))),two=(t,s1,s2,k,mean)=>mix(texture(t,p.div(s1)).rgb.mul(.58).add(texture(t,vec2(p.y.negate(),p.x).div(s2)).rgb.mul(.42)).mul(k),vec3(...mean),fa);
       const g=two(A.gr_c,2.1,5.3,vec3(.27,.40,.33),[.088,.096,.035]),mo=two(A.mos_c,2.3,5.9,vec3(.27,.44,.44),[.081,.079,.024]),li=two(A.lit_c,2.9,6.7,vec3(.36,.52,.72),[.087,.067,.038]),l=dot(g,vec3(.3,.6,.1));
       // mown verge: thin northern grass, greener where it is damp, bleached and worn where it is dry, moss under the trees
       const damp=smoothstep(-.6,.9,n.x.mul(.6).add(n5.y.mul(.55)).add(n2.x.mul(.25))),dry=smoothstep(.25,1.15,n5.x.mul(.7).add(n2.y.mul(.55)).add(n3.y.mul(.25)));
@@ -61,21 +63,27 @@ export default {id:'forest',models:[['fscan','forest_scan.glb']],
     den=(x,z)=>{const d=T.dist(x,z);if(d<D)return 0;if(x>-101&&x<107&&z<-46&&z>-126)return 0;if(x>78&&z<-90&&z>-122&&x<300)return 0;
       if(x>BOX.x0&&x<BOX.x1&&z>BOX.z0&&z<BOX.z1)return 0;const ins=inside(x,z);let k=ss(d,D,D+4.5);if(z<-120)k=ss(-z,127,130);
       for(const b of keep)if(x>b[0]&&x<b[2]&&z>b[1]&&z<b[3])k*=ss(d,D+6,D+11);
-      const e=bay(x,z);k*=ss(e,1.03,1.10);if(x<-66&&x>-225)k*=1-.97*(1-ss(Math.abs(z-CZ),18,36));   // open strip down to the water
+      const e=bay(x,z);k*=ss(e,1.03,1.10);if(x<-66&&x>-225)k*=1-.93*(1-ss(Math.abs(z-CZ),12,30));   // open strip down to the water
       for(const c of cab)k*=ss(Math.hypot(x-c[0],z-c[1]),c[2]*.75,c[2]*1.35);
       const n=Math.sin(x*.031+3)*Math.cos(z*.037+1)+.6*Math.sin(x*.011-z*.014+.7),q=Math.sin(x*.083+z*.031+1)*Math.sin(z*.097-x*.022);if(d>D+13)k*=1-.75*ss(n,.95,1.35);k*=1-.7*ss(q,.45,.85);return ins?k*.8:k};
     H.inside=inside;return(x,z)=>ss(ell(x,z)*EXTENT.woods,195,225)*den(x,z)},                      // near the circuit the ground picture above does it, with a softer edge
-  scatter({R,T,HALF,put}){const E=(x,z)=>Math.hypot(x/1.25,z),c=[],grid=(r0,r1,st,sc)=>{for(let x=-r1*1.25;x<=r1*1.25;x+=st)for(let z=-r1;z<=r1;z+=st){const a=x+(R()-.5)*st*1.05,b=z+(R()-.5)*st*1.05,e=E(a,b),r=R();if(e<r0||e>=r1||r>den(a,b)*.96)continue;c.push([e,a,b,sc])}};
+  scatter(H){const{R,T,HALF,put}=H;const E=(x,z)=>Math.hypot(x/1.25,z),c=[],grid=(r0,r1,st,sc)=>{for(let x=-r1*1.25;x<=r1*1.25;x+=st)for(let z=-r1;z<=r1;z+=st){const a=x+(R()-.5)*st*1.05,b=z+(R()-.5)*st*1.05,e=E(a,b),r=R();if(e<r0||e>=r1||r>den(a,b)*.96)continue;c.push([e,a,b,sc])}};
     grid(0,205,5,1);grid(205,320,7,1.04);grid(320,560,11,1.2);grid(560,1150,19,1.75);c.sort((a,b)=>a[0]-b[0]);const D=HALF+18;
+    H.edge=[];for(const[x,z,k,q]of H.site.trees)if(T.dist(x,z)>HALF+7&&!SKIP.some(b=>Math.hypot(b[0]-x,b[1]-z)<1)){const pine=k==='isl',p=put(pine?(R()<.5?'forest_pin':'forest_pi2'):(R()<.5?'forest_spr':'forest_sp2'),x,z,(.78+R()*.26)*Math.min(1,.7+.3*(q||1)),0,2*(.95+R()*.12));p.dy=.15;H.edge.push(p)}
     // stands: pine on the dry rises, spruce in the damp hollows, birch at the water and in old clearings; the tint `t` goes by stand as well as by tree
     for(const[e,x,z,sc]of c){const d=T.dist(x,z),lake=bay(x,z),n=Math.sin(x*.027+z*.041)+.5*Math.sin(x*.061-z*.033),old=.5+.5*Math.sin(x*.019-z*.023+2),q=R();
-      const birch=(lake<1.2?.40:d<D+8?.09:.03)+(n>1.12?.28:0),pine=q<birch+(1-birch)*(n>.55?.86:n>-.35?.55:.18),two=R()<(pine?.5:.36),kind=q<birch?'forest_bir':pine?(two?'forest_pin':'forest_pi2'):(two?'forest_spr':'forest_sp2');
+      const birch=(lake<1.2?.40:d<D+8?.09:.03)+(n>1.12?.28:0)+(x<-66&&Math.abs(z-CZ)<34&&x>-215?.22:0),pine=q<birch+(1-birch)*(n>.55?.86:n>-.35?.55:.18),two=R()<(pine?.5:.36),kind=q<birch?'forest_bir':pine?(two?'forest_pin':'forest_pi2'):(two?'forest_spr':'forest_sp2');
       const s=sc*(kind==='forest_bir'?.68+R()*.42:(.62+R()*R()*.52)+old*.20+(two?0:.10)),p=put(kind,x,z,s,0,2*(.93+R()*.17));p.dy=.22;p.t=Math.max(0,Math.min(1,.5+.17*n+(R()-.5)*.85));
       // young spruces below them, denser where light comes in at the edge
       if(e<320&&R()<(d<D+16?.62:.24))put('forest_sp2',x+(R()-.5)*5,z+(R()-.5)*5,.10+R()*R()*.36,0,1.8+R()*.5).t=.35+R()*.65}},
   landmarks(H){const{THREE,A,U,R,T,HALF,W,P3,gy,nz,geo,matte,std,add,group,flush,box,strut,cyl,paintG,solid,shadeOf,mergeGeometries}=H,V3=THREE.Vector3;
     // real heights again for shadows and cameras; only some of the trees throw the long painted shadow, or a low sun would black out the whole circuit
-    {const all=H.placed.slice();for(const p of all)if(!p.near&&!W.species[p.k].far)p.sy/=2;W.trees=all;let n=0;H.placed.length=0;for(const p of all)if(p.near||T.dist(p.x,p.z)<HALF+20||(n++%5===0))H.placed.push(p)}
+    {const all=H.placed.slice();for(const p of all)W.trees=all;let n=0;H.placed.length=0;for(const p of all)if(p.near||T.dist(p.x,p.z)<HALF+20||(n++%5===0))H.placed.push(p)}
+    // live shadows of the trees beside the road: tufts of needles, limbs and a trunk that only the sun sees
+    {const P=[],a=new V3(),b=new V3(),q=(x,y,z,s)=>{a.set(R()-.5,R()-.5,R()-.5).normalize();b.set(R()-.5,R()-.5,R()-.5).cross(a).normalize();const c=[[-1,-.6],[1,-.6],[.2,1]].map(([e,f])=>[x+(a.x*e+b.x*f)*s,y+(a.y*e+b.y*f)*s,z+(a.z*e+b.z*f)*s]);P.push(...c.flat())};
+      for(const t of H.edge){const h=W.species[t.k].height*t.s*t.sy,pine=/pi/.test(t.k),y0=gy(t.x,t.z)-.2;for(let i=0;i<3;i++){const u=i*2.09,v=u+2.09,d=.17*t.s;P.push(t.x+Math.cos(u)*d,y0,t.z+Math.sin(u)*d,t.x+Math.cos(v)*d,y0,t.z+Math.sin(v)*d,t.x,y0+h*.96,t.z)}
+        for(let i=0;i<(pine?30:44);i++){const f=pine?.36+.62*R():.30+.68*R(),y=y0+h*f,r=(pine?.19*Math.min(1,(1.03-f)*3.2):.17*Math.min(1,(1.02-f)*1.7))*h*Math.sqrt(R()),w=R()*6.283;for(let k=0;k<9;k++)q(t.x+Math.cos(w)*r+(R()-.5)*1.5,y+(R()-.5)*.55,t.z+Math.sin(w)*r+(R()-.5)*1.5,.16+R()*.22)}}
+      const m=new THREE.MeshBasicNodeMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide});const o=add(geo(P,P.map((_,i)=>i).filter(i=>i<P.length/3),{}),m,true,false);o.renderOrder=-1}
     const g=group(),E0=HALF+18.4,free=(x,z,r=0)=>T.dist(x,z)>E0+r&&!(x>BOX.x0-r&&x<BOX.x1+r&&z>BOX.z0-r&&z<BOX.z1+r)&&!(x>-98&&x<104&&z>-124&&z<-50)&&!(x>78&&z<-88&&z>-124),clearOf=(x,z,r)=>CABINS.every(c=>Math.abs(x-c[0])>c[2]*.5+r+2||Math.abs(z-c[1])>c[3]*.5+r+3.4)&&PILES.every(c=>Math.hypot(x-c[0],z-c[1])>4+r);
     // ---------------- scanned granite, stumps and windfalls (Poly Haven), all in one mesh
     {const src={},P=[],N=[],V=[],D=[],v=new V3(),w=new V3(),Q=new THREE.Quaternion(),e=new THREE.Euler();A.fscan.scene.updateMatrixWorld(true);A.fscan.scene.traverse(o=>{if(!o.isMesh)return;const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld);q.computeBoundingBox();const b=q.boundingBox,s=b.getSize(new V3()),c=b.getCenter(new V3());q.translate(-c.x,-b.min.y,-c.z);const k=(o.name||o.parent.name).replace(/_\d+$/,'');(src[k]??=[]).push({p:q.attributes.position,n:q.attributes.normal,u:q.attributes.uv,s,r:Math.max(s.x,s.z)/2})});
@@ -92,9 +100,10 @@ export default {id:'forest',models:[['fscan','forest_scan.glb']],
       m.colorNode=mix(texture(A.scan_c,uv()).rgb.mul(vec3(.92,.95,.92)),texture(A.mos_c,w0.xz.div(1.4)).rgb.mul(vec3(.22,.42,.40)),moss.mul(.45)).mul(mix(1,.55,U.wet)).mul(shadeOf(w0.xz));m.normalNode=normalMap(texture(A.scan_n,uv()),vec2(.9));m.roughnessNode=mix(float(.9),mix(.42,.8,moss),U.wet);add(q,m,false,true)}
     // ---------------- undergrowth: ferns, heather, bilberry, saplings and tufts as crossed cut-outs
     {const a=[],b=[],spot=(x,z,r)=>free(x,z,0)&&clearOf(x,z,r)&&bay(x,z)>1.02&&H.rocks.every(q=>q[2]<1.2||Math.hypot(q[0]-x,q[1]-z)>q[2]*.8);
-      const one=(x,z,cell,s)=>{a.push(x,gy(x,z)-.05*s,z,s);b.push(R()*3.14,cell,R(),.55+.45*(1-(den(x,z))))};
+      const one=(x,z,cell,s,l=1)=>{a.push(x,gy(x,z)-.05*s,z,s);b.push(R()*3.14,cell,R(),l*(.55+.45*(1-den(x,z))))};
       for(let i=0;i<40000&&a.length<3300*4;i++){const j=Math.floor(R()*T.N),s=R()<.5?1:-1,d=E0+.2+R()*R()*26,x=T.X[j]+T.TZ[j]*d*s+(R()-.5)*3,z=T.Z[j]-T.TX[j]*d*s+(R()-.5)*3;if(!spot(x,z,.6))continue;const n=Math.sin(x*.19+1)*Math.cos(z*.23)+.5*Math.sin(x*.41-z*.37),e=den(x,z),q=R();
         let cell,sz;if(q<.05){cell=6;sz=1+R()*2.0}else if(q<.08){cell=7;sz=.9+R()*1.4}else if(e>.5&&q<.24){cell=5;sz=.8+R()*.7}else if(n>.62&&e<.75){cell=2;sz=.32+R()*.28}else if(n<-.35){cell=R()<.6?0:1;sz=.7+R()*.6}else if(e<.45&&q<.62){cell=3;sz=.55+R()*.5}else{cell=4;sz=.42+R()*.45}one(x,z,cell,sz)}
+      for(let i=0;i<620;i++){const x=-212+R()*140,z=CZ+(R()+R()-1)*36,n=Math.sin(x*.13+2)*Math.cos(z*.17+x*.03);if(!spot(x,z,1)||n<-.35)continue;one(x,z,n>.45&&R()<.5?4:R()<.12?7:3,.7+R()*.9,.42)}  // sedge and dwarf pines on the open bog
       for(let i=0;i<420;i++){const t=(R()-.5)*2.6,q=.985+R()*.05,x=LAKE.x+Math.cos(t)*LAKE.rx*q,z=LAKE.z+Math.sin(t)*LAKE.rz*q;if(bay(x,z)>.97&&bay(x,z)<1.06&&Math.abs(z-CZ)>3)one(x,z,3,1.0+R()*.8)}  // reeds
       const q=new THREE.InstancedBufferGeometry(),pos=[],u=[],id=[];for(let k=0;k<2;k++){const o=k*4;for(const[e,f]of[[-.5,0],[.5,0],[-.5,1],[.5,1]]){pos.push(k?0:e,f,k?e:0);u.push(e+.5,f)}id.push(o,o+1,o+2,o+1,o+3,o+2)}
       q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));q.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));q.setIndex(id);q.instanceCount=a.length/4;q.setAttribute('ia',new THREE.InstancedBufferAttribute(new Float32Array(a),4));q.setAttribute('ib',new THREE.InstancedBufferAttribute(new Float32Array(b),4));q.boundingSphere=new THREE.Sphere(new V3(),900);
@@ -160,4 +169,4 @@ export default {id:'forest',models:[['fscan','forest_scan.glb']],
       const t=uv(),s=varying(ia.x.mul(.137).add(ia.z.mul(.071))),n=texture(A.nz,vec2(t.x.mul(.23).add(s).add(time.mul(.004)),t.y.mul(.10).add(s.mul(.7)))).rgb,d=length(varying(vec3(ia.xyz)).sub(cameraPosition));
       m.colorNode=U.hazeCol.mul(1.06);m.opacityNode=smoothstep(0,.32,t.x).mul(smoothstep(1,.68,t.x)).mul(smoothstep(0,.28,t.y)).mul(smoothstep(1,.35,t.y)).mul(smoothstep(.25,.72,n.x.mul(.65).add(n.y.mul(.35)))).mul(H.fog).mul(smoothstep(14,34,d));
       const o=H.mist=add(quad(l),m,false,false);o.frustumCulled=false;o.renderOrder=3}},
-  setWeather(H,w){if(!H.amt)return;H.amt.value=w==='gold'?.62:w==='day'?.13:0;H.fog.value=w==='rain'?.62:w==='gold'?.16:0;H.shafts.visible=H.amt.value>0;H.mist.visible=H.fog.value>0}};
+  setWeather(H,w){if(!H.amt)return;H.amt.value=w==='gold'?.34:w==='day'?.07:0;H.fog.value=w==='rain'?.42:w==='gold'?.04:0;H.shafts.visible=H.amt.value>0;H.mist.visible=H.fog.value>0}};

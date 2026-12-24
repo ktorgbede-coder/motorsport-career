@@ -1,0 +1,2 @@
+cd /home/user/game/test/world; for t in ${@:-akamori valdoro}; do W=800 H=450 TRACK=$t CAMS="Turn 1 kerb@day,Turn 3 tower@gold,Turn 6 head-on@rain" bash ../render.sh timeout 1700 env NEW=new node t.cjs ev/six_${t}_ "$(cat ev/six.json)" > ev/six_$t.log 2>&1; done; tail -n 20 ev/six_*.log
+F=; for n in 1 2 3 4 5 Turn_6_head_on; do F="$F ev/six_akamori_$n.png ev/six_valdoro_$n.png"; done; python3 ev/cs.py ev/six.jpg 2 $F

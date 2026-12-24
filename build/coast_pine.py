@@ -54,7 +54,7 @@ def shade(m,k):
     nt=m.node_tree;nt.nodes.clear();N=nt.nodes.new;ln=nt.links.new;e=N('ShaderNodeEmission');o=N('ShaderNodeOutputMaterial');ln(e.outputs[0],o.inputs[0])
     if k=='c':
         t=N('ShaderNodeTexImage');t.image=IM[m['img']];q=N('ShaderNodeAmbientOcclusion');q.inputs['Distance'].default_value=.9;q.samples=6;p=N('ShaderNodeMapRange');p.inputs[1].default_value=.05;p.inputs[2].default_value=.55;p.inputs[3].default_value=.30;p.inputs[4].default_value=1.0;ln(q.outputs['AO'],p.inputs[0])
-        g=N('ShaderNodeVectorMath');g.operation='MULTIPLY';g.inputs[1].default_value=(2.1,2.35,1.25) if m is tw else (1.5,1.3,1.15);ln(t.outputs[0],g.inputs[0]);oi=N('ShaderNodeObjectInfo');v=N('ShaderNodeMapRange');v.inputs[3].default_value=.72;v.inputs[4].default_value=1.30;ln(oi.outputs['Random'],v.inputs[0]);y=N('ShaderNodeMath');y.operation='MULTIPLY';ln(p.outputs[0],y.inputs[0])
+        g=N('ShaderNodeVectorMath');g.operation='MULTIPLY';g.inputs[1].default_value=(2.1,2.35,1.25) if m is tw else (.86,.84,.84);ln(t.outputs[0],g.inputs[0]);oi=N('ShaderNodeObjectInfo');v=N('ShaderNodeMapRange');v.inputs[3].default_value=.72;v.inputs[4].default_value=1.30;ln(oi.outputs['Random'],v.inputs[0]);y=N('ShaderNodeMath');y.operation='MULTIPLY';ln(p.outputs[0],y.inputs[0])
         if m is tw:ln(v.outputs[0],y.inputs[1])
         else:y.inputs[1].default_value=1
         x=N('ShaderNodeVectorMath');x.operation='SCALE';ln(g.outputs[0],x.inputs[0]);ln(y.outputs[0],x.inputs['Scale']);ln(x.outputs[0],e.inputs[0])
@@ -94,8 +94,8 @@ for o in objs:bpy.data.objects.remove(o)
 wood.hide_render=True;shade(tw,'c');shade(bk,'c');sc.view_settings.view_transform='Standard';CS=1.7;cam.ortho_scale=CS;At=Image.new('RGBA',(1024,1024))
 for k in range(4):
     t=[]
-    for j in range(20):
-        a=r.random()*6.283;q=math.sqrt(r.random())*.50;p=np.array([math.cos(a)*q,math.sin(a)*q*.8,.10-.55*q*q+r.normal()*.06]);t.append(put(p,nrm(np.array([p[0],p[1],.6])),.9))
+    for j in range(11):
+        a=r.random()*6.283;q=math.sqrt(r.random())*.56;p=np.array([math.cos(a)*q,math.sin(a)*q*.8,.12-.60*q*q+r.normal()*.13]);t.append(put(p,nrm(np.array([p[0],p[1],.6])),.72))
     co.location=(0,-20,3.5);co.rotation_euler=(math.pi/2-.17,0,0);At.paste(shot(f'{TMP}_cl{k}.png'),((k%2)*512,(k//2)*512));[bpy.data.objects.remove(o) for o in t]
 a=np.array(At).astype(float);al=a[...,3:]/255;a[...,:3]=bleed(a,al);Image.fromarray(np.clip(a,0,255).astype('u1')).save(OUT+'_cl.webp',quality=86);print('coverage',al.mean())
 q=np.array(sites);q=q[r.permutation(len(q))];rad=.36
@@ -107,6 +107,6 @@ while True:
     if len(pts)<=(620 if old else 480):break
     rad*=1.06
 print('cards',len(pts));json.dump(dict(size=1.15,H=H,S=round(S,2),p=[[round(float(p[0]),2),round(float(p[2]),2),round(float(-p[1]),2)] for p in pts]),open(OUT+'.json','w'))
-bpy.data.objects.remove(co);bpy.ops.export_scene.gltf(filepath=OUT+'.glb',export_format='GLB',export_materials='PLACEHOLDER',export_animations=False)
-b=np.array(Image.open(BARK).convert('RGB').resize((768,768),Image.LANCZOS)).astype(float)/255;Image.fromarray((np.clip(b**2.2*np.array([1.75,1.5,1.35]),0,1)**(1/2.2)*255).astype('u1')).save(OUT+'_bark.jpg',quality=82)
+bpy.data.objects.remove(co);bpy.context.view_layer.objects.active=wood;q=wood.modifiers.new('d','DECIMATE');q.ratio=min(1,(5200 if old else 3800)/(len(F)*2));bpy.ops.object.modifier_apply(modifier='d');bpy.ops.export_scene.gltf(filepath=OUT+'.glb',export_format='GLB',export_materials='PLACEHOLDER',export_animations=False)
+b=np.array(Image.open(BARK).convert('RGB').resize((768,768),Image.LANCZOS)).astype(float)/255;Image.fromarray((np.clip(b**2.2*np.array([1.25,1.12,1.05]),0,1)**(1/2.2)*255).astype('u1')).save(OUT+'_bark.jpg',quality=82)
 print({x:os.path.getsize(OUT+x) for x in('.glb','.json','_cl.webp','_bark.jpg','_imp.webp','_impn.jpg')},'wood tris',len(F)*2,'S',S)

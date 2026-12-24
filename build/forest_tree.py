@@ -104,7 +104,7 @@ for k in ('' if os.environ.get('NEAR') else 'cn'): # NEAR=1: keep the views, mak
             a=2*math.pi*i/n;co_.location=(math.sin(a)*60,-math.cos(a)*60,w_-.05);co_.rotation_euler=(math.pi/2,0,a);f=f'{TMP}_{k}{v}{i}.png';sc.render.filepath=f;bpy.ops.render.render(write_still=True);j=v*n+i;A.paste(Image.open(f).convert('RGBA'),((j%4)*512,(j//4)*1024))
     a=np.array(A).astype(float);al=a[...,3:]/255
     if k=='c':
-        a[...,:3]=bleed(a,al);a[...,3]*=.80;Image.fromarray(np.clip(a,0,255).astype('u1')).save(OUT+'_imp.webp',quality=80,alpha_quality=70,method=6)
+        a[...,:3]=bleed(a,al);a[...,3]*=.80;h_=a.shape[0]//2;y_=np.tile(1-(np.arange(h_)+.5)/h_,2);t_=np.clip((.62-y_)/.34,0,1);a[...,:3]*=(1+(0 if kind=='bir' else .95)*t_*t_*(3-2*t_))[:,None,None];Image.fromarray(np.clip(a,0,255).astype('u1')).save(OUT+'_imp.webp',quality=80,alpha_quality=70,method=6)
     else:Image.fromarray(np.where(al>.05,a[...,:3],[128,128,255]).astype('u1')).resize((1024,1024)).save(OUT+'_impn.jpg',quality=82)
 print('IMP',kind,os.path.getsize(OUT+'_imp.webp'),flush=True)
 if kind in('pi2','sp2','bir'):sys.exit()
@@ -139,7 +139,8 @@ while True:
         if all(((z-p)**2).sum()>=rad*rad for dx in(-1,0,1) for dy in(-1,0,1) for dz in(-1,0,1) for z in G.get((c[0]+dx,c[1]+dy,c[2]+dz),())):G.setdefault(c,[]).append(p);pts.append(p)
     if len(pts)<=cap:break
     rad*=1.12
-print('cards',len(pts));json.dump(dict(size=.82 if kind=='pin' else .98,H=round(H,2),S=W,p=[[round(float(p[0]),2),round(float(p[2]),2),round(float(-p[1]),2)] for p in pts]),open(OUT+'.json','w'))
+pts=np.asarray(pts);_t=cKDTree(pts);_n=np.array([len(q) for q in _t.query_ball_point(pts,1.1)]);_r=np.random.default_rng(3);_d=np.hypot(pts[:,0],pts[:,1]);pts=pts[((_n+_r.normal(size=len(pts))*2>=np.quantile(_n,.34))&(_r.random(len(pts))>.14))|(_d>np.quantile(_d,.93))]  # open gaps between the pads of needles
+print('cards',len(pts));json.dump(dict(size=.92 if kind=='pin' else .98,H=round(H,2),S=W,p=[[round(float(p[0]),2),round(float(p[2]),2),round(float(-p[1]),2)] for p in pts]),open(OUT+'.json','w'))
 for w,nm in enumerate(names):
     if isleaf(nm):continue
     pk=mi==w

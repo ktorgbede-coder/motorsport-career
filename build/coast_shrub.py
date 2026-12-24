@@ -13,7 +13,7 @@ def bleed(a,al):
     return np.where(al>.35,a[...,:3],s)
 if K!='rocks':
     # model, object, picture width in metres, brightness
-    W=dict(mac=[('searsia_burchellii','searsia_burchellii_medium_LOD0',4.0,(1.25,1.35,1.0)),('searsia_lucida','searsia_lucida_a_LOD0',4.0,(1.2,1.25,1.0))],dry=[('wild_rooibos_bush','wild_rooibos_bush_a',1.1,(1.2,1.05,.8)),('othonna_cerarioides','othonna_cerarioides_b',2.2,(1.2,1.2,1.0))])[K]
+    W=dict(mac=[('searsia_burchellii','searsia_burchellii_medium_LOD0',4.0,(1.25,1.35,1.0)),('searsia_lucida','searsia_lucida_a_LOD0',4.0,(1.2,1.25,1.0))],dry=[('wild_rooibos_bush','wild_rooibos_bush_a',1.1,(1.2,1.05,.8)),('wild_rooibos_bush','wild_rooibos_bush_b',.8,(1.3,1.15,.85))])[K]
     LG=dict(searsia_burchellii=(1.3,1.5,1.0),wild_rooibos_bush=(1.9,1.7,1.0))
     IM={k:Image.new('RGBA',(2048,1024)) for k in'cn'}
     for row,(n,name,_,gain) in enumerate(W):

@@ -71,7 +71,7 @@ function planFor(){const P=[{...VALDORO[0],win:[L-83,L-7]},{...VALDORO[1],win:[L
     if(k%4===0||c.run>60)add(n+' crane','crane',[a-24,b+30],[a-2,b+12],[-12,12,-15,15,-10,10,-18,18],7,6.5);else add(n+' tower','tower',[a-34,b+40],[a-6,b+16],[o*12,o*15,-o*12,-o*15,16,-16],6,6);
     if(c.r<17&&(c.run>40||k%2===0))add(n+' kerb','kerb',[a-26,b-2],[b-3,b+9],[c.s*5.9,c.s*6.5,c.s*7.2],.42,3.4);
     if(c.next>30&&k<C.length-1)add(n+' exit','fence',[b-4,b+Math.min(c.next,70)],[b+Math.min(c.next,70)*.6,b+Math.min(c.next,84)],[8,-8,10,-10],1.6,4.4)});
-  if(CROSS){const l=CROSS.lower*ds,u=CROSS.upper*ds,h={far:120,hero:1};add('Flyover','long',[l-42,l+22],[l+24,l+46],[9.5,-9.5,11.5,-11.5,8,-8],2.6,9.5,h);add('Flyover, from below','fence',[l-20,l+30],[l+16,l+30],[8.6,-8.6,10,-10],1.5,6.2,h);add('Flyover, over the top','tower',[u-46,u+34],[u-34,u+38],[13,-13,16,-16,19,-19],5.5,8.5,h)}
+  if(CROSS){const l=CROSS.lower*ds,u=CROSS.upper*ds,h={far:120,hero:1};add('Flyover','long',[l-42,l+22],[l+24,l+46],[9.5,-9.5,11.5,-11.5,8,-8],2.6,9.5,h);add('Flyover, from below','fence',[l-20,l+30],[l+16,l+30],[8.6,-8.6,10,-10],1.5,6.2,h);add('Flyover, over the top','tower',[u-46,u+34],[u-34,u+38],[13,-13,16,-16,19,-19,23,-23],8,8.5,h);add('Flyover, deck','long',[u-14,u+40],[u+38,u+62],[9,-9,12,-12,15.6,-15.6],3,5)}
   return P}
 // the deck of a flyover hides what is behind it: does the line a-b pass through the slab or its parapets and fences?
 const DQ={},deckHit=CROSS?(ax,ay,az,bx,by,bz)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,q=CROSS.loc(ax,az,DQ),v0=q.v,e0=q.e,p0=q.p,w=CROSS.loc(bx,bz,DQ),dv=w.v-v0,de=w.e-e0,Y=CROSS.yu(0),F=CROSS.EDGE+.32,V=CROSS.END+.4;

@@ -1,4 +1,4 @@
-# Skies of the forest venue, 1536 wide: all from Poly Haven (CC0): kloofendal_38d_partly_cloudy_puresky, wasteland_clouds_puresky, snow_field_puresky
+# Skies of the forest venue, 1536 wide: all from Poly Haven (CC0): kloofendal_38d_partly_cloudy_puresky, table_mountain_2_puresky, snow_field_puresky
 import numpy as np;from scipy.ndimage import zoom
 src=open('sky.py').read().split('for src,dst')[0];exec(src)
 def shrink(a,w=1536):
@@ -11,7 +11,6 @@ def preview(a,dst,k):
 def ground_half(a):
     h=a.shape[0];y=np.arange(h);t=np.clip((y-h*.5)/(h*.04),0,1)[:,None,None];hz=a[int(h*.485):int(h*.5)].mean((0,1));return a*(1-t)+hz*np.array([.20,.25,.17])*.5*t
 D='/home/user/src/ph/'
-for n,dst,cl,grade in(('kloofendal_38d_partly_cloudy_puresky','day',14,(1.5,1.5,1.58)),('snow_field_puresky','rain',14,(.93,1.0,1.07)),('wasteland_clouds_puresky','gold',12,(1.04,1.0,.93))):
+for n,dst,cl,grade in(('kloofendal_38d_partly_cloudy_puresky','day',14,(1.5,1.5,1.58)),('snow_field_puresky','rain',14,(.93,1.0,1.07)),('table_mountain_2_puresky','gold',14,(2.55,2.4,2.3))):
     f=D+n+'.hdr'
-    if dst=='gold':f='/home/user/src/polyhaven-hdris-pure-skies/'+n+'/'+n+'_2k.hdr'
     a=ground_half(shrink(np.minimum(hdr(f),cl)*np.array(grade)));wr(a.astype(np.float32),f'../site/a/forest_{dst}.hdr');L=a.mean(-1);v,u=np.unravel_index(L.argmax(),L.shape);print(dst,(u+.5)/1536,90-(v+.5)/768*180,a[:384].mean((0,1)));preview(a,dst,.6)

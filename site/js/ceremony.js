@@ -88,13 +88,13 @@ export class Actor{
     // the pelvis never stands higher than both legs allow
     const foot=F.map((f,q)=>{const j=SK[q],lp=this.toLocal(v3(f.p.x,f.y,f.p.z)),ry=wrap(f.yaw-this.yaw),Q=qe(f.th,ry,0),th=Math.max(0,f.th),piv=f.th>=0?j.ball:v3(j.ank.x,0,-.055),off=j.ank.clone().sub(piv).applyQuaternion(Q),bp=piv.clone().sub(v3(j.ank.x,0,j.ank.z)).applyQuaternion(qe(0,ry,0)).add(lp);bp.y=lp.y+up;return{an:bp.add(off),Q,Qt:qe(Math.min(0,f.th),ry,0),ry}});
     // a pose worked out elsewhere (climbing out of a kart, over a barrier), blended in by its weight w
-    const X=this.free?this.free(this,h):null;if(X){const w=X.w;pel.lerp(X.pel,w);qp.slerp(X.qp,w);qb.slerp(X.qb,w);qc.slerp(X.qc,w);foot.forEach((f,q)=>{f.an.lerp(X.an[q],w);f.Q.slerp(X.fQ[q],w);f.Qt.slerp(X.fQ[q],w);f.ry=lerp(f.ry,X.ry[q],w)})}
+    const X=this.free?this.free(this,h):null;if(X){const w=X.w;pel.lerp(X.pel,w);qp.slerp(X.qp,w);qb.slerp(X.qb,w);qc.slerp(X.qc,w);foot.forEach((f,q)=>{f.an.lerp(X.an[q],w);f.Q.slerp(X.fQ[q],w);f.Qt.slerp(X.fQ[q],w);f.ry=lerp(f.ry,X.ry[q],w);f.pu=(X.pu||0)*w})}
     if(this.ext&&!X&&this.hipY&&v>.25)pel.y=Math.min(pel.y,(this.hipY-this.root.y)/k+.75*h);
     for(let r=0;r<2;r++)foot.forEach((f,q)=>{const j=SK[q],hip=j.hip.clone().sub(PEL).applyQuaternion(qp).add(pel),L=(j.k1+j.k2l)*.9965,dx=f.an.x-hip.x,dz=f.an.z-hip.z,m=Math.sqrt(Math.max(.01,L*L-dx*dx-dz*dz)),dy=hip.y-f.an.y-m;if(dy>0)pel.y-=dy});
     const B=c.bone.bind(c,i,this),pt=(q,o,a)=>(p=>p.clone().sub(a).applyQuaternion(q).add(o));B(0,qp,PEL,pel);const spw=pt(qp,pel,PEL)(SP);B(1,qb,SP,spw);const chw=pt(qb,spw,SP)(CH);B(2,qc,CH,chw);const chest=pt(qc,chw,CH);this.chest=chest;this.cq=qc;
     this.hipY=pel.y*k+this.root.y;
     // legs
-    foot.forEach((f,q)=>{const j=SK[q],hip=pt(qp,pel,PEL)(j.hip),A=f.an.clone().sub(hip),l=Math.min(A.length(),(j.k1+j.k2l)*.9995);A.normalize();const a=(j.k1*j.k1-j.k2l*j.k2l+l*l)/(2*l),hh=Math.sqrt(Math.max(0,j.k1*j.k1-a*a)),ky=f.ry*.7,pole=v3(Math.sin(ky)+j.s*.06,0,Math.cos(ky));pole.addScaledVector(A,-pole.dot(A)).normalize();const kn=hip.clone().addScaledVector(A,a).addScaledVector(pole,hh);
+    foot.forEach((f,q)=>{const j=SK[q],hip=pt(qp,pel,PEL)(j.hip),A=f.an.clone().sub(hip),l=Math.min(A.length(),(j.k1+j.k2l)*.9995);A.normalize();const a=(j.k1*j.k1-j.k2l*j.k2l+l*l)/(2*l),hh=Math.sqrt(Math.max(0,j.k1*j.k1-a*a)),ky=f.ry*.7,pole=v3(Math.sin(ky)+j.s*.06,f.pu||0,Math.cos(ky));pole.addScaledVector(A,-pole.dot(A)).normalize();const kn=hip.clone().addScaledVector(A,a).addScaledVector(pole,hh);
       // turn the whole leg to where the foot points, then bend
       const side0=v3(1,0,0),fr=(d,pl)=>{const y=d.clone().negate(),x=y.clone().cross(pl).normalize(),z=x.clone().cross(y);return new Qt().setFromRotationMatrix(HM_.makeBasis(x,y,z))},r0=fr(j.e1,v3(0,0,1)),r1=fr(j.e2,v3(0,0,1)),d1=kn.clone().sub(hip).normalize(),d2=f.an.clone().sub(kn).normalize(),q1=fr(d1,pole).multiply(r0.invert()),q2=fr(d2,pole).multiply(r1.invert()),b=18+q*3;
       B(b,q1,j.hip,hip);B(b+1,q2,j.knee,kn);B(b+2,f.Q,j.ank,f.an);const ball=v3(j.ball.x,.03,j.ball.z);B(24+q,f.Qt,ball,ball.clone().sub(j.ank).applyQuaternion(f.Q).add(f.an))});
@@ -166,7 +166,7 @@ export class Crew{
     const bn=(x,c)=>smoothstep(.0345,.0335,abs(x.sub(c))),bm=(x,c)=>smoothstep(.0235,.0225,abs(x.sub(c))),tb=arm.oneMinus().mul(step(1.0,q.y)),ll=arm.oneMinus().mul(step(q.y,.9)),bo=f=>max(tb.mul(max(f(q.y,1.075),f(q.y,1.205))),max(ll.mul(max(f(q.y,.30),f(q.y,.42))),arm.mul(max(f(uu,.185),f(ff,.115)))));cv=mix(mix(cv,vec3(.62,.66,.04),bo(bn).mul(hv)),vec3(.60,.61,.62),bo(bm).mul(hv));
     s=mix(s,cv.mul(.85),civ);
     // glove or bare hand, boots
-    const glove=mix(mix(dk,p1.rgb.mul(.8),e(mk.x).mul(.9)),p2.rgb.mul(.8),e(mk.y)),nail=mk.x,hand=mix(sk.rgb.mul(vec3(1.02,.93,.9)),glove,p1.w),boot=mix(mix(mix(dk,p1.rgb.mul(.8),e(mk.y).mul(civ.oneMinus())),vec3(.03),e(mk.x)),vec3(.32),e(mk.z).mul(.8));
+    const glove=dk.mul(1.5),nail=mk.x,hand=mix(sk.rgb.mul(vec3(1.02,.93,.9)),glove,p1.w),boot=mix(mix(mix(dk,p1.rgb.mul(.8),e(mk.y).mul(civ.oneMinus())),vec3(.03),e(mk.x)),vec3(.32),e(mk.z).mul(.8));
     // the face is painted by position, so it stays sharp close up
     const ax=abs(pg.x),X=ax.sub(.031),YY=pg.y.sub(1.6012),front=smoothstep(.040,.052,pg.z),sg=pg.x.sign();
     const lid=ey.z,top=X.mul(X).mul(-26).add(.0062).add(X.mul(.05)).mul(lid.mul(1.9).oneMinus()),bot=X.mul(X).mul(20).sub(.0046),open=smoothstep(-.0007,.0007,top.sub(YY)).mul(smoothstep(-.0007,.0007,YY.sub(bot))).mul(front).mul(step(abs(X),.0165));
