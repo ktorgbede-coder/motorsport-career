@@ -8,6 +8,8 @@ Times are New York time.
 - Drivers look about a second ahead into corners, lean gradually and catch slides with a human delay
 - National cars: driving, engine sound, weekend with qualifying and race, pit stops for repairs and penalties
 - National car model with paint and seated driver
+- National cars seen on screen at Auerwald for the first time: own garages with team names, pit lane, grid, racing
+- Mechanics for repairs and for pushing cars back after qualifying, podium above the pit lane
 
 ## 24 December 2026
 - 23:28 New menu, several leagues per weekend, kart awards at the end of the season

@@ -16,6 +16,8 @@ Cadet karts, junior karts, KZ2 and KZ gearbox karts, then National cars, Regiona
 ## Pit stops (in work)
 A car with a broken nose or bent wheel comes in, stops in front of its team's garage for about 10 to 23 seconds and rejoins. The pit lane limit is 60 km/h. No refuelling. A drive-through costs about 43 seconds at Auerwald including the slow lane, a new nose about 57.
 
+In qualifying every car stands in its own garage, two per team, and leaves one by one when the light turns green. Afterwards drivers stop in front of their garage and two mechanics push the car back in. After a race the first three stop below the podium, everybody else lines up behind them in the pit lane. Up to four mechanics work on a car: two change the nose or the wheel, one holds or lifts the car, one waves it in and sends it off.
+
 ## Drivers
 Fifteen abilities decide lap times, passing, starts, mistakes, tyre use and rain.
 
