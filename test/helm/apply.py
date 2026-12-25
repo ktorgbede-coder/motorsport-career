@@ -30,4 +30,5 @@ ed('ceremony.js',[
 ed('marshals.js',[("vis.geometry.setAttribute('kc',new THREE.InstancedBufferAttribute(new Float32Array(ND*3),3));","vis.geometry.setAttribute('kid',kid);")])
 s=open(f'{R}/js/livery.js').read();i=s.index("// ================================================================ helmet, 1024 x 512");j=s.index("// ================================================================ suit:")
 s=s[:i]+"// ================================================================ helmet: designs and drawing live in helmets.js (sheet 3:2, charts of helmetmap.js)\nexport function helmet(c,d,design){paint(c,c.canvas.width,c.canvas.height,d,design)}\n\n"+s[j:]
-s=s.replace("import {BRANDS} from './world.js';","import {BRANDS} from './world.js';import {paint} from './helmets.js';",1);open(f'{R}/js/livery.js','w').write(s)
+s=s.replace("import {BRANDS} from './world.js';","import {BRANDS} from './world.js';import {paint} from './helmets.js';",1);a="import {paint} from './helmets.js';";assert a in s;s=s.replace(a,"import {paint,designOf} from './helmets.js';")
+a="(d.gear?JSON.stringify(d.gear):'')";assert s.count(a)==1;s=s.replace(a,a+"+'|'+designOf(d).key");open(f'{R}/js/livery.js','w').write(s)

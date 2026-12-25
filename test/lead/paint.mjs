@@ -1,0 +1,5 @@
+// helmets in the career: offers, paying, wearing, saving, old saves. node paint.mjs <dir>
+const {Career}=await import('../../'+(process.argv[2]||'car1')+'/js/career.js');const m={},st={getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)}};let c=new Career({store:st,seed:4}),bad=0;const ok=(x,t)=>{console.log(x?'ok  ':'FAIL',t);if(!x)bad++};
+const a=c.ag,x=a.scouts()[0];ok(a.sign(x.uid),'signed '+x.uid);const H=c.helmets(x.uid);console.log(H.now.name,'|',H.list.map(o=>o.name+' '+o.price+(o.ok?'':' too dear')).join(', '));const o=H.list.filter(o=>o.ok).at(-1),cash=a.S.money;ok(!!o,'something can be paid');
+ok(c.setHelm(x.uid,o.key),'ordered '+o.name);ok(a.S.money===cash-o.price,'paid '+o.price);ok(c.racer(c.E[x.uid]).helm===o.key,'worn');ok(!c.setHelm(x.uid,o.key),'not twice');ok(!c.setHelm(Object.keys(c.E)[3],o.key),'not for others');
+c=new Career({store:st});ok(c.helmets(x.uid).now.key===o.key,'after loading');c.endWeekend(true);let n=0;while(c.todo?.length&&n++<1e5)c.step?.();ok(c.helm(x.uid)===o.key,'next round');console.log(bad?bad+' FAILED':'all good');

@@ -1,4 +1,17 @@
-# National car: facts it is built on
+# National car: fact sheet
+## The real class in short (Formula 4)
+| | | Source |
+|---|---|---|
+| What it is | First step out of karting on the way to Formula 3 and Formula 1; run as national and regional series, one car and one engine per series | [Formula 4](https://en.wikipedia.org/wiki/Formula_4) |
+| Since | Created March 2013, first cars 2014; second generation shown October 2021, racing from 2022 | [Formula 4](https://en.wikipedia.org/wiki/Formula_4), [safety news](https://www.fia.com/news/new-safety-features-gen-2-formula-4-car), [Tatuus](https://en.wikipedia.org/wiki/Tatuus_F4-T421) |
+| Power | four cylinders, at most 140 kW by rule; the common 1.4 litre turbo gives 180 to 185 hp | [Formula 4](https://en.wikipedia.org/wiki/Formula_4), [Tatuus](https://en.wikipedia.org/wiki/Tatuus_F4-T421) |
+| Weight | 570 kg with driver (Tatuus) | [Tatuus](https://en.wikipedia.org/wiki/Tatuus_F4-T421) |
+| Second generation safety | stronger survival cell, side and front anti-intrusion panels, three seat shell sizes, foam between seat and chassis | [safety news](https://www.fia.com/news/new-safety-features-gen-2-formula-4-car) |
+| Cost of a season | aim under 100,000 euro; French series 2022 118,000 euro before tax; one estimate for Germany above 350,000 euro | [Formula 4](https://en.wikipedia.org/wiki/Formula_4) |
+
+Not found in these sources: minimum age, top speed.
+
+## Facts the model is built on
 Real cars used as reference: second-generation national single-seaters (halo, about 2022 on). The model copies none of them; it uses their published sizes. No real names on the car.
 
 | Fact | Value | Source |

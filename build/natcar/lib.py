@@ -43,6 +43,12 @@ class both:                        # with both(): everything added inside is add
             g,m=k.split(':');g2=g[:-1]+'R' if g[-1]=='L' else g
             if m in('decal','screen'):q2=[(v*[-1,1,1],[x[::-1] for x in f],[np.c_[u_[::-1,0],u_[::-1,1]] for u_ in u],t,sh,None) for v,f,u,t,sh,nor in q]
             else:q2=[(v*[-1,1,1],[x[::-1] for x in f],[u_[::-1] for u_ in u],t,sh,None if nor is None else nor*[-1,1,1]) for v,f,u,t,sh,nor in q]
+            if m=='paint':      # lettering must not turn round: the right front end plate takes its own picture
+                from body import CH;(x,y,w,h),(x2,y2,_,_)=CH['epL'],CH['epR']
+                def own(u_):
+                    c=u_.mean(0)*2048
+                    return np.c_[(x2+w-(u_[:,0]*2048-x)),(y2+u_[:,1]*2048-y)]/2048 if x<=c[0]<=x+w and y<=c[1]<=y+h else u_
+                q2=[(v,f,[own(np.asarray(u_,float)) for u_ in u],*z) for v,f,u,*z in q2]
             parts.setdefault(g2+':'+m,[]).extend(q2)
 Qn=lambda n,lo=3:max(lo,int(round(n*[1,.52,.34][K.LOD])))
 def grid(m,n,cv=False,cu=False,flip=False):

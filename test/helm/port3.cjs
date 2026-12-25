@@ -1,0 +1,2 @@
+const L=require('./port2.cjs'),{D,s}=require('./common.cjs');const S=['flame 25','flame 50','flame 85','wave 4'].map((q,i)=>({d:D('v-'+q.split(' ')[1],'Ada','Lind',10+i,12,'CZE',i%2),design:'own:0'})).concat(['brook:2','delmas:1','morrow:2','kvant:1'].map((k,i)=>({d:D('v-'+[11,59,132,126][i],'Isla','Brandt',22,17,'GER',3),design:k})));
+module.exports=[[`portraits(${s(S)},400,360,4)`,'p3'],[L[2][0],'']];

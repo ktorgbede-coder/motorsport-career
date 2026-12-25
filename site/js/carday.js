@@ -28,7 +28,7 @@ const M={
     let num=d.num??2+hash(id)%88;while(used.n.has(num))num=num%97+2;used.n.add(num);const L=d.l.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase().padEnd(3,'X');let code=L.slice(0,3);for(let i=3;used.c.has(code)&&i<L.length;i++)code=L.slice(0,2)+L[i];for(let i=65;used.c.has(code)&&i<91;i++)code=L.slice(0,2)+String.fromCharCode(i);used.c.add(code);
     const team=A.team(d),col=COL[team]||COL['Prima Linea'],p=d.pr!=null?this.programs[d.pr]:null,f=hash(team)%FIRMS.length;let art=14+hash(id)%126;try{art=artOf(id)}catch{}
     const P=d.p||[],n=P.length,mo=n?Math.round(cl(50+(A.want(id,d)-P.slice(-3).reduce((a,x)=>a+x,0)/Math.min(3,n))*3.2,10,92)):50;
-    return{uid:id,first:d.f,last:d.l,code,num,age:d.a,nation:d.n,pace:Math.round((s.racePace*2+s.qualifying+s.cornering)/4),craft:Math.round((s.overtaking+s.defending+s.awareness)/3),cons:s.consistency,brave:Math.round((s.braking+s.aggression)/2),stats:s,art,momentum:mo,prep:.5,team:{name:team,a:col[0],b:col[1]},
+    return{uid:id,helm:this.S.hl?.[id]?.[0],cls:'car',first:d.f,last:d.l,code,num,age:d.a,nation:d.n,pace:Math.round((s.racePace*2+s.qualifying+s.cornering)/4),craft:Math.round((s.overtaking+s.defending+s.awareness)/3),cons:s.consistency,brave:Math.round((s.braking+s.aggression)/2),stats:s,art,momentum:mo,prep:.5,team:{name:team,a:col[0],b:col[1]},
       gear:{level:3,col,suit:col[0],team,sponsor:[FIRMS[f],FIRMS[(f+5)%FIRMS.length]],pat:hash(team+'/p')%5,badge:p?{name:p.name,short:p.short}:null,wear:.05}}},
   carField(g){const used={n:new Set(),c:new Set()};return this.wc.field('nat',g).sort((a,b)=>a[0]<b[0]?-1:1).map(([id,d])=>this.carRacer(id,d,used))},
   // kind: 'Q' on Saturday or 'R' on Sunday

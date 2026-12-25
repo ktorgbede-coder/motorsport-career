@@ -20,7 +20,7 @@ vaubrun:{id:'vaubrun',name:'Circuit de Vaubrun',place:'Vaubrun',nation:'FRA',the
  halcyon:{id:'halcyon',name:'Port Halcyon Street Circuit',place:'Port Halcyon',nation:'USA',theme:'harbour',soon:true,cls:'kz',width:8.5,waves:.12,flat:400,relief:[],feature:'The docks: ninety-degree corners between concrete walls at night, one long blast along the quay',
   points:[[126,-62,10],[126,-10,9],[70,-10,9],[70,36,9],[150,36,10],[150,140,11],[96,140,9],[96,112,8],[74,112,8],[74,140,9],[-150,140,12],[-150,74,9],[-84,74,9],[-84,104,8.5],[22,104,8.5],[22,-16,9],[-24,-16,9],[-24,60,9],[-60,46,9],[-60,-14,9],[-140,-14,10],[-140,-62,10]]},
  // circuits for cars (cls 'car'): the National cars and up
- auerwald:{id:'auerwald',name:'Auerwaldring',place:'Auerwald',nation:'DEU',theme:'auerwald',soon:true,cls:'car',width:12,kerbH:1.1,waves:.5,flat:1100,relief:[[700,250,9,60000],[-500,380,-5,50000]],feature:'The forest: long straights between old trees, three chicanes, a never-ending last bend',
+ auerwald:{id:'auerwald',name:'Auerwaldring',place:'Auerwald',nation:'DEU',theme:'auerwald',cls:'car',width:12,kerbH:1.1,waves:.5,flat:1100,relief:[[700,250,9,60000],[-500,380,-5,50000]],feature:'The forest: long straights between old trees, three chicanes, a never-ending last bend',
   points:[[420,-62,34],[455,-10,30],[560,20,60],[860,60,260],[1010,330,130],[860,430,60],[640,350,46],[610,430,46],[420,480,160],[150,330,55],[60,390,40],[-120,360,90],[-420,520,80],[-640,470,110],[-700,-62,150]]},
 };
 // Which one is loaded. Everything else derives its tables from the centre line at import time, so changing circuit means loading the page again.

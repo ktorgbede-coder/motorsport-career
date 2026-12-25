@@ -35,3 +35,9 @@ Fifteen abilities decide lap times, passing, starts, mistakes, tyre use and rain
 **Development path (in work):** one-lap speed, late braking, racecraft, hard to pass, race management, feel for grip, cool head. In a three season test about half of everything a driver learned went into the best three abilities, before it was 29%. A change of path during a season counts from that round on; earlier work stays with the old path. Older saves keep every ability and result they had.
 
 **Movements (in work):** the head turns toward the point the driver reaches about a second later, as measured with a Formula 3 driver by [Land and Tatler](https://discovery.dundee.ac.uk/en/publications/steering-with-the-head-the-visual-strategy-of-a-racing-driver/). The body leans outwards gradually and sits back under braking.
+
+## Helmets (in work)
+A driver keeps two colours and one motif for life. Children draw their own helmet; six studios offer designs as a driver rises, from €380 to several thousand. For your own drivers you order in My drivers, the agency pays at once and the new helmet is worn from the next session on.
+
+## Season gala (in work)
+Comes after the last round, when every championship is settled. Order of the evening: kart champions, prizes (most improved kart driver, rookie of the year, young driver of the year), National and Regional cars, endurance, open-wheel, electric and Aurora, GP Prospect and GP Challenger, the best Grand Prix team, and last the Grand Prix World Champion.

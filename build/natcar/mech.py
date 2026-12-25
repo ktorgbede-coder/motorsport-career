@@ -22,13 +22,13 @@ def rim(g,W,hx,left=True):
     def leg(a0,a1,w0,w1,r0,r1,x0,x1,d0,d1):
         M=Qn(7,3);nn=10 if K.LOD<1 else 6 if K.LOD<2 else 4;v=[]
         for i in range(M):
-            t=i/(M-1);r=r0+(r1-r0)*t;a=a0+(a1-a0)*t**1.25;x=x0+(x1-x0)*t-.008*math.sin(math.pi*t);w=(w0+(w1-w0)*t**.7);d=d0+(d1-d0)*t;e=V(0,math.cos(a),math.sin(a));s=V(0,-math.sin(a),math.cos(a));b=w*.18
+            t=i/(M-1);r=r0+(r1-r0)*t;a=a0+(a1-a0)*t**1.25;x=x0+(x1-x0)*t-.008*math.sin(math.pi*t);w=(w0+(w1-w0)*t**.7)+.016*max(0,(t-.6)/.4)**2;d=d0+(d1-d0)*t;e=V(0,math.cos(a),math.sin(a));s=V(0,-math.sin(a),math.cos(a));b=w*.18
             o=[(-w/2,-d/2),(-w*.42,-d*.60),(w*.42,-d*.60),(w/2,-d/2),(w/2,d*.28),(w/2-b,d*.44),(w*.12,d*.50),(-w*.12,d*.50),(-w/2+b,d*.44),(-w/2,d*.28)] if nn==10 else [(-w/2,-d/2),(w/2,-d/2),(w/2,d*.3),(w*.3,d*.5),(-w*.3,d*.5),(-w/2,d*.3)] if nn==6 else [(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]
             for p,q in o:v.append(V(x+q,0,0)+e*r+s*p)
         add(g,'rim',v,grid(M,nn,cv=True),sharp=26)
     for i in range(N):
         a=2*math.pi*i/N
-        for s in(-1,1):leg(a+s*.12,a+s*.205,.0215,.0135,.044,.1605,hx,h-.040 if h-.040>hx else hx+.012,.026,.017)
+        for s in(-1,1):leg(a+s*.12,a+s*.205,.0215,.0225,.044,.1640,hx,h-.040 if h-.040>hx else hx+.012,.026,.017)
         if K.LOD<2:leg(a+math.pi/N*0,a,.012,.006,.044,.075,hx-.006,hx-.006,.016,.008)
     lathe(g,'rim',[(hx-.055,.040),(hx-.055,.060),(hx-.008,.062),(hx+.006,.056),(hx+.012,.046),(hx+.012,.034)],40,sharp=30)
     c='anored' if 1 else 'anoblue'                      # one large nut with flats, pin through it

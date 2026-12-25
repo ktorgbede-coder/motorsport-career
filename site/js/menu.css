@@ -82,3 +82,5 @@ svg .e{fill:none;stroke:#0000;}svg .r{fill:none;stroke:currentColor;stroke-linej
 @media(max-width:780px){.app{display:flex;flex-direction:column}.rail{flex:none}.main{flex:1;min-height:0}.back{width:auto;white-space:nowrap;margin:0 8px 0 0}}
 @media(prefers-reduced-motion:no-preference){.sk i::before,.mt i::before{transition:width .25s}}
 .more .sr{display:none}.jr{align-content:start}.jr.seat{text-align:left}
+
+.hats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 18px;margin:10px 0 18px}.hatc{display:flex;flex-direction:column;gap:4px;min-width:0}.hatc small{color:var(--soft);line-height:1.35;flex:1}.hatc .btn,.hatc .go{margin-top:6px}.hat{width:100%;height:auto;display:block;background:var(--sheet)}.hatc.now .hat{box-shadow:inset 0 -5px 0 var(--plate)}

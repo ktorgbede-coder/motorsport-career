@@ -146,13 +146,13 @@ def box(M,o,X,Y,Z,h,c,r,b=.0): # edges along X,Y,Z; half sizes h
 RUB=((.012,.012,.0125,0),(.72,1,0));DARK=((.006,.006,.0065,0),(.85,.6,0));MESH=((.028,.028,.030,.3),(.55,.7,0));CLOTH=((.030,.030,.033,0),(.95,1,3));CARB=((.020,.020,.022,0),(.26,1,0));ANO=((.8,.8,.8,1),(.30,1,2));STEEL=((.55,.55,.56,1),(.28,1,0));WEB=((.045,.045,.050,0),(.88,1,3))
 VIS=lambda d,s,off=.0008:skin(d,s,off)
 def build(s,far):
-    h=.0138 if not far else .044;P,H=Mesh(),Mesh();hs=holes(s);car=s=='car'
+    h=.0144 if not far else .044;P,H=Mesh(),Mesh();hs=holes(s);car=s=='car'
     if far:hs=hs[:1]
     # outlines as directions
     loops=[]
     for pl,q,dep,kind in hs:
-        d=cut(resample(todir(pl,smooth(q,6) if kind!='visor' else q),(.0100 if kind=='visor' else .0050) if not far else .034,s));loops.append(dict(d=d,q=q,pl=pl,dep=dep,kind=kind))
-    az,el=neck_curve(s);nd=cut(resample(azel(az,el),.0145 if not far else .046,s));nel=lambda a:np.interp((a+180)%360-180,np.append(az,180),np.append(el,el[0]))
+        d=cut(resample(todir(pl,smooth(q,6) if kind!='visor' else q),(.0100 if kind=='visor' else .0064) if not far else .034,s));loops.append(dict(d=d,q=q,pl=pl,dep=dep,kind=kind))
+    az,el=neck_curve(s);nd=cut(resample(azel(az,el),.0170 if not far else .046,s));nel=lambda a:np.interp((a+180)%360-180,np.append(az,180),np.append(el,el[0]))
     alld=[l['d'] for l in loops]+[nd];lim=np.sin((90-SEAM)*D)
     def dom(d): # inside the skin?
         a,e=toazel(d);ok=e>nel(a);b,g=tobang(d)
@@ -205,11 +205,11 @@ def build(s,far):
                     k=t*(L.max()-L.min());box(H,m+ax*k+N*l['dep']*.55,ax,w,N,(.0009,(W_.max()-W_.min())*.44,l['dep']*.5),CARB[0],CARB[1])
         else:
             q=p2-nn*.006;loft(H,[p2,q],DARK[0],DARK[1],flip=((np.cross(np.roll(p2,-1,0)-p2,-nn)*I).sum()<0))
-            if not far:tube(H,p+I*.0016-nn*.0014,.0011,*RUB,seg=4,nn=nn)
+            if not far:tube(H,p+I*.0016-nn*.0014,.0011,*RUB,seg=3,nn=nn)
     # visor: lies flush in its opening, 2 mm gap filled by the seal, rounded edge
     vq=visor(s);vd=resample(azel(vq[:,0],vq[:,1]),.0100 if not far else .034,s);p,nn=skin(vd,s);T=nrm(np.roll(p,-1,0)-np.roll(p,1,0));I=np.cross(nn,T);I=np.where((I*(p.mean(0)-p)).sum()<0,-I,I)
     e0=nrm(p+I*.0026-nn*.0008);e1=nrm(p+I*.0040)
-    ae=lambda d:np.stack(toazel(d),-1);B=ae(e1);hv=.0165 if not far else .055;aa=np.arange(-100,101,hv/.137/D);g=np.array([(a+(k%2)*(aa[1]-aa[0])/2,e) for k,e in enumerate(np.arange(-20,26,hv/.15/D*.866)) for a in aa]);ok=inpoly(B,g);K=A(.0024,.0026)
+    ae=lambda d:np.stack(toazel(d),-1);B=ae(e1);hv=.0195 if not far else .055;aa=np.arange(-100,101,hv/.137/D);g=np.array([(a+(k%2)*(aa[1]-aa[0])/2,e) for k,e in enumerate(np.arange(-20,26,hv/.15/D*.866)) for a in aa]);ok=inpoly(B,g);K=A(.0024,.0026)
     near=np.sqrt((((g[:,None]-B[None])*K)**2).sum(-1)).min(1);g=g[ok&(near>hv*.5)];Q=np.concatenate([B,g]);nb=len(B);r=delaunay_2d_cdt([Vector(q*K) for q in Q],[(i,(i+1)%nb) for i in range(nb)],[],0,1e-8);W=np.array([tuple(v) for v in r[0]])/K;F=np.array(r[2]);F=F[inpoly(B,W[F].mean(1))]
     vuv=lambda q:np.stack([q[:,0]*D*.137,q[:,1]*D*.150],-1);p1,n1=VIS(azel(W[:,0],W[:,1]),s);H.add(p1,n1,F,vuv(W),(.012,.014,.02,.8),(.03,1,1))
     a_,na=VIS(e1,s);b_,nb_=skin(e0,s,.0002);c_=b_-nb_*.0032;Lq=np.stack([a_,b_]);no=np.stack([na,nrm(na*.35-I)]);H.add(Lq,no,grid(2,nb,True),np.tile(vuv(B),(2,1)),(.012,.014,.02,.8),(.05,.8,1));H.add(np.stack([b_,c_]),np.stack([-I,-I]),grid(2,nb,True),np.tile(vuv(B),(2,1)),(.012,.014,.02,.8),(.10,.35,1))
@@ -219,7 +219,7 @@ def build(s,far):
     rows=[(up,0.),(up-hgt*.5,.5),(up-hgt,1.)];q=np.concatenate([azel(top,e) for e,_ in rows]);p,nn=skin(q,s,.0011);uv=np.array([strip_uv((a/63+1)/2,v) for _,v in rows for a in top]);P.add(p,nn,grid(3,n),uv,r=(0,1,0))
     # neck: rubber bead on the edge, padding roll, dark lining inside
     p,nn=skin(nd,s);None if far else tube(H,p-nn*.0012,(.0030,.0026),*RUB,seg=6,nn=nn)
-    inn=nrm(p*A(-1,0,-1));k=8 if not far else 4;roll=p+inn*.0135+A(0,.0030,0);tube(H,roll if not far else roll[::1],(.0105,.0120),*CLOTH,seg=k,nn=nrm(-inn))
+    inn=nrm(p*A(-1,0,-1));k=6 if not far else 4;roll=p+inn*.0135+A(0,.0030,0);tube(H,roll if not far else roll[::1],(.0105,.0120),*CLOTH,seg=k,nn=nrm(-inn))
     if not far:
         rings=[p+inn*(.020+.010*i)+A(0,.012+.020*i,0) for i in(0,1.5,3)];loft(H,rings,CLOTH[0],(.95,.45,3),flip=True)
         for g in(1,-1): # chin strap: a flat band under the jaw, with its ring
@@ -229,12 +229,12 @@ def build(s,far):
     for g in(1,-1):
         d=azel(A(g*92.),A(4.2))[0:1];p,nn=skin(d,s);p,nn=p[0],nn[0]
         if far:lathe(H,p,nn,[(0,.0112),(.0034,.0100),(.0034,0)],*ANO,seg=7);continue
-        lathe(H,p,nn,[(-.001,.0128),(.0022,.0126),(.0030,.0118),(.0030,.0094)],*CARB,seg=26);lathe(H,p,nn,[(.0030,.0094),(.0044,.0088),(.0048,.0080),(.0048,.0046),(.0026,.0040),(.0026,0)],*ANO,seg=26)
+        lathe(H,p,nn,[(-.001,.0128),(.0022,.0126),(.0030,.0118),(.0030,.0094)],*CARB,seg=16);lathe(H,p,nn,[(.0030,.0094),(.0044,.0088),(.0048,.0080),(.0048,.0046),(.0026,.0040),(.0026,0)],*ANO,seg=16)
         for t in range(6):a=t*np.pi/3;u=nrm(np.cross(nn,A(0,1,0)));v=np.cross(nn,u);lathe(H,p+(u*np.cos(a)+v*np.sin(a))*.0064+nn*.0046,nn,[(0,.0008),(.0004,.0006),(.0004,0)],*DARK,seg=6)
     if not far:
         # tab that lifts the visor and the pull tab of the tear-off films
         d=azel(A(26.),A(vq[:,1].min()+3.2));p,nn=VIS(d,s);u=nrm(np.cross(A(0,1,0),nn[0]));box(H,p[0]+nn[0]*.0022,u,np.cross(nn[0],u),nn[0],(.0095,.0022,.0026),*CARB)
-        d=azel(A(-73.),A(4.));p,nn=VIS(d,s);u=nrm(np.cross(A(0,1,0),nn[0]));v=np.cross(nn[0],u);w=nrm(-u+nn[0]*.42);box(H,p[0]+w*.007+nn[0]*.0016,w,v,np.cross(w,v),(.0085,.0062,.00035),(.55,.56,.58,0),(.25,1,0))
+        d=azel(A(-73.),A(4.));p,nn=VIS(d,s);u=nrm(np.cross(A(0,1,0),nn[0]));v=np.cross(nn[0],u);w=nrm(-u+nn[0]*.42);box(H,p[0]+w*.007+nn[0]*.0016,w,v,np.cross(w,v),(.0075,.0052,.00035),(.16,.165,.175,0),(.25,1,0))
         for a in(-79,79):
             d=azel(A(a*1.),A(3.8));p,nn=VIS(d,s);lathe(H,p[0],nn[0],[(0,.0034),(.0016,.0034),(.0020,.0028),(.0020,0)],*STEEL,seg=12)
     # rear spoiler: a blade across the back, painted with the shell
@@ -250,9 +250,9 @@ def build(s,far):
             pp=np.array(pp);N=np.cross(np.gradient(pp,axis=0),np.gradient(pp,axis=1));N=nrm(N);ref_=(nrm(pp) if side==0 else np.broadcast_to(A(0,-.75,-.65),pp.shape));N=np.where((N*ref_).sum(-1,keepdims=True)<0,-N,N);P.add(pp,N,grid(len(cols),pp.shape[1]),np.array(uu),r=(0,1 if side==0 else .7,0))
     # diffuser at the nape: black, with fins
     if not far:
-        bs=np.linspace(-34,34,13);hd=.011 if car else .006
+        bs=np.linspace(-34,34,13);hd=.012 if car else .0085
         def dif(b):
-            k=max(0,1-(abs(b)/35)**3);lo=tobang(azel(A(180-b*1.18),nel(A(180.-b*1.18))))[1][0]-1.2;return [(lo-9,-.0004),(lo-5,hd*.45*k),(lo-1.2,hd*k),(lo-.8,hd*.9*k),(lo-.6,-.001)]
+            k=max(0,1-(abs(b)/35)**3);lo=tobang(azel(A(180-b*1.18),nel(A(180.-b*1.18))))[1][0]-1.2;return [(lo-7.6,-.0040),(lo-5.4,hd*.50*k+.0008),(lo-1.2,hd*k),(lo-.8,hd*.9*k),(lo-.6,-.001)]
         pp=[]
         for b in bs:L=dif(b);d=bang(np.full(5,b),A(*[x[0] for x in L]));pp.append(skin(d,s,A(*[x[1] for x in L]))[0])
         pp=np.array(pp);loft(H,pp[:,:3],CARB[0],CARB[1],wrap=False,flip=True);loft(H,pp[:,2:],CARB[0],CARB[1],wrap=False,flip=True)
@@ -266,7 +266,7 @@ def build(s,far):
         X=Mesh()
         if car:
             for g in(1,-1):
-                d=azel(A(g*121.),A(-21.));p,nn=skin(d,s);p,nn=p[0],nn[0];lathe(X,p,nn,[(-.001,.0098),(.0016,.0096),(.0022,.0086),(.0022,.0052),(.0080,.0050),(.0084,.0072),(.0112,.0070),(.0118,.0060),(.0118,.0026),(.0100,.0022),(.0100,0)],*ANO,seg=18)
+                d=azel(A(g*121.),A(-21.));p,nn=skin(d,s);p,nn=p[0],nn[0];lathe(X,p,nn,[(-.001,.0098),(.0016,.0096),(.0022,.0086),(.0022,.0052),(.0080,.0050),(.0084,.0072),(.0112,.0070),(.0118,.0060),(.0118,.0026),(.0100,.0022),(.0100,0)],*ANO,seg=12)
         return P,H,X
     return P,H,Mesh()
 

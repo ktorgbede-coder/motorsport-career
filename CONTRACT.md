@@ -123,3 +123,8 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 - `js/pitcrew.js`: `buildPitCrew({scene,world,karts})` -> `{update(dt,race,camera),warm(on)}`, 12 people, four per stop. `karts.spare` (Map id -> {nose:Matrix4, whole}) places a nose that is being carried.
 - `js/ceremony.js` puts the stage on the permanent podium when the circuit is `cls:'car'`. `world.dressGarages(list)` paints 14 garages.
 - Tests: test/cars/pit.mjs `<seed> [force]`, test/cars/quali.mjs `<seed> [race]`, pictures with test/cars/look.cjs.
+
+## Helmets and gala (in work in car1/)
+- js/helmets.js draws (designOf, offers, paint, portrait), js/helmetmap.js is the unfolded shell, js/paintshop.js is mixed into Career: helm(uid), helmets(uid), setHelm(uid,key); saved as S.hl[uid]=[key,season,round]. Test: test/lead/paint.mjs, page: test/cars/hats.cjs.
+- js/galaday.js: gala(career) gives {season,acts:[{act,title,top:[{uid,name,driver,team,nation,age,points,wins,mine}],text,...}]} between the last race and the new season, null otherwise. The last act has last:true. Test: test/lead/galaday.mjs.
+- National weekend: hud.showrace('nat<group>-Q|R','auerwald'), result in career.carResult(group), podium by hud.step()/show(). Test: test/cars/flow.cjs.

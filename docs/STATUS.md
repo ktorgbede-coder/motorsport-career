@@ -23,11 +23,12 @@ National cars and everything above them are calculated by the computer. They can
 | Driving styles | Works in race tests |
 | Development paths | Works in tests with old and new saves, page in "My drivers" checked |
 | Natural driver movements | Written, measured in tests, not yet looked at on screen |
-| National car (F4) model | Races on screen at Auerwald. Smoother panels and cleaner paint at the start in progress |
+| National car (F4) model | Smooth panels and clean paint, race on screen with every team in its colours. Lettering on the front wing ends in progress |
 | National car races | Garages, pit lane, grid and racing seen on screen. Podium and mechanics written, being checked. Listed on the home page |
 | Pit stops for cars | Repairs, drive-through and stop-and-go work in test races, without cars touching in the lane. Qualifying starts and ends in each car's own garage. Mechanics are written, being checked on screen |
 | Auerwald, first car circuit | Garages with team names, penalty box, podium, paddock and forest are in the test version; race weekend life in the paddock still to come |
-| Helmets | Two detailed shells done; designs by drivers and designers in progress |
+| Helmets | Designs by drivers and designers done; page "Helmet" in My drivers (order, pay, wear) works in the test version; checks on the grid, on karts and in cars in progress |
+| Season gala | The list of 21 prizes and winners works (js/galaday.js); the hall and the stage come next |
 | Vaubrun (KZ) | Scenery in progress, shown to the owner before release |
 | Port Halcyon (KZ) | Approved apart from detail; finer cranes, ship and ground in progress |
 

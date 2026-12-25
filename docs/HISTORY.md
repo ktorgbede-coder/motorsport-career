@@ -10,6 +10,9 @@ Times are New York time.
 - National car model with paint and seated driver
 - National cars seen on screen at Auerwald for the first time: own garages with team names, pit lane, grid, racing
 - Mechanics for repairs and for pushing cars back after qualifying, podium above the pit lane
+- A whole National weekend can be watched from the home page: qualifying, race, podium
+- Helmet designs by the drivers themselves and by six studios, ordered in My drivers
+- List of prizes for the season gala
 
 ## 24 December 2026
 - 23:28 New menu, several leagues per weekend, kart awards at the end of the season

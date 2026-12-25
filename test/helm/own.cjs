@@ -1,0 +1,3 @@
+const {D,s}=require('./common.cjs');const mk=q=>[0,1,2].map(v=>({d:D('v-'+q.split(' ')[1],'Ada','Novak',10+(+q.split(' ')[1]%80),14,'ITA',1),design:'own:'+v}));
+const A=['hawk 0','fox 10','bolt 2','star 3','wave 43','hills 21','crown 9','clover 13'],B=['shark 16','comet 40','bear 30','flame 77','hawk 23','hawk 56','fox 1','crown 57'];
+module.exports=[[`portraits(${s(A.flatMap(mk))},266,240,6)`,'a'],[`portraits(${s(B.flatMap(mk))},266,240,6)`,'b'],[`(()=>{const k=document.createElement('canvas');k.width=300;k.height=276;const d=${s(mk('hawk 0')[0].d)};const t=performance.now();for(let i=0;i<5;i++)H.portrait(k,d);return (performance.now()-t)/5})()`,'']];

@@ -5,7 +5,7 @@ import * as RC from './race.js';
 import {TRACKS,current} from './tracks.js';
 import {tender,KZFIELD,WORLD,WORLDNAME} from './tender.js';
 import {Agency} from './days.js';
-import {Authority} from './authority.js';import {install as installCars} from './carday.js';
+import {Authority} from './authority.js';import {install as installCars} from './carday.js';import {install as installPaint} from './paintshop.js';
 import * as FAM from './families.js';import * as AD from './adapt.js';import * as SCT from './scouting.js';
 import * as GPX from './grandprix.js';const {hunger}=GPX;
 import {decide,classify,reasonText} from './stewards.js';
@@ -40,7 +40,9 @@ export const CIRCUIT={
  montesarra:{lap:69.5,rain:.16,pass:1.05,w:{braking:.35,traction:.4,racePace:.25},suits:'Late brakers who get the power down out of a hairpin, uphill.'},
  vaubrun:{lap:60,rain:.24,pass:1.2,w:{racePace:.35,overtaking:.3,cornering:.3},suits:'Smooth, quick drivers who carry speed and use the width.'},
  halcyon:{lap:82,rain:.2,pass:.88,w:{awareness:.35,composure:.35,braking:.25},suits:'Precise drivers who leave a hand of space to the wall.'},
- akamori:{lap:45.2,rain:.22,pass:.95,w:{awareness:.4,consistency:.35,composure:.25},suits:'Calm drivers with an even rhythm and a good eye for the others.'}};
+ akamori:{lap:45.2,rain:.22,pass:.95,w:{awareness:.4,consistency:.35,composure:.25},suits:'Calm drivers with an even rhythm and a good eye for the others.'},
+ // National cars: watched only, results of the computer come from authority.js
+ auerwald:{lap:77,rain:.2,pass:1,w:{racePace:.4,braking:.35,cornering:.25},suits:'Fast drivers who brake late into the chicanes and use the tow.'}};
 // four circuits before they were rebuilt: only for rounds that a saved season of version 5 had already driven there
 const WAS={karrvik:{lap:59.4,rain:.42,pass:.8,w:{cornering:.55,consistency:.3,wet:.15}},brisa:{lap:52.3,rain:.14,pass:1.25,w:{aggression:.45,racePace:.3,starts:.25}},sorrel:{lap:59,rain:.05,pass:1.15,w:{braking:.6,overtaking:.4}},akamori:{lap:50.6,rain:.22,pass:.92,w:{traction:.4,awareness:.35,composure:.25}}};
 const NAT3={PRT:'POR',CHE:'SUI',DEU:'GER',NLD:'NED',DNK:'DEN',ZAF:'RSA'},LAPS={cadet:1.15,junior:1,kz2:.89,kz:.87},HOME={ITA:'valdoro',SUI:'valdoro',FRA:'valdoro',GER:'valdoro',CZE:'valdoro',HUN:'valdoro',SWE:'karrvik',FIN:'karrvik',DEN:'karrvik',POL:'karrvik',NED:'karrvik',GBR:'karrvik',IRL:'karrvik',POR:'brisa',ESP:'brisa',BRA:'brisa',ARG:'brisa',MAR:'brisa',GHA:'brisa',SEN:'brisa',RSA:'brisa',USA:'sorrel',CAN:'sorrel',JPN:'akamori',KOR:'akamori',IND:'akamori',AUS:'akamori'};
@@ -387,7 +389,7 @@ export const artOf=uid=>{const n=+uid.match(/-(\d+)(?:-s\d+)?$/)[1];return uid.s
 
 // ---- the career ------------------------------------------------------------------------------------------------------
 const quiet=()=>{try{return globalThis.localStorage||null}catch{return null}};
-const letter=id=>id==='vaubrun'?'u':id[0];   // key of a circuit in the drivers' own records
+const letter=id=>id==='vaubrun'?'u':id==='auerwald'?'w':id[0];   // key of a circuit in the drivers' own records
 const asks=id=>{const{lap,rain,pass,w}=CIRCUIT[id];return{lap,rain,pass,w}},onNow=()=>Object.fromEntries(Object.keys(CIRCUIT).map(id=>[id,[stamp(id),asks(id)]]));
 // lay: for every circuit the layout its lap records were set on and what it asked of the drivers. When a layout changes its records go, the results stay,
 // and the rounds already driven there this season keep the old figures (old: {circuit: [[rounds, figures]]}), so they are written again exactly as they were
@@ -543,7 +545,7 @@ export class Career{
   // best dry lap ever at a circuit, one per class: [{rung,time,name,uid,league,season}]
   lapRecords(id){this.flush();return RUNGS.filter(g=>this.S.cr[id]?.[g.key]).map(g=>{const[time,uid,name,l,season]=this.S.cr[id][g.key];return{rung:g.name,time:time/1000,uid,name,league:LEAGUES[l].name,season}})}
   // one driver at every circuit: {id,place,home,best,lap,rounds}
-  circuitRecord(uid){this.flush();const R=this.S.rec[uid]||{},kz=/^kz/.test(this.L[this.E[uid]?.league]?.rung),h=homeOf(this.D[uid]?.nation,kz);return Object.keys(CIRCUIT).filter(id=>R[letter(id)]||(TRACKS[id].cls==='kz')===kz).map(id=>{const x=R[letter(id)];return{id,place:TRACKS[id].place,home:h===id,best:x?x[0]:null,lap:x&&x[1]?x[1]/1000:null,rounds:x?x[2]:0}})}
+  circuitRecord(uid){this.flush();const R=this.S.rec[uid]||{},kz=/^kz/.test(this.L[this.E[uid]?.league]?.rung),h=homeOf(this.D[uid]?.nation,kz);return Object.keys(CIRCUIT).filter(id=>R[letter(id)]||TRACKS[id].cls!=='car'&&(TRACKS[id].cls==='kz')===kz).map(id=>{const x=R[letter(id)];return{id,place:TRACKS[id].place,home:h===id,best:x?x[0]:null,lap:x&&x[1]?x[1]/1000:null,rounds:x?x[2]:0}})}
   keepRecords(L,m){const t=letter(m.track),dry=m.wet<.05,best={},on=m.track,P=m.reports();for(const s of m.sessions)for(const f of m.rows(s.id)){const v=m.old||f.at&&f.at!==on||f.out&&s.kind==='qualifying'?0:s.kind==='qualifying'?f.qTime:f.best||Math.min(...(f.laps||[]).filter(x=>x>0));if(v>0&&v<1e4&&!(best[f.id]<=v))best[f.id]=v}
     const C=this.S.cr[on]||(this.S.cr[on]={});for(const e of L.entries){if(P[e.id].absent)continue;const R=this.S.rec[e.uid]||(this.S.rec[e.uid]={}),x=R[t]||(R[t]=[999,0,0]),v=dry&&best[e.id]?Math.round(best[e.id]*1000):0;x[0]=Math.min(x[0],P[e.id].pos);if(v&&(!x[1]||v<x[1]))x[1]=v;x[2]++;if(v&&(!C[L.rung]||v<C[L.rung][0]))C[L.rung]=[v,e.uid,e.driver.first+' '+e.driver.last,LEAGUES.findIndex(l=>l.key===L.key),this.S.season]}}
   get round(){return this.S.round}get seasonNo(){return this.S.season}get rounds(){return ROUNDS}get over(){return this.S.round>=ROUNDS}
@@ -561,7 +563,7 @@ export class Career{
   sessions(){this.flush();const m=this.meeting();return m.sessions.map(s=>this.shape(m,s))}
   session(id){return this.sessions().find(s=>s.id===id)||null}
   // driver object for race.js: the fields of race.js DRIVERS plus uid, nation, team, momentum
-  racer(e){const d=e.driver,s=d.stats,o=d.base&&d.stats===d.base.stats?{...d.base}:{first:d.first,last:d.last,code:e.code,num:e.num,age:d.age,pace:Math.round((s.racePace*2+s.qualifying+s.cornering)/4),craft:Math.round((s.overtaking+s.defending+s.awareness)/3),cons:s.consistency,brave:Math.round((s.braking+s.aggression)/2),stats:s,potential:d.potential};return Object.assign(o,{uid:e.uid,art:artOf(e.uid),nation:d.nation,team:e.team,gear:TM.gear(this,e),prep:this.kitAt(e,this.S.round),momentum:this.momentum(e.uid)})}
+  racer(e){const d=e.driver,s=d.stats,o=d.base&&d.stats===d.base.stats?{...d.base}:{first:d.first,last:d.last,code:e.code,num:e.num,age:d.age,pace:Math.round((s.racePace*2+s.qualifying+s.cornering)/4),craft:Math.round((s.overtaking+s.defending+s.awareness)/3),cons:s.consistency,brave:Math.round((s.braking+s.aggression)/2),stats:s,potential:d.potential};return Object.assign(o,{uid:e.uid,helm:this.S.hl?.[e.uid]?.[0],cls:/^kz/.test(this.L[e.league]?.rung)?'kz':undefined,age:o.age,art:artOf(e.uid),nation:d.nation,team:e.team,gear:TM.gear(this,e),prep:this.kitAt(e,this.S.round),momentum:this.momentum(e.uid)})}
   choose(id){this.S.pick=id;this.save()}
   // what goes on screen next: the chosen session, or the first qualifying group, then a heat of that group (the one with most of the regular fourteen), then the final
   // sid only, nothing is run
@@ -646,7 +648,7 @@ export class Career{
       for(const u of this.seat[lg.key].slice().sort((a,b)=>worst(b)-worst(a)||(a<b?1:-1)).slice(0,lg.size-KZFIELD)){const i=this.seat[lg.key].indexOf(u);M.push([f,i,-2,0]);this.shift(f,i,-2)}}
     {const P=S.sp;for(const u in P.w){if(dev[u]==null){if(this.wc.has(u))P.p[u]=[[0,P.w[u][0]]];continue}const[k,r]=P.w[u],a=S.dev[u]||0,q=r<=1?0:r/ROUNDS;(P.p[u]||(P.p[u]=[])).push([r1(a+(dev[u]-a)*q),k])}P.w={}}
     S.moves.push(M);S.dev=dev;S.nw=NW;this.ag.turn();
-    const left=new Set(Object.values(this.seat).flat());S.st={};S.ch=[];for(const lg of LEAGUES)S.st[lg.key]=this.seat[lg.key].map(u=>held[u]||this.birth(u,lg.rung)).join('');this.ag.clean(left);for(const X of[carry,S.dev,S.rec,S.prog,S.cv,S.nw,S.sp.d])for(const u in X)if(!left.has(u))delete X[u];for(const u in S.sp.p)if(!left.has(u)&&!this.wc.has(u))delete S.sp.p[u];for(const k in S.rel)if(k.split('|').some(u=>!left.has(u)))delete S.rel[k];S.past.push(line);if(S.past.length>3)S.past.shift();Object.assign(S,{season:S.season+1,round:0,from:0,raw:0,old:{},pin:null,log:{},seen:{},ran:{},wx:{},sx:{},on:[],pick:null,carry});this.last=null;this.open();this.save()}
+    const left=new Set(Object.values(this.seat).flat());S.st={};S.ch=[];for(const lg of LEAGUES)S.st[lg.key]=this.seat[lg.key].map(u=>held[u]||this.birth(u,lg.rung)).join('');this.ag.clean(left);for(const X of[carry,S.dev,S.rec,S.prog,S.cv,S.nw,S.sp.d])for(const u in X)if(!left.has(u))delete X[u];for(const u in S.sp.p)if(!left.has(u)&&!this.wc.has(u))delete S.sp.p[u];for(const u in S.hl||{})if(!left.has(u)&&!this.wc.has(u))delete S.hl[u];for(const k in S.rel)if(k.split('|').some(u=>!left.has(u)))delete S.rel[k];S.past.push(line);if(S.past.length>3)S.past.shift();Object.assign(S,{season:S.season+1,round:0,from:0,raw:0,old:{},pin:null,log:{},seen:{},ran:{},wx:{},sx:{},on:[],pick:null,carry});this.last=null;this.open();this.save()}
 
   // who leaves karting for National cars after this season: members of junior programs, families who can pay, and those of your drivers you send
   graduates(){const o=[],E=Object.values(this.E).filter(e=>e.driver.age+1>=15&&e.driver.age<=17&&this.L[e.league].rung!=='cadet'),paid=[];for(const e of E){if(this.ag.has(e.uid)){if(this.ag.leaves(e.uid))o.push(e)}else if(this.S.prog[e.uid])o.push(e);else if(this.background(e.uid).key!=='ordinary'&&!this.D[e.uid].base)paid.push(e)}
@@ -723,4 +725,4 @@ export class Career{
   // for race.js: {'uidA|uidB':{heat,respect}} with uidA<uidB, see pairKey(). Only pairs with a history.
   relations(ids){this.flush();const o={},h=new Set(ids.map(x=>x&&x.uid||x));for(const[k,v]of this.R){const i=k.indexOf('|');if(!h.has(k.slice(0,i))||!h.has(k.slice(i+1)))continue;const heat=Math.round(v.heat),respect=Math.round(v.resp);if(heat+respect>=3)o[k]={heat,respect}}return o}
 }
-installCars(Career.prototype);
+installCars(Career.prototype);installPaint(Career.prototype);
