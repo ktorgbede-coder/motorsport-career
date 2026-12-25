@@ -3,6 +3,7 @@
 Times are New York time.
 
 ## 25 December 2026
+- 16:11 Live: a fresh career that starts with the KZ circuits in the KZ2 and KZ calendars (the old save stays in the browser as `vkr.career1`), automatic quality no longer drops when the page sits in the background, `#show-<circuit>` addresses
 - 15:48 Live: Circuit de Vaubrun for KZ2 and KZ, with a grandstand, a busy paddock (team tents, food stalls, spectators), sunflower hills and rain
 - 11:00 Live: helmets drawn by the drivers and by six studios, helmet page in My drivers, driving styles, development paths, natural movements
   - Driving styles: late braker, smooth, loose rear, planted, fighter, all-rounder. Each gains on some circuits and loses on others

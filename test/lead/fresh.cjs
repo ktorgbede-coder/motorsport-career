@@ -1,0 +1,5 @@
+// a career from an older version is left alone and a new one begins; the KZ2 season shows its own circuits. node fresh.cjs <dir> <old save> <out>
+(async()=>{const[,,dir,save,out]=process.argv,fs=require('fs');const f=await require('./flowlib.cjs')(dir,'-',out),{p,st,act,click,run,fr,shot,say,up}=f;
+await p.evaluate(s=>{localStorage.clear();localStorage['vkr.career1']=s;localStorage['vkr.step4']=5},fs.readFileSync(save,'utf8'));await p.reload();await up();await st('start');await shot('start');await p.evaluate(()=>__g.hud.begin(false));await p.waitForTimeout(400);
+say('new',await p.evaluate(()=>[__g.hud.career.seasonNo,__g.hud.career.round,localStorage['vkr.career1'].length,__g.tune(),__g.S.quality]));await act(()=>__g.hud.menu.watchSession('valdoro-kz2','qA'));await st('KZ2');await p.evaluate(()=>__g.hud.begin(false));await fr(6);await shot('kz2');await run();await st('done');
+await p.evaluate(()=>{__g.hud.menu.open('world')});await p.waitForTimeout(800);await shot('world');say('done');await f.b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,300));process.exit(1)})
