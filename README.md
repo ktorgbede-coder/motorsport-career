@@ -2,6 +2,11 @@
 
 A browser game about managing a driver's career from karting upwards. You manage and watch; you never drive. Karting comes first, with the higher series to follow.
 
+- [docs/STATUS.md](docs/STATUS.md): what is live, what is being built, what is planned
+- [docs/HISTORY.md](docs/HISTORY.md): what changed and when
+- [docs/GAME.md](docs/GAME.md): how the career, the races and the drivers work
+- [CONTRACT.md](CONTRACT.md): how the code modules fit together
+
 ## Play it locally
 
 The game is plain JavaScript modules with no build step. It needs a web server because browsers block modules opened from a file.
@@ -17,7 +22,7 @@ Handy addresses:
 
 | Address | What it does |
 |---|---|
-| `?track=valdoro` | Loads one circuit: `valdoro`, `karrvik`, `brisa`, `sorrel`, `akamori` |
+| `?track=valdoro` | Loads one circuit. Junior karts: `valdoro`, `karrvik`, `brisa`, `sorrel`, `akamori`. Gearbox karts: `ostervelde`, `montesarra` |
 | `#meter`, `#meter-rain` | Runs a race by itself and shows frame times (nothing is saved to the career) |
 | `#bench` | Measures what each visual effect costs |
 | `#podium`, `#awards` | Jumps to the ceremonies |
@@ -27,9 +32,15 @@ Handy addresses:
 | Folder | Contents |
 |---|---|
 | `site/` | The game itself, exactly as it is published |
-| `site/js/tracks.js` | The circuits as plain data: corners, width, hills, banking |
-| `site/js/race.js`, `physics.js` | Race rules, driver decisions, kart physics |
-| `site/js/career.js`, `stewards.js` | Leagues, drivers, calendar, promotion, penalties |
+| `site/js/tracks.js` | The circuits as plain data: corners, width, hills, banking, class of machine |
+| `site/js/race.js`, `physics.js`, `carbrain.js`, `pitstop.js` | Race rules, driver decisions for karts and cars, physics, pit stops |
+| `site/js/style.js` | Driving styles and development paths |
+| `site/js/career.js`, `days.js`, `authority.js`, `carday.js` | Seasons, growth, your agency, car classes, National car weekends |
+| `site/js/teams.js`, `families.js`, `tender.js`, `grandprix.js`, `series.js` | Teams, money, Grand Prix teams, other race series |
+| `site/js/stewards.js`, `scouting.js`, `adapt.js` | Penalties, scouts, adapting to a new class |
+| `site/js/menu.js`, `hud.js`, `report.js`, `ceremony.js` | Menu, race graphics, reports, podium and awards |
+| `site/js/driver.js`, `livery.js`, `people.js`, `crowd.js` | Drivers' bodies, paint and helmets, people |
+| `site/js/director.js`, `audio.js` | Television coverage, engine and contact sounds |
 | `site/js/world.js`, `venues/` | The circuit surroundings, one file per venue |
 | `site/a/` | Models, textures and sounds |
 | `build/` | Blender and Python scripts that make the models and textures |

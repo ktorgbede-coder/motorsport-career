@@ -1,0 +1,30 @@
+# History
+
+Times are New York time.
+
+## 25 December 2026 (in progress, not live)
+- Driving styles: late braker, smooth, loose rear, planted, fighter, all-rounder. Each gains on some circuits and loses on others
+- Seven development paths. Growth goes mainly into three abilities; the owner chooses for the agency's drivers
+- Drivers look about a second ahead into corners, lean gradually and catch slides with a human delay
+- National cars: driving, engine sound, weekend with qualifying and race, pit stops for repairs and penalties
+- National car model with paint and seated driver
+
+## 24 December 2026
+- 23:28 New menu, several leagues per weekend, kart awards at the end of the season
+- 20:06 Watchable evaluation days, detailed scouts' reports, adapting to a new class, Monte Sarra
+- 19:33 New driver in the kart with checked gear changes, KZ2 Under 18 and Masters
+- 19:03 Grand Prix teams tied to the junior programs, reserve and development drivers, four other race series
+- 15:48 KZ show race, small KZ fields, yearly tender, KZ World Championship
+- 15:19 Gearbox karts on screen, Ostervelde Ring, new people
+- 13:30 Families look for sponsors between rounds
+- 10:11 Governing body WCRA: licences, council, appeals, five car classes
+- 09:40 Agency with up to three drivers and a day-by-day calendar
+- 08:34 Automatic picture quality
+- 08:25 Team paddock with trailers and awnings
+- 04:37 Suits, liveries and helmets follow a driver's status
+
+## 23 December 2026
+- Karrvik forest rebuilt from scans, softer rain
+- Recovery of retired karts, racing side by side at Porto Brisa
+- New layouts, widths, banking and the flyover at Akamori
+- First version: one circuit, qualifying from the pit lane, damage, stewards, podium
