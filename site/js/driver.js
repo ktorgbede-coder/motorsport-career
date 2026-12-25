@@ -1,7 +1,8 @@
 // The drivers' bodies: a small skeleton per driver, moved by springs, with arms that hold the steering wheel and reactions to what happens in the race.
 import * as THREE from 'three/webgpu';
+import {track as TR} from './track.js';
 const V=THREE.Vector3,Qt=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI)),lp=(a,b,t)=>a+(b-a)*t;
-const GAIN=15,PULL=.12,CLOSE=[.75,.80]; // how far thumb and forefinger close round the gear lever
+const GAIN=12.5,PULL=.12,CLOSE=[.75,.80]; // how far thumb and forefinger close round the gear lever
 export const BONES=15; // 0 pelvis, 1 chest, 2-4 left arm (upper, fore, hand), 5-7 right arm, 8-9 left leg, 10-11 right leg, 12 head, 13-14 right thumb and forefinger
 export const SW=new V(0,.455,.505),SA=new V(0,.62,-.78).normalize();
 // how the driver of a class sits: the joints at rest come with the model (driver_jr / driver_kz.glb)
@@ -14,7 +15,7 @@ const T0=new V(),T1=new V(),T2=new V(),T3=new V(),Qa=new Qt(),Qb=new Qt(),Qc=new
 
 export class Rig{
   constructor(n,st){this.n=n;this.st=st;this.W=BONES*3;this.data=new Float32Array(this.W*n*2*4);this.tex=new THREE.DataTexture(this.data,this.W,n*2,THREE.RGBAFormat,THREE.FloatType);this.tex.needsUpdate=true;
-    this.D=Array.from({length:n},(_,i)=>({i,roll:new Spring(2.3,.52),pitch:new Spring(2.6,.55),twist:new Spring(3.2,.8),up:new Spring(5.5,.30),side:new Spring(2.5,.55),hy:new Spring(2.6,.85),hp:new Spring(3.4,.50),hr:new Spring(2.9,.50),wh:new Spring(4.5,.9),el:new Spring(2,.8),gl:new Spring(2.2,.85),gr:new Spring(2.2,.85),knee:new Spring(2.4,.4),lev:new Spring(5.2,.88),reach:0,
+    this.D=Array.from({length:n},(_,i)=>({i,roll:new Spring(1.5,.72),pitch:new Spring(2.1,.68),twist:new Spring(3.2,.8),up:new Spring(5.5,.30),side:new Spring(1.6,.75),hy:new Spring(1.7,.92),hp:new Spring(3.4,.50),hr:new Spring(2.9,.50),wh:new Spring(4.5,.9),el:new Spring(2,.8),gl:new Spring(2.2,.85),gr:new Spring(2.2,.85),knee:new Spring(2.4,.4),lev:new Spring(5.2,.88),reach:0,
       look:0,lookT:0,ges:null,gesT:0,next:Math.random()*4,bump:0,mood:0,moodT:0,q:new Qt(),head:new THREE.Matrix4(),wheel:0,seed:Math.random()*50}));for(let i=0;i<n*2;i++)for(let b=0;b<BONES;b++)this.set(i,b,Qa.identity(),T0.set(0,0,0),T0);
     this.race=null;this.ev=0;this.t=0}
   // bone = rotation q that carries rest point `a` to `b`
@@ -47,6 +48,8 @@ export class Rig{
     const off=grass>.6&&v>2,spin=k.incident==='spin',racing=race.state!=='grid',atk=(k.atk||k.ph)?1:0,def=k.def>0?1:0,g=ay/9.81;
     // steering wheel: about 90 degrees in a hairpin
     const wa=d.wheel=cl(d.wh.to(1.75*Math.tanh((k.steer||0)*GAIN/1.75),dt),-2.05,2.05),turn=cl(Math.abs(wa)/1.2,0,1);
+    // where the eyes go: the point the kart reaches in about a second. A racing driver's head turns that long before the car does (Land and Tatler, 2001), and up to 45 degrees in a hairpin
+    let ahead=0,soon=0;if(racing&&v>2&&k.s!=null&&!spin){const a=TR.pos(k.s+cl(v*.95,4,46),(k.d||0)*.45,d.pa??={}),c=TR.pos(k.s+cl(v*.30,1.5,14),(k.d||0)*.8,d.pc??={});ahead=cl(wrap(Math.atan2(a.x-k.x,a.z-k.z)-k.yaw),-.82,.82);const h=wrap(Math.atan2(c.x-k.x,c.z-k.z)-k.yaw);soon=cl(h*v*.28,-1,1)}d.ahead=ahead;
     const straight=ss(17,25,v)*(1-ss(.10,.32,Math.abs(wa)))*(k.brake>.05?0:1)*(grass?0:1);
     // who is next to me?
     let side=0,near=9;for(const o of race.karts){if(o===k)continue;const dx=o.x-k.x,dz=o.z-k.z;if(dx*dx+dz*dz>30)continue;const f=dx*Math.sin(k.yaw)+dz*Math.cos(k.yaw),l=dx*Math.cos(k.yaw)-dz*Math.sin(k.yaw);if(f>-1.9&&f<2.6&&Math.abs(l)<3.4&&Math.abs(l)<near){near=Math.abs(l);side=Math.sign(l);d.rel=Math.atan2(l,f)}}
@@ -58,7 +61,8 @@ export class Rig{
     if(d.gone&&v<2){d.gone=0;this.gesture(d,'throw',1.7)}
     // body: thrown outwards by cornering, leaning on the outside wheels, forward under braking, down out of the wind on the straight
     const out=cl(-g,-2.4,2.4),push=atk?side*.05*(1-turn):0,tense=!racing&&race.lightsOn>=3?1:0;
-    const roll=d.roll.to(cl(out*.115+push*-1,-.30,.30),dt),sideX=d.side.to(cl(out*.026,-.055,.055),dt),pitch=d.pitch.to(cl(-ax*.0125,-.09,.17)+straight*(.15+.05*atk)+atk*.045+(mood<0?.05:0)+tense*.05-(d.ges==='pump'?.09:0),dt),twist=d.twist.to(cl(wa*.17,-.27,.27)+roll*.25,dt),up=d.up.to(-.010*straight+(d.ges==='pump'?.012:0),dt),knee=d.knee.to(cl(out*.10,-.2,.2),dt);
+    // the lean to the outside begins with the turn-in, a moment before the full load; under braking the back is pressed into the seat
+    const roll=d.roll.to(cl(out*.100-soon*.045*live+push*-1,-.30,.30),dt),sideX=d.side.to(cl(out*.026,-.055,.055),dt),pitch=d.pitch.to(cl(ax<0?ax*.0045:-ax*.0085,-.09,.06)+straight*(.15+.05*atk)+atk*.045+(mood<0?.05:0)+tense*.05-(d.ges==='pump'?.09:0),dt),twist=d.twist.to(cl(wa*.17,-.27,.27)+roll*.25,dt),up=d.up.to(-.010*straight+(d.ges==='pump'?.012:0),dt),knee=d.knee.to(cl(out*.10,-.2,.2),dt);
     // left in kart space is +x; a positive roll here tips the shoulders to the left
     E.set(pitch,twist,-roll,'YXZ');const C=Qa.setFromEuler(E).clone();const root=T0.set(PV.x+sideX*.35,PV.y+up*.6,PV.z).clone(),row=d.i;const chest=p=>p.clone().sub(PV).applyQuaternion(C).add(root).add(T1.set(sideX*.65,up*.4,0));
     this.set(row,0,Qb.identity(),PV,T1.set(PV.x+sideX*.25,PV.y+up*.4,PV.z));this.set(row,1,C,PV,chest(PV));
@@ -80,6 +84,6 @@ export class Rig{
       const hip=T1.copy(j.hip).clone();hip.x+=sideX*.25;hip.y+=up*.4;const an=j.an,A=an.clone().sub(hip),l=A.length();A.normalize();const ka=(j.k1*j.k1-j.k2*j.k2+l*l)/(2*l),kh=Math.sqrt(Math.max(0,j.k1*j.k1-ka*ka)),kp=j.kn.clone().sub(j.hip);kp.x+=knee*.25+(j.s*(off?.02:0));kp.addScaledVector(A,-kp.dot(A)).normalize();const kn=hip.clone().addScaledVector(A,ka).addScaledVector(kp,kh);
       const r1=new Qt().setFromUnitVectors(j.e1,T2.copy(kn).sub(hip).normalize()),r2=new Qt().setFromUnitVectors(T1.copy(j.e2).applyQuaternion(r1),T2.copy(an).sub(kn).normalize()).multiply(r1),lb=8+o*2;this.set(row,lb,r1,j.hip,hip);this.set(row,lb+1,r2,j.kn,kn)}
     // head: looks into the corner, stays level while the body leans, bobs over bumps
-    let yaw=cl(wa*.42+g*.10,-.75,.75),nod=.03+straight*-.10+cl(-ax*.010,-.10,.14),tilt=cl(g*.075,-.17,.17);if(d.lookT>0){yaw=d.look;nod+=.03}if(off&&!d.ges){yaw=cl(yaw+Math.sin(t*2.3)*.2,-1,1);nod+=.05}if(spin)yaw=cl(-(k.slip||0)*.8,-1,1);
+    let yaw=racing&&!spin&&v>2?ahead+wa*.05:cl(wa*.42+g*.10,-.75,.75),nod=.03+straight*-.10+cl(-ax*.010,-.10,.14),tilt=cl(g*.055+soon*.05,-.17,.17);if(d.lookT>0){yaw=d.look;nod+=.03}if(off&&!d.ges){yaw=cl(yaw+Math.sin(t*2.3)*.2,-1,1);nod+=.05}if(spin)yaw=cl(-(k.slip||0)*.8,-1,1);
     if(mood<0){nod+=.12;yaw+=Math.sin(t*9)*.22*ss(0,.4,d.moodT)}if(mood>0)nod-=.04;if(d.shake>0){yaw+=Math.sin(t*11)*.34*d.shake;nod+=.05*d.shake}if(!racing&&!tense)nod+=.06*Math.sin(t*.9);if(gm==='throw')nod-=.16;if(k.rec){d.lookT=0;nod=lp(nod,.46,d.slump=Math.min(1,(d.slump||0)+dt*1.1));yaw*=1-d.slump}else d.slump=0; // it is over: head down, hands still on the wheel
     E.set(d.hp.to(nod,dt)+pitch*.35,d.hy.to(yaw,dt)+twist*.3,-roll*.35+d.hr.to(tilt,dt)*-1,'YXZ');Qc.setFromEuler(E);const nk=chest(NECK);T1.copy(HEAD).sub(NECK).applyQuaternion(Qc).add(nk);d.head.compose(T1,Qc,T2.set(1,1,1));this.set(row,12,Qc,HEAD,T1)}}

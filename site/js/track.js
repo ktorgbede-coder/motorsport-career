@@ -61,7 +61,7 @@ function build(){
   T.pos=(s,d,o)=>{const f=((s%L+L)%L)/ds,i=Math.floor(f)%N,j=(i+1)%N,t=f-Math.floor(f),q=1-t,tx=TX[i]*q+TX[j]*t,tz=TZ[i]*q+TZ[j]*t;
     o.x=X[i]*q+X[j]*t+tz*d;o.z=Z[i]*q+Z[j]*t-tx*d;o.y=T.yAt(i,d)*q+T.yAt(j,d)*t;o.h=Math.atan2(tx,tz);o.pitch=Math.atan2(Y[j]-Y[i],ds);return o};
   // distance from any point to the centre line, on a coarse grid
-  const G=2,W=360,H=260,x0=-W/2*G/1,z0=-H/2*G/1,near=new Float32Array(W*H),idx=new Int16Array(W*H);
+  const big=current.cls==='car',xs=[Math.min(...X),Math.max(...X)],zs=[Math.min(...Z),Math.max(...Z)],G=big?4:2,W=big?Math.ceil((xs[1]-xs[0]+440)/G):360,H=big?Math.ceil((zs[1]-zs[0]+440)/G):260,x0=big?xs[0]-220:-W/2*G/1,z0=big?zs[0]-220:-H/2*G/1,near=new Float32Array(W*H),idx=new Int16Array(W*H);
   for(let a=0;a<H;a++)for(let b=0;b<W;b++){const x=x0+b*G,z=z0+a*G;let best=1e9,bi=0;for(let i=0;i<N;i+=3){const d=(X[i]-x)**2+(Z[i]-z)**2;if(d<best){best=d;bi=i}}near[a*W+b]=Math.sqrt(best);idx[a*W+b]=bi}
   T.dist=(x,z)=>{const u=(x-x0)/G,v=(z-z0)/G;if(u<0||v<0||u>=W-1||v>=H-1)return 200;const i=u|0,j=v|0,p=u-i,q=v-j,g=(a,b)=>near[b*W+a];return (g(i,j)*(1-p)+g(i+1,j)*p)*(1-q)+(g(i,j+1)*(1-p)+g(i+1,j+1)*p)*q};
   T.nearest=(x,z)=>{const i=Math.max(0,Math.min(W-1,Math.round((x-x0)/G))),j=Math.max(0,Math.min(H-1,Math.round((z-z0)/G)));let c=idx[j*W+i],bd=1e9,bi=c;for(let k=-8;k<=8;k++){const q=m(c+k),d=(X[q]-x)**2+(Z[q]-z)**2;if(d<bd){bd=d;bi=q}}return bi};

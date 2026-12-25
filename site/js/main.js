@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import {GLTFLoader} from '../lib/loaders/GLTFLoader.js';import {HDRLoader} from '../lib/loaders/HDRLoader.js';
 import {Fn,positionPrevious,fog,uniform,densityFogFactor,color,vec3,mix,positionWorld,cameraPosition,smoothstep,positionView,exp,float} from 'three/tsl';
 import {TRACKS,current} from './tracks.js';import valley from './venues/valley.js';import {buildWorld,U} from './world.js';import {buildKarts} from './kart.js';import {buildFX} from './fx.js';import {buildPost} from './post.js';import {Race} from './race.js';import {Director} from './director.js';import {HUD} from './hud.js';import {Sound,prepare} from './audio.js';import {Ceremony} from './ceremony.js';import {buildMarshals} from './marshals.js';
-globalThis.VKR_KZ=current.cls==='kz';const Q=new URLSearchParams(location.search),app=document.getElementById('view');
+globalThis.VKR_KZ=current.cls==='kz';globalThis.VKR_CAR=current.cls==='car';const Q=new URLSearchParams(location.search),app=document.getElementById('view');
 const S={weather:Q.get('w')||'day',quality:Q.get('q')||'high',speed:1,run:false};
 const renderer=new THREE.WebGPURenderer({antialias:false,powerPreference:'high-performance',forceWebGL:Q.has('gl')});app.append(renderer.domElement);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.AgXToneMapping;

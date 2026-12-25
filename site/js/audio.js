@@ -17,7 +17,8 @@ const cl=(x,a,b)=>x<a?a:x>b?b:x, mix=(a,b,t)=>a+(b-a)*t, sm=x=>{x=cl(x,0,1);retu
 const mkr=s=>{let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 
 // ------------------------------------------------------------------ bank rendering
-const RPM0=3000,STEP=.066,NB=26,I0=13,REVS=192; // banks I0..NB-1 cover 7100 rpm and up
+const CARS=kz==='car';if(CARS)kz=false;
+const RPM0=CARS?355:3000,STEP=CARS?.12:.066,NB=26,I0=13,REVS=CARS?96:192; // banks I0..NB-1 cover 7100 rpm and up
 const sprOf=i=>Math.round(60*FS/(RPM0*Math.exp(STEP*i)));
 
 // pipe radius (m) along the tuned pipe: header, diffuser, belly, baffle cone, stinger
@@ -87,6 +88,32 @@ function* exhaust(spr,load,revs,seed,opt){
   }
   return out;
 }
+// A turbocharged four-cylinder, four-stroke: two firings a turn, the order 1-3-4-2 over two turns. Uneven manifold branches give the growl, the turbine takes the
+// edge off, a short pipe with one reflection and an almost empty silencer gives it back. Closed throttle: soft pulses, now and then a pop of unburnt fuel.
+function* four(spr,load,revs,seed){
+  const os=2,fs=FS*os,S=spr*os,R=mkr(seed),rpm=60*FS/spr,total=(revs+1+8)*S,skip=8*S,out=new Float32Array(Math.ceil((revs+1)*S/os)),hf=cl((rpm-1500)/5500,0,1);
+  const br=[0,1.05,.42,1.6].map(m=>Math.round(m*.34/CP*fs*1.0)),amp=[1,.86,1.10,.93],man=new Float64Array(4096),D1=Math.round(2*1.45/CP*fs),D2=Math.round(2*.52/CP*fs),ln=new Float64Array(8192);
+  const pk=(f,Q,dB)=>{const w=TAU*f/fs,A=10**(dB/40),al=Math.sin(w)/2/Q,a=1+al/A;return[(1+al*A)/a,-2*Math.cos(w)/a,(1-al*A)/a,-2*Math.cos(w)/a,(1-al/A)/a,0,0]},lp=(f,Q)=>{const w=TAU*f/fs,q=Math.sin(w)/2/Q,a=1+q,c=Math.cos(w);return[(1-c)/2/a,(1-c)/a,(1-c)/2/a,-2*c/a,(1-q)/a,0,0]};
+  const eq=[pk(118,.9,2),pk(330,1.1,4),pk(760,.9,5.5),pk(1650,1.1,5),pk(3100,1,load?4:-2),lp(load?9500:5200,.7),lp(15000,.6)];
+  const ev=[];let p=0,o=0,l1=0,l2=0,tb=0,nz=0,n2=0,hp=0,y1=0,pop=0,pf=0;const L0=fs*.0011*(1.5-.55*hf),rise=fs*.00016*(1.6-.6*hf);
+  for(let n=0;n<total;n++){
+    if(n%(S>>1)===0){const c=[0,2,3,1][(n/(S>>1))&3];let a=load?(.92+(R()-.5)*.20)*amp[c]:(.20+R()*.07)*amp[c];if(!load&&rpm>3000&&R()<.022){a=.9+R()*.9;pop=1}ev.push([n+br[c]+(R()-.5)*S*.006,a]);if(ev.length>8)ev.shift()}
+    if((n&65535)===65535)yield;
+    p=0;for(const e of ev){const t=n-e[0];if(t>0&&t<L0*9)p+=e[1]*((1-Math.exp(-t/rise))*Math.exp(-t/L0)-.18*Math.exp(-Math.pow((t-L0*3.4)/(L0*1.3),2)))}
+    tb+=(p-tb)*(load?.30:.12);                                                       // the turbine smears the pulses
+    nz+=((R()-.5)-nz)*.5;n2+=(nz-n2)*.05;const x=tb+(nz-n2)*(.10+tb*.9)*(load?.55:.35);
+    const b=ln[(n-D1)&8191],b2=ln[(n-D2)&8191];l1+=(b-l1)*.30;l2+=(b2-l2)*.35;const v=x-.46*l1-.20*l2;ln[n&8191]=v;
+    let y=(v-y1)*9+v*.16;y1=v;y=y/(1+.55*Math.abs(y));hp+=(y-hp)*.0016;y-=hp;
+    for(const z of eq){const q=z[0]*y+z[5];z[5]=z[1]*y-z[3]*q+z[6];z[6]=z[2]*y-z[4]*q;y=q}
+    if(n>=skip&&(n&1)===0)out[o++]=y}
+  return out}
+// what is heard at the car: induction rush, the whistle of the turbo, valve gear and the whine of straight-cut gears
+function* bay(spr,revs,seed){
+  const R=mkr(seed),rpm=60*FS/spr,n=(revs+1+4)*spr,skip=4*spr,out=new Float32Array((revs+1)*spr),h=cl((rpm-1600)/5000,0,1);let a=0,b=0,c=0,d=0,w=0,j=1;
+  for(let i=0;i<n;i++){const ph=(i%spr)/spr;if(i%spr===0){j=1+(R()-.5)*.1;if((i/spr&15)===0)yield}
+    const fl=Math.pow(Math.abs(Math.sin(TAU*ph)),1.6)*j;a+=((R()-.5)-a)*.42;b+=(a-b)*.10;c+=(fl-c)*.12;d+=(c-d)*.004;w+=((R()-.5)-w)*.02;
+    const tu=TAU*(i%(spr*revs))/spr,out_=(c-d)*.75+(a-b)*(.35+fl*.9)*(.5+h)+(Math.sin(tu*87)*.030+Math.sin(tu*88)*.018)*h*(1+w*4)+Math.sin(tu*19)*.05*(.4+h)+Math.sin(tu*38+.6)*.016+(Math.abs(ph*4%1-.1)<1.2/spr*4?(R()-.5)*1.4:0);if(i>=skip)out[i-skip]=out_}
+  return out}
 // Intake roar through the airbox plus chain, piston and clutch clatter: what the driver hears most.
 function* intake(spr,revs,seed){
   const R=mkr(seed),rpm=60*FS/spr,n=(revs+1+6)*spr,skip=6*spr,out=new Float32Array((revs+1)*spr);
@@ -141,14 +168,14 @@ function* crowd(kind,sec,voices,seed){
 }
 // All banks. emit(kind,index,payload) receives them; the crowd comes last because the engines matter first.
 function* build(emit){
-  const lvl=(rpm,on)=>on?mix(.40,1,sm((rpm-3000)/9500)):mix(.20,.42,sm((rpm-3000)/10000));
+  const lvl=(rpm,on)=>CARS?on?mix(.42,.95,sm((rpm-1600)/4800)):mix(.16,.34,sm((rpm-1600)/4800)):on?mix(.40,1,sm((rpm-3000)/9500)):mix(.20,.42,sm((rpm-3000)/10000));
   let refOn=null,refOff=null,refIn=null;
   for(let i=0;i<3;i++)emit('g',i,yield* firings(i));
-  for(let i=I0;i<NB;i++){const spr=sprOf(i),rpm=60*FS/spr,rv=rpm<7600?REVS/2:REVS,b={spr,on:null,off:null,inn:null,revs:rv};
+  for(let i=I0;i<NB;i++){const spr=sprOf(i),rpm=60*FS/spr,rv=rpm<(CARS?3300:7600)?REVS/2:REVS,ex=CARS?four:exhaust,b={spr,on:null,off:null,inn:null,revs:rv};
     const len=spr*rv;const fin=(x,L,rev,ref,target)=>{const o=seam(x,L,spr),a=align(o,spr,L,ref);guard(o,L);const g=target/(rmsOf(o,L)||1);for(let k=0;k<o.length;k++)o[k]*=g;return[o,a]};
-    [b.on,refOn]=fin(yield* exhaust(spr,1,rv,1000+i),len,rv,refOn,.25*lvl(rpm,1));
-    [b.off,refOff]=fin(yield* exhaust(spr,0,rv,2000+i),len,rv,null,.25*lvl(rpm,0));
-    [b.inn,refIn]=fin(yield* intake(spr,64,3000+i),spr*64,64,refIn,.16*mix(.45,1,sm((rpm-3000)/10000)));
+    [b.on,refOn]=fin(yield* ex(spr,1,rv,1000+i),len,rv,refOn,.25*lvl(rpm,1));
+    [b.off,refOff]=fin(yield* ex(spr,0,rv,2000+i),len,rv,null,.25*lvl(rpm,0));
+    [b.inn,refIn]=fin(yield* (CARS?bay:intake)(spr,64,3000+i),spr*64,64,refIn,CARS?.13*mix(.5,1,sm((rpm-1600)/5000)):.16*mix(.45,1,sm((rpm-3000)/10000)));
     emit('b',i,b);yield}
   emit('m',0,yield* crowd(0,7,34,11));emit('m',1,yield* crowd(0,6.1,34,12));emit('c',0,yield* crowd(1,5,16,21));emit('c',1,yield* crowd(1,4.3,16,22));
 }
@@ -161,7 +188,7 @@ const DET=4,FULL=10;   // karts with every detail; karts with a voice of their o
 class Voice{constructor(i){this.i=i;this.ring=new Float32Array(RL);this.gb=[null,null,null,null,null];this.gp=new Float64Array(5);this.gq=new Float32Array(5);this.ga=new Float32Array(5);this.reset(i)}
   reset(i){const r=mkr(97+i*31);
     // engine identity: pipe length, balance and wander differ from kart to kart
-    this.tune=1+(r()-.5)*.11;this.onG=.92+r()*.16;this.offG=.8+r()*.45;this.inG=.8+r()*.4;this.br=.8+r()*.45;
+    this.tune=1+(r()-.5)*(CARS?.05:.11);this.onG=.92+r()*.16;this.offG=.8+r()*.45;this.inG=.8+r()*.4;this.br=.8+r()*.45;
     this.rof=(r()-.5)*.11;this.gt1=.90+r()*.2;this.ph=Math.floor(r()*REVS)+r();this.wo=0;this.wt=0;this.live=0;
     this.x=this.y=this.z=0;this.vx=this.vy=this.vz=0;this.tx=this.ty=this.tz=0;this.tvx=this.tvy=this.tvz=0;this.yaw=0;
     this.rpm=3500;this.vr=0;this.tr=3500;this.load=0;this.tl=0;this.v=0;
@@ -278,7 +305,7 @@ class Core{
     const aE=1-Math.exp(-TAU*cl((4200+4200*(back+1)*v.br)/(1+ra/170)+1500*(back+1),900,16000)*dt),aE0=snap?aE:v.aE;v.aE=aE;
     const side=cl(ix*rx+iy*ry+iz*rz,-1,1),a=(side*.80+1)*Math.PI/4,gl=Math.cos(a)*g*1.3,gr=Math.sin(a)*g*1.3;if(snap){v.bl=gl;v.br_=gr}
     v.gl=v.gr=v.gg=v.gwl=v.gwr=v.gs=0;
-    const rpm=this.wander(v,h),hi=sm((v.rpm-7900)/1700),wB=Math.sin(hi*Math.PI/2),wG=Math.cos(hi*Math.PI/2),X=cl(Math.log(rpm*v.tune/RPM0)/STEP,I0,this.nb-1.001),bi=Math.floor(X);
+    const rpm=this.wander(v,h),hi=CARS?1:sm((v.rpm-7900)/1700),wB=Math.sin(hi*Math.PI/2),wG=Math.cos(hi*Math.PI/2),X=cl(Math.log(rpm*v.tune/RPM0)/STEP,I0,this.nb-1.001),bi=Math.floor(X);
     const ld=sm(v.load),fB=fx*wB*v.eg,near1=X-bi>(v.nr?.42:.58)?1:0;v.nr=near1;                                       // nearest bank only
     let gOn=Math.sin(ld*Math.PI/2)*v.onG*fB,gOf=Math.cos(ld*Math.PI/2)*v.offG*fB;if(ld<.04)gOn=0;if(ld>.96)gOf=0;
     const o0=near1?0:gOn,o1=near1?gOn:0,f0=near1?0:gOf,f1=near1?gOf:0;this.shift(v,bi,o0,o1,f0,f1,0,0,snap);
@@ -294,10 +321,10 @@ class Core{
     v.th=v.cr=0;v.sn=0;v.cn=0;v.drag=v.gDr=0}                                     // knocks out there are lost in the noise
   revs(v,h){ // engine speed follower, critically damped at 40 rad/s. A retired engine runs down and stops.
     if(v.dead){v.tr=1500;v.tl=0;v.vr+=((1500-v.rpm)*9-v.vr*6)*h;v.eg=v.rpm>3600?v.eg:Math.max(0,v.eg-h*.8)}else{v.vr+=((v.tr-v.rpm)*1600-v.vr*80)*h;v.eg=Math.min(1,v.eg+h*2)}
-    v.rpm=cl(v.rpm+v.vr*h,1500,16500);v.load+=(v.tl-v.load)*Math.min(1,h*(v.tl>v.load?45:28))}
+    v.rpm=cl(v.rpm+v.vr*h,CARS?1000:1500,16500);v.load+=(v.tl-v.load)*Math.min(1,h*(v.tl>v.load?45:28))}
   wander(v,h){ // no two clutches or carburettors agree at low revs, so a grid of karts never locks into one note
-    v.wt-=h;if(v.wt<=0){v.wt=.05+this.R()*.12;v.wn=(this.R()-.5)*(.007+.085*(1-sm((v.rpm-3200)/6000)))}v.wo+=((v.wn||0)-v.wo)*Math.min(1,h*14);
-    return v.rpm*(1+v.wo)*(1+v.rof*sm((v.rpm-2500)/3000)*(1-sm((v.rpm-8600)/1400)))}
+    v.wt-=h;if(v.wt<=0){v.wt=.05+this.R()*.12;v.wn=(this.R()-.5)*(CARS?.004:.007+.085*(1-sm((v.rpm-3200)/6000)))}v.wo+=((v.wn||0)-v.wo)*Math.min(1,h*14);
+    return CARS?v.rpm*(1+v.wo):v.rpm*(1+v.wo)*(1+v.rof*sm((v.rpm-2500)/3000)*(1-sm((v.rpm-8600)/1400)))}
   dist(S,v,r,tv){ // broadcast microphones sit closer than the long lens; far karts that are not the subject sink into the circuit
     const re=tv?1.2+r*.5/(1+r/95):r+1.6,f=v.i===S.foc;let g=3.4/(re+2.0);if(!tv&&re>40)g*=Math.sqrt(40/re);if(f)g*=tv?1.45:1.15;else if(tv&&r>45)g/=Math.sqrt(1+((r-45)/95)**2);return g}
   shift(v,bi,o0,o1,f0,f1,i0,i1,snap){ // the shared bank keeps its gain when the pair moves up or down
@@ -336,7 +363,7 @@ class Core{
     const loudest=Math.max(gl,gr,v.gl,v.gr);
     // --- engine banks
     const nb=this.nb;let on0=0,on1=0,of0=0,of1=0,in0=0,in1=0,b0=null,b1=null;
-    const rpm=this.wander(v,h),hi=sm((v.rpm-7900)/1700),wB=Math.sin(hi*Math.PI/2),wG=Math.cos(hi*Math.PI/2),X=cl(Math.log(rpm*v.tune/RPM0)/STEP,I0,nb-1.001),bi=Math.floor(X),fr=sm((X-bi-.2)/.6);
+    const rpm=this.wander(v,h),hi=CARS?1:sm((v.rpm-7900)/1700),wB=Math.sin(hi*Math.PI/2),wG=Math.cos(hi*Math.PI/2),X=cl(Math.log(rpm*v.tune/RPM0)/STEP,I0,nb-1.001),bi=Math.floor(X),fr=sm((X-bi-.2)/.6);
     b0=this.bank[bi];b1=this.bank[bi+1];
     const ld=sm(v.load),gOn=Math.sin(ld*Math.PI/2)*v.onG,gOf=Math.cos(ld*Math.PI/2)*v.offG,gIn=(.25+.75*ld)*intk*v.inG*(det?1:0)*(own?1:v.det);
     const t0=Math.cos(fr*Math.PI/2),t1=Math.sin(fr*Math.PI/2),coh=1/Math.max(.7071,(t0+t1)*.5+.35); // partly coherent blend
@@ -500,19 +527,19 @@ return{Core,build,NB,exhaust,sprOf,mkr};
 }
 
 // ------------------------------------------------------------------ hosts: worklet, worker, script processor
-function workletMain(D){
+function workletMain(make){
   class P extends AudioWorkletProcessor{
-    constructor(){super();this.c=new D.Core(sampleRate);this.k=0;this.port.onmessage=e=>{const m=e.data;if(m.k==='stat'){const A=this.c.A;this.port.postMessage({k:'stat',bad:this.c.bad,nb:this.c.nb,act:this.c.act,v:A.v.map(v=>[v.r,v.dop,v.det,v.rpm])})}else if(m.k==='end')this.dead=1;else this.c.msg(m)};this.port.postMessage({k:'up'})}
+    constructor(o){super();this.c=new (make((o&&o.processorOptions||{}).mode).Core)(sampleRate);this.k=0;this.port.onmessage=e=>{const m=e.data;if(m.k==='stat'){const A=this.c.A;this.port.postMessage({k:'stat',bad:this.c.bad,nb:this.c.nb,act:this.c.act,v:A.v.map(v=>[v.r,v.dop,v.det,v.rpm])})}else if(m.k==='end')this.dead=1;else this.c.msg(m)};this.port.postMessage({k:'up'})}
     process(_,o){const n=o[0][0].length;this.c.process(o[0][0],o[0][1],o[1][0],o[1][1],n);return!this.dead}}
   registerProcessor('kart-sound',P);
 }
 function workerMain(D){self.onmessage=()=>{const t0=performance.now();postMessage({k:'hi'});const it=D.build((k,i,d)=>postMessage({k,i,d},Array.isArray(d)?d.map(q=>q.buffer):d.on?[d.on.buffer,d.off.buffer,d.inn.buffer]:[d.d.buffer]));while(!it.next().done);postMessage({k:'done',ms:performance.now()-t0})}}
 
-if(typeof AudioWorkletProcessor==='function'&&typeof registerProcessor==='function')workletMain(makeDSP());
-else if(typeof WorkerGlobalScope==='function'&&self instanceof WorkerGlobalScope&&/^kart-sound-bank/.test(self.name))workerMain(makeDSP(/kz$/.test(self.name)));
+if(typeof AudioWorkletProcessor==='function'&&typeof registerProcessor==='function')workletMain(makeDSP);
+else if(typeof WorkerGlobalScope==='function'&&self instanceof WorkerGlobalScope&&/^kart-sound-bank/.test(self.name))workerMain(makeDSP(/car$/.test(self.name)?'car':/kz$/.test(self.name)));
 
 // Banks are rendered once per page, starting as soon as the first Sound is created (or prepare() is called).
-let BANK=null;const kzPage=()=>!!globalThis.VKR_KZ;   // set by main.js: this file imports nothing
+let BANK=null;const kzPage=()=>globalThis.VKR_CAR?'car':!!globalThis.VKR_KZ;   // set by main.js: this file imports nothing
 function banks(){
   if(BANK)return BANK;const B=BANK={list:[],subs:new Set(),done:false,ms:0,via:'',mainMs:0};
   const got=m=>{if(m.k==='done'){B.done=true;B.ms=m.ms;return}B.list.push(m);B.subs.forEach(f=>f(m))};
@@ -523,8 +550,8 @@ function banks(){
     try{w=make()}catch{return next()}
     const to=setTimeout(fail,6000);w.onerror=e=>{e.preventDefault&&e.preventDefault();clearTimeout(to);fail()};
     w.onmessage=e=>{if(e.data.k==='hi'){if(ok)return w.terminate();ok=true;clearTimeout(to);B.via=name;return}got(e.data);if(e.data.k==='done')w.terminate()};w.postMessage(0)};
-  const viaBlob=()=>{const u=URL.createObjectURL(new Blob([`(${workerMain})((${makeDSP})(${kzPage()}))`],{type:'text/javascript'}));const w=new Worker(u,{name:'kart-sound-bank'});setTimeout(()=>URL.revokeObjectURL(u),20000);return w};
-  const viaUrl=()=>new Worker(import.meta.url,{type:'module',name:'kart-sound-bank'+(kzPage()?'-kz':'')});
+  const viaBlob=()=>{const u=URL.createObjectURL(new Blob([`(${workerMain})((${makeDSP})(${JSON.stringify(kzPage())}))`],{type:'text/javascript'}));const w=new Worker(u,{name:'kart-sound-bank'});setTimeout(()=>URL.revokeObjectURL(u),20000);return w};
+  const viaUrl=()=>new Worker(import.meta.url,{type:'module',name:'kart-sound-bank'+(kzPage()==='car'?'-car':kzPage()?'-kz':'')});
   if(Sound.force.worker==='slices')slices();else if(Sound.force.worker==='url')tryW(viaUrl,slices,'module worker');else tryW(viaBlob,()=>tryW(viaUrl,slices,'module worker'),'blob worker');
   return B;
 }
@@ -552,12 +579,12 @@ export class Sound{
     const N=(this.nodes=[]),k=(n,p={})=>{for(const q in p)n[q].value!==undefined?n[q].value=p[q]:n[q]=p[q];N.push(n);return n};
     let dry,send;const host=Sound.force.host;
     if(host!=='script'&&c.audioWorklet&&typeof AudioWorkletNode==='function'){
-      const urls=[()=>import.meta.url,()=>URL.createObjectURL(new Blob([`(${workletMain})((${makeDSP})())`],{type:'text/javascript'}))];if(host==='blob')urls.shift();
-      for(const u of urls){try{await c.audioWorklet.addModule(u());const w=new AudioWorkletNode(c,'kart-sound',{numberOfInputs:0,numberOfOutputs:2,outputChannelCount:[2,2]});
+      const urls=[()=>import.meta.url,()=>URL.createObjectURL(new Blob([`(${workletMain})(${makeDSP})`],{type:'text/javascript'}))];if(host==='blob')urls.shift();
+      for(const u of urls){try{await c.audioWorklet.addModule(u());const w=new AudioWorkletNode(c,'kart-sound',{numberOfInputs:0,numberOfOutputs:2,outputChannelCount:[2,2],processorOptions:{mode:kzPage()}});
           w.port.onmessage=e=>{if(e.data.k==='stat')this.onstat?.(e.data)};w.onprocessorerror=e=>console.warn('sound processor stopped',e.message||'');N.push(w);this.node=w;this.post=(m,t)=>w.port.postMessage(m,t||[]);this.host='worklet';
           dry=[w,0];send=[w,1];break}catch(e){this.werr=String(e)}}}
     if(!dry){ // same DSP on the main thread
-      const D=makeDSP(),core=this.core=new D.Core(c.sampleRate),B=2048,p=c.createScriptProcessor(B,0,4),t=[0,1,2,3].map(()=>new Float32Array(128));
+      const D=makeDSP(kzPage()),core=this.core=new D.Core(c.sampleRate),B=2048,p=c.createScriptProcessor(B,0,4),t=[0,1,2,3].map(()=>new Float32Array(128));
       p.onaudioprocess=e=>{const o=[0,1,2,3].map(i=>e.outputBuffer.getChannelData(i));for(let i=0;i<B;i+=128){core.process(t[0],t[1],t[2],t[3],128);for(let j=0;j<4;j++)o[j].set(t[j],i)}};
       const sp=k(c.createChannelSplitter(4)),m1=k(c.createChannelMerger(2)),m2=k(c.createChannelMerger(2));p.connect(sp);sp.connect(m1,0,0);sp.connect(m1,1,1);sp.connect(m2,2,0);sp.connect(m2,3,1);N.push(p);this.node=p;this.post=m=>core.msg(m);this.host='script';dry=[m1,0];send=[m2,0]}
     // outdoor space: sparse early slaps from barriers and trees, then a thin dark tail
@@ -594,7 +621,7 @@ export class Sound{
     const pp=this.pp||(this.pp=new Float32Array(KN*3)),fresh=this.fresh!==race;this.fresh=race;let exc=0;
     for(let i=0;i<n;i++){const k=K[i],o=HEAD+i*KF,x=num(k.x),y=num(k.y),z=num(k.z),v=Math.abs(num(k.v)),wh=k.wheels,thr=cl(num(k.throttle,num(k.ax)>0?1:0),0,1);
       let rpm=num(k.rpm,3500+v*340),th=thr;
-      if(race.state==='grid'&&v<.5&&rpm<5200){ // nervous feet: short, separate stabs of throttle, quicker as the lights fill, never together
+      if(race.state==='grid'&&v<.5&&rpm<5200&&!globalThis.VKR_CAR){ // nervous feet: short, separate stabs of throttle, quicker as the lights fill, never together
         const c0=num(race.clock)+i*3.71,P=(c0-i*3.71>4?.62:1.15)+(i*7%11)*.075,m=Math.floor(c0/P),u=c0-m*P,z=Math.sin(m*12.9898+i*78.233)*43758.5453,q=z-Math.floor(z),up=.10+.07*q;
         rpm=3050+(i*5%14)*62;th=0;if(q>.3){const pk=2600+5200*q;if(u<up){rpm+=pk*u/up;th=1}else rpm+=pk*Math.exp(-(u-up)/.17)}}
       let kx=0,ky=0,kz=0,jump=fresh;if(!fresh){kx=(x-pp[i*3])/dt;ky=(y-pp[i*3+1])/dt;kz=(z-pp[i*3+2])/dt;if(kx*kx+ky*ky+kz*kz>75*75){jump=true;kx=Math.sin(num(k.yaw))*v;kz=Math.cos(num(k.yaw))*v;ky=0}if(ky>6||ky<-6)ky=0}
@@ -605,7 +632,7 @@ export class Sound{
       else if(Math.abs(num(k.slip))>.05)sF=sR=cl((Math.abs(k.slip)-.05)*3,0,1);
       if(k.incident==='spin')sR=Math.max(sR,.8*cl(v/8,0,1));
       const L=this.lk?.[k.id]||0;if(L>0)this.lk[k.id]=L-dt;
-      F[o]=x;F[o+1]=y;F[o+2]=z;F[o+3]=kx;F[o+4]=ky;F[o+5]=kz;F[o+6]=num(k.yaw);F[o+7]=cl(rpm,1500,16500);F[o+8]=th;F[o+9]=v;
+      F[o]=x;F[o+1]=y;F[o+2]=z;F[o+3]=kx;F[o+4]=ky;F[o+5]=kz;F[o+6]=num(k.yaw);F[o+7]=cl(rpm,globalThis.VKR_CAR?1000:1500,16500);F[o+8]=th;F[o+9]=v;
       F[o+10]=sF;F[o+11]=sR;F[o+12]=L>0&&num(k.brake)>.02?1:0;F[o+13]=Math.min(1,kb);F[o+14]=Math.min(1,gr);F[o+15]=jump?1:0;if(jump&&this.rubs)this.rubs=this.rubs.filter(q=>q.i!==i&&q.j!==i);
       const D=k.dmg||NONE,out=!!(k.retired||k.dnf||this.dead?.[i]);F[o+18]=D.noseOff===1?1:0;F[o+19]=out?1:0;
       {const c=chainOf(D.chain),b=this.ch0||(this.ch0=[]);b[i]??=c;if(!out&&Math.abs(c-b[i])>.25&&thr>.2&&v>1){const t=this.cht||(this.cht=[]);if(!(t[i]>0)){this._ev('chain',{id:i});t[i]=.7+((this.ei*7+i*13+(race.clock*10|0))%17)*.11}else t[i]-=dt}}
