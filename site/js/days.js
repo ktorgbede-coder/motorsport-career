@@ -2,7 +2,7 @@
 // What a day does reaches the racing in three ways, all fixed when the drivers arrive at the circuit (arrive): skills, confidence, and how well the kart is prepared.
 import {STATS} from './race.js';
 import {TRACKS} from './tracks.js';
-import {COUNCIL,placeOf} from './authority.js';
+import {COUNCIL,placeOf} from './authority.js';import {SER} from './series.js';
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0},u01=s=>hash(s)/4294967296;
 const cl=(x,a,b)=>x<a?a:x>b?b:x,mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,r2=x=>Math.round(x*100)/100,DAY=864e5,fin=Number.isFinite;
 const SKILL=STATS.filter(s=>s.kind==='skill'&&s.key!=='experience'),NAME=Object.fromEntries(STATS.map(s=>[s.key,s.label]));
@@ -133,7 +133,7 @@ export class Agency{
     for(const u of this.ids)if(!S.at[u]?.[c.S.round])this.freeze(u);S.there=key;for(const k of[...c.cache.keys()])if(k.endsWith('/'+c.S.round)&&!Object.keys(c.S.ran||{}).length)c.cache.delete(k);c.V++}
   // the round is over: what it did to the drivers and to the bank account
   settle(){const c=this.c,S=this.S;if(!S)return;const r=c.S.round-1,ms=saturday(c.S.season,r)+DAY;
-    for(const uid of this.ids){const e=this.e(uid),m=S.m[uid],pos=e.pos.at(-1),g=e.grades.at(-1),n=this.size(e),T=this.track(uid,r);if(!fin(g))continue;const pay=Math.round(({i:120,t:320,f:650}[e.status]+(e.program!=null?500:0)+(e.cars?e.cls.pay:0)+(pos<=3?900-(pos-1)*200:pos<=10?350:pos<=36?120:0)+(m.deal||0))/10)*10;S.money+=pay;m.en=r2(cl(m.en-22,5,100));m.mo=r2(cl(m.mo+(g-6)*5+(pos<=3?6:0),0,100));m.tr=r2(cl(m.tr+(g>=7?2:g<4.5?-2:.5),0,100));m.know[T]=r2(cl((m.know[T]||0)+15,0,100));for(const t in m.know)if(t!==T)m.know[t]=r2(m.know[t]*.93);m.kit=0;m.plan={};
+    for(const uid of this.ids){const e=this.e(uid),m=S.m[uid],pos=e.pos.at(-1),g=e.grades.at(-1),n=this.size(e),T=this.track(uid,r);if(!fin(g))continue;const pay=Math.round(({i:120,t:320,f:650}[e.status]+(e.program!=null?500:0)+(e.cars?e.cls.pay+(this.c.wc.role(uid)?.pay||0):0)+(pos<=3?900-(pos-1)*200:pos<=10?350:pos<=36?120:0)+(m.deal||0))/10)*10;S.money+=pay;m.en=r2(cl(m.en-22,5,100));m.mo=r2(cl(m.mo+(g-6)*5+(pos<=3?6:0),0,100));m.tr=r2(cl(m.tr+(g>=7?2:g<4.5?-2:.5),0,100));m.know[T]=r2(cl((m.know[T]||0)+15,0,100));for(const t in m.know)if(t!==T)m.know[t]=r2(m.know[t]*.93);m.kit=0;m.plan={};
       this.write(uid,`Round ${r+1}, ${this.place(T)}: ${e.cars||pos<=36?'P'+pos:'missed the final, P'+pos} of ${n}. Your share: ${money(pay)}`,g>=7?'good':g<4.5?'bad':'plain',ms);if(m.tr<18)this.release(uid,true)}
     S.r=c.S.round;S.s=c.S.season;S.i=0;S.scene=null;S.ask=null;S.there=null;
     // somebody who is unhappy or very happy asks for a meeting
@@ -174,10 +174,12 @@ export class Agency{
   view(uid){const c=this.c,S=this.S,m=S.m[uid],r=this.row(uid),T=this.track(uid);return{...r,en:Math.round(m.en),mo:Math.round(m.mo),tr:Math.round(m.tr),sc:r.age<=16?Math.round(m.sc):null,know:T?Math.round(m.know[T]||0):0,where:T?this.place(T):null,focus:m.foc,focusName:NAME[m.foc],tests:m.tests,deal:m.deal||0,trained:Object.entries(m.g).filter(x=>x[1]>=.05).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({key:k,label:NAME[k],v:Math.round(v*10)/10})),asks:S.ask?.uid===uid?S.ask:null,invited:this.free.some(d=>d.evaluation&&d.i>=S.i)&&this.invited(uid)}}
   row(uid){const c=this.c,r=c.driver(uid);if(r)return r;const e=this.e(uid),d=e.driver,G=e.grades,k=c.wc.card(uid);return{uid,cars:true,first:d.first,last:d.last,name:d.first+' '+d.last,num:e.num,age:d.age,nation:d.nation,country:c.nationName(d.nation),league:e.league,leagueName:k.group,status:'t',statusName:k.cls,program:null,own:e.program!=null?c.programs[e.program].name:null,team:e.team,starts:e.starts,grade:G.length?r2(mean(G)):null,stats:d.stats,rank:k.rank,points:e.points}}
   // may a kart driver leave for cars at the end of the season? A program or a rich family pays, otherwise the agency does
-  roads(uid){const e=this.e(uid);if(!e||e.cars||e.driver.age+1<15)return null;const paid=e.program!=null||this.c.background(uid).key!=='ordinary';return{to:this.S.m[uid].road||(e.program!=null?'cars':'karts'),fee:paid?0:CARFEE}}
+  roads(uid){const e=this.e(uid);if(e?.cars)return this.ways(uid);if(!e||e.driver.age+1<15)return null;const paid=e.program!=null||this.c.background(uid).key!=='ordinary';return{to:this.S.m[uid].road||(e.program!=null?'cars':'karts'),fee:paid?0:CARFEE}}
+  // a driver in cars can stay where he is or take the offer of another series
+  ways(uid){const w=this.c.wc,k=w.S.d[uid]?.k,O=w.offers(uid);if(!k||!O.length)return null;const to=this.S.m[uid].road,L=[{key:k,name:SER[k]?`Stay in ${SER[k].name}`:k==='gp'?'Stay in Grand Prix':'Go on towards Grand Prix',text:SER[k]?'Same series, another season.':k==='gp'?'As long as a team keeps the seat.':'The results and the licence decide about the next class.'},...O.map(o=>({key:o.key,name:o.name,text:o.text}))];return{cars:true,to:L.some(x=>x.key===to)?to:k,list:L}}
   road(uid,to){const m=this.S.m[uid],r=this.roads(uid);if(!r)return false;m.road=to;this.c.V++;this.c.save();return true}
   // called when the season turns: who goes, and with which skills
-  leaves(uid){const r=this.roads(uid);if(!r||r.to!=='cars')return false;if(this.S.money<r.fee){this.write(uid,`Stays in karts: ${money(r.fee)} for a car seat was not in the account`,'bad',null);return false}this.S.money-=r.fee;const m=this.S.m[uid],s={...this.e(uid).driver.stats};for(const k in m.g)s[k]=Math.min(99,Math.round(s[k]+m.g[k]));m.st=s;m.know={};this.write(uid,`Leaves karts for National cars${r.fee?`, the seat costs ${money(r.fee)}`:''}`,'good',null);return true}
+  leaves(uid){const r=this.roads(uid);if(!r||r.cars||r.to!=='cars')return false;if(this.S.money<r.fee){this.write(uid,`Stays in karts: ${money(r.fee)} for a car seat was not in the account`,'bad',null);return false}this.S.money-=r.fee;const m=this.S.m[uid],s={...this.e(uid).driver.stats};for(const k in m.g)s[k]=Math.min(99,Math.round(s[k]+m.g[k]));m.st=s;m.know={};this.write(uid,`Leaves karts for National cars${r.fee?`, the seat costs ${money(r.fee)}`:''}`,'good',null);return true}
   log(uid,n=14){return(this.S?.log||[]).filter(x=>!uid||x[5]===uid).slice(-n).reverse().map(([season,ms,who,text,tone])=>({season,date:ms?dateName(ms):'',who,text,tone}))}
 }
 export const money=v=>(v<0?'-':'')+'€'+Math.abs(Math.round(v)).toLocaleString('en-US');

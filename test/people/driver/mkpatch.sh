@@ -1,0 +1,2 @@
+cd /home/user/game/test/people/driver; python3 install.py game; cp game/js/{kart,driver,main}.js deliver/js/; cp driver_{jr,kz}.glb driver_{jr,kz}_n.webp driver_{jr,kz}_c.png deliver/a/
+for f in kart driver main;do diff -u --label a/js/$f.js --label b/js/$f.js ../../../rc14/js/$f.js deliver/js/$f.js; done > deliver/driver.patch; rm -rf /tmp/pt; mkdir /tmp/pt; cp -r ../../../rc14/js /tmp/pt/; patch -p1 -d /tmp/pt < deliver/driver.patch; for f in kart driver main;do cmp /tmp/pt/js/$f.js deliver/js/$f.js;done

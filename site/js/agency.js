@@ -1,6 +1,6 @@
 // The agency page: your drivers, the day planner, scouting and conversations. Drawn into the paddock screen (report.js) with the data of days.js.
 import {ACTS,FOCUS,MAXDRIVERS,TESTCAP,START,money,dateName,saturday} from './days.js';
-import {licence} from './council.js';import {GIVES} from './families.js';
+import {licence,roadList,job} from './council.js';import {SER} from './series.js';import {GIVES} from './families.js';
 const el=(tag,cls,text,at)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(at)for(const k in at)e.setAttribute(k,at[k]);return e};
 const word=v=>v>=80?'very high':v>=62?'high':v>=42?'fair':v>=25?'low':'very low';
 // the family behind a driver: who looks for the money, who helps, and what it has cost so far
@@ -43,8 +43,8 @@ export class Desk{
     const f=el('dl','pd-facts');for(const[k,x]of[['Knows '+(v.where||'track'),v.know+'%'],['Test days',`${v.tests} of ${TESTCAP}`],['Season',v.starts?'P'+(v.cars?v.rank:c.standings(v.league).findIndex(r=>r.uid===uid)+1):'–'],['Grade',v.grade?.toFixed(1)??'–']]){const q=el('div');q.append(el('dt','',k),el('dd','',x));f.append(q)}D.append(f);
     if(v.trained.length)D.append(el('p','pd-char','Improved this season: '+v.trained.map(t=>`${t.label} +${t.v.toFixed(1)}`).join(', ')+'.'));if(v.deal)D.append(el('p','pd-char',`A sponsor pays ${money(v.deal)} every round.`));
     if(!v.cars)kin(D,c.family(uid));
-    if(v.cars)licence(D,c.wc.card(uid));
-    const Z=a.roads(uid);if(Z&&!c.over){D.append(el('h3','pd-h','After this season'));const o=el('div','ag-acts');for(const[k,n,t]of[['karts','Stay in karts','Gearbox karts come next, from age 15.'],['cars','Move to National cars',Z.fee?`The first step to Grand Prix. You pay ${money(Z.fee)} for the seat.`:'The first step to Grand Prix. The seat is paid for.']]){const b=this.btn('','',()=>{a.road(uid,k);this.redo()},{'aria-pressed':String(Z.to===k),'data-k':'r'+k}),q=el('span','ag-a');q.append(el('b','',n),el('span','',t));b.append(q);o.append(b)}D.append(o)}
+    if(v.cars)job(D,c,uid);if(!SER[c.wc.S?.d[uid]?.k])roadList(D,c,uid);if(v.cars)licence(D,c.wc.card(uid));
+    const Z=a.roads(uid);if(Z&&!c.over){D.append(el('h3','pd-h','After this season'));const o=el('div','ag-acts');for(const[k,n,t]of Z.list?Z.list.map(x=>[x.key,x.name,x.text]):[['karts','Stay in karts','Gearbox karts come next, from age 15.'],['cars','Move to National cars',Z.fee?`The first step to Grand Prix. You pay ${money(Z.fee)} for the seat.`:'The first step to Grand Prix. The seat is paid for.']]){const b=this.btn('','',()=>{a.road(uid,k);this.redo()},{'aria-pressed':String(Z.to===k),'data-k':'r'+k}),q=el('span','ag-a');q.append(el('b','',n),el('span','',t));b.append(q);o.append(b)}D.append(o)}
     const L=a.log(uid,12);if(L.length){D.append(el('h3','pd-h','What happened'));const u=el('ul','ag-log');for(const x of L){const li=el('li',x.tone);li.append(el('span','',x.date),el('p','',x.text));u.append(li)}D.append(u)}
     const g=el('div','pd-go');if(!v.cars)g.append(this.btn('Full profile','',()=>{this.p.league=v.league;this.p.uid=uid;this.p.show('leagues',true);this.p.el.classList.add('pd-open')}));const e=this.btn(this.sure===uid?'Yes, end the contract':'End the contract','',()=>{if(this.sure!==uid){this.sure=uid;this.redo();return}this.sure=null;a.release(uid);this.redo()},{'data-k':'end'});g.append(e);D.append(g)}
   // ---- a conversation

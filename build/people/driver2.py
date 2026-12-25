@@ -16,7 +16,7 @@ def pod_():
     P,g=PB.pose(mh.macro(S['age'],1.,weight=S['weight'],muscle=S['muscle']));sel=mh.faces('helper-tights');inv=np.full(mh.NV,-1);inv[ids]=np.arange(len(ids));sel&=(inv[mh.F].min(1)>=0);bpy.ops.wm.read_factory_settings(use_empty=True);f0=inv[mh.F[sel]];c,f1,_=finer(P[ids],f0);return finer(c,f1)[0]
 pod=pod_();assert len(pod)==len(v),(len(pod),len(v))
 # ---- 12 parts of the game's skeleton + 12 = head
-G2=np.zeros((NB,13));G2[0,0]=1;G2[1,[0,1]]=.5;G2[2,1]=1;G2[3,12]=1
+G2=np.zeros((NB,15));G2[0,0]=1;G2[1,[0,1]]=.5;G2[2,1]=1;G2[3,12]=1
 for o,g_ in((4,2),(14,5)):
     G2[o,1]=1;G2[o+1,[1,g_]]=.25,.75;G2[o+2,g_]=1;G2[o+3,g_+1]=1;G2[o+4,g_+1]=1;G2[o+5,g_+2]=1
 for o,g_ in((10,8),(20,10)):G2[o,g_]=1;G2[o+1,g_+1]=1;G2[o+2,g_+1]=1
@@ -42,7 +42,7 @@ def lathe(ring,prof,close=True): # a ring of points carried along a profile (out
 R_=v[neck];h=(R_-c0)@up;R_=R_-np.outer(gaussian_filter1d(h,2,mode='wrap')*0+h*.35,up)
 cv,cf=lathe(R_,[(.0015,-.022),(.0045,-.006),(.0040,.010),(.0025,.021),(.0002,.0245),(-.0025,.022),(-.0035,.010),(-.0035,-.010)])
 if (vnorm(cv,cf)[len(neck):2*len(neck)]*(cv[len(neck):2*len(neck)]-c0)).sum()<0:cf=cf[:,::-1]
-WC=np.zeros((1,13));WC[0,1]=1;add('trim',cv,vnorm(cv,cf),cf,np.repeat(WC,len(cv),0),None)
+WC=np.zeros((1,15));WC[0,1]=1;add('trim',cv,vnorm(cv,cf),cf,np.repeat(WC,len(cv),0),None)
 # neck inside the balaclava, up into the helmet
 def necks():
     HD=V(0,S['neck'][1]+(.150 if K=='kz' else .148),S['neck'][2]+(.052 if K=='kz' else .046));bb=list(B1);jh=mh.joint(P0,'neck')-hc_;eye=(mh.joint(P0,'l-eye')-hc_)*V(0,1,1);Rh=about(V(1,0,0),np.radians(4));bb[3]=(Rh,HD+V(0,-.012,.062)-Rh@eye);w_=W0.copy();sel=mh.faces('body')&(P0[mh.F].mean(1)[:,1]>mh.joint(P0,'neck')[1]-.03)&(P0[mh.F].mean(1)[:,1]<mh.joint(P0,'l-eye')[1]-.035)&(np.abs(P0[mh.F].mean(1)[:,0])<.09)
@@ -53,7 +53,7 @@ inside=((nv_-c0)@up)>-.02;add('trim',nv_,vnorm(nv_,nf_),nf_[inside[nf_].all(1)],
 g=GP.grip(b);hv,hf,hu,ht,rest,hw=g['v'],g['f'],g['uv'],g['t'],g['rest'],g['w'];p_=g['p'];A=g['A'];W_=g['W'];hn=vnorm(hv,hf)
 hv=hv+hn*(.0012+.0078*sst(-.008,-.028,ht)+.0042*sst(-.030,-.055,ht))[:,None]
 ax_=g['fd'];o_=hv-g['wr'];l_=o_@ax_;ra=o_-l_[:,None]*ax_;kc=sst(.012,-.022,ht);cen=np.array([np.average(ra,axis=0,weights=np.exp(-((ht-t_)/.008)**2)) for t_ in ht]);rr=ra-cen;R0=np.linalg.norm(rr,axis=1);Rm=np.array([np.average(R0,weights=np.exp(-((ht-t_)/.008)**2)) for t_ in ht]);hv=hv+(rr*(np.maximum(np.minimum(Rm,.036)/np.maximum(R0,1e-6),1)-1)[:,None])*(.8*kc)[:,None] # the cuff is a round tube, not the flat wrist under it
-END=ht.min();lp=max(loops(hf),key=lambda l:-ht[l].mean());k=len(lp);nn0=len(hv);hv=np.concatenate([hv,hv[lp]-nrm(rr[lp])*.0055+ax_*.004]);rest=np.concatenate([rest,rest[lp]]);hw=np.concatenate([hw,hw[lp]]);ht=np.concatenate([ht,ht[lp]+.002]);fv={}
+END=ht.min();lp=max(loops(hf),key=lambda l:-ht[l].mean());l_=(hv[lp]-g['wr'])@ax_;hv[lp]+=np.outer(l_.min()-.002-l_,ax_);ht=ht.copy();ht[lp]=ht[lp].min();print('cuff end was uneven by',np.ptp(l_));k=len(lp);nn0=len(hv);hv=np.concatenate([hv,hv[lp]-nrm(rr[lp])*.0055+ax_*.004]);rest=np.concatenate([rest,rest[lp]]);hw=np.concatenate([hw,hw[lp]]);ht=np.concatenate([ht,ht[lp]+.002]);fv={}
 for q,u_ in zip(hf,hu):
     for c_,e_ in zip(q,u_):fv.setdefault(c_,e_)
 add_=[[lp[i],lp[(i+1)%k],nn0+(i+1)%k,nn0+i] for i in range(k)];ed0={(a,c) for q in hf for a,c in zip(q.tolist(),np.roll(q,-1).tolist())}
@@ -92,9 +92,11 @@ for i in range(len(Hv)):
         if z[3] is not None:h_+=1-(z[3]/.035)**.5
     Hao[i]=1-h_/len(Dh)
 say('gloves',len(hf),len(Hf),'shade',Hao.min(),Hao.mean())
-HW=np.zeros((len(Hv),13));c_=sst(-.004,-.024,Ht);HW[:,4]=1-c_;HW[:,3]=c_;SWP=[0,1,5,6,7,2,3,4,8,9,10,11,12]
+HW=np.zeros((len(Hv),15));c_=sst(-.004,-.024,Ht);HW[:,4]=1-c_;HW[:,3]=c_;SWP=[0,1,5,6,7,2,3,4,8,9,10,11,12,13,14]
+# thumb and forefinger of the right hand are parts of their own, so that they can close round the gear lever
+FW=np.zeros((len(Hv),15));fk=[Hw[:,1:4].sum(1),Hw[:,4:7].sum(1)];FW[:,7]=(1-c_)*(1-fk[0]-fk[1]);FW[:,13]=(1-c_)*fk[0];FW[:,14]=(1-c_)*fk[1];FW[:,6]=c_
 def side_(s):
-    m=V(s,1,1);X=Hv*m;Y=X+Hn*m*hgt[:,None];fc=Hf if s>0 else Hf[:,::-1];uu=(Hu if s>0 else Hu[:,::-1])+[.803 if s>0 else .902,.004];return X,Y,fc,uu,(HW if s>0 else HW[:,SWP])
+    m=V(s,1,1);X=Hv*m;Y=X+Hn*m*hgt[:,None];fc=Hf if s>0 else Hf[:,::-1];uu=(Hu if s>0 else Hu[:,::-1])+[.803 if s>0 else .902,.004];return X,Y,fc,uu,(HW if s>0 else FW)
 # ---- boots: a shape described by distances, laced
 from skimage.measure import marching_cubes
 smin=lambda a,b_,k:(lambda h:b_+(a-b_)*h-k*h*(1-h))(np.clip(.5+.5*(b_-a)/k,0,1))
@@ -209,7 +211,7 @@ for lod,(ts,th) in enumerate(((0,5000),(0,430))):
     for s in(1,-1):
         if lod==0:c,t_,uf=Lv,Lf,Lu
         else:c,t_,_=lowboot(440,False);d,i=cKDTree(Lv[Lf].mean(1)).query(c[t_].mean(1));uf=None
-        w_=np.zeros((13));w_[9 if s>0 else 11]=1 # turns with the shin about the ankle
+        w_=np.zeros((15));w_[9 if s>0 else 11]=1 # turns with the shin about the ankle
         if lod==0:q,u,t=corners3(c,t_,uf*CELL+[.802,.435+(0 if s>0 else .203)])
         else: # far: each corner takes the picture place of the nearest point of the same patch
             cc_=c[t_].reshape(-1,3);tc=np.repeat(c[t_].mean(1),3,0);fc_=Lv[Lf];cand=cKDTree(fc_.mean(1)).query(tc,1)[1];isl=patch[cand];lu=np.zeros((len(cc_),2))
@@ -222,6 +224,10 @@ for lod,(ts,th) in enumerate(((0,5000),(0,430))):
 while len(blob)%4:blob.append(0)
 sk={k:[round(float(x),5) for x in S[k]] for k in('sh','el','hip','kn','an','neck')};
 def flat(sel,c,h):A_1=np.c_[v[sel],np.ones(sel.sum())];return np.linalg.lstsq(A_1,(pod[sel,1]-c)/h+.5,rcond=None)[0].round(4).tolist() # where the lettering lies: its height as a straight line in kart axes
-sk.update(chest=flat((np.abs(pod[:,0])<.09)&(np.abs(pod[:,1]-1.312)<.045)&(pn[:,2]>.1),1.312,.098),back=flat((np.abs(pod[:,0])<.12)&(np.abs(pod[:,1]-1.315)<.06)&(pn[:,2]<-.1),1.315,.118))
+q_=g['q'];M_=V(-1,1,1);ref=g['C']-q_[2,1]
+def turn_(i,j,to): # the axis that turns a finger towards a point, on the right hand
+    d_=nrm(q_[i,4]-q_[i,j]);a_=nrm(np.cross(d_,nrm(to-q_[i,j])));return dict(p=(q_[i,j]*M_).round(5).tolist(),ax=(a_*V(1,-1,-1)).round(4).tolist())
+sk.update(thumb=turn_(1,2,q_[2,2]),index=turn_(2,1,q_[4,2]))
+sk.update(chest=flat((np.abs(pod[:,0])<.09)&(np.abs(pod[:,1]-1.312)<.045)&(pn[:,2]>.1),1.312,.098),back=flat((np.abs(pod[:,0])<.12)&(np.abs(pod[:,1]-1.338)<.05)&(pn[:,2]<-.1),1.338,.118))
 sk.update(wr=g['wr'].round(5).tolist(),gr=g['C'].round(5).tolist(),head=HD.round(5).tolist())
 j=json.dumps(dict(asset=dict(version='2.0',generator='people/driver2.py'),extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],scene=0,scenes=[dict(nodes=[0,1],extras=dict(skel=sk))],nodes=nodes,meshes=meshes,accessors=acc,bufferViews=bv,buffers=[dict(byteLength=len(blob))]),separators=(',',':')).encode();j+=b' '*((4-len(j)%4)%4);d=struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(blob),0x004E4942)+bytes(blob);open(OUT+f'driver_{K}.glb','wb').write(struct.pack('<III',0x46546C67,2,12+len(d))+d);say('bytes',len(d)+12,sk)

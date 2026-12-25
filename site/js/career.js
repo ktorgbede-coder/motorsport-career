@@ -7,6 +7,7 @@ import {tender,KZFIELD,WORLD,WORLDNAME} from './tender.js';
 import {Agency} from './days.js';
 import {Authority} from './authority.js';
 import * as FAM from './families.js';
+import * as GPX from './grandprix.js';const {hunger}=GPX;
 import {decide,classify,reasonText} from './stewards.js';
 export {reasonText};
 const {rng,STATS,DRIVERS,OVERALL}=RC;
@@ -463,7 +464,7 @@ export class Career{
     // programs first: members leave for age or results, then free places are filled with the best evidence
     const full=PROGRAMS.map(()=>0);for(const u in S.prog){const e=this.E[u],[p,since]=S.prog[u];if(!e){delete S.prog[u];continue}if(!mid){const T=this.ladder(e.league),rank=T.indexOf(e)/(T.length-1),g=mean(e.grades.filter(fin));if(e.driver.age>=PROGAGE){this.note(e,rd,'end',p);delete S.prog[u];continue}if(since<S.season&&(g<5.9&&rank>.35||rank>.62)){this.note(e,rd,'drop',p);delete S.prog[u];continue}}full[p]++}
     const C=Object.values(this.E).filter(e=>!S.prog[e.uid]&&e.driver.age>=12&&e.driver.age<=17&&this.L[e.league].rung!=='cadet').map(e=>[e,this.scouted(e)]).filter(x=>x[1]>=(mid?5.4:4.3)).sort((a,b)=>b[1]-a[1]||(a[0].uid<b[0].uid?-1:1));let regs=Object.keys(S.prog).filter(u=>this.D[u].base).length,left=mid?2:4;
-    for(const[e]of C){if(!left)break;if(this.D[e.uid].base&&regs)continue;const free=PROGRAMS.map((p,i)=>[p.places-full[i],-TM.fit(this,e,i),i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||a[1]-b[1])[0];if(!free)break;const p=free[2];S.prog[e.uid]=[p,S.season,rd];full[p]++;left--;if(this.D[e.uid].base)regs++;this.note(e,rd,'prog',p);if(e.status==='i'){now(e,'t');this.wear(e,e.status)}}
+    for(const[e]of C){if(!left)break;if(this.D[e.uid].base&&regs)continue;const free=PROGRAMS.map((p,i)=>[p.places-full[i],-TM.fit(this,e,i),i]).filter(x=>x[0]>0).map(x=>[x[0]+1.5*hunger(this.wc,x[2]),x[1],x[2]]).sort((a,b)=>b[0]-a[0]||a[1]-b[1])[0];if(!free)break;const p=free[2];S.prog[e.uid]=[p,S.season,rd];full[p]++;left--;if(this.D[e.uid].base)regs++;this.note(e,rd,'prog',p);if(e.status==='i'){now(e,'t');this.wear(e,e.status)}}
     for(const lg of LEAGUES){const T=this.ladder(lg.key),n=T.length,L=this.L[lg.key];let fac=T.filter(e=>e.status==='f').length;T.forEach((e,i)=>{const G=e.grades.filter(fin);if(G.length<3)return;const g=mean(G),q=i/(n-1),R=rng(hash(`${S.seed}/${S.season}/${rd}/${e.uid}/deal`)),u=R(),old=e.team.name,rich=this.background(e.uid).key!=='ordinary',member=S.prog[e.uid];
         const nm=this.ag.name(e.uid);if(e.status==='i'){if(q<(mid?.06:.3)+nm*.12&&g>=6.2-nm*.25||!mid&&q<.45+nm*.08&&u<(rich?.7:.25)+nm*.2){now(e,'t');this.wear(e,e.status);this.note(e,rd,'team',e.team.name)}}
         else if(e.status==='f'){if(!mid&&q>.4){fac--;now(e,'t');this.wear(e,e.status);this.note(e,rd,'unfact',old)}}
@@ -631,6 +632,11 @@ export class Career{
   setup(uid){const e=this.E[uid];return e?TM.setupId(this,e):null}
   funding(uid){this.flush();return TM.funding(this,uid)}
   reasons(uid){this.flush();return TM.reasons(this,uid)}
+  // where a junior program leads: the seat a driver is meant for, the way there, and the line of the program
+  target(uid){this.flush();const p=this.E[uid]?.program??this.wc.S?.d[uid]?.pr;return p==null?null:GPX.target(this.wc,p,uid)}
+  road(uid){this.flush();const p=this.E[uid]?.program??this.wc.S?.d[uid]?.pr;return p==null?null:GPX.road(this.wc,p,uid)}
+  juniors(p){this.flush();return GPX.plan(this.wc,p)}
+  get grandPrix(){this.flush();return GPX.constructors(this.wc)}
   outlook(uid){this.flush();return TM.outlook(this,uid)}
   // setups for the paddock: those with a driver in session sid come first
   paddock(sid){const s=sid!=null?this.session(sid):null;const k=s?s.league:this.on();return TM.paddock(this,k,s?s.seats.map(i=>this.L[k].entries[i].uid):null)}

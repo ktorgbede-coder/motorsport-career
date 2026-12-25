@@ -41,19 +41,19 @@ def broom(B,H,W,n,fl,seed):   # whips like a rush, no leaves; blossom on the upp
     if k:
         p=p+r.normal(size=(k,3))*.012
         for g in range(2):n=nrm(r.normal(size=(k,3))+[0,-.6,.6]);s=nrm(np.cross(n,r.normal(size=(k,3))));t=np.cross(n,s);e=(.010+.007*r.random((k,1)));B.add(np.stack([p-s*e-t*e*.6,p+s*e*.7-t*e,p+s*e+t*e*.7,p-s*e*.6+t*e],1),np.zeros((4,2)),np.array([.80,.56,.025])*(.65+.5*r.random((k,1))),nrm(n+[0,0,.6]),'ber')
-def vine(B,seed):   # one metre and a half of a trained row: old stem, two arms along the wire, shoots tied upright, leaves, grapes
+def vine(B,seed,ns=12,nl=44,aut=.07):   # one metre and a half of a trained row: old stem, two arms along the wire, shoots tied upright, leaves, grapes
     global r;r=np.random.default_rng(seed);tube(B,[[-.78,.02,-.05],[-.77,.0,1.75]],[.036,.030],6,'brk',(.72,.66,.60))
     for z in(.72,1.12,1.52):tube(B,[[-1.0,0,z],[0,0,z-.012],[1.0,0,z]],[.0018]*3,3,'ber',(.20,.20,.20))
     st=walk([0,0,-.05],[.12,.05,1],.78,9,.16,[0,0,.05]);tube(B,st,np.linspace(.036,.024,len(st)),8,'brk',(.55,.46,.40));pts=[]
     for sg in(-1,1):
         A=walk(st[-1],[sg,0,.10],.82,9,.10,[0,0,0]);tube(B,A,np.linspace(.020,.011,len(A)),6,'brk',(.55,.46,.40))
-        for i in range(12):
-            p,_=along(A,(i+r.random())/12);Q=walk(p,[r.normal()*.25,r.normal()*.22,1],.62+.55*r.random(),9,.09,[r.normal()*.03,r.normal()*.04,.02]);tube(B,Q,np.linspace(.0048,.002,len(Q)),4,'brk',(.60,.42,.28))
-            for t in r.random(44)**.9:q,_=along(Q,t);pts.append(q+r.normal(size=3)*[.05,.065,.03])
+        for i in range(ns):
+            p,_=along(A,(i+r.random())/ns);Q=walk(p,[r.normal()*.25,r.normal()*.22,1],.62+.55*r.random(),9,.09,[r.normal()*.03,r.normal()*.04,.02]);tube(B,Q,np.linspace(.0048,.002,len(Q)),4,'brk',(.60,.42,.28))
+            for t in r.random(nl)**.9:q,_=along(Q,t);pts.append(q+r.normal(size=3)*[.05,.065,.03])
         for i in range(3):
             p,_=along(A,.1+.85*r.random());p=p+[0,-.05,-.04]
             for g in range(38):t=r.random();q=p+np.array([r.normal()*.026*(1.1-t),r.normal()*.026*(1.1-t),-.15*t]);egg(B,q,np.array([0,0,1.]),.015,.0080,(.022,.014,.040))
-    p=np.array(pts);k=len(p);a=r.random(k)*6.283;o=np.c_[np.cos(a),np.sin(a),np.zeros(k)];v=r.random((k,1));leaves(B,p,o+[0,-.25,-.55]+r.normal(size=(k,3))*.3,nrm(o*.4+[0,-.5,.8]+r.normal(size=(k,3))*.4),.092*(.65+.7*r.random(k)),1.02,np.where(v>.93,np.array([[.85,.62,.22]]),np.array([[.40,.50,.42]])*(.62+.75*v)),'hrt',nrm(o*.5+[0,-.5,.7]+r.normal(size=(k,3))*.3))
+    p=np.array(pts);k=len(p);a=r.random(k)*6.283;o=np.c_[np.cos(a),np.sin(a),np.zeros(k)];v=r.random((k,1));leaves(B,p,o+[0,-.25,-.55]+r.normal(size=(k,3))*.3,nrm(o*.4+[0,-.5,.8]+r.normal(size=(k,3))*.4),.092*(.65+.7*r.random(k)),1.02,np.where(v>1-aut*.4,np.array([[.62,.16,.07]]),np.where(v>1-aut,np.array([[.85,.62,.22]]),np.array([[.40,.50,.42]])*(.62+.75*v))),'hrt',nrm(o*.5+[0,-.5,.7]+r.normal(size=(k,3))*.3))
 def fennel(B,seed):
     global r;r=np.random.default_rng(seed)
     for i in range(9):
@@ -71,7 +71,7 @@ def c3(B):
     for q in range(20):tuft(B,(r.random()-.5)*.80-.08,(r.random()-.5)*.35,.07,90,.32+.36*r.random(),.96,(.25,.05),1 if q%3 else 3,W=.0042)
     return 1.30
 def c4(B):vine(B,5);return 1.95
-def c5(B):broom(B,1.05,1.3,230,.28,9);return 1.55
+def c5(B):vine(B,23,7,30,.40);return 1.95   # thinner, already turning
 def c6(B):bush(B,.72,1.25,(.1,.0),'sil',(.030,.30,120),1.5,col=(1.15,1.22,1.05),stems=19);return 1.40
 def c7(B):
     fennel(B,12)
