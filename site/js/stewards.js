@@ -32,7 +32,7 @@ export function decide(race){
     const g=near('overtake',e.id,e.t,2.5);if(g){give('short',e,5,{other:g.other});continue}
     const c=n[e.id]=(n[e.id]||0)+1;if(c===LIMITS_FREE)warn('limits',e,{count:c});else if(c>LIMITS_FREE&&(c-LIMITS_FREE)%LIMITS_STEP===0)give('limits',e,5,{count:c})}
   // checked in the servicing park: no discussion, no appeal
-  for(const k of race.karts)if(k.fin&&!k.out&&k.dmg?.noseOff)give('fairing',{id:k.id,t:k.ft??race.t},5,{final:true});
+  if(!race.garage)for(const k of race.karts)if(k.fin&&!k.out&&k.dmg?.noseOff)give('fairing',{id:k.id,t:k.ft??race.t},5,{final:true});
   D.sort((a,b)=>a.t-b.t);W.sort((a,b)=>a.t-b.t);return{decisions:D,warnings:W}}
 // finishing order with the seconds added. Karts a lap down stay behind those on more laps; retired karts keep their place at the back
 export function classify(race,decisions){

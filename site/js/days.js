@@ -2,7 +2,7 @@
 // What a day does reaches the racing in three ways, all fixed when the drivers arrive at the circuit (arrive): skills, confidence, and how well the kart is prepared.
 import {STATS} from './race.js';
 import {TRACKS} from './tracks.js';
-import {COUNCIL,placeOf} from './authority.js';import {SER} from './series.js';import {host,SCOUTS} from './scouting.js';import {programInfo,fit} from './teams.js';import {adapts,missing} from './adapt.js';
+import {COUNCIL,placeOf} from './authority.js';import {grow} from './style.js';import {SER} from './series.js';import {host,SCOUTS} from './scouting.js';import {programInfo,fit} from './teams.js';import {adapts,missing} from './adapt.js';
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0},u01=s=>hash(s)/4294967296;
 const cl=(x,a,b)=>x<a?a:x>b?b:x,mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,r2=x=>Math.round(x*100)/100,DAY=864e5,fin=Number.isFinite;
 const SKILL=STATS.filter(s=>s.kind==='skill'&&s.key!=='experience'),NAME=Object.fromEntries(STATS.map(s=>[s.key,s.label]));
@@ -142,7 +142,7 @@ export class Agency{
     // somebody who is unhappy or very happy asks for a meeting
     const u=this.ids.map(u=>[u,Math.abs((this.e(u).grades.at(-1)??6)-6)+(S.m[u].en<40?2:0)]).filter(x=>x[1]>1.6).sort((a,b)=>b[1]-a[1])[0];if(u&&!c.over)S.ask={uid:u[0],i:0,until:6}}
   // new season: a year of training becomes part of the driver
-  turn(){const S=this.S;if(!S)return;for(const uid in S.m){const m=S.m[uid],g=S.gain[uid]||(S.gain[uid]={});for(const k in m.g)g[k]=r2((g[k]||0)+m.g[k]);if(m.st&&this.c.wc.S.d[uid]){for(const k in m.g)m.st[k]+=m.g[k];const w=this.c.wc.S.d[uid].sk-mean(SKILL.map(s=>m.st[s.key]));for(const s of SKILL)m.st[s.key]=Math.round(cl(m.st[s.key]+w,25,99))}m.g={};m.tests=0;m.kit=0;m.name=0;m.plan={};m.en=82;m.mo=r2(50+(m.mo-50)*.4);m.sc=cl(m.sc+6,0,100)}S.at={};S.s=this.c.S.season+1;S.r=0;S.i=0;S.scene=S.ask=null;S.there=null}
+  turn(){const S=this.S;if(!S)return;for(const uid in S.m){const m=S.m[uid],g=S.gain[uid]||(S.gain[uid]={});for(const k in m.g)g[k]=r2((g[k]||0)+m.g[k]);if(m.st&&this.c.wc.S.d[uid]){for(const k in m.g)m.st[k]+=m.g[k];const w=this.c.wc.S.d[uid].sk-mean(SKILL.map(s=>m.st[s.key]));const st={...m.st};grow(st,w,this.c.carPath(uid),SKILL.map(s=>s.key));for(const s of SKILL)m.st[s.key]=Math.round(cl(st[s.key],25,99))}m.g={};m.tests=0;m.kit=0;m.name=0;m.plan={};m.en=82;m.mo=r2(50+(m.mo-50)*.4);m.sc=cl(m.sc+6,0,100)}S.at={};S.s=this.c.S.season+1;S.r=0;S.i=0;S.scene=S.ask=null;S.there=null}
   // after the seats have been given out: who has gone
   clean(left){const S=this.S;if(!S)return;for(const X of[S.gain,S.m])for(const u in X)if(!left.has(u)&&!this.c.wc?.has(u)){if(X===S.m)S.log.push([S.s,null,this.c.D[u]?.last||'',`${this.c.D[u]?this.c.D[u].first+' ':''}stopped racing`,'plain',null]);delete X[u]}}
   invited(uid){const e=this.e(uid);return!e.cars&&e.program==null&&e.driver.age>=12&&e.driver.age<=17&&host(this.c,uid)!=null}

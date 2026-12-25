@@ -104,3 +104,27 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 - `career.hold` is set by the HUD: a final does not close the round, `endWeekend()` does. Other leagues of a weekend are kept in `S.sx[round][league]`; `follow(key)` swaps them. `weekend(key)` lists the sessions.
 - The kart awards (`hud.gala`) come only after round 10 and the KZ World Championship final; `S.ga` = season in which they were shown.
 - Tests: test/lead/wkend.mjs, menu.cjs (all pages), padui.cjs (detail pages), flowA.cjs (watch a session of any league), flowB.cjs (end of season), flowC.cjs (clicks only), testday2.cjs; saves by mksave.mjs.
+
+## Styles and paths (js/style.js; in work since 2026-12-25, copy car1/)
+- `styleOf(d)` -> `{line,hands,rear}` in -1..1 plus `key,name,text,likes,hates`, from the driver's id, never stored. `PAYS` = worth of each habit per circuit (share of a lap, measured with test/lead/sty.mjs); `suits(d,track)` goes into computer-run results.
+- `PATHS`, `nature(d,skills)` (first and second path that come naturally), `weights(path,skills)` (mean 1), `grow(s,v,path,skills,wt)`: the overall figure grows as before, only its spread changes.
+- Save: `S.sp={at:[season,round],d:{uid:growth under the old rule},p:{uid:[[growth so far,path],...]},w:{uid:[path,round]}}`. `styled(r)` says whether a round already uses styles, so finished rounds are never recalculated differently. `path(uid)`, `setPath(uid,key)`, for cars `carPath(uid)`.
+- Tests: test/lead/path.mjs (spread of growth), sp.mjs `<old save>` (nothing changes when an old save opens), steer.mjs (hands), cmpr.mjs (whole races against another copy).
+
+## National cars (in work in car1/)
+- `cls:'car'` in tracks.js; physics.js exports `CAR` and class `Car`; main.js sets `VKR_CAR`. carbrain.js replaces the kart driver's thinking, carday.js holds the weekend (`carSession('natG-Q'|'natG-R')`, `carDone`, `carResult`, state in `S.wc.ev`).
+- audio.js mode 'car': turbo four-cylinder. director.js: `planCars()`.
+- `k.x/k.z` is the rear axle also for cars.
+
+## Pit stops (js/pitstop.js, mixed into Race for cars; in work)
+- `k.call {why:'drive'|'stop'|'repair',part}` what the driver was told; `k.stop {why,part,phase:'in'|'work'|'go',p,t,len,box}` while `k.rail==='thru'`; `k.bay` garage number, two per team in the order of the entry list. Events: `call`, `pitin`, `pitstop`, `pitout`.
+- `PIT.thru` (surface.js) is the lane straight through, `PIT.box(i)` a stop box, `PIT.hold` the penalty box. `rulings()` + `settle()` turn the stewards' decisions into what was served or added.
+- Qualifying: `garages()`, `inGarage()`, `whereTo()` (pitstop.js); `k.rail==='push'` is a car being pushed back into its garage, `k.stage==='parked'` the end. After a race the first three stop below `PITS.podium`.
+- `js/pitcrew.js`: `buildPitCrew({scene,world,karts})` -> `{update(dt,race,camera),warm(on)}`, 12 people, four per stop. `karts.spare` (Map id -> {nose:Matrix4, whole}) places a nose that is being carried.
+- `js/ceremony.js` puts the stage on the permanent podium when the circuit is `cls:'car'`. `world.dressGarages(list)` paints 14 garages.
+- Tests: test/cars/pit.mjs `<seed> [force]`, test/cars/quali.mjs `<seed> [race]`, pictures with test/cars/look.cjs.
+
+## Helmets and gala (in work in car1/)
+- js/helmets.js draws (designOf, offers, paint, portrait), js/helmetmap.js is the unfolded shell, js/paintshop.js is mixed into Career: helm(uid), helmets(uid), setHelm(uid,key); saved as S.hl[uid]=[key,season,round]. Test: test/lead/paint.mjs, page: test/cars/hats.cjs.
+- js/galaday.js: gala(career) gives {season,acts:[{act,title,top:[{uid,name,driver,team,nation,age,points,wins,mine}],text,...}]} between the last race and the new season, null otherwise. The last act has last:true. Test: test/lead/galaday.mjs.
+- National weekend: hud.showrace('nat<group>-Q|R','auerwald'), result in career.carResult(group), podium by hud.step()/show(). Test: test/cars/flow.cjs.

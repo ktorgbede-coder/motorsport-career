@@ -1,7 +1,4 @@
-// a career saved by the previous release opens in the new one: same table, council added, season can end
-const mk=()=>{const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=v,removeItem:k=>delete m[k],m}};
-const A=(await import('../../rc8/js/career.js')).Career,B=(await import('../../rc9/js/career.js')).Career;
-const s=mk(),a=new A({store:s,seed:4});for(const x of a.ag.scouts().slice(0,2))a.ag.sign(x.uid);while(a.round<9)a.playRound();a.save?.();
-const T=c=>JSON.stringify(c.table?c.table().map(r=>[r.uid,r.pts]).slice(0,40):c.S.res);
-const b=new B({store:s});console.log('round',a.round,b.round,'same table',T(a)===T(b),'agency',b.ag.ids.length,'council',!!b.S.wc);
-while(!b.over)b.playRound();b.rollover();while(!b.over)b.playRound();b.rollover();console.log('two seasons on',b.S.season??'',Object.keys(b.wc.S.d).length,'cars, saved KB',JSON.stringify(s.m).length/1024|0,/NaN|undefined/.test(JSON.stringify(b.S.wc)))
+// node oldsave.mjs <old dir> <new dir>: a career of the old version goes on unchanged in the new one
+const[,,A,B]=process.argv,O=await import(`../../${A}/js/career.js`),N=await import(`../../${B}/js/career.js`);let bad=0;for(const[seed,rounds]of[[3,2],[4,7],[5,13],[6,25]]){const m={},st={getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)}};const c=new O.Career({store:st,seed});for(const x of c.ag.scouts().slice(0,2))c.ag.sign(x.uid);for(let i=0;i<rounds;i++){if(c.over)c.rollover();c.playRound()}c.save();
+ const snap=c=>JSON.stringify([c.seasonNo,c.round,c.leagues().map(l=>c.ladder(l.key).map(e=>[e.uid,e.points,e.pos])),c.wc.table('gp').map(x=>[x.id,x.pts]),c.ag.ids,c.ag.S?.money]);const a=snap(c),n=new N.Career({store:st}),b=snap(n);const ok=a===b;if(!ok){bad++;let i=0;while(a[i]===b[i])i++;console.log(a.slice(i-60,i+60),'\n',b.slice(i-60,i+60))}console.log(ok?'ok  ':'FAIL',seed,rounds,'rounds');for(let i=0;i<4;i++){if(n.over)n.rollover();n.playRound()}const z=snap(n);n.save();const y=snap(new N.Career({store:st}));if(z!==y){bad++;console.log('FAIL after going on')}else console.log('ok   goes on')}
+console.log(bad?bad+' FAILED':'all good');

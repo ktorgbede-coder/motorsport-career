@@ -1,0 +1,4 @@
+// the season gala as words: node galaday.mjs [dir] [seed] [seasons]
+const d=process.argv[2]||'car1',{Career}=await import(`../../${d}/js/career.js`),{gala}=await import(`../../${d}/js/galaday.js`);const m={},st={getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)}};const c=new Career({store:st,seed:+(process.argv[3]||4)});let bad=0;
+for(let s=0;s<+(process.argv[4]||2);s++){if(gala(c))bad++,console.log('FAIL open too early');let n=0;while(!c.over&&n++<60)c.playRound();console.log("rounds",n);c.crown();console.log("crowned");const G=gala(c);console.log('--- season',G.season,G.acts.length,'prizes');for(const a of G.acts){console.log(`[${a.act}] ${a.title}: ${a.top.map(p=>p.name+' ('+p.team+')').join(' / ')} | ${a.text}`);if(a.top.some(p=>!p.name||/undefined|NaN/.test(p.name+p.team+a.text)))bad++,console.log('FAIL')}if(!G.acts.at(-1).last)bad++;c.rollover()}
+console.log(bad?bad+' FAILED':'all good');

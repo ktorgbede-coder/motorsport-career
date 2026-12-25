@@ -1,6 +1,6 @@
 // Circuit geometry: centre line, elevation, racing line and speed profile. No rendering code here.
 // Corner points come from tracks.js: straights joined by constant-radius arcs, the way real circuits are drawn. Clockwise.
-import {current} from './tracks.js';import {lie} from './venues/dunes_land.js';import {terrace} from './venues/volcano_land.js'; // dunes, volcano
+import {current} from './tracks.js';import {lie} from './venues/dunes_land.js';import {terrace} from './venues/volcano_land.js';import {bowl} from './venues/arena_land.js'; // dunes, volcano, arena
 // the road can be wider or narrower than usual: the pit wall side of the main straight stays where it is
 export const WIDTH=current.width||9, HALF=WIDTH/2;
 const Z0=-62+HALF-4.5,CP=current.points.map(p=>p[1]===-62?[p[0],Z0,p[2]]:p),WAVES=current.waves,RELIEF=current.relief,FLAT=current.flat||135;
@@ -17,7 +17,7 @@ const land0=(x,z)=>{ // gentle undulation at the circuit, hills beyond it
   const f=Math.max(0,Math.min(1,(r-560)/1100)),g=f*f*(3-2*f);
   return b+w+k*(16+13*Math.sin(x*.0065+z*.004)+8*Math.cos(z*.011-x*.007))+g*(95+62*Math.sin(x*.0031-z*.0019+1.3)+34*Math.cos(z*.0047+x*.0023));
 };
-export const ground=current.theme==='dunes'?(x,z)=>land0(x,z)+lie(x,z,track.dist(x,z)):current.theme==='volcano'?(x,z)=>land0(x,z)+terrace(x,z,track.dist(x,z),land0):CR?(x,z)=>land0(x,z)+crossing(x,z):land0; // dunes: real dunes rise beside this circuit; volcano: terraces between the legs
+export const ground=current.theme==='dunes'?(x,z)=>land0(x,z)+lie(x,z,track.dist(x,z)):current.theme==='volcano'?(x,z)=>land0(x,z)+terrace(x,z,track.dist(x,z),land0):current.theme==='arena'?(x,z)=>land0(x,z)+bowl(x,z,track):CR?(x,z)=>land0(x,z)+crossing(x,z):land0; // dunes: real dunes rise beside this circuit; volcano: terraces between the legs; arena: a grass bank round the lap
 function build(){
   const n=CP.length,line=[],raw=[];
   for(let i=0;i<n;i++){const[bx,bz,r]=CP[i],[ax,az]=CP[(i+n-1)%n],[cx,cz]=CP[(i+1)%n];let ux=ax-bx,uz=az-bz,vx=cx-bx,vz=cz-bz;const lu=Math.hypot(ux,uz),lv=Math.hypot(vx,vz);ux/=lu;uz/=lu;vx/=lv;vz/=lv;
@@ -61,7 +61,7 @@ function build(){
   T.pos=(s,d,o)=>{const f=((s%L+L)%L)/ds,i=Math.floor(f)%N,j=(i+1)%N,t=f-Math.floor(f),q=1-t,tx=TX[i]*q+TX[j]*t,tz=TZ[i]*q+TZ[j]*t;
     o.x=X[i]*q+X[j]*t+tz*d;o.z=Z[i]*q+Z[j]*t-tx*d;o.y=T.yAt(i,d)*q+T.yAt(j,d)*t;o.h=Math.atan2(tx,tz);o.pitch=Math.atan2(Y[j]-Y[i],ds);return o};
   // distance from any point to the centre line, on a coarse grid
-  const G=2,W=360,H=260,x0=-W/2*G/1,z0=-H/2*G/1,near=new Float32Array(W*H),idx=new Int16Array(W*H);
+  const big=current.cls==='car',xs=[Math.min(...X),Math.max(...X)],zs=[Math.min(...Z),Math.max(...Z)],G=big?4:2,W=big?Math.ceil((xs[1]-xs[0]+440)/G):360,H=big?Math.ceil((zs[1]-zs[0]+440)/G):260,x0=big?xs[0]-220:-W/2*G/1,z0=big?zs[0]-220:-H/2*G/1,near=new Float32Array(W*H),idx=new Int16Array(W*H);
   for(let a=0;a<H;a++)for(let b=0;b<W;b++){const x=x0+b*G,z=z0+a*G;let best=1e9,bi=0;for(let i=0;i<N;i+=3){const d=(X[i]-x)**2+(Z[i]-z)**2;if(d<best){best=d;bi=i}}near[a*W+b]=Math.sqrt(best);idx[a*W+b]=bi}
   T.dist=(x,z)=>{const u=(x-x0)/G,v=(z-z0)/G;if(u<0||v<0||u>=W-1||v>=H-1)return 200;const i=u|0,j=v|0,p=u-i,q=v-j,g=(a,b)=>near[b*W+a];return (g(i,j)*(1-p)+g(i+1,j)*p)*(1-q)+(g(i,j+1)*(1-p)+g(i+1,j+1)*p)*q};
   T.nearest=(x,z)=>{const i=Math.max(0,Math.min(W-1,Math.round((x-x0)/G))),j=Math.max(0,Math.min(H-1,Math.round((z-z0)/G)));let c=idx[j*W+i],bd=1e9,bi=c;for(let k=-8;k<=8;k++){const q=m(c+k),d=(X[q]-x)**2+(Z[q]-z)**2;if(d<bd){bd=d;bi=q}}return bi};

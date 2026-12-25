@@ -20,7 +20,7 @@ const CL={pel:curve([[0,0,.155,.30],[.12,0,.155,.30],[.45,0,.175,.31],[.95,.0,.4
 const SEAT=[SK[0],SK[1]].map(j=>v3(j.s*.158,.472,.50)); // grips on the steering wheel, as in driver.js
 const POLE=.92,NX=10,NYF=8,FW=.72,FH=.56,NF=3; // the flag: pole, cloth cells, cloth size, how many at once
 
-class Man{ // one person on the scene: follows a point given by the race, with a body that cannot walk through tyres
+export class Man{ // one person on the scene: follows a point given by the race, with a body that cannot walk through tyres
   constructor(S,a){this.S=S;this.a=a;a.ground=S.h;this.free()}
   free(){this.a.on=false;this.used=null;this.over=null;this.seat=null;this.v=0}
   // appear here
@@ -102,7 +102,7 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
   const KM=new Map();let tick=0;S.kart=k=>{const c=KM.get(k.id);if(c&&c.t===tick)return c.m;const m=c?.m||new THREE.Matrix4(),q=new Qt().setFromEuler(Eu.set(-(k.pitch||0),k.yaw||0,k.roll||0,'YXZ'));m.compose(v3(k.x,k.y+(karts.K[k.id].up||0),k.z),q,v3(1,1,1));KM.set(k.id,{m,t:tick});return m};
   // ---------------------------------------------------------------- helmets
   const inst=(src,n)=>{const g=new THREE.BufferGeometry();for(const a in src.geometry.attributes)if(!src.geometry.attributes[a].isInstancedBufferAttribute)g.setAttribute(a,src.geometry.attributes[a]);g.setIndex(src.geometry.index);const o=new THREE.InstancedMesh(g,src.material,n);o.frustumCulled=false;o.receiveShadow=o.castShadow=true;o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);o.visible=false;root.add(o);return o};
-  const hel=inst(karts.S[0].helmet,ND),vis=inst(karts.S[0].head,ND),kid=new THREE.InstancedBufferAttribute(new Float32Array(ND),1);hel.geometry.setAttribute('kid',kid);vis.geometry.setAttribute('kc',new THREE.InstancedBufferAttribute(new Float32Array(ND*3),3));hel.count=vis.count=0;
+  const hel=inst(karts.S[0].helmet,ND),vis=inst(karts.S[0].head,ND),kid=new THREE.InstancedBufferAttribute(new Float32Array(ND),1);hel.geometry.setAttribute('kid',kid);vis.geometry.setAttribute('kid',kid);hel.count=vis.count=0;
   // ---------------------------------------------------------------- flags: a small cloth each, hung on a pole that a hand moves
   const CW=NX+1,CH=NYF+1,NP=CW*CH,PS=7,PR=[0,.02,.55,1],PN=PS*PR.length,VN=NF*(NP+PN),fp=new Float32Array(VN*3),fo=new Float32Array(VN*3),fn=new Float32Array(VN*3),fc=new Float32Array(VN),fi=[];
   for(let f=0;f<NF;f++){const o=f*(NP+PN);for(let j=0;j<NYF;j++)for(let i=0;i<NX;i++){const a=o+j*CW+i;fi.push(a,a+1,a+CW,a+1,a+CW+1,a+CW)}const p=o+NP;for(let i=0;i<PN;i++)fc[p+i]=1;for(let r=0;r<PR.length-1;r++)for(let i=0;i<PS;i++){const a=p+r*PS+i,b=p+r*PS+(i+1)%PS;fi.push(a,b,a+PS,b,b+PS,a+PS)}}

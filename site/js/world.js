@@ -9,6 +9,7 @@ import {paddock,inView} from './paddock.js';import {under,lamps as underLamps,in
 import {site,EXTENT} from './sites.js';
 import {crowd} from './crowd.js';
 import valley from './venues/valley.js';
+import {carWorld} from './carworld.js';import {current} from './tracks.js'; // circuits for cars
 import {mergeGeometries} from '../lib/utils/BufferGeometryUtils.js';
 export const U={wet:uniform(0),sun:uniform(new THREE.Vector3(0,1,0)),focus:uniform(new THREE.Vector3()),wind:uniform(1),hazeCol:uniform(new THREE.Color(.7,.78,.9)),haze:uniform(.0011),lamp:uniform(0),shadowR:uniform(33)};
 const TEAMS=[[.42,.02,.03],[.02,.07,.28],[.05,.28,.13],[.06,.06,.066]]; // shirts of the four teams
@@ -19,7 +20,7 @@ export const std=o=>new THREE.MeshStandardNodeMaterial(o);
 // `sun` scales the direct highlight too, which three.js otherwise takes to white at the rim.
 class MatteModel extends THREE.PhysicalLightingModel{constructor(k){super();this.k=k}direct(l,b){const s=l.reflectedLight.directSpecular,o=s.toVar();super.direct(l,b);s.assign(o.add(s.sub(o).mul(this.k)))}}
 class Matte extends THREE.MeshStandardNodeMaterial{constructor(o,f90=float(.06),sun=null){super(o);this.gloss=f90;this.sunGloss=sun}setupSpecular(){const f=vec3(.04).mul(this.gloss);specularColor.assign(f);specularColorBlended.assign(f);specularF90.assign(this.gloss)}setupLightingModel(){return this.sunGloss?new MatteModel(this.sunGloss):super.setupLightingModel()}}
-const matte=(o,g,s)=>new Matte(o,g,s);
+export const matte=(o,g,s)=>new Matte(o,g,s);
 export function geo(pos,idx,extra={}){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));for(const k in extra)g.setAttribute(k,new THREE.Float32BufferAttribute(extra[k][0],extra[k][1]));g.setIndex(idx);g.computeVertexNormals();return g}
 // ribbon that follows the track. cols: list of [lateral, height above track]; uv is always world xz so normal maps get tangents
 function ribbon(i0,n,cols,attrs){const pos=[],idx=[],u=[],ex={};for(const k in attrs)ex[k]=[[],attrs[k].n];const w=cols(0,T.m(i0)).length;
@@ -30,11 +31,12 @@ export function canvas(w,h,f,srgb=true){const c=document.createElement('canvas')
 // cheap far version of a mesh: snap vertices to a grid and drop the triangles that collapse
 function coarse(g,q){const p=g.attributes.position,id=new Map(),mp=new Int32Array(p.count),first=[],idx=[];for(let i=0;i<p.count;i++){const k=Math.round(p.getX(i)/q)+','+Math.round(p.getY(i)/q/2.4)+','+Math.round(p.getZ(i)/q);let j=id.get(k);if(j===undefined){j=i;id.set(k,i)}mp[i]=j}const I=g.index.array;for(let i=0;i<I.length;i+=3){const a=mp[I[i]],b=mp[I[i+1]],c=mp[I[i+2]];if(a!==b&&b!==c&&a!==c)idx.push(a,b,c)}const o=g.clone();o.setIndex(idx);return o}
 export const BRANDS=[['VELTRO','#c8102e','#fff'],['ARKOS TYRES','#111','#ffd100'],['NORDEN OIL','#0b3c7d','#fff'],['KESTREL','#fff','#0b3c7d'],['PULSAR','#ff6a13','#111'],['MONTERA','#0f7a4a','#fff'],['HALDEN','#e9e9e9','#c8102e'],['SOLVANE','#1d1d6b','#6fe0ff']];
-const FONT='"Saira Semi Condensed","Saira Condensed","Arial Narrow",Arial,sans-serif';
+export const FONT='"Saira Semi Condensed","Saira Condensed","Arial Narrow",Arial,sans-serif';
 const hull=p=>{p=p.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=(q)=>{const r=[];for(const c of q){while(r.length>1&&(r.at(-1)[0]-r.at(-2)[0])*(c[1]-r.at(-2)[1])-(r.at(-1)[1]-r.at(-2)[1])*(c[0]-r.at(-2)[0])<=0)r.pop();r.push(c)}r.pop();return r};return h(p).concat(h(p.reverse()))};
 
 // V: the venue module (js/venues/<theme>.js, see CONTRACT.md): ground, trees, colours, what stands beyond the fence. H: the kit it builds with.
 export function buildWorld(A,scene,V=valley){
+  if(current.cls==='car'&&V.woods&&V.ground.verge)return carWorld(A,scene,V); // js/carworld.js
   const BR=V.brands||BRANDS,LK={...valley.look,...V.look},GR={...valley.ground,...V.ground},C3=c=>vec3(...c);
   // look.glow (venues at night): printed boards, tents and banners shine by themselves, with U.lamp
   const shine=(m,c,k=1)=>{if(LK.glow)m.emissiveNode=c.mul(U.lamp.mul(LK.glow*k));return m};
@@ -156,7 +158,7 @@ export function buildWorld(A,scene,V=valley){
    const vy=(i,s,e)=>{const v=W.verge(i,s);let k=0;while(k<v.length-2&&v[k+1][0]<HALF+e)k++;const[a,ya]=v[k],[b,yb]=v[k+1];return ya+(yb-ya)*Math.max(0,Math.min(1,(HALF+e-a)/(b-a)))},kerbAt=(i,b)=>KERBS.some(([a,n,q])=>(q>0?0:1)===b&&((i-a+T.N)%T.N)<=n);
    for(const b of[0,1]){const sg=b?-1:1,at=(i,e)=>{const d=(HALF+e)*sg;return[T.X[i]+T.TZ[i]*d,T.yAt(i,d)+vy(i,sg,e)+.010,T.Z[i]-T.TX[i]*d]};
      for(let i=0;i<T.N;i++){const j=T.m(i+1),t0=TARMAC[b][i]-HALF,t1=TARMAC[b][j]-HALF;if(!(t0>.5&&t1>.5))continue;let mx=0;for(let q=-60;q<=60;q++){const v=TARMAC[b][T.m(i+q)];if(!v){if(q>0)break;mx=0}else mx=Math.max(mx,v-HALF)}const band=(a0,b0,a1,b1,C)=>{if(b0>a0+.02||b1>a1+.02)tri([at(i,a0),at(i,Math.max(a0,b0)),at(j,Math.max(a1,b1)),at(j,a1)].slice()[b?'reverse':'slice'](),C)};
-       const k=kerbAt(i,b)?1.02:.12;if(mx>3)for(const[e,w,C]of[[1.25,.62,LK.blue||[.028,.090,.33]],[2.5,.62,LK.blue||[.028,.090,.33]],[3.75,.62,LK.blue||[.028,.090,.33]]])band(e,Math.min(e+w,t0-.2),e,Math.min(e+w,t1-.2),C);else band(k,t0-.12,k,t1-.12,LK.green||[.045,.28,.11] /* dunes */);band(t0-.12,t0,t1-.12,t1,WH)}}
+       const k=kerbAt(i,b)?1.02:.12;if(mx>3)for(const[e,w,C]of LK.bands||[[1.25,.62,LK.blue||[.028,.090,.33]],[2.5,.62,LK.blue||[.028,.090,.33]],[3.75,.62,LK.blue||[.028,.090,.33]]])band(e,Math.min(e+w,t0-.2),e,Math.min(e+w,t1-.2),C);else band(k,t0-.12,k,t1-.12,LK.green||[.045,.28,.11] /* dunes */);band(t0-.12,t0,t1-.12,t1,WH)}}
    // lane into the servicing park
    const wl=(ax,az,bx,bz,w,C=WH)=>{const l=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/l*w/2,nz_=(bx-ax)/l*w/2,K=Math.ceil(l/1.5);for(let q=0;q<K;q++){const P=(t,e)=>{const x=ax+(bx-ax)*t+nx*e,z=az+(bz-az)*t+nz_*e;return[x,h(x,z)+.028,z]};tri([P(q/K,-1),P(q/K,1),P((q+1)/K,1),P((q+1)/K,-1)].reverse(),C)}};
    {const o={},YEL=[.60,.40,.03],pt=(A,l,d)=>{PIT.at(A,l,o);const x=o.x+Math.cos(o.h)*d,z=o.z-Math.sin(o.h)*d;return[x,(T.dist(x,z)<HALF?T.Y[T.nearest(x,z)]:h(x,z))+.026,z]},along=(A,a,b,d,w,C=WH)=>{const K=Math.max(1,Math.ceil((b-a)/.75));for(let q=0;q<K;q++){const u=a+(b-a)*q/K,v=a+(b-a)*(q+1)/K,Q=[pt(A,u,d-w/2),pt(A,u,d+w/2),pt(A,v,d+w/2),pt(A,v,d-w/2)];if(Q.some(p=>T.dist(p[0],p[2])<HALF-.05))continue;tri(Q,C)}},bar=(A,l,w=PIT.w-.3,t=.3,C=WH)=>tri([pt(A,l,-w/2),pt(A,l,w/2),pt(A,l+t,w/2),pt(A,l+t,-w/2)],C),fig=(A,l,t,H)=>num(t,(u,v)=>pt(A,l+v*1.7,-u),H),arrow=(A,l)=>{along(A,l,l+1.5,0,.16);tri([pt(A,l+1.5,-.42),pt(A,l+1.5,.42),pt(A,l+2.5,0)],WH)};
@@ -206,7 +208,7 @@ export function buildWorld(A,scene,V=valley){
     m.normalNode=cameraViewMatrix.transformDirection(wn);const tint=varying(ib.y),gain=1.12,hue=C3(sp.hue);
     const back=dot(normalize(vec3(D3.x,0,D3.z)),U.sun).negate().max(0).mul(.35).add(1);
     const cg=c.rgb.mul(sp.keep?1:smoothstep(.05,.17,c.b.sub(c.g.mul(.18))).mul(.7).oneMinus()).mul(gain).mul(hue).mul(mix(vec3(.72,.86,.80),vec3(1.22,1.08,.80),tint)).mul(mix(.42,1.18,smoothstep(.10,.85,q.y))).mul(back);
-    m.colorNode=vec4(cg.mul(mix(1,.72,U.wet)),c.a.mul(mix(1.0,2.1,smoothstep(70,420,dist))));m.roughnessNode=mix(.95,.7,U.wet);
+    m.colorNode=vec4(cg.mul(mix(1,.72,U.wet)),c.a.mul(mix(1.0,2.1,smoothstep(70,420,dist))));m.roughnessNode=mix(.95,.7,U.wet);if(sp.glow)m.emissiveNode=sp.glow(cg,q,dot(normalize(vec3(D3.x,0,D3.z)),U.sun).negate().max(0),U.wet); // arena
     const o=add(g,m,false,false);o.frustumCulled=false;
     // near trees: real trunk and branches with foliage clusters
     const nl=placed.filter(p=>p.k===k&&p.near);if(!nl.length)continue;const info=A[k+'_j'];

@@ -12,7 +12,9 @@ export const SITES={valdoro:{
   keep:[[112,-78,142,-26],[-128,50,-101,94]],                                                                                       // no woodland in these boxes
   arches:[[563,2],[1062,5]],                                                                                                        // [metres into the lap, brand]
   boards:[[16,76,-11.4,0],[214,258,-11.2,5],[700,754,-11.2,2],[1030,1088,11.2,6],[542,556,11,1],[590,640,-11.4,4]],                 // [from, to, metres from the centre line, brand]
-  rescue:{x:42,z:39,road:[[48,52],[47,66],[44,84]]}}};                                                                              // hut centre and its track to the circuit
+  rescue:{x:42,z:39,road:[[48,52],[47,66],[44,84]]}},
+  vaubrun:{terraces:[]}, // its long grandstand and the steps in the grass are built by js/venues/arena.js
+};                                                                              // hut centre and its track to the circuit
 // ---------------------------------------------------------------- worked out
 function lay(){
   let seed=1;for(const c of T.info?.id||'x')seed=(seed*31+c.charCodeAt(0))%2147483647;const R=()=>(seed=seed*48271%2147483647)/2147483647;

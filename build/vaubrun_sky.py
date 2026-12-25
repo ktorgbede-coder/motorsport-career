@@ -16,5 +16,7 @@ for src,dst,u1,cl,light,tint,sat,gr in(('sunflowers','day',.89,9,2.55,(.93,1.0,1
         da=np.abs((np.arange(w)+.5)/w-u1);da=np.minimum(da,1-da)*360;s=(np.exp(-(da/60)**2)*.75+.25)[None,:,None];lo=np.exp(-(e/13)**2)[:,None,None];hi=np.exp(-(e/40)**2)[:,None,None]*np.exp(-(da/55)**2)[None,:,None]
         a=a*(1+lo*s*np.array([.85,.42,.18]))*(1+hi*np.array([.20,.05,-.06]))
     hz=a[int(h*.478):int(h*.495)].mean((0,1));y=np.arange(h);t=np.clip((y-h*.499)/(h*.02),0,1)[:,None,None];a=a*(1-t)+hz*np.array(gr)*t
+    if dst=='gold':L=a.mean(-1,keepdims=True);a=a*np.where(L>1,(1+(L-1)*.45)/np.maximum(L,1e-6),1)
     if dst!='day':a=np.stack([zoom(a[...,i],.75,order=1) for i in range(3)],-1);h,w,_=a.shape
+    if dst=='day':L=a.mean(-1,keepdims=True);a=a*np.where(L>.85,(.85+(L-.85)*.22)/np.maximum(L,1e-6),1)   # the bright clouds round the sun would veil every view against it
     wr(a.astype(np.float32),f'{OUT}/arena_{dst}.hdr');print(dst,'u',u1,'el',round(el,1),'light',cond(a).round(2),'horizon',a[498:508].mean((0,1)).round(2),'zenith',a[80:200].mean((0,1)).round(2),'MB',os.path.getsize(f'{OUT}/arena_{dst}.hdr')/1e6)

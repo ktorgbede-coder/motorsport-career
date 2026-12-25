@@ -1,0 +1,6 @@
+globalThis.VKR_TRACK='auerwald';const D=`/home/user/game/car1/js/`,{Race,makeField}=await import(D+'race.js'),{track:T}=await import(D+'track.js');
+const[seed=1,laps=2,min=1.2]=process.argv.slice(2).map(Number);const r=new Race(seed,0,{entries:makeField(28,seed),format:{laps,kind:'final'}});let ne=0;const H=[];
+const id=i=>r.karts.find(k=>k.id===i);
+while(r.state!=='done'&&r.t<laps*110){r.step(1/60);H.push(r.karts.map(k=>[k.b.vf,k.b.d,k.b.dist,k.dbg?k.dbg.map(x=>+(+x).toFixed(1)):0,k.b.brk,k.ph,k.spin,k.errT>0?k.err:0]));if(H.length>120)H.shift();
+ for(;ne<r.events.length;ne++){const e=r.events[ne];if(e.type==='contact'&&e.force>min||e.type==='spin'||e.type==='retire'){const a=id(e.id),b=e.other!=null?id(e.other):null;console.log(e.type,r.t.toFixed(1),'s='+(a.b.s|0),e.force?.toFixed(1)||'',a.drv.code,b?.drv.code||'','by',e.by!=null?id(e.by).drv.code:'');
+   if(process.env.V)for(const k of[a,b])if(k)for(const q of[110,80,50,30,15,5]){const h=H[H.length-1-q]?.[k.i];if(h)console.log('  ',k.drv.code,'-'+(q/60).toFixed(2),'v',h[0].toFixed(1),'d',h[1].toFixed(1),'s',(h[2]%T.L).toFixed(1),'brk',h[4].toFixed(2),'ph',h[5],'spin',h[6].toFixed(1),'err',h[7],'cap,capT,f,off,want,dv,need,e',h[3].join?.(' '))}}}}

@@ -1,0 +1,44 @@
+// National car weekends that can be watched: which circuit a series visits, who is on the grid, and what a watched session leaves behind.
+// Pure logic, runs in node. Installed on Career by career.js. A watched result is used by Authority.run() instead of its own draw.
+import {STATS} from './race.js';import {nature,weights} from './style.js';import {TRACKS} from './tracks.js';import {CLASSES} from './authority.js';import {artOf,facts} from './career.js';
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0},rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},cl=(x,a,b)=>x<a?a:x>b?b:x,r3=x=>Math.round(x*1000)/1000;
+const bell=R=>(R()+R()+R()+R()-2)*1.72;
+export const CARLAPS=9,QLAPS=3;
+// the circuits of the National cars, in the order they are visited. Each of the three series starts one further on
+export const CARTOUR=['auerwald','kingsmere','vernier','serraalta'];
+const COL={'Ardenne Motorsport':['#0b3d2e','#d9b44a','#f4f1e6'],'Prima Linea':['#d7d9dc','#c4122f','#15171b'],'Hexagon Racing':['#f2a900','#14161a','#f5f5f2'],'Van Marle':['#f26a1b','#12305c','#f3f2ee'],'Carrera Norte':['#8e1b2f','#f0ede4','#e0a526'],'Kestrel Grand Prix':['#14284b','#e8452c','#f2f2ef'],Tricolore:['#f1f0ec','#1d4ea1','#d0202e'],Blackfen:['#15171a','#c9f03c','#8d939a'],'Rhine Engineering':['#9aa3ab','#0f6fb8','#14161a'],Silverline:['#c5cacf','#1a1c20','#e0342c'],'Ostara Racing':['#5b2a86','#f3c13a','#f4f2ee'],'Campo Verde':['#1d8a4c','#f4f2ec','#f2c230'],Aldergate:['#b9d7ea','#12233f','#e4572e'],'Fjord Racing':['#0d6e78','#f5f3ee','#e6492f']};
+const FIRMS=['NORDEN','PULSAR','VALMET','ORBIS','TERRANOVA','KESTRA','LUMEN','HARTWELL','COBALT','MERIDA','AXIOM','STRADA'];
+const u=k=>hash(k)/4294967296;
+// what sets one driver apart from another of the same speed: points above or below the general level, always the same for the same driver
+const carStats=id=>{const R=rng(hash(id+'/car-abilities')),s={};for(const t of STATS)s[t.key]=t.kind==='physical'?t.key==='weight'?56+Math.round(R()*14):Math.round(168+R()*14):t.kind==='style'?Math.round(cl(66+bell(R)*13,30,96)):t.kind==='live'?50:bell(R)*4;return s};
+const KEYS=STATS.filter(t=>t.kind==='skill').map(t=>t.key);
+const M={
+  // the path of a driver in cars: the one chosen in karting or since, else what comes naturally. The abilities it is about stand out more with every season
+  carPath(id){const d=this.wc.S.d[id],p=this.S.sp.p[id]?.at(-1)?.[1];return p||nature({uid:id,last:d?.l||'',stats:carStats(id)},KEYS)[0]},
+  // key of a series: nat0, nat1, nat2
+  carGroup(key){const m=/^nat([0-2])$/.exec(key||'');return m?+m[1]:-1},
+  carTrack(g,r=this.S.round){return CARTOUR[(r+g)%CARTOUR.length]},
+  // can it be watched: the circuit is built and the season still has this round
+  carOpen(g){const t=TRACKS[this.carTrack(g)];return g>=0&&!this.over&&!!this.S.wc&&this.wc.S.r===this.S.round&&!!t&&!t.soon},
+  carDay(g,make){const W=this.S.wc,a=W.ev||(W.ev={}),o=a[g];if(o&&o.s===W.s&&o.r===W.r)return o;return make?a[g]={s:W.s,r:W.r}:null},
+  carWet(g){return u(`${this.S.seed}/${this.S.season}/${this.S.round}/nat${g}/sky`)<.2?1:0},
+  // a driver of the car world in the shape the race wants. Speed there is one figure; it is spread over the single abilities, always the same way for the same driver
+  carRacer(id,d,used){const A=this.wc,own=d.sk+8+(A.car(d)-.5)*4+A.own(id)-A.lost(id,d,this.S.round),s=carStats(id),W=weights(this.carPath(id),KEYS),yr=Math.min(4,1+(d.cs||0));for(const t of STATS)if(t.kind==='skill')s[t.key]=cl(own+s[t.key]+(W[t.key]-1)*1.6*yr,25,99);
+    const K=STATS.filter(t=>t.kind==='skill'),off=own-K.reduce((a,t)=>a+s[t.key],0)/K.length;for(const t of K)s[t.key]=Math.round(cl(s[t.key]+off,25,99));
+    let num=d.num??2+hash(id)%88;while(used.n.has(num))num=num%97+2;used.n.add(num);const L=d.l.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase().padEnd(3,'X');let code=L.slice(0,3);for(let i=3;used.c.has(code)&&i<L.length;i++)code=L.slice(0,2)+L[i];for(let i=65;used.c.has(code)&&i<91;i++)code=L.slice(0,2)+String.fromCharCode(i);used.c.add(code);
+    const team=A.team(d),col=COL[team]||COL['Prima Linea'],p=d.pr!=null?this.programs[d.pr]:null,f=hash(team)%FIRMS.length;let art=14+hash(id)%126;try{art=artOf(id)}catch{}
+    const P=d.p||[],n=P.length,mo=n?Math.round(cl(50+(A.want(id,d)-P.slice(-3).reduce((a,x)=>a+x,0)/Math.min(3,n))*3.2,10,92)):50;
+    return{uid:id,first:d.f,last:d.l,code,num,age:d.a,nation:d.n,pace:Math.round((s.racePace*2+s.qualifying+s.cornering)/4),craft:Math.round((s.overtaking+s.defending+s.awareness)/3),cons:s.consistency,brave:Math.round((s.braking+s.aggression)/2),stats:s,art,momentum:mo,prep:.5,team:{name:team,a:col[0],b:col[1]},
+      gear:{level:3,col,suit:col[0],team,sponsor:[FIRMS[f],FIRMS[(f+5)%FIRMS.length]],pat:hash(team+'/p')%5,badge:p?{name:p.name,short:p.short}:null,wear:.05}}},
+  carField(g){const used={n:new Set(),c:new Set()};return this.wc.field('nat',g).sort((a,b)=>a[0]<b[0]?-1:1).map(([id,d])=>this.carRacer(id,d,used))},
+  // kind: 'Q' on Saturday or 'R' on Sunday
+  carSession(key){this.flush();const[k,id='R']=key.split('-'),g=this.carGroup(k);if(!this.carOpen(g))return null;const t=TRACKS[this.carTrack(g)],F=this.carField(g),e=this.carDay(g),q=id==='Q',r=this.S.round,L=CLASSES[0].groups[g];if(e&&(e.res||q&&e.q))return null;let grid=null,tags=null;
+    if(!q){const R=rng(hash(`${this.S.seed}/${this.S.season}/${r}/nat${g}/quali`)),at=e?.q?new Map(e.q.map(([u,t],i)=>[u,i])):null,x=F.map((d,i)=>[i,at?at.get(d.uid)??99:-(d.stats.qualifying+bell(R)*4.5)]).sort((a,b)=>a[1]-b[1]);grid=x.map(a=>a[0])}
+    const T=this.wc.table('nat',g);tags=F.map(d=>T.find(x=>x.id===d.uid).pts+' pts');
+    return{id,kind:q?'qualifying':'final',name:q?'Qualifying':'Race',laps:q?QLAPS:CARLAPS,round:r+1,season:this.S.season,wet:this.carWet(g),track:t.id,place:t.place,trackName:t.name,league:'nat'+g,leagueName:L,format:{laps:q?QLAPS:CARLAPS,kind:q?'qualifying':'final'},entries:F,grid,relations:this.relations(F.map(d=>d.uid)),tags,cars:true}},
+  // keep what was seen: the grid after qualifying, the places after the race
+  carDone(race,key){const[k,id='R']=key.split('-'),g=this.carGroup(k);if(!this.carOpen(g))return false;const e=this.carDay(g,true);if(id==='Q')e.q=race.order.map(k=>[k.drv.uid,k.best>0&&k.best<999?r3(k.best):0]);
+    else{const by=new Map(race.karts.map(k=>[k.id,k.drv]));e.res=facts(race).sort((a,b)=>a.pos-b.pos).map(f=>[by.get(f.id).uid,f.out?null:r3(f.time||0),f.out?null:r3(f.gap||0)])}this.V++;this.save();return true},
+  carResult(g){const e=this.carDay(g),row=(x,i,q)=>{const d=this.wc.S.d[x[0]];return d&&{uid:x[0],n:d.f[0]+'. '+d.l,last:d.l,pos:i+1,time:x[1],gap:q?0:x[2],out:x[1]==null}};return e?{q:e.q?.map((x,i)=>row(x,i,1)).filter(Boolean),res:e.res?.map((x,i)=>row(x,i)).filter(Boolean)}:{}},
+};
+export const install=P=>{for(const k in M)P[k]=M[k]};

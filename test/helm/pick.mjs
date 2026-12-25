@@ -1,0 +1,1 @@
+import * as H from '../../helm1/js/helmets.js';const o={};for(let i=0;i<400;i++){const d={uid:'v-'+i,first:'A',last:'B',nation:'ITA'},c=H.coreOf(d);(o[c.motif]??=[]).push(i+' '+c.col.join(','))}for(const k in o)console.log(k,o[k].slice(0,9).join(' | '))
