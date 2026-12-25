@@ -108,7 +108,7 @@ All new sources from Poly Haven, licence CC0:
 
 ## Circuit de Vaubrun (arena)
 All new sources from Poly Haven, https://polyhaven.com, licence CC0:
-- skies: sunflowers_puresky (day), citrus_orchard_puresky (low sun), farm_field_puresky (rain) -> arena_day/gold/rain.hdr (build/vaubrun_sky.py)
+- skies: sunflowers_puresky (day), wasteland_clouds_puresky (low sun), farm_field_puresky (rain) -> arena_day/gold/rain.hdr (build/vaubrun_sky.py)
 - ground, wall, timber: red_mud_stones, stadium_limestone_gravel_floor, japanese_cedar_planks, white_sandstone_bricks -> arena_set_c.jpg (four pictures in one, build/vaubrun_tex.py)
 - plants: grass_medium_02, shrub_02, shrub_03, tree_small_02, taken apart and put together again with own sunflower, lavender and poppy shapes -> arena_veg.webp, arena_pop_imp.webp, arena_pop_impn.jpg (build/vaubrun_plants.py)
 - lawn, dry grass, aerial grass and concrete pictures are those of the dunes and coast venues, house fronts and roof tiles those of the coast venue, round trees those of the valley

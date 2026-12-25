@@ -98,3 +98,9 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 - `season(o, r)` is a pure function of the career seed and the places so far: who asks, deals, rounds on used tyres (`lean`), rounds at home (`gone`), money left. Tune with `VALUE`, the wealth line and the odds in the search loop; measure with test/lead/fam.mjs `<seed> <seasons>`.
 - Measured in five seasons: about 35% of independents have a sponsor, in the Veltro Junior Cup 63 to 81% of the top quarter and 22 to 37% of the bottom quarter; 19 to 38 rounds a season missed worldwide; 21 to 36 families stop at the end of a season.
 - career.js: `family(uid, r)`, `absent(e, r)`; a report of a driver who stayed home has `absent:true, grade:null`. Rules start at the round stored in `S.fam.at`, so older saves keep their past.
+
+## Menu (js/menu.js, js/menu.css; live since 2026-12-24)
+- `Menu(hud,career,pad)` in a shadow root over the picture: pages home, watch, prospects, drivers, teams, world. `open(page,more)`, `close()`, `go(page,state)`, `pad(view,fn)` opens a detail page of js/report.js on top. While it covers the picture main.js stops drawing.
+- `career.hold` is set by the HUD: a final does not close the round, `endWeekend()` does. Other leagues of a weekend are kept in `S.sx[round][league]`; `follow(key)` swaps them. `weekend(key)` lists the sessions.
+- The kart awards (`hud.gala`) come only after round 10 and the KZ World Championship final; `S.ga` = season in which they were shown.
+- Tests: test/lead/wkend.mjs, menu.cjs (all pages), padui.cjs (detail pages), flowA.cjs (watch a session of any league), flowB.cjs (end of season), flowC.cjs (clicks only), testday2.cjs; saves by mksave.mjs.

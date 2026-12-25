@@ -1,0 +1,7 @@
+// node flowA.cjs <dir> <save> <out> <league>: watch a session of a league from the menu, race it, read the result, come back
+(async()=>{const[,,dir,save,out,key]=process.argv,f=await require('./flowlib.cjs')(dir,save,out),{p,st,act,click,run,fr,shot,say}=f;await st('start');await p.evaluate(()=>__g.hud.begin(false));await p.waitForTimeout(400);
+await p.evaluate(k=>{window.K_=k},process.argv[6]||'');const id=await p.evaluate(k=>{const W=__g.hud.career.weekend(k);return[W.sessions.find(s=>!s.done&&(!window.K_||s.kind===window.K_)).id,W.sessions.length,W.ready,W.sessions[0]]},key);say(id);
+if(await act(([k,i])=>__g.hud.menu.watchSession(k,i),[key,id[0]])){await st('arrived');await shot('trip');await p.evaluate(()=>__g.hud.begin(false));await p.waitForTimeout(500)}await fr(4);await st('watching');await shot('on');
+await p.evaluate(()=>__g.hud.menu.open('home'));await p.waitForTimeout(300);await st('menu mid race');await shot('mid');await p.evaluate(()=>__g.hud.menu.close());await p.waitForTimeout(200);
+await run();await st('finished');await shot('done');await click('Session report');await click('Full');await st('report');await shot('rep');await p.evaluate(()=>__g.hud.paddock.close());await p.waitForTimeout(300);await st('report closed');
+await act(()=>__g.hud.next());await st('next');await shot('next');say('done');await f.b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,400));process.exit(1)})
