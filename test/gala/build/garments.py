@@ -83,7 +83,7 @@ def bow(p):
     x,y,z=p[...,0],p[...,1]-1.4445,p[...,2]-.066;ax=np.abs(x);h=.010+np.interp(ax,[0,.01,.045,.062],[.001,.002,.017,.020]);w=.0055+.004*np.sin(np.clip(ax/.06,0,1)*np.pi)-.0012*np.cos(y/.0085*np.pi)*np.clip(1-ax/.05,0,1);z2=z+ax*ax*4.6+.002
     lobe=np.maximum(np.maximum(np.abs(y)-h,np.abs(z2)-w),ax-.060)*.8;kn=np.linalg.norm(np.stack([x/1.15,y/1.25,z-.004],-1),axis=-1)-.0088;return smin(lobe,kn,.003)
 def tie(p):
-    x,y,z=p[...,0],p[...,1],p[...,2];j=jbody(p,-.0095,False);w=np.interp(y,[1.02,1.04,1.10,1.30,1.418],[.030,.036,.037,.024,.0145]);bl=smax(np.abs(j-.0080)-.0034,np.abs(x)-w,.003);bl=np.maximum(np.maximum(bl,y-1.425),.99-y);bl=np.maximum(bl,-z)
+    x,y,z=p[...,0],p[...,1],p[...,2];j=jbody(p,-.0095,False);w=np.interp(y,[1.02,1.04,1.10,1.30,1.418],[.024,.029,.030,.021,.0145]);bl=smax(np.abs(j-.0080)-.0034,np.abs(x)-w,.003);bl=np.maximum(np.maximum(bl,y-1.425),.99-y);bl=np.maximum(bl,-z)
     kn=np.maximum(np.abs(x)-np.interp(y,[1.405,1.445],[.0125,.0205]),np.maximum(np.abs(y-1.4265)-.0195,np.abs(z-.0605-(1.44-y)*.12)-.0095));return smin(bl,kn*.9,.004)
 def cuffs(p):
     q=sx(p);u=(q-EL)@D2;r=np.linalg.norm(q-EL-u[...,None]*D2,axis=-1);return smax(np.abs(r-.0345)-.0022,np.abs(u-.236)-.0145,.002)
@@ -94,7 +94,7 @@ def trousers(p):
     # crease front and back, breaks on the shoe
     lx=np.interp(y,[.085,.5,.93],[AN[0],KN[0],HIP[0]]);cz=np.interp(y,[.085,.5,.93],[AN[2]+.008,KN[2],.004]);d=d-.0045*ridge(q[...,0]-lx,.009)*(y<.90)*sst(.03,.055,np.abs(z-cz))
     for i,(c0,am) in enumerate([(.095,1.),(.135,.8),(.175,.4),(.46,.45),(.50,.6),(.54,.45),(.86,.5),(.89,.5)]):d=d-am*.0035*ridge(y-c0-.012*np.sin(q[...,0]*50+i*2+np.sign(x))-.25*(z-cz)*(1 if i%2 else -.6),.010)
-    d=np.maximum(d,(.0035-q[...,0])*np.where(y<.798,1,-9)) ;return np.maximum(d,.038-.02*(z<-.02)-y)
+    d=np.maximum(d,np.where(y<.798,.0035-q[...,0],-9)) ;return np.maximum(d,.038-.02*(z<-.02)-y)
 # ================================================================ women
 GB=[(.80,.170,.105,-.120),(.90,.172,.108,-.122),(.97,.160,.112,-.106),(1.03,.140,.110,-.084),(1.08,.130,.108,-.074),(1.14,.134,.114,-.074),(1.20,.143,.126,-.080),(1.26,.148,.128,-.086),(1.31,.148,.112,-.092),(1.355,.146,.086,-.092),(1.385,.118,.066,-.086),(1.41,.078,.052,-.074),(1.43,.058,.045,-.063),(1.45,.0515,.0415,-.0585),(1.48,.0465,.038,-.053)]
 def gown(p): # body from the hips up with slim arms

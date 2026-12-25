@@ -1,6 +1,6 @@
 # Status
 
-Last updated 25 December 2026, 15:48 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 25 December 2026, 16:15 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
@@ -42,5 +42,5 @@ Karts no longer queueing behind a wreck: stopped at the owner's request on 24 De
 
 ## Not checked
 
-- Frame rate on the owner's Mac since crowds, paddocks and gear were added
+- Frame rate on the owner's Mac in rain with a full field, and on a larger window. Measured on 25 December: 60 frames a second at high quality at Vaubrun, dry, 900x495 window
 - National car engine sound: only measured, nobody has listened to it

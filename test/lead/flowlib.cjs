@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),fs=require('fs');
 module.exports=async(dir,save,out,w=1000,h=640)=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:w,height:h}});p.setDefaultTimeout(200000);p.on('pageerror',e=>console.log('ERR',(e.stack||e.message).slice(0,500)));p.on('console',m=>{if(m.type()==='error'||/TypeError|No ceremony/.test(m.text()))console.log('CON',m.text().slice(0,300))});
-if(save!=='-')await p.addInitScript(s=>{if(!localStorage['vkr.career1'])localStorage['vkr.career1']=s},fs.readFileSync(save,'utf8'));
+if(save!=='-')await p.addInitScript(s=>{if(!localStorage['vkr.career2'])localStorage['vkr.career2']=s},fs.readFileSync(save,'utf8'));
 const T0=Date.now(),say=(...a)=>console.log(((Date.now()-T0)/1000).toFixed(0)+'s',...a.map(x=>typeof x==='string'?x:JSON.stringify(x)));
 const up=async()=>{await p.waitForFunction('window.__ready||window.__err');await p.waitForTimeout(400)};
 const st=async l=>say(l,await p.evaluate(()=>{const h=__g.hud,c=h.career,s=h.live_||h.ses;return{tr:localStorage['vkr.track'],menu:h.menu.on,page:h.menu.s?.page,wat:h.watching,racing:h.menu.racing,season:c.seasonNo,round:c.round,over:c.over,fin:c.finished,lg:c.on?.(),up:c.over?null:c.upNext(),ses:s?.id,show:h.show_,race:__g.race?.state,n:__g.race?.karts.length,cer:h.cerOn&&h.cerK,go:h.load.isConnected?h.go.textContent:'',fgo:h.fGo.textContent,big:h.menu.on?h.menu.app.querySelector('h1,h2')?.textContent:''}}));

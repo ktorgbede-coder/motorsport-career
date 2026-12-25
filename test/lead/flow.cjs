@@ -1,6 +1,6 @@
 // node flow.cjs <dir> <save|-> <out>: from the menu into sessions, travel, results, other league, end of the weekend
 const {chromium}=require('playwright'),fs=require('fs');(async()=>{const[,,dir,save,out]=process.argv;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1000,height:640}});p.setDefaultTimeout(200000);p.on('pageerror',e=>console.log('ERR',(e.stack||e.message).slice(0,500)));
-if(save!=='-')await p.addInitScript(s=>{if(!localStorage['vkr.career1'])localStorage['vkr.career1']=s},fs.readFileSync(save,'utf8'));
+if(save!=='-')await p.addInitScript(s=>{if(!localStorage['vkr.career2'])localStorage['vkr.career2']=s},fs.readFileSync(save,'utf8'));
 const up=async()=>{await p.waitForFunction('window.__ready||window.__err');await p.waitForTimeout(500)};const T0=Date.now(),say=(...a)=>console.log(((Date.now()-T0)/1000).toFixed(0)+'s',...a);
 const st=()=>p.evaluate(()=>{const h=__g.hud,c=h.career;return{tr:__g.track?.id||localStorage['vkr.track'],menu:h.menu.on,page:h.menu.s?.page,wat:h.watching,racing:h.menu.racing,round:c.round,lg:c.key,sess:c.nextName,race:__g.race?.state}});
 await p.goto(`http://localhost:8124/${dir}/index.html?gl&manual&q=low&px=.2&seed=3`);await up();await p.screenshot({path:out+'_start.png'});say('start',await st());

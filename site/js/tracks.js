@@ -24,5 +24,5 @@ vaubrun:{id:'vaubrun',name:'Circuit de Vaubrun',place:'Vaubrun',nation:'FRA',the
   points:[[420,-62,34],[455,-10,30],[560,20,60],[860,60,260],[1010,330,130],[860,430,60],[640,350,46],[610,430,46],[420,480,160],[150,330,55],[60,390,40],[-120,360,90],[-420,520,80],[-640,470,110],[-700,-62,150]]},
 };
 // Which one is loaded. Everything else derives its tables from the centre line at import time, so changing circuit means loading the page again.
-const pick=()=>{try{const h=/[#&?]track=(\w+)/.exec((globalThis.location?.hash||'')+(globalThis.location?.search||''));return globalThis.VKR_TRACK||globalThis.process?.env?.VKR_TRACK||h?.[1]||globalThis.localStorage?.getItem('vkr.track')}catch{return null}};
+const pick=()=>{try{const h=/[#&?]track=(\w+)/.exec((globalThis.location?.hash||'')+(globalThis.location?.search||''))||/^#(?:show|meter)-(?!rain)(\w+)$/.exec(globalThis.location?.hash||'');return globalThis.VKR_TRACK||globalThis.process?.env?.VKR_TRACK||h?.[1]||globalThis.localStorage?.getItem('vkr.track')}catch{return null}};
 export const current=TRACKS[pick()]||TRACKS.valdoro;

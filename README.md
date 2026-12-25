@@ -23,6 +23,7 @@ Handy addresses:
 | Address | What it does |
 |---|---|
 | `?track=valdoro` | Loads one circuit. Junior karts: `valdoro`, `karrvik`, `brisa`, `sorrel`, `akamori`. Gearbox karts: `ostervelde`, `montesarra`, `vaubrun` |
+| `#show-vaubrun`, `#meter-vaubrun` | A race at that circuit without touching the career, the second one with frame times. claude.ai passes on only short addresses like these, not `?track=` |
 | `#meter`, `#meter-rain` | Runs a race by itself and shows frame times (nothing is saved to the career) |
 | `#bench` | Measures what each visual effect costs |
 | `#podium`, `#awards` | Jumps to the ceremonies |
