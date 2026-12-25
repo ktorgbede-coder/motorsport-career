@@ -238,3 +238,11 @@
 
 .wc-side{align-items:center;margin-top:.35em}.wc-side>span{margin-right:.7em;color:var(--dim);font-weight:600}
 .g-gr{border-top:1px solid #ffffff14}
+.ag-test{display:flex;gap:1em;align-items:center;justify-content:space-between;margin:.2em 0 .7em;padding:.7em .9em;border-radius:3px;background:#ffffff14;box-shadow:inset .3em 0 var(--plate)}.ag-test p{margin:0}.ag-test .pd-go{flex:none;margin:0;padding:0}.ag-test b,.ag-test span{display:block}.ag-test span{color:var(--dim)}
+
+/* scouts: reports, ranges, notes of an evaluation day */
+.sc{margin:.35em 1em;border-left:.25em solid var(--a,var(--line));background:#ffffff0d;line-height:1.35}.sc summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .8em;padding:.45em .7em;cursor:pointer}.sc summary::-webkit-details-marker{display:none}.sc summary:focus-visible{outline:2px solid var(--plate);outline-offset:-2px}.sc-t{grid-column:1/-1;color:var(--dim)}.sc[open]{padding-bottom:.5em}.sc .pay-t,.sc-who,.sc-q{margin:.2em .7em}.sc-who{color:var(--dim)}.sc-q{font-weight:600}.sc .pd-run{margin:.3em .7em}
+.sc-s,.sc-f,.sc-o{list-style:none;margin:.4em .7em;padding:0}.sc-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1em .8em;margin:.35em 0}.sc-b{grid-column:1/-1;position:relative;height:.42em;background:#ffffff1f}.sc-b i{position:absolute;top:0;bottom:0;background:#aab2bb}.sc-b i.v-good{background:var(--up)}.sc-b i.v-bad{background:#e0803c}.sc-w{grid-column:1/-1;color:var(--dim);font-size:.93em}
+.sc-f li{position:relative;padding-left:1.1em;margin:.18em 0}.sc-f li::before{position:absolute;left:0;content:'+';font-weight:900;color:var(--up)}.sc-f li.bad::before{content:'\2212';color:#f0955a}.sc-o li{display:flex;justify-content:space-between;gap:1em;padding:.15em 0}.sc .link{margin:.2em .7em}
+.sc-n{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.12em 1em;margin:.4em .7em}.sc-n dt{color:var(--dim)}.sc-n dd{margin:0;font-weight:600}.ag-said .sc-n{margin:.5em 0 0}
+.callout[data-kind=eye] .c-kind{background:#2b4a6b;color:#fff}.ag-test .pd-go{flex-wrap:wrap}

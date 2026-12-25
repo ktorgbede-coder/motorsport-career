@@ -1,0 +1,6 @@
+import * as THREE from 'three/webgpu';import {world} from './coverage/world.mjs';import {PIT} from '../site/js/surface.js';import {track as T} from '../site/js/track.js';
+const W=await world(),hits={},v=new THREE.Vector3(),M=new THREE.Matrix4();const root=W.group||W.scene||W.root;let sc=globalThis.__sc;for(const k in W){const o=W[k];if(o&&o.isObject3D){let p=o;while(p.parent)p=p.parent;sc=p}}
+if(!sc){console.log('no scene',Object.keys(W));process.exit()}
+sc.updateMatrixWorld(true);sc.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.position||o.geometry.isInstancedBufferGeometry)return;const p=o.geometry.attributes.position,N=o.isInstancedMesh?o.count:1;let n=0,ex=[];
+ for(let q=0;q<N;q++){if(o.isInstancedMesh){o.getMatrixAt(q,M);M.premultiply(o.matrixWorld)}else M.copy(o.matrixWorld);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);if(Math.abs(v.x)>100||v.z>-55||v.z<-100)continue;const d=PIT.dist(v.x,v.z);if(d>1.65)continue;const y=v.y-W.h(v.x,v.z);if(y>.12&&y<3){n++;if(ex.length<4)ex.push([v.x,y,v.z,d].map(a=>+a.toFixed(2)))}}}
+ if(n)hits[(o.name||o.material.name||o.material.type)+' '+p.count+(o.isInstancedMesh?' x'+N:'')]=[n,...ex]});console.log(JSON.stringify(hits,null,0).replace(/\],"/g,'],\n"'))

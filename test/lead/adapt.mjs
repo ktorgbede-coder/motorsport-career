@@ -1,0 +1,10 @@
+// node adapt.mjs <dir> <seed> <seasons>: how newcomers to a class do, by type, and how evaluation days and scouts behave
+const[,,dir,seed,N]=process.argv;globalThis.location={search:'',hash:''};const{Career}=await import(`../../${dir}/js/career.js`),{adapts,TYPES}=await import(`../../${dir}/js/adapt.js`);const c=new Career({store:null,seed:+seed}),a=c.ag,T=[0,1,2,3].map(()=>({n:0,a:0,b:0,up:0})),V={},K={};let bad=0,ev=0,all=[0,0,0,0];
+function show(){const top=c.scoutList(0).names[0],R=c.scoutsOn(top.uid);console.log(JSON.stringify(R.programs[0],null,1).slice(0,3500));console.log(JSON.stringify(R.teams).slice(0,900))}
+for(let s=0;s<+N;s++){while(!c.over){for(const x of a.scouts())if(a.ids.length<3)a.sign(x.uid);a.fill();let g=0;while(a.active&&!a.toWeekend(false)&&g++<60){if(a.S.scene){const r=a.answer(g%3);if(!r)bad++;else if(r.ev){ev++;V[r.ev.k]=(V[r.ev.k]||0)+1}}else if(a.tests.length){const t=a.tests[0];if(s%2){a.question(t,a.sheet(t))}}}
+  for(const u of a.ids){const v=a.view(u);if(!v.cars){const R=c.scoutsOn(u);if(/undefined|NaN|null null/.test(JSON.stringify(R.programs)))bad++,console.log(JSON.stringify(R.programs).match(/.{60}(undefined|NaN).{40}/)?.[0])}}if(/undefined|NaN/.test(JSON.stringify(a.S.log)))bad++;c.playRound()}
+ for(const u in c.E)all[adapts(u,c.adapt0(u))]++;for(const u in c.S.nw||{}){const e=c.E[u];if(!e||c.S.nw[u][0]!==c.S.season)continue;const t=T[adapts(u,c.adapt0(u))],n=c.L[e.league].size;t.n++;t.a+=(e.pos[0]+e.pos[1])/2/n;t.b+=(e.pos[8]+e.pos[9])/2/n}
+ for(const u of a.ids)for(const x of a.evals(u))if(x.s===c.S.season)K[x.v]=(K[x.v]||0)+1;
+ if(s===+N-1)show();const p0={...c.S.prog};c.rollover();for(const u of a.ids)if(c.S.prog[u]&&!p0[u])console.log('signed',a.e(u).driver.last)}
+const t=Object.values(all).reduce((x,y)=>x+y);T.forEach((x,i)=>console.log(TYPES[i].name,(all[i]/t*100).toFixed(0)+'%','new',x.n,'place first two rounds',(x.a/x.n).toFixed(2),'last two',(x.b/x.n).toFixed(2)));
+console.log('answers',JSON.stringify(K),'live',JSON.stringify(V),'bad',bad,'save KB',JSON.stringify(c.S).length/1024|0);console.log(a.S.log.filter(x=>/valuation|word|stepped|chose/.test(x[3])).map(x=>x[3]).join('\n'));

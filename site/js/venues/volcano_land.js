@@ -5,7 +5,7 @@ const ss=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
 export const STEPS=[
   {l:[[34,-45],[90,-44.6],[152,-44.4]],lo:[-62,0],up:[-24,-.02],dig:.9,top:.35},
   {l:[[44,-7.2],[100,-6.8],[166,-6.4]],lo:[-24,-.02],up:[10,.025],dig:.9,top:.3},
-  {l:[[24,24.9],[92,24.9],[99,23.7],[118,23.7],[126,24.7],[166,25.4]],lo:[10,.025],up:[42,0],dig:.9,top:.3},
+  {l:[[24,24.9],[92,24.9],[99,23.7],[118,23.7],[126,24.7],[158,25.3]],lo:[10,.025],up:[42,0],dig:.9,top:.3},
   {l:[[28,58.1],[90,58.5],[166,60]],lo:[42,0],up:[76,.045],dig:.9,top:.3},
   {l:[[52,93.4],[110,94],[162,95.5]],lo:[76,.045],up:[76,.045],dig:.7,top:0,rise:.46,next:[118,-.09]},
   {l:[[60,102.2],[104,100.6],[150,97.6]],lo:[76,.045],up:[118,-.09],dig:-.0,top:.3,from:.46},
@@ -19,3 +19,6 @@ export function terrace(x,z,d,land){if(d<7||x<14||x>186||z<-62||z>215)return 0;c
     if(s.next){const b=STEPS[i+1],w2=lineZ(b.l,x),zt=at(b.up,x);if(z<=zl||z>=zt)continue;const A=land(x,zl)-s.dig,B=land(x,zt)+b.top,m=A+(B-A)*s.rise,v=z-w,u=z-w2;const h=A+(m-A)*ss(-1,1,v)+(B-m)*ss(-1,1,u);return e*near*(h-y)}
     if(s.from!=null)continue;if(z<=zl||z>=zu)continue;const A=land(x,zl)-s.dig,B=land(x,zu)+s.top;return e*near*(A+(B-A)*ss(-1,1,z-w)-y)}
   return 0}
+export const STAIRS=[118,66,60,96,132,76,146]; // x where the stairs of each wall reach the crown
+// would a kart centred here touch a wall, its stairs or the fence on its crown? half: how far the outline of a kart reaches
+export const atWall=(x,z,half=1.15)=>STEPS.some((s,i)=>{const l=s.l;if(x<l[0][0]-3||x>l[l.length-1][0]+3)return false;const v=z-lineZ(l,x),e=i%2?-1:1,a=(STAIRS[i]-x)*e;return v>-(a>-1.2&&a<10?2.4:1.72)-half&&v<.95+half});
