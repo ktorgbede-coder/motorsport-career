@@ -1,0 +1,2 @@
+// a save game at the end of a season, before the gala: node mksave.mjs -> tmp/save.json {key:value}
+import {writeFileSync} from 'fs';const {Career}=await import('../../gala1/js/career.js');const m={},st={getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}};const c=new Career({store:st,seed:4});let n=0;while(!c.over&&n++<60)c.playRound();c.crown();c.save?.();writeFileSync(new URL('tmp/save.json',import.meta.url),JSON.stringify(m));console.log(Object.keys(m),JSON.stringify(m).length,c.over);

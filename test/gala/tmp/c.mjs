@@ -1,0 +1,1 @@
+globalThis.self=globalThis;globalThis.GPUShaderStage={VERTEX:1,FRAGMENT:2,COMPUTE:4};const F=await import('../../../gala1/js/galafolk.js');const C=F.clips();for(const k in C)console.log(k,C[k].n,Array.from(C[k].D.slice(36,48)).map(x=>+x.toFixed(2)).join(' '));

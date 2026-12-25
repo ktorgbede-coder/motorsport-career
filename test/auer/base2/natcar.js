@@ -6,6 +6,7 @@
 //   cars.set(i, {x,y,z,yaw,pitch,roll, steer, wheels:[{ang,travel} x4], heat:[front,rear], rain, screen, wet, dirt, belts, lod, hide:false, damage:{nose,fwing,fwL,fwR,rwing}})
 //        axes as for the karts: x = driver's left, y up, z forward; the point x,y,z is on the road under the rear axle. steer = angle of the front wheels in radians, + = left. wheels: front left, front right, rear left, rear right;
 //        ang = roll angle, travel = metres the wheel has moved up against the car. heat 0..1 brake glow. rain 0..1 rear light. wet 0|1 rain tyres; damp 0..1 water on the car.
+//        dirt 0..1: up to .08 clean, let it grow over the laps; stone chips are `wear` in the livery (default .02).
 //        damage: 0 in place, 1 gone, or a Matrix4 (in the car's axes) for a part that hangs or flies. nose takes the front wing with it, fwing takes its flaps.
 //   cars.update(camera)                                                       picks the level of detail and sends the tables; call once a frame after set()
 //   cars.point(i,'eye'|'cam_onboard'|part, vector)                             world position of the eye point, onboard camera or a part's turning point
