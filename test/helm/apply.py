@@ -25,7 +25,8 @@ ed('main.js',[("for(const k of['kart0','kart1','people',","for(const k of['kart0
 ed('ceremony.js',[
  ("const kc=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);this.vis.geometry.setAttribute('kc',kc);","this.vis.geometry.setAttribute('kid',this.hel.kid);"),
  ("if(this.hel){const kc=this.vis.geometry.attributes.kc;","if(this.hel){"),
- ("this.hel.visible=this.vis.visible=n>0;","this.hel.visible=this.vis.visible=n>0;if(n)this.karts.paints?.want(Array.from(this.hel.kid.array.subarray(0,n)));"),
+ ("this.hel.visible=this.vis.visible=n>0;","this.hel.visible=this.vis.visible=n>0;if(n)this.karts.paints?.want(Array.from(this.hel.kid.array.subarray(0,n),Math.floor));"),
+ ("this.hel.kid.setX(n,a.kart);","this.hel.kid.setX(n,a.kart+(a.k.helm?0:.25));"),
 ])
 ed('marshals.js',[("vis.geometry.setAttribute('kc',new THREE.InstancedBufferAttribute(new Float32Array(ND*3),3));","vis.geometry.setAttribute('kid',kid);")])
 s=open(f'{R}/js/livery.js').read();i=s.index("// ================================================================ helmet, 1024 x 512");j=s.index("// ================================================================ suit:")

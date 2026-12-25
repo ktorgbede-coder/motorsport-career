@@ -158,11 +158,15 @@ def build_pods():
         S=Surf(['pod'])
         for s in(1,-1):
             for i in range(5):
-                z=1.02-i*.062;x0,x1=.335+.004*i,.535-.022*i;m=Qn(12,3);a=[];b=[];c=[];g=[]
-                for k in range(m):
-                    x=x0+(x1-x0)*k/(m-1);h=math.sin(math.pi*min(1,min(k,m-1-k)/(m-1)*5)/2)
-                    p,nn=S.ray((x*s,1.2,z),(0,-1,0));p2,_=S.ray((x*s,1.2,z-.040),(0,-1,0));a.append(p);b.append(p2+nn*.013*h+[0,0,.004]);c.append(p2+nn*.011*h+[0,0,.005]);g.append(p2+nn*.0004+[0,0,.012])
-                paintadd('chassis',np.array(a+b),orient(a+b,grid(2,m),lambda p:V(0,1,0)),lambda p:'podT',sharp=50);add('chassis','carbonm',np.array(b+c),orient(b+c,grid(2,m),lambda p:V(0,0,-1)));e=[p+(q-p)*0+[0,0,-.011] for p,q in zip(g,b)];add('chassis','gap',np.array(c+g),orient(c+g,grid(2,m),lambda p:V(0,0,-1)));add('chassis','gap',np.array(g+e),orient(g+e,grid(2,m),lambda p:V(0,1,0)))
+                z=.935-i*.056;x0,x1=.365+.003*i,.545-.019*i;m=Qn(24,8);nr=Qn(6,3);rows=[[] for _ in range(nr)];c=[];g=[];e=[]
+                for k in range(m):      # each blade swells out of the skin and sinks back into it at both ends
+                    x=x0+(x1-x0)*k/(m-1);h=min(1,min(k,m-1-k)/(m-1)/.24);h=h*h*(3-2*h)
+                    for r in range(nr):q=r/(nr-1);p,nn=S.ray((x*s,1.2,z-.038*q),(0,-1,0));rows[r].append(p+nn*(.0125*h*q*q*(3-2*q)-.0010*(1-q)-.0006*(1-h)))
+                    b=rows[-1][-1];c.append(b-nn*.0018*h);g.append(p+nn*.0004+[0,0,.010*h]);e.append(p+nn*.0004-[0,0,.011*h])
+                b=rows[-1];rw=np.array(rows).reshape(-1,3);paintadd('chassis',rw,orient(rw,grid(nr,m),lambda p:V(0,1,0)),lambda p:'podT',sharp=60);add('chassis','carbonm',np.array(b+c),orient(b+c,grid(2,m),lambda p:V(0,0,-1)));add('chassis','gap',np.array(c+g),orient(c+g,grid(2,m),lambda p:V(0,0,-1)));add('chassis','gap',np.array(g+e),orient(g+e,grid(2,m),lambda p:V(0,1,0)))
+    # the rear skin starts at a real wall, not at an open edge
+    P,F=podsec(1.06);s,tt_=section(P,F,Qn(4,1),Qn(8,2));e=s[(tt_<2.6)&(s[:,0]>.16)]
+    for q in(1,-1):w=np.r_[np.c_[e[:,0]*q,e[:,1],np.full(len(e),1.0598)],np.c_[e[:,0]*q,e[:,1]-.13,np.full(len(e),1.0598)]];paintadd('chassis',w,orient(w,grid(2,len(e)),lambda p:V(0,0,1)),lambda p:'podT',sharp=1060)
     # wall behind the head
     P,F=podsec(1.06);s,t=section(P,F,Qn(4,1),Qn(8,2));k=int(np.searchsorted(t,2.0))+1;a=s[:k];R=[]
     for q in np.linspace(0,math.pi/2,Qn(7,3)):

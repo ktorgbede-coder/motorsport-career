@@ -1,6 +1,6 @@
 // What karts, suits and helmets look like, drawn from a driver's `gear` (see CONTRACT.md): out of pocket, own design, kart team, works team, and a junior program on top.
 // Everything lands in the shared artwork sheets of kart.js. A driver without gear looks as before.
-import * as THREE from 'three/webgpu';import {BRANDS} from './world.js';
+import * as THREE from 'three/webgpu';import {BRANDS} from './world.js';import {paint,designOf} from './helmets.js';
 const F='"Saira Semi Condensed","Arial Narrow",Impact,sans-serif',PLAIN='Arial,"Helvetica Neue",sans-serif',DK='#101216',WH='#fbfbf8';
 const TEAMS=[['#c8102e','#ffffff','#11131a'],['#0b3c8f','#ff7a1a','#ffffff'],['#f2f2ee','#0e9b6b','#10131a'],['#ffc400','#15171c','#ffffff'],['#15171c','#19c3e6','#ffffff'],['#e8450e','#f4f4f0','#1a2350'],['#5a1fa8','#ffe14a','#ffffff']];
 const own=id=>{const[a,b,c]=TEAMS[id%7];return[[a,b,c],[a,c,b],[b,a,c],[c,a,b]][Math.floor(id/7)%4]};
@@ -19,7 +19,7 @@ const patOf=g=>given.get(g.team)?.p??hash(g.team)%PATS;
 const short=(s,n=13)=>{s=String(s||'').toUpperCase();if(s.length<=n)return s;const w=s.split(' ');let o='';for(const q of w){if(o&&(o+' '+q).length>n)break;o=o?o+' '+q:q}return o};
 // teams without a sponsor of their own carry the partners of the championship
 const partners=g=>g.sponsor?.length||!(g.level>=2)?g.sponsor||[]:[0,3].map(i=>BRANDS[(hash(g.team)+i)%8][0].split(' ')[0]);
-export const key=d=>d.art+'|'+d.num+'|'+d.last+'|'+(d.gear?JSON.stringify(d.gear):'');
+export const key=d=>d.art+'|'+d.num+'|'+d.last+'|'+(d.gear?JSON.stringify(d.gear):'')+'|'+designOf(d).key;
 const T_=c=>(t,x,y,s,col,wmax,{sy=.7,it='italic ',f=F,rot=0,out,w=900}={})=>{if(!t)return;c.save();c.translate(x,y);c.rotate(rot);c.scale(1,sy);c.font=`${w} ${it}${s}px ${f}`;c.textAlign='center';c.textBaseline='middle';if(out){c.lineJoin='round';c.lineWidth=s*.16;c.strokeStyle=out;c.strokeText(t,0,0,wmax)}c.fillStyle=col;c.fillText(t,0,0,wmax);c.restore()};
 const P_=c=>(col,p)=>{c.fillStyle=col;c.beginPath();p.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fill()};
 const rng=s=>{let r=(s>>>0)%2147483646+1;return()=>(r=(r*16807)%2147483647)/2147483647};
@@ -92,21 +92,8 @@ function fairing(c,d){const g=d.gear,L=g?g.level:2,w=g?g.wear??[.8,.3,.15,.05][L
   if(name)up(name,284,38,v===1&&L>0?on(b):on(a),112,{out:v===1&&L>0?0:on(a)===DK?'#ffffff':DK});const base=v===2?b:a;if(name&&L>1)up(name,452,40,on(base),v===0?70:140);
   c.restore();c.fillStyle='#0b0b0c';c.fillRect(700,4,64,56);c.fillRect(988,256,36,30);c.fillRect(0,752,1024,16)}
 
-// ================================================================ helmet, 1024 x 512, wrapped round: the design belongs to the driver for life; what changes is how much of it was paid for and who is printed on it
-export function helmet(c,d){const id=d.art??0,last=d.last.toUpperCase(),g=d.gear,L=g?g.level:-1,[a,b,c0]=own(id),v=(id*3+1)%5,alt=['#ffffff',DK,'#e9e2cf','#0f1b4d'][id%4],W=1024,H=512,y=t=>(90-t)/180*H,x=p=>W/2+p/360*W,ground=v%2?alt:a;c.fillStyle=L===0?old_(ground,(g.wear??.8)*.6):ground;c.fillRect(0,0,W,H);
-  const band=(f,q,col)=>{c.fillStyle=col;c.beginPath();for(let p=-180;p<=180;p+=3)c.lineTo(x(p),y(f(p)));for(let p=180;p>=-180;p-=3)c.lineTo(x(p),y(q(p)));c.fill()},w=p=>Math.abs(p)/180,R=Math.PI/180;
-  const t=(s,p,e,z,col,o)=>{if(!s)return;c.save();c.translate(x(p),y(e));c.scale(.62,1);c.font=o?.plain?`700 ${z}px ${PLAIN}`:`900 italic ${z}px ${F}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;if(!o){c.lineJoin='round';c.lineWidth=g?8:5;c.strokeStyle=g?'rgba(12,14,18,.92)':'rgba(0,0,0,.35)';c.strokeText(s,0,0)}c.fillText(s,0,0,o?.w);c.restore()};
-  if(L===0){ // the shop's plain helmet in the driver's colour, one stripe of the later design
-    const col=old_(apart(v%2?a:b,ground,1.7),.35),ink=on(ground);if(v===1||v===2){for(const p of[-180,0,180]){c.fillStyle=col;c.fillRect(x(p)-26,0,52,H)}}else band(p=>44-50*w(p),p=>33-50*w(p),col);
-    for(const s of[-1,1])t(last,s*104,-14,32,ink,{plain:1});const q=rng(hash(last));for(let i=0;i<150;i++){const X=q()*W,Y=q()*H;c.strokeStyle=`rgba(${i%2?'20,20,20':'235,235,230'},${q()*.35})`;c.lineWidth=.6+q()*1.6;c.beginPath();c.moveTo(X,Y);c.lineTo(X+(q()-.5)*34,Y+(q()-.5)*14);c.stroke()}shine(c,W,H,.2);return}
-  if(v===0){band(p=>62-40*w(p),p=>42-62*w(p),b);band(p=>41-62*w(p),p=>36-62*w(p),c0);band(p=>-20-30*w(p),p=>-80,b)}
-  if(v===1){for(let i=0;i<8;i++)band(p=>86,p=>30+25*Math.cos(p*R*4+i),i%2?a:b);band(p=>-26+10*Math.cos(p*R*2),p=>-32+10*Math.cos(p*R*2),b);band(p=>-34,p=>-90,a)}
-  if(v===2){c.fillStyle=b;for(let p=-180;p<180;p+=60){c.beginPath();c.moveTo(x(p),y(90));c.lineTo(x(p+38),y(90));c.lineTo(x(p+58),y(-5));c.lineTo(x(p+44),y(-5));c.fill()}band(p=>-24,p=>-30,c0);band(p=>-34,p=>-90,c0)}
-  if(v===3){band(p=>70+6*Math.sin(p*R*3),p=>44+12*Math.sin(p*R*3+1),a);band(p=>40+12*Math.sin(p*R*3+1),p=>32+12*Math.sin(p*R*3+1),b);band(p=>-8-16*Math.cos(p*R),p=>-60,a);band(p=>-4-16*Math.cos(p*R),p=>-8-16*Math.cos(p*R),b)}
-  if(v===4){band(p=>90,p=>55-20*Math.cos(p*R),b);band(p=>53-20*Math.cos(p*R),p=>47-20*Math.cos(p*R),c0);band(p=>-30+12*Math.cos(p*R),p=>-90,b)}
-  const br=!g?BRANDS[id%8][0].split(' ')[0]:L===1?short(g.sponsor?.[0]):short(g.team),b2=!g?BRANDS[(id+2)%8][0].split(' ')[0]:L===1?short(g.sponsor?.[1]):short(partners(g)[0]),B=g?.badge;
-  if(B){const z=apart(B.b,B.a,2.6),e=on(B.a);band(p=>49,p=>22,e);band(p=>47,p=>24,B.a);const s=short(B.short||B.name,9);for(const p of[-180,-90,0,90,180])t(s,p,35.5,48,z,{w:190})}else t(br,0,31,40,'#fff');
-  for(const s of[-1,1]){t(last,s*118,-10,38,'#fff');t(B?br:b2,s*52,-46,30,'#fff')}if(!B)for(const p of[180,-180])t(last,p,20,44,'#fff');else for(const p of[180,-180])t(last,p,8,40,'#fff');if(g)shine(c,W,H,[.2,.75,.9,1][L])}
+// ================================================================ helmet: designs and drawing live in helmets.js (sheet 3:2, charts of helmetmap.js)
+export function helmet(c,d,design){paint(c,c.canvas.width,c.canvas.height,d,design)}
 
 // ================================================================ suit: three cloth colours, lettering, and what is printed on chest and back
 export function suitOf(d){const g=d.gear,n=d.art??0;if(!g){const[a,b,c]=own(n),z=n%3;return{s:[z===0?'#f1f1ee':z===1?a:c,z===0?a:z===1?c:a,b],ink:z===0?'#14161c':'#ffffff',cap:[a,b]}}

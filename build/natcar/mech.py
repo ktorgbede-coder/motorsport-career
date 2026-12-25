@@ -213,12 +213,12 @@ def build_extras():
     # mirrors: housing on two thin stalks, glass a few millimetres inside
     with both():
         c=V(.435,.700,1.785);R=[]
-        for t,k in((0,1.0),(.012,1.03),(.030,.97),(.050,.80),(.064,.50),(.069,.05)):
-            s,_=section(np.array([(-.088,.029),(.088,.033),(.084,-.029),(-.084,-.027)]),[.30]*4,Qn(3,1),Qn(5,2),closed=True);R.append(np.c_[s*k,np.full(len(s),t)]+c)
-        R=np.array(R);n=R.shape[1];f=grid(len(R),n,cv=True);f=f if np.cross(R[0][1]-R[0][0],R[1][0]-R[0][0])@(R[0][0]-c)>0 else [x[::-1] for x in f];paintadd('chassis',R.reshape(-1,3),f,lambda p:'mir',sharp=60)
+        for t,k in[(.0725*math.sin(q),max(.02,1-math.sin(q)**2.6)**(1/2.2)) for q in np.linspace(0,1.53,Qn(14,5))]:
+            s,_=section(np.array([(-.088,.029),(.088,.033),(.084,-.029),(-.084,-.027)]),[.42]*4,Qn(4,1),Qn(10,3),closed=True);R.append(np.c_[s*k,np.full(len(s),t)]+c)
+        R=np.array(R);n=R.shape[1];f=grid(len(R),n,cv=True);f=[x[::-1] for x in f] if np.cross(R[0][1]-R[0][0],R[1][0]-R[0][0])@(R[0][0]-c)<=0 else f;Z_=len(R)*n;ti=R[-1].mean(0)+[0,0,.0006];R1=np.r_[R.reshape(-1,3),[ti]];cp=[[Z_-n+i,Z_-n+(i+1)%n,Z_] for i in range(n)];q=R1[cp[0]];cp=cp if np.cross(q[1]-q[0],q[2]-q[0])[2]>0 else [x[::-1] for x in cp];f=f+cp;paintadd('chassis',R1,f,lambda p:'mir',sharp=60)
         i1=(R[0]-c)*[.95,.90,1]+c;i2=i1+[0,0,.006];add('chassis','black',np.r_[R[0],i1,i2],[x[::-1] for x in (f[:0])]+[q if np.cross(R[0][1]-R[0][0],R[1][0]-R[0][0])@(R[0][0]-c)<0 else q[::-1] for q in grid(3,n,cv=True)],sharp=20)
         b=np.r_[i2,[i2.mean(0)+[0,0,.0012]]];ff=[[i,(i+1)%n,n] for i in range(n)];q=b[ff[0]];ff=ff if np.cross(q[1]-q[0],q[2]-q[0])[2]<0 else [x[::-1] for x in ff];add('chassis','glass',b,ff,sharp=90)
-        p,_=S.near((.300,.655,1.83));aero('chassis','carbon',p-V(.006,0,0),c+V(-.050,-.020,.030),.030,.0055);p,_=S.near((.42,.56,1.70));aero('chassis','carbon',p-V(0,.005,0),c+V(.02,-.024,.028),.028,.0055)
+        p,_=S.near((.300,.655,1.83));aero('chassis','carbon',p-V(.006,0,0),c+V(-.050,-.013,.024),.024,.0055);p,_=S.near((.42,.56,1.70));aero('chassis','carbon',p-V(0,.005,0),c+V(.02,-.018,.024),.024,.0055)
     # aerials, speed probe
     t=lambda x,z:S.ray((x,2,z),(0,-1,0))
     if K.LOD<2:

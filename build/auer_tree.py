@@ -59,7 +59,7 @@ def tree(seed):
     for nm in('trunk','branches','leaves'):
         M_=bpy.data.materials.new(nm);M_.use_nodes=True;nt=M_.node_tree;at=nt.nodes.new('ShaderNodeVertexColor');at.layer_name='Col';bs=[x for x in nt.nodes if x.type=='BSDF_PRINCIPLED'][0];nt.links.new(at.outputs[0],bs.inputs['Base Color']);ms.append(M_)
     print('leaves',N,'twigs',len(tw),'verts',len(co2),flush=True);o=raw('t%d'%seed,co2.tolist(),fc,ms,np.array(mi,'i4'),col2);return o
-rep("kind=sys.argv[1];OUT='/home/user/game/site/a/forest_'+kind","kind='bir';OUT='/home/user/game/auer1/a/auer_'+K")
+rep("kind=sys.argv[1];OUT='/home/user/game/site/a/forest_'+kind","kind='bir';OUT=os.environ.get('OUTD','/home/user/game/auer1/a')+'/auer_'+K")
 rep("+'/f_'+kind","+'/au_'+K")
 rep("objs=[birch(3,15.2,.24)];W=7.8","objs=[tree(3),tree(8)];W=CFG['W']")
 rep("w_=max(v.co.z for v in o.data.vertices)*.502 if len(objs)>1 else W","w_=CFG['H']/2")
@@ -67,4 +67,9 @@ rep("a.inputs['Distance'].default_value=1.5","a.inputs['Distance'].default_value
 rep("sc.cycles.samples=12","sc.cycles.samples=10;sc.render.threads_mode='FIXED';sc.render.threads=2")
 rep("a[...,3]*=.80;","a[...,3]*=.92;")
 rep("bpy.ops.render.render(write_still=True);j=v*n+i","bpy.ops.render.render(write_still=True);print(k,v,i,flush=True);j=v*n+i")
+# double size: a view is 1024 x 2048, so that single leaves stay sharp beside the track
+rep("sc.render.resolution_x=512;sc.render.resolution_y=1024","sc.render.resolution_x=1024;sc.render.resolution_y=2048")
+rep("Image.new('RGBA',(2048,2048));sc.view","Image.new('RGBA',(4096,4096));sc.view");rep("((j%4)*512,(j//4)*1024)","((j%4)*1024,(j//4)*2048)")
+rep("a=np.array(A).astype(float)","a=np.array(A).astype('f4')");rep("for g in(3,14,60)","for g in(5,24,110)");rep("else 1;s=s+c*t","else 1;c=c.astype('f4');s=s+c*t")
+rep(".resize((1024,1024)).save(OUT+'_impn.jpg',quality=82)",".resize((2048,2048)).save(OUT+'_impn.jpg',quality=80)")
 exec(compile(src,'auer_tree','exec'))

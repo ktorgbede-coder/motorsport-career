@@ -4,6 +4,7 @@
 import {track as T,HALF} from './track.js';
 import {KERB} from './surface.js';
 import {WALLD,LINES,muRoad,AERO,RR,H,G,CGZ,WB,AP,BRK} from './physics.js';
+const G_=[.58,.5,0]; // tow behind a car, load lost in its air, courage: measured with test/cars/passes.mjs, about 48 passes a race
 export const LEN=4.75,WID=1.74,SEP=2.45,EDGE=HALF-1.02;
 const cl=(x,a,b)=>x<a?a:x>b?b:x,N=T.N,L=T.L,DS=T.ds,wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI)),near=x=>x-L*Math.round(x/L);
 const at=(a,s)=>{const f=((s%L+L)%L)/DS,i=Math.floor(f)%N,t=f-Math.floor(f);return a[i]+(a[(i+1)%N]-a[i])*t},mod=i=>(i%N+N)%N;
@@ -56,7 +57,7 @@ export function carBrain({ADT,PIT}){return{
         const clear=s*dq;if(gp>-LEN){cap=Math.min(cap,Math.max(15-3*wet,Math.sqrt((s*dq>w-.1?32:23)**2+2*BR*.55*Math.max(0,gp-8))));if(clear<w-1.15)cap=Math.min(cap,Math.max(clear>w-1.5?9:3,Math.sqrt(Math.max(0,c.vf)**2+2*BR*.75*Math.max(0,gp-2.5))))}continue}
       if(lost){k.sd[oi]=0;continue}
       // ---- the air behind a car: less drag on a straight, less load on the wings in a corner
-      if(gp>-.5&&ds<75&&aq<2){const x=(1-ds/80)*(1-aq*aq/4.6);tow=Math.max(tow,.45*x);wash=Math.max(wash,.75*x*(1-ds/90))}
+      if(gp>-.5&&ds<75&&aq<2){const x=(1-ds/80)*(1-aq*aq/4.6);tow=Math.max(tow,G_[0]*x);wash=Math.max(wash,G_[1]*x*(1-ds/90))}
       if(ds>0){if(ds<ag&&!(ds<LEN&&aq>1.35)&&(aq<4||gp>3)){ag=ds;A=o}}else if(-ds<bg){bg=-ds;B=o}
       // ---- side by side: decided once, kept until one of the two is clearly clear
       const latv=b.vl-c.vl+(h-wrap(c.yaw-Math.atan2(c.tx,c.tz)))*v;
@@ -91,7 +92,7 @@ export function carBrain({ADT,PIT}){return{
       const kx=Math.max(Math.abs(kA),Math.abs(at(K1,me)),zn>v*1.4?Math.abs(at(K1,me+v*.9)):0),calm=kx<.006,rv=v-A.b.vf,TT=zn/Math.max(15,.5*(v+W.V[Z.i]));
       if(k.hunt&&calm&&zn>40&&g<v*.55)k.run=A;
       if(calm&&zn>22&&zn<v*7&&(k.hunt||g<1.5)&&g<v*.45){
-        const pred=g-cl(rv,-2,6)*TT*.75-.5*(1.1*tow)*TT*TT*.7-1.0-.5*q.ovt-.5*q.late,ok=pred+k.zRoll*1.6+Z.hard*2<-LEN*.35+(zn<v*2.2?LEN*.45:0)+1.0*q.ag+.4*q.ovt+.8*m5+(back?1.4:0);
+        const pred=g-cl(rv,-2,6)*TT*.75-.5*(1.1*tow)*TT*TT*.7-1.0-.5*q.ovt-.5*q.late,ok=pred-G_[2]+k.zRoll*1.6+Z.hard*2<-LEN*.35+(zn<v*2.2?LEN*.45:0)+1.0*q.ag+.4*q.ovt+.8*m5+(back?1.4:0);
         if(ok){const covered=A.def>0&&zn<v*2.6||Z.s*A.b.d>2.6&&zn<v*2,s=covered?(k.zN<.35+.3*q.ovt?-Z.s:0):Z.s;
           if(s){const want=A.b.d+s*SEP;let free=Math.abs(want)<EDGE+.2;for(let e=-4;e<=4&&free;e++){const o=O[(k.ri+e+nk*4)%nk];if(o===k||o===A||o.rail)continue;if(k.sd[o.i]===-s){free=false;break}const x=near(o.b.dist-me);if(x>-LEN-2-Math.max(0,o.b.vf-v)*1.2&&x<ag+LEN+3&&(Math.abs(o.b.d-want)<2.2||x<LEN+1&&(o.b.d-b.d)*(want-b.d)>0&&Math.abs(o.b.d-b.d)<Math.abs(want-b.d)+2.2))free=false}
             if(free&&(g<1.6+Math.max(0,rv)*1.1||zn<v*1.6&&g<LEN)){k.ph=1;k.tgt=A;k.side=s;k.pT=0;k.hit=0;k.mz=zi;k.ext=s!==Z.s;k.race.attempts++;k.mvr={t:this.t,id:k.id,tgt:A.id,out:k.ext,pull:zn,ds:ag,pred,roll:k.zRoll,rv0:rv,z:zi,sbs:0}}}
