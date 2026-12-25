@@ -78,7 +78,7 @@ export class Agency{
     const started=c.S.round>0;take(e=>started?-L.indexOf(e):skill(e),started?'Best result':'Strongest today');take(e=>-(e.driver.age-12)*3+skill(e)*.35+g(e)*1.5+u01(key+e.uid)*3,'Youngest with promise');take(e=>{const b=c.background(e.uid).key;return(b==='ordinary'?3:0)+g(e)*2+u01(key+'b'+e.uid)*5-this.price(e)/900},'Best value');
     return pick.map(({e,why})=>{const s=e.driver.stats,o=SKILL.slice().sort((a,b)=>s[b.key]-s[a.key]),bg=c.background(e.uid),room=(this.c.D[e.uid].potential??c.D[e.uid].base?.potential??85)-mean(SKILL.map(k=>s[k.key]))+(u01(e.uid+'/eye')-.5)*7;
       return{uid:e.uid,name:e.driver.first+' '+e.driver.last,first:e.driver.first,last:e.driver.last,age:e.driver.age,nation:e.driver.nation,num:e.num,why,place:started?L.indexOf(e)+1:null,size:n,grade:e.grades.length?r2(g(e)):null,podiums:e.podiums,price:this.price(e),home:bg.name,homeText:bg.text,good:[o[0].label,o[1].label],weak:[o.at(-1).label,o.at(-2).label],room:room>13?'A lot of room to improve, says the coach you brought':room>7?'Still has room to improve, says the coach you brought':'Close to a finished driver already, says the coach you brought'}})}
-  sign(uid){const c=this.c,e=this.e(uid);if(!e||this.has(uid)||this.ids.length>=MAXDRIVERS||c.over||e.league!==c.on())return false;const p=this.price(e);if((this.S?.money??START)<p)return false;const S=this.make();if(!Object.keys(S.m).length&&(S.s!==c.S.season||S.r!==c.S.round)){S.s=c.S.season;S.r=c.S.round;S.i=0}
+  sign(uid){const c=this.c,e=this.e(uid);if(!e||this.has(uid)||this.ids.length>=MAXDRIVERS||c.over||!c.canWatch(e.league))return false;const p=this.price(e);if((this.S?.money??START)<p)return false;const S=this.make();if(!Object.keys(S.m).length&&(S.s!==c.S.season||S.r!==c.S.round)){S.s=c.S.season;S.r=c.S.round;S.i=0}
     // in the middle of a race weekend the days before it are over
     if(this.locked)S.i=this.free.length;const s=e.driver.stats,low=FOCUS.slice().sort((a,b)=>s[a.key]-s[b.key])[0].key,R=k=>u01(uid+'/'+k);
     S.money-=p;S.m[uid]={since:[c.S.season,c.S.round],en:Math.round(66+R('en')*16),mo:52,tr:Math.round(46+R('tr')*12),sc:Math.round(58+R('sc')*28),know:{},g:{},kit:0,name:0,foc:low,tests:0,plan:{}};if(this.locked)(S.at[uid]||(S.at[uid]={}))[c.S.round]={s:{},m:0,k:0};this.write(uid,`Signed with your agency for ${money(p)}`,'good');this.touch();c.save();return true}
@@ -87,7 +87,7 @@ export class Agency{
   touch(){const c=this.c;c.V++;if(!this.locked)for(const k of[...c.cache.keys()])if(k.endsWith('/'+c.S.round))c.cache.delete(k)}
   // ---- days
   // true once a session of this round has been run, or everybody has travelled there
-  get locked(){const c=this.c,S=this.S;return Object.keys(c.S.ran||{}).length>0||!!S&&S.there===c.S.season+'/'+c.S.round}
+  get locked(){const c=this.c,S=this.S;return c.began||!!S&&S.there===c.S.season+'/'+c.S.round}
   get days(){const c=this.c;return c.over?[]:window_(c.S.season,c.S.round)}
   get free(){return this.days.filter(d=>d.kind==='free')}
   get day(){return this.S?this.days[Math.min(this.S.i,this.days.length-1)]:this.days[0]}
@@ -132,8 +132,8 @@ export class Agency{
   toWeekend(auto=true){let n=0;while(this.left&&n++<80){this.step(auto);const S=this.S,k=S.s+'/'+S.r;if(S.scene)return false;if(!auto&&S.tws!==k&&this.tests.length){S.tws=k;return false}}if(!this.left)this.arrive();return true}
   freeze(uid){const S=this.S,r=this.c.S.round;(S.at[uid]||(S.at[uid]={}))[r]=this.live(uid)}
   // everybody is at the circuit: from here the figures of this round do not change any more
-  arrive(){const c=this.c,S=this.S;if(!S||c.over||!this.active)return;const key=c.S.season+'/'+c.S.round;if(S.there===key)return;if(S.s!==c.S.season||S.r!==c.S.round){S.s=c.S.season;S.r=c.S.round;S.i=0}if(Object.keys(c.S.ran||{}).length)S.i=this.free.length;while(this.left)this.step(true);if(S.scene)this.answer(S.scene.def);
-    for(const u of this.ids)if(!S.at[u]?.[c.S.round])this.freeze(u);S.there=key;for(const k of[...c.cache.keys()])if(k.endsWith('/'+c.S.round)&&!Object.keys(c.S.ran||{}).length)c.cache.delete(k);c.V++}
+  arrive(){const c=this.c,S=this.S;if(!S||c.over||!this.active)return;const key=c.S.season+'/'+c.S.round;if(S.there===key)return;if(S.s!==c.S.season||S.r!==c.S.round){S.s=c.S.season;S.r=c.S.round;S.i=0}if(c.began)S.i=this.free.length;while(this.left)this.step(true);if(S.scene)this.answer(S.scene.def);
+    for(const u of this.ids)if(!S.at[u]?.[c.S.round])this.freeze(u);S.there=key;for(const k of[...c.cache.keys()])if(k.endsWith('/'+c.S.round)&&!c.began)c.cache.delete(k);c.V++}
   // the round is over: what it did to the drivers and to the bank account
   settle(){const c=this.c,S=this.S;if(!S)return;const r=c.S.round-1,ms=saturday(c.S.season,r)+DAY;
     for(const uid of this.ids){const e=this.e(uid),m=S.m[uid],pos=e.pos.at(-1),g=e.grades.at(-1),n=this.size(e),T=this.track(uid,r);if(!fin(g))continue;const pay=Math.round(({i:120,t:320,f:650}[e.status]+(e.program!=null?500:0)+(e.cars?e.cls.pay+(this.c.wc.role(uid)?.pay||0):0)+(pos<=3?900-(pos-1)*200:pos<=10?350:pos<=36?120:0)+(m.deal||0))/10)*10;S.money+=pay;m.en=r2(cl(m.en-22,5,100));m.mo=r2(cl(m.mo+(g-6)*5+(pos<=3?6:0),0,100));m.tr=r2(cl(m.tr+(g>=7?2:g<4.5?-2:.5),0,100));m.know[T]=r2(cl((m.know[T]||0)+15,0,100));for(const t in m.know)if(t!==T)m.know[t]=r2(m.know[t]*.93);m.kit=0;m.plan={};

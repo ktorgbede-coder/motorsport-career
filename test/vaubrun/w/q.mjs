@@ -1,3 +1,0 @@
-import {track as T,HALF} from '/home/user/game/test/vaubrun/w/site/js/track.js';import {CORNERS,BIG} from '/home/user/game/test/vaubrun/w/site/js/surface.js';import {site,EXTENT} from '/home/user/game/test/vaubrun/w/site/js/sites.js';
-console.log(HALF,T.L,EXTENT);const o={};for(let s=0;s<T.L;s+=25){const p=T.pos(s,0,o),j=T.m(Math.round(s/T.ds));const q=T.pos(s,40,{});console.log(s,p.x|0,p.z|0,p.y.toFixed(2),'K',T.K[j].toFixed(3),'| out40',q.x|0,q.z|0,'dist',T.dist(q.x,q.z).toFixed(1))}
-for(const c of CORNERS)console.log(c.no,'s',(c.a*T.ds)|0,(c.b*T.ds)|0,'side',c.s,'r',c.r.toFixed(0),'run',c.run|0,BIG.includes(c)?'BIG':'');console.log(JSON.stringify({t:site.terraces,k:site.keep,a:site.arches,b:site.boards,r:site.rescue,turf:site.turf}))

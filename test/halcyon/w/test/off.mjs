@@ -1,7 +1,0 @@
-// forces karts off the road on both sides, at several speeds and angles, and measures how near their outline comes to the concrete
-import {track as T,HALF} from '../site/js/track.js';import {Body,WALLD} from '../site/js/physics.js';import {BLOCKS,height} from '../site/js/surface.js';
-let n=0,through=0,drop=0,maxd=0;const worst=[];const wall=(x,z)=>{let m=9;for(const[ax,az,bx,bz,j]of BLOCKS){const L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,u=(x-ax)*ux+(z-az)*uz;if(u<-.1||u>L+.1)continue;let nx=-uz,nz=ux;if(nx*(T.X[j]-ax)+nz*(T.Z[j]-az)<0){nx=-nx;nz=-nz}const g=(x-ax)*nx+(z-az)*nz;if(g>-2&&g<m)m=g}return m};
-for(let s=4;s<T.L;s+=9)for(const side of[1,-1])for(const v of[9,18,30,42])for(const a of[.25,.7,1.2]){const b=new Body();b.place(s,side*3);b.yaw+=side*a;b.vx=Math.sin(b.yaw)*v;b.vz=Math.cos(b.yaw)*v;n++;let y0=height(b.x,b.z),md=9,w=null;
- for(let q=0;q<300;q++){b.thr=q<120?1:.4;b.steer=0;b.step(0);const sy=Math.sin(b.yaw),cy=Math.cos(b.yaw);maxd=Math.max(maxd,Math.abs(b.d));for(const[u,e]of[[.7,.95],[-.7,.95],[.7,-.95],[-.7,-.95]]){const g=wall(b.x+cy*u+sy*e,b.z-sy*u+cy*e);if(g<md){md=g;w=[b.x|0,b.z|0]}}const y=height(b.x,b.z);drop=Math.max(drop,Math.abs(y-y0));y0=y}
- worst.push([+md.toFixed(2),s,side,v,a,...(w||[])]);if(md<-.05)through++}
-worst.sort((p,q)=>p[0]-q[0]);console.log('runs',n,'outline through the wall face >5 cm',through,'largest |d|',maxd.toFixed(1),'height jump',drop.toFixed(2));console.log(worst.slice(0,12).map(w=>w.join()).join(' | '));

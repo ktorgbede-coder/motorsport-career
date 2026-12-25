@@ -1,1 +1,0 @@
-import {world} from './coverage/world.mjs';import {site} from '../site/js/sites.js';const W=await world();W.banners.forEach((b,i)=>{if(b.slice(0,7).some(q=>typeof q==='number'&&!Number.isFinite(q)))console.log(i,JSON.stringify(b))});console.log(JSON.stringify(site.boards),W.fence.length);
