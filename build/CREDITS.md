@@ -102,6 +102,6 @@ All from Poly Haven, https://polyhaven.com, licence CC0 1.0. Built by `dunes_sky
 ## Circuito Monte Sarra (volcano)
 All new sources from Poly Haven, licence CC0:
 - skies: pizzo_pernice_puresky (day), quarry_04_puresky (low sun), kloofendal_overcast_puresky (rain) -> volcano_day/gold/rain.hdr (build/volcano_sky.py)
-- ground and walls: rocks_ground_09, rock_ground, aerial_rocks_04, burned_ground_01, stone_wall_04, withered_grass -> volcano_*_c/_n.jpg (build/volcano_tex.py)
+- ground and walls: rocks_ground_09, rock_ground, aerial_rocks_04, burned_ground_01, stone_wall_04, withered_grass -> volcano_gnd_c.jpg (four ground pictures in one), volcano_wal_c/_n.jpg, volcano_gr_n.jpg (build/volcano_tex.py)
 - plants: grass_medium_02, shrub_02, shrub_03, tree_small_02, pine_tree_01, put together in volcano_veg.webp (build/volcano_plants.py)
 - umbrella pines, scrub, house fronts, plaster, tiles, boulder and sea pictures are the coast venue's files (coast_*), listed there

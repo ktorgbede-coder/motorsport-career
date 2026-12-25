@@ -1,6 +1,6 @@
 // Circuit geometry: centre line, elevation, racing line and speed profile. No rendering code here.
 // Corner points come from tracks.js: straights joined by constant-radius arcs, the way real circuits are drawn. Clockwise.
-import {current} from './tracks.js';import {lie} from './venues/dunes_land.js'; // dunes
+import {current} from './tracks.js';import {lie} from './venues/dunes_land.js';import {terrace} from './venues/volcano_land.js'; // dunes, volcano
 // the road can be wider or narrower than usual: the pit wall side of the main straight stays where it is
 export const WIDTH=current.width||9, HALF=WIDTH/2;
 const Z0=-62+HALF-4.5,CP=current.points.map(p=>p[1]===-62?[p[0],Z0,p[2]]:p),WAVES=current.waves,RELIEF=current.relief,FLAT=current.flat||135;
@@ -17,7 +17,7 @@ const land0=(x,z)=>{ // gentle undulation at the circuit, hills beyond it
   const f=Math.max(0,Math.min(1,(r-560)/1100)),g=f*f*(3-2*f);
   return b+w+k*(16+13*Math.sin(x*.0065+z*.004)+8*Math.cos(z*.011-x*.007))+g*(95+62*Math.sin(x*.0031-z*.0019+1.3)+34*Math.cos(z*.0047+x*.0023));
 };
-export const ground=current.theme==='dunes'?(x,z)=>land0(x,z)+lie(x,z,track.dist(x,z)):CR?(x,z)=>land0(x,z)+crossing(x,z):land0; // dunes: real dunes rise beside this circuit
+export const ground=current.theme==='dunes'?(x,z)=>land0(x,z)+lie(x,z,track.dist(x,z)):current.theme==='volcano'?(x,z)=>land0(x,z)+terrace(x,z,track.dist(x,z),land0):CR?(x,z)=>land0(x,z)+crossing(x,z):land0; // dunes: real dunes rise beside this circuit; volcano: terraces between the legs
 function build(){
   const n=CP.length,line=[],raw=[];
   for(let i=0;i<n;i++){const[bx,bz,r]=CP[i],[ax,az]=CP[(i+n-1)%n],[cx,cz]=CP[(i+1)%n];let ux=ax-bx,uz=az-bz,vx=cx-bx,vz=cz-bz;const lu=Math.hypot(ux,uz),lv=Math.hypot(vx,vz);ux/=lu;uz/=lu;vx/=lv;vz/=lv;
