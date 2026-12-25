@@ -15,3 +15,9 @@ for src,out,mean,sat,s,k,con,q in(
     Image.fromarray((np.clip(norm(src,mean,sat,s,k,con),0,1)**(1/2.2)*255+.5).astype('u1')).save(O+out+'_c.jpg',quality=q)
 n=(load('rock_ground','n')*2-1)*.9+(load('withered_grass','n')*2-1)*.5;n[...,2]=1;n/=np.linalg.norm(n,axis=-1,keepdims=True);Image.fromarray((n*127.5+128).clip(0,255).astype('u1')).save(O+'gr_n.jpg',quality=80)
 Image.fromarray((load('stone_wall_04','n')*255).astype('u1')).save(O+'wal_n.jpg',quality=80)
+# the four ground pictures travel in one file (2 x 2): rubble, cinder | lava with lichen, soil. Their single versions are kept in build/volcano_parts
+def together(d,out):
+    im=Image.new('RGB',(2048,2048))
+    for i,k in enumerate(('clk','cin','flo','soi')):im.paste(Image.open(f'{d}/volcano_{k}_c.jpg').convert('RGB'),((i%2)*1024,(i//2)*1024))
+    im.save(f'{out}/volcano_gnd_c.jpg',quality=88,subsampling=0)
+if __name__=='__main__':together(OUT if 'OUT' in globals() else __import__('sys').argv[2],OUT if 'OUT' in globals() else __import__('sys').argv[2])
