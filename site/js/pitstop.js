@@ -14,6 +14,30 @@ export const pitRace={
   // which garage: teams side by side, two cars each, in the order of the entry list
   garages(){const t=[...new Set(this.karts.map(k=>k.drv.team?.name||k.drv.team||''))],n={};for(const k of this.karts){const g=k.drv.team?.name||k.drv.team||'',i=t.indexOf(g);k.bay=cl(i*2+((n[g]=(n[g]||0)+1)-1)%2,0,PIT.bays-1)}
     const used=new Set();for(const k of this.karts){while(used.has(k.bay))k.bay=(k.bay+1)%PIT.bays;used.add(k.bay)}this.garage=t},
+  // qualifying starts inside the garage: nose to the lane, rear axle at the back wall
+  inGarage(k,laneOf){const g=PIT.garOut(k.bay);k.path=laneOf(g.A,g.l0);k.join0=g.join;k.l=g.l0;k.lat=0;k.away=false},
+  // coming back: after qualifying to the own garage, after a race the first three under the podium, everybody else in two files further on
+  whereTo(k,laneOf){if(this.live){const g=PIT.garIn(k.bay);k.push=laneOf(g.A);k.spot={l:g.stop,lat:4.7,box:1}}
+    else if(k.fin&&k.fin<4)k.spot={l:PIT.atIn(99.5-(this.pod=(this.pod??-1)+1)*6.4),lat:4.7,box:1};else{const i=this.files++;k.spot={l:PIT.atIn(168-(i>>1)*6.4),lat:i%2?-1.6:1.6}}},
+  carLane(k,q){const K=this.karts,i=Math.min(q.A.length-1,Math.max(0,Math.round((k.l-q.l0)/(q.L-q.l0)*(q.A.length-1)))),S=k.spot;let vt=q.v[i],stop=1e9,ov=0,lat=0,brake=2.2,fix=1e9;
+    if(k.rail==='push'){k.pT+=H;const go=k.pT>.9?2.3:0,left=k.l;vt=-Math.min(go,Math.sqrt(2*.8*Math.max(0,left))+.05);
+      if(k.pT>.9&&k.l>q.L-.5&&K.some(o=>o!==k&&(o.bay===k.bay-1&&(o.rail==='push'&&o.l>7||o.boxed)||o.bay===k.bay+1&&o.rail==='push'&&o.l>7&&o.l<o.path.L-.5)))vt=0;
+      k.rv+=cl(vt-k.rv,-2*H,2*H);k.l=Math.max(0,k.l+k.rv*H);if(k.l<=.02&&k.stage!=='parked'){k.rv=0;k.l=0;k.stage='parked';this.ev('parked',k.id)}if(k.stage==='parked')k.rv=0;k.ra=0;return this.railPose(k)}
+    if(k.stage==='parked'){k.rv=0;k.ra=0;return this.railPose(k)}
+    if(k.rail==='out'){const past=k.l>PIT.light+.5,J=k.join0;
+      if(!k.away){const tt=this.state==='grid'?this.clock-this.out:this.t;if(tt<k.i*this.gap0-9||K.some(o=>o!==k&&o.rail==='out'&&o.away&&(o.l>J-27&&o.l<J+7||o.l<o.join0&&Math.abs(o.join0-J)<24)))return this.railPose(k);k.away=true;this.ev('leave',k.id)}
+      if(k.l<J)vt=Math.min(vt,k.l<q.l0+7?3.4:6);
+      for(const o of K){if(o===k)continue;if(o.rail==='out'){if(!o.away||o.l<=k.l&&!(o.l===k.l&&o.i<k.i))continue;const x=o.l-(past?11:6.4);if(x<stop){stop=x;ov=o.rv}}else if(!o.rail&&o.lap===1&&o.b.dist<PIT.join.s+9&&k.l>q.L-20){const x=q.L-4+(o.b.dist-PIT.join.s);if(x<stop){stop=x;ov=0}}}
+      if(!past&&(this.state==='grid'||this.t<(this.gone??-9)+this.gap0*.75||k.l>PIT.light-2&&(k.held=(k.held||0)+H)<8&&this.coming(7))){fix=PIT.light-.3;if(fix<stop){stop=fix;ov=0}}
+      if(!k.gone&&past){k.gone=1;this.gone=this.t}}
+    else{const w=S.box?ss((k.l-S.l+17)/14):ss((k.l-S.l+21)/14);lat=S.lat*w;stop=S.l;
+      if(this.live&&k.l<S.l-19&&K.some(o=>o!==k&&(o.boxed||o.rail==='push'&&o.l>7)&&(o.bay===k.bay-1||o.bay===k.bay-2||o.bay===k.bay+1)))stop=S.l-20;fix=stop;
+      for(const o of K){if(o===k||o.rail!=='in'&&o.rail!=='push'&&o.rail!=='thru'||o.rail==='push')continue;if(o.l<k.l||o.l===k.l&&o.i>k.i||Math.abs(o.lat-lat)>2.2&&Math.abs(o.lat-S.lat*(k.l>S.l-24?1:0))>2.2)continue;const x=o.l-6.4;if(x<stop){stop=x;ov=o.rv}}
+      brake=3}
+    vt=Math.min(vt,fix-k.l<=.02?0:Math.sqrt(2*brake*(fix-k.l)));const g=stop-k.l;vt=Math.min(vt,g<=.02?Math.max(0,ov-.4):Math.sqrt(ov*ov*.8+2*brake*g));const a=cl((vt-k.rv)*4,g<1.5&&k.rv>vt+.6?-7:-4.6,3);k.rv=Math.max(0,k.rv+a*H);if(vt===0&&k.rv<.25)k.rv=0;k.l+=k.rv*H;
+    k.e0*=Math.exp(-k.rv*H/6);k.e1*=Math.exp(-k.rv*H/4);k.lat=lat;k.ra=a;this.railPose(k);
+    if(k.rail==='in'){k.boxed=this.live&&k.l>S.l-13;if(k.rv<.05&&S.l-k.l<.15){k.rv=0;if(this.live){k.boxed=false;k.rail='push';k.path=k.push;k.l=k.push.L;k.lat=k.latO=0;k.e0=k.e1=0;k.pT=0}else{k.stage='parked';this.ev('parked',k.id)}}}
+    else if(k.l>=q.L-.4){k.path=null;this.ontoTrack(k)}},
   // once a tick of the scoring: does the wall have something to say to a driver?
   pitWall(){if(this.live||this.state==='grid')return;this.edge.length=0;for(const o of this.karts)if(!o.out&&(o.rail==='thru'?o.l<30||o.l>PIT.thruL-110:this.toPits(o)&&this.toLane(o.b.dist-CGZ)<240||o.joinD&&o.b.dist-o.joinD<130))this.edge.push(o);const E=this.events;
     for(;this.pw<E.length;this.pw++){const e=E[this.pw];if(e.type==='jump'||e.type==='contact'||e.type==='push'||e.type==='weave')this.look=this.t+(e.type==='jump'?9:7)}

@@ -20,7 +20,7 @@ const CL={pel:curve([[0,0,.155,.30],[.12,0,.155,.30],[.45,0,.175,.31],[.95,.0,.4
 const SEAT=[SK[0],SK[1]].map(j=>v3(j.s*.158,.472,.50)); // grips on the steering wheel, as in driver.js
 const POLE=.92,NX=10,NYF=8,FW=.72,FH=.56,NF=3; // the flag: pole, cloth cells, cloth size, how many at once
 
-class Man{ // one person on the scene: follows a point given by the race, with a body that cannot walk through tyres
+export class Man{ // one person on the scene: follows a point given by the race, with a body that cannot walk through tyres
   constructor(S,a){this.S=S;this.a=a;a.ground=S.h;this.free()}
   free(){this.a.on=false;this.used=null;this.over=null;this.seat=null;this.v=0}
   // appear here

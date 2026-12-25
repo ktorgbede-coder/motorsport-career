@@ -144,7 +144,6 @@ export function carBrain({ADT,PIT}){return{
     // ---- steering: aim at a point ahead on the chosen path, ask the front tyres for the slip angle that corner needs
     if(er!==2&&off<.3)k.dv=cl(k.dv,-edge-.1-e1,edge+.1-e1);
     const inLane=me<0&&!this.live&&!k.fin;if(inLane){let w=k.lane0;if(k.cut&&this.t>k.react+.9)w-=Math.sign(k.lane0)*k.cut*1.7;if(A&&A.b.vf<v-2.5&&ag<LEN+14)w=cl(A.b.d+(k.lane0>0?1:-1)*2.6*(Math.abs(A.b.d)>4?-1:1),-EDGE,EDGE);if(lo>-90||hi<90)w=cl(w,lo+e1,hi+e1);k.dv+=cl(cl(w,-EDGE,EDGE)-e1-k.dv,-4*ADT,4*ADT);k.dvv=k.dva=0;k.laneX=Math.max(k.laneX,this.t<3?Math.abs(b.d-k.lane0):0)}
-    else if(k.laneX>1.9&&!k.laneE){k.laneE=1;this.ev('jump',k.id,null,{kind:'lane2'})}
     let td=e1+k.dv;{const m=Lp*(this.t<6?.10:.22)+.2,c=b.d+e1-at(E1,me);td=cl(td,Math.min(c,b.d)-m,Math.max(c,b.d)+m)}
     if(off>1&&v<14&&!this.clearBehind(k,110)&&off<9){td=Math.sign(b.d)*Math.min(Math.abs(b.d),WALLD[b.d>0?0:1][ix]-1.2);td=Math.sign(b.d)*Math.max(HALF+2.2,Math.abs(td));vt=Math.min(vt,7)}       // waits beside the road for a gap
     else if(off>1.5)td=Math.sign(b.d)*Math.max(HALF-1.5,Math.abs(b.d)-Lp*.28);

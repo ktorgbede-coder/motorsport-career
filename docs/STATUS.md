@@ -1,6 +1,6 @@
 # Status
 
-Last updated 25 December 2026, 00:30 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 25 December 2026, 05:00 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
@@ -23,19 +23,19 @@ National cars and everything above them are calculated by the computer. They can
 | Driving styles | Works in race tests |
 | Development paths | Works in tests with old and new saves, page in "My drivers" checked |
 | Natural driver movements | Written, measured in tests, not yet looked at on screen |
-| National car (F4) model | Modelled and painted with the driver seated, close-up checks left |
-| National car races | Driving, engine sound, qualifying and race weekend work in tests. Television pictures, wording and podium are open |
-| Pit stops for cars | Repairs, drive-through and stop-and-go work in test races, without pile-ups at the pit exit in the last three runs. Mechanics are not drawn yet |
-| Auerwald, first car circuit | Scenery in progress: garages, penalty box, podium, paddock, forest |
+| National car (F4) model | Races on screen at Auerwald. Smoother panels and cleaner paint at the start in progress |
+| National car races | Garages, pit lane, grid and racing seen on screen. Podium and mechanics written, being checked. Listed on the home page |
+| Pit stops for cars | Repairs, drive-through and stop-and-go work in test races, without cars touching in the lane. Qualifying starts and ends in each car's own garage. Mechanics are written, being checked on screen |
+| Auerwald, first car circuit | Garages with team names, penalty box, podium, paddock and forest are in the test version; race weekend life in the paddock still to come |
+| Helmets | Two detailed shells done; designs by drivers and designers in progress |
 | Vaubrun (KZ) | Scenery in progress, shown to the owner before release |
 | Port Halcyon (KZ) | Approved apart from detail; finer cranes, ship and ground in progress |
 
 ## Planned
 
-1. Better helmets: more detailed shape, sharper paint, designs by the drivers themselves and by designers
-2. Richer KZ2 and KZ paddocks with the drivers in them
-3. Season gala with every award, ending with the Grand Prix World Champion
-4. The other car circuits: Kingsmere, Lac Vernier, Serra Alta, each with garages, paddock and podium
+1. Richer KZ2 and KZ paddocks with the drivers in them
+2. Season gala with every award, ending with the Grand Prix World Champion
+3. The other car circuits: Kingsmere, Lac Vernier, Serra Alta, each with garages, paddock and podium
 
 ## On hold
 

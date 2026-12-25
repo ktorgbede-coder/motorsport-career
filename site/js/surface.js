@@ -46,6 +46,8 @@ for(const c of CORNERS){if(!c.no||c.r>(CARS?200:30))continue;const s=-c.s,b=s>0?
   const g0=c.a-n(CARS?big?25:8:big?6:0),g1=c.b+n(CARS?Math.min(28,c.next*.5):c.next<12?c.next*.5:9);for(let i=g0;i<=g1;i++){const j=m(i),f=ss(i,g0,g0+n(8))*ss(i,g1,g1-n(8)),e=room(j,s),a=Math.max(HALF+2.9+1.4*(1-f),TARMAC[b][j]?TARMAC[b][j]+.35:0),z=Math.min(HALF+4.4+(CARS?RUN-5.2:4)*f,e);if(z-a>.7){GRAVEL[b][j]=a;GRAVEL1[b][j]=z}}}
 // a painted strip behind the exit kerbs
 for(const[i0,l,s,k]of KERBS)if(k==='exit')for(let q=0;q<=l;q++){const b=s>0?0:1,i=m(i0+q),f=Math.min(1,q/8,(l-q)/8);if(f>.05)TARMAC[b][i]=Math.max(TARMAC[b][i],HALF+.8+1.25*f)}
+// arena: no gravel, wide clean asphalt outside every corner
+if(current.theme==='arena')for(const c of CORNERS){if(!c.no)continue;const s=-c.s,b=s>0?0:1,i0=c.a-n(c.r<20?24:16),i1=c.b+n(c.next<24?c.next*.5:26);for(let i=i0;i<=i1;i++){const j=m(i),f=ss(i,i0,i0+n(18))*ss(i,i1,i1-n(18));GRAVEL[b][j]=GRAVEL1[b][j]=0;if(f>.02)TARMAC[b][j]=Math.max(TARMAC[b][j],Math.min(HALF+.7+6.9*f,room(j,s)-.4))}}
 for(const b of[0,1])for(let i=0;i<N;i++)if(GRAVEL[b][i]&&GRAVEL[b][i]<TARMAC[b][i]+.5)GRAVEL[b][i]=TARMAC[b][i]+.5;
 // ---- ground height: the lie of the land, graded level across the paddock and drawn up to the road beside the track. world.js builds from this.
 const step3=(x,a,b)=>ss(x,a,b),pad=CARS?(x,z)=>step3(x,-480,-400)*(1-step3(x,290,350))*step3(z,-250,-205)*(1-step3(z,-72,-66)):(x,z)=>step3(x,-112,-90)*(1-step3(x,92,112))*step3(z,-140,-119)*(1-step3(z,-70,-65));
@@ -64,17 +66,20 @@ function lane(P,w){ // P: corners [x,z,radius]; [x,z,'s'] = S-bend from the prev
   for(let i=0,j=0;i<=n;i++){const s=L*i/n;while(j<l.length-2&&l[j+1]<s)j++;const t=(s-l[j])/((l[j+1]-l[j])||1),x=raw[j][0]+(raw[j+1][0]-raw[j][0])*t,z=raw[j][1]+(raw[j+1][1]-raw[j][1])*t;o.push({x,z,y:0,h:0,l:s})}
   o.forEach((p,i)=>{const a=o[Math.max(0,i-1)],b=o[Math.min(n,i+1)];p.h=Math.atan2(b.x-a.x,b.z-a.z);p.y=T.dist(p.x,p.z)<HALF+.2?T.Y[T.nearest(p.x,p.z)]:height(p.x,p.z)});return[o,L]}
 // cars: one pit lane along the straight behind the pit wall. In at the far end, garages on the left, out at the other end
-const[OUT,OUTL]=CARS?lane([[30,-74.5],[185,-74.5],[285,-65.1,'s']]):lane([[26,-89.9],[-23.4,-89.9,6],[-23.4,-70.9,6],[14,-70.9],[36,-65.1,'s']]),[INN,INL]=CARS?lane([[-430,-65.1],[-330,-74.5,'s'],[-8,-74.5]]):lane([[-64,-65.1],[-45,-70.9,'s'],[-28.6,-70.9,6],[-28.6,-86.9,6],[-76,-86.9]]);
+const[OUT,OUTL]=CARS?lane([[-110,-74.5],[185,-74.5],[285,-65.1,'s']]):lane([[26,-89.9],[-23.4,-89.9,6],[-23.4,-70.9,6],[14,-70.9],[36,-65.1,'s']]),[INN,INL]=CARS?lane([[-430,-65.1],[-330,-74.5,'s'],[175,-74.5]]):lane([[-64,-65.1],[-45,-70.9,'s'],[-28.6,-70.9,6],[-28.6,-86.9,6],[-76,-86.9]]);
 const alongX=(A,x)=>{let b=null;for(const p of A)if(p.z>(CARS?-90:-72)&&(!b||Math.abs(p.x-x)<Math.abs(b.x-x)))b=p;return b.l},endS=p=>T.nearest(p.x,p.z)*T.ds;
+const bayX=i=>-104+6.6*(i+.5),GARZ=-90.8;   // the garages of the cars and where the rear axle stands inside
 const[THRU,THRUL]=CARS?lane([[-430,-65.1],[-330,-74.5,'s'],[185,-74.5],[285,-65.1,'s']]):[null,0]; // straight through, for stops during a race
-export const PIT={w:CARS?8:3.2,thru:THRU,thruL:THRUL,bays:28,box:i=>({l:alongX(THRU,-104+6.6*(i+.5)-1.4),lat:4.7}),hold:CARS?{l:alongX(THRU,110),lat:4.7}:null,out:OUT,outL:OUTL,in:INN,inL:INL,
+export const PIT={w:CARS?8:3.2,thru:THRU,thruL:THRUL,bays:28,box:i=>({l:alongX(THRU,-104+6.6*(i+.5)-1.4),lat:4.7}),hold:CARS?{l:alongX(THRU,116-1.4),lat:4.7}:null,
+  // cars in qualifying: out of the own garage, nose first, round into the fast lane (distances as along `out`); back: stop in front of the garage, pushed in backwards by the mechanics
+  bayX,garOut:i=>{const[A,l]=lane([[bayX(i),GARZ],[bayX(i),-74.5,6.5],[185,-74.5],[285,-65.1,'s']]);return{A,l0:OUTL-l,join:alongX(OUT,bayX(i)+6.5)}},garIn:i=>{const[A,l]=lane([[bayX(i),GARZ],[bayX(i),-79.2,5],[bayX(i)+5.2,-79.2]]);return{A,l,stop:alongX(INN,bayX(i)+5.2)}},atIn:x=>alongX(INN,x),out:OUT,outL:OUTL,in:INN,inL:INL,
   light:alongX(OUT,CARS?150:1),                                             // stop line at the pit-exit light
   stand:alongX(OUT,CARS?175:14),                                            // the pit wall ends here, the lane starts to swing to the track
   join:{s:endS(OUT.at(-1)),d:3.1+HALF-4.5},                                 // end of `out`, on the track
   leave:{s:endS(INN[0]),d:3.1+HALF-4.5},                                    // start of `in`, on the track
   blend:{s0:endS(OUT.at(-1))-8,s1:endS(OUT.at(-1))+(CARS?35:16),d:1.7+HALF-4.5},      // painted line: joining karts stay left of d until s1
   files:n=>CARS||n>20?2:1,                                               // above 20 karts the queue stands in two staggered files
-  slots:(i,n=18)=>PIT.light-(CARS?4:2)-(CARS?i*3.3:n>20?i*1.2:i*2.3),                  // rear axle of kart i along `out`, i=0 leaves first
+  slots:(i,n=18)=>PIT.light-(CARS?4:2)-(CARS?0:n>20?i*1.2:i*2.3),                  // rear axle of kart i along `out`, i=0 leaves first
   lat:(i,n=18)=>CARS?(i%2?-1.7:1.7):n>20?(i%2?-.8:.8):0,                               // and its offset across the lane (+ = left)
   park:(i,n=18)=>PIT.inL-(CARS?5+(i>>1)*5.8:1.5+(i>>1)*2.3),parkLat:i=>CARS?i%2?-1.5:1.5:i%2?-.8:.8,     // where they stop again along `in`, first back at the far end, two by two
   at:(A,l,o)=>{const L=A.at(-1).l,f=Math.max(0,Math.min(A.length-1.001,l/L*(A.length-1))),i=f|0,t=f-i,a=A[i],b=A[i+1];o.x=a.x+(b.x-a.x)*t;o.z=a.z+(b.z-a.z)*t;o.y=a.y+(b.y-a.y)*t;let d=b.h-a.h;d-=2*Math.PI*Math.round(d/(2*Math.PI));o.h=a.h+d*t;return o}, // pose at distance l

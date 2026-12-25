@@ -1,6 +1,6 @@
 // The drivers' bodies: a small skeleton per driver, moved by springs, with arms that hold the steering wheel and reactions to what happens in the race.
 import * as THREE from 'three/webgpu';
-import {track as TR} from './track.js';
+import {track as TR} from './track.js';import {bones as carBones} from './carseat.js';
 const V=THREE.Vector3,Qt=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI)),lp=(a,b,t)=>a+(b-a)*t;
 const GAIN=12.5,PULL=.12,CLOSE=[.75,.80]; // how far thumb and forefinger close round the gear lever
 export const BONES=15; // 0 pelvis, 1 chest, 2-4 left arm (upper, fore, hand), 5-7 right arm, 8-9 left leg, 10-11 right leg, 12 head, 13-14 right thumb and forefinger
@@ -87,3 +87,18 @@ export class Rig{
     let yaw=racing&&!spin&&v>2?ahead+wa*.05:cl(wa*.42+g*.10,-.75,.75),nod=.03+straight*-.10+cl(-ax*.010,-.10,.14),tilt=cl(g*.055+soon*.05,-.17,.17);if(d.lookT>0){yaw=d.look;nod+=.03}if(off&&!d.ges){yaw=cl(yaw+Math.sin(t*2.3)*.2,-1,1);nod+=.05}if(spin)yaw=cl(-(k.slip||0)*.8,-1,1);
     if(mood<0){nod+=.12;yaw+=Math.sin(t*9)*.22*ss(0,.4,d.moodT)}if(mood>0)nod-=.04;if(d.shake>0){yaw+=Math.sin(t*11)*.34*d.shake;nod+=.05*d.shake}if(!racing&&!tense)nod+=.06*Math.sin(t*.9);if(gm==='throw')nod-=.16;if(k.rec){d.lookT=0;nod=lp(nod,.46,d.slump=Math.min(1,(d.slump||0)+dt*1.1));yaw*=1-d.slump}else d.slump=0; // it is over: head down, hands still on the wheel
     E.set(d.hp.to(nod,dt)+pitch*.35,d.hy.to(yaw,dt)+twist*.3,-roll*.35+d.hr.to(tilt,dt)*-1,'YXZ');Qc.setFromEuler(E);const nk=chest(NECK);T1.copy(HEAD).sub(NECK).applyQuaternion(Qc).add(nk);d.head.compose(T1,Qc,T2.set(1,1,1));this.set(row,12,Qc,HEAD,T1)}}
+// a driver in a car: strapped in, so only the head, the arms and a little of the shoulders move. The helmet is pushed outwards and forward by the load, the eyes stay on the point a second ahead
+export class CarRig extends Rig{
+  constructor(n,st,seat,sk){super(n,st);this.seat=seat;this.sk=sk}
+  pose(d,k,dt,race){d.posed=true;const v=k.v||0,ay=(k.ay||0)/9.81,ax=(k.ax||0)/9.81,w=k.wheels||[],racing=race.state!=='grid'&&!k.rail,spin=k.incident==='spin';let kerb=0,grass=0;for(const q of w){kerb+=q.kerb?.25:0;grass+=q.grass?.25:0}
+    // the car is stiff: the helmet trembles with speed, more over kerbs and grass
+    const p=Math.sqrt(dt)*cl(v/60,0,1),r=()=>Math.random()*2-1,b=.5+kerb*2.2+grass*4;d.hp.v+=r()*3.2*p*b;d.hr.v+=r()*2.6*p*b;d.up.v+=r()*.5*p*b;d.wh.v+=r()*3*p*(kerb+grass*2);
+    const wa=d.wheel=cl(d.wh.to(cl((k.steer||0)*CARGAIN,-2.2,2.2),dt),-2.3,2.3);
+    let look=wa*.15;if(racing&&v>3&&k.s!=null&&!spin){const a=TR.pos(k.s+cl(v*.95,8,70),(k.d||0)*.45,d.pa??={});look=cl(wrap(Math.atan2(a.x-k.x,a.z-k.z)-k.yaw),-.62,.62)}
+    let side=0;d.next-=dt;d.lookT-=dt;if(d.next<0&&d.lookT<=0){d.next=1.6+Math.random()*3.4;if(racing&&Math.abs(wa)<.25&&v>20){for(const o of race.karts){if(o===k)continue;const dx=o.x-k.x,dz=o.z-k.z;if(dx*dx+dz*dz>90)continue;const f=dx*Math.sin(k.yaw)+dz*Math.cos(k.yaw),l=dx*Math.cos(k.yaw)-dz*Math.sin(k.yaw);if(Math.abs(l)<4&&f<3)side=Math.sign(l)}if(side||k.def>0){d.look=(side||(Math.random()<.5?-1:1))*.55;d.lookT=.38}}else if(!racing&&v<2){d.look=r()*.5;d.lookT=.5+Math.random()}}   // a glance into a mirror
+    if(d.lookT>0)look=d.look;
+    const yaw=d.hy.to(look,dt),nod=d.hp.to(.03-cl(ax*.05,-.13,.05),dt),tilt=d.hr.to(cl(ay*.055,-.20,.20),dt),lean=d.roll.to(cl(-ay*.16,-.55,.55),dt);d.up.to(0,dt);
+    const B=carBones(this.seat,this.sk,{steer:wa,nod,yaw,lean}),o0=d.i*this.W*4,D=this.data;B.bones.forEach((m,b)=>{const e=m.elements,o=o0+b*12;for(let q=0;q<3;q++){D[o+q*4]=e[q];D[o+q*4+1]=e[4+q];D[o+q*4+2]=e[8+q];D[o+q*4+3]=e[12+q]}});
+    // the head's tilt: on top of what the seat gives
+    d.head.copy(B.head);if(tilt){Qb.setFromAxisAngle(ZA,-tilt);HMx.makeRotationFromQuaternion(Qb);d.head.multiply(HMx)}}}
+const ZA=new V(0,0,1),HMx=new THREE.Matrix4(),CARGAIN=11;

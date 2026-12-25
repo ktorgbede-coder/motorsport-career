@@ -4,15 +4,15 @@ import sys
 K0=sys.argv[1];sys.argv[1]='pop' if K0=='pop' else 'veg'
 exec(open('/home/user/game/build/dunes_plants.py').read().split("if KIND=='veg':")[0].replace("'/du_'","'/va_'").replace('/dunes_','/arena_'));sc.render.threads=2
 def poplar(B,H,spread,seed):   # Populus nigra 'Italica': all branches run up close to the stem
-    path=lambda t:np.array([.25*math.sin(t*5+seed)*t,.22*math.sin(t*4+seed*2)*t,t*H]);T=np.linspace(0,1,40);tube(B,[path(t) for t in T],[.34*(1-.94*t)+.20*math.exp(-t*H/1.1) for t in T],12,'brk',(.55,.54,.50),1.1);pts=[]
-    n=150
+    path=lambda t:np.array([.25*math.sin(t*5+seed)*t,.22*math.sin(t*4+seed*2)*t,t*H]);T=np.linspace(0,1,40);tube(B,[path(t) for t in T],[.23*(1-.97*t)+.10*math.exp(-t*H/.8) for t in T],12,'brk',(.62,.60,.55),1.1);pts=[]
+    n=185
     for i in range(n):
-        t=.055+.90*((i+r.random())/n)**.92;a=i*2.4+r.random();f=(t-.05)/.95;prof=min(1,.42+f*2.1)*(1-f**3.0*.86);L=spread*prof*(.72+.5*r.random())+.4;P=walk(path(t),[math.cos(a),math.sin(a),2.4+1.2*f],L*2.3,10,.06,[-math.cos(a)*.10,-math.sin(a)*.10,.08]);tube(B,P,np.linspace(.050*(1-.75*t),.007,11),5,'brk',(.5,.48,.44))
-        for j in range(int(5+L*4)):
-            p2,d2=along(P,.12+.88*r.random());b=r.random()*6.283;Q=walk(p2,d2*1.1+np.array([math.cos(b),math.sin(b),.5])*.55,(.5+.6*r.random()),5,.10,[0,0,.10]);tube(B,Q,np.linspace(.008,.003,6),3,'brk',(.45,.43,.4))
-            for t2 in r.random(30):q,_=along(Q,.1+.9*t2);pts.append(q+r.normal(size=3)*[.12,.12,.15])
+        t=.125+.865*((i+r.random())/n)**.95;a=i*2.4+r.random();f=(t-.12)/.88;prof=min(1,.40+f*2.2)*(1-f**1.7*.97)*(1+.24*math.sin(f*13+a*2+seed*3));L=spread*prof*(.55+.75*r.random()**1.3)+.05;W=.28+.72*(1-f)**.8;P=walk(path(t),[math.cos(a),math.sin(a),2.6+2.2*f],L*3.0+.5*(1-f),10,.06,[-math.cos(a)*.10,-math.sin(a)*.10,.08]);tube(B,P,np.linspace(.050*(1-.75*t),.007,11),5,'brk',(.5,.48,.44))
+        for j in range(int(5+L*8*W)):
+            p2,d2=along(P,.12+.88*r.random());b=r.random()*6.283;Q=walk(p2,d2*1.1+np.array([math.cos(b),math.sin(b),.5])*.42,(.42+.6*r.random())*W,5,.10,[0,0,.10]);tube(B,Q,np.linspace(.008,.003,6),3,'brk',(.45,.43,.4))
+            for t2 in r.random(int(12+16*W)):q,_=along(Q,.1+.9*t2);pts.append(q+r.normal(size=3)*np.array([.075,.075,.14])*W)
     p=np.array(pts);k=len(p);c=np.c_[np.interp(p[:,2]/H,T,[path(t)[0] for t in T]),np.interp(p[:,2]/H,T,[path(t)[1] for t in T]),p[:,2]-.7];rr=np.linalg.norm((p-c)[:,:2],axis=1,keepdims=True);out=nrm(p-c);v=r.random((k,1));clump=(.72+.45*np.sin(p[:,2:]*1.7+np.arctan2(p[:,1:2],p[:,:1])*3+seed)**2)
-    leaves(B,p,out*.4+r.normal(size=(k,3))*.6+[0,0,-.4],out+r.normal(size=(k,3))*.6,.095*(.7+.6*r.random(k)),.95,np.array([.40,.56,.40])*(.60+.6*v)*clump*np.clip(.45+rr*.8,.4,1.1),'hrt',nrm(out*1.4+[0,0,.25]+r.normal(size=(k,3))*.3));print('poplar leaves',k)
+    leaves(B,p,out*.4+r.normal(size=(k,3))*.6+[0,0,-.4],out+r.normal(size=(k,3))*.6,.088*(.7+.6*r.random(k)),.95,np.array([.52,.61,.47])*(.62+.6*v)*clump*np.clip(.45+rr*.8,.4,1.1),'hrt',nrm(out*1.4+[0,0,.25]+r.normal(size=(k,3))*.3));print('poplar leaves',k)
 def disc(B,c,n,R,col,m='ber',k=20):
     n=nrm(np.array(n,float));u=nrm(np.cross(n,[.1,.2,.97]));v=np.cross(n,u);a=np.linspace(0,6.283,k+1)
     for r0,r1,f in((0,.45,.75),(.45,.8,1.2),(.8,1,.7)):
@@ -35,7 +35,7 @@ def dots(B,pts,s,col,tall=1.):   # small round things: two squares turned agains
             t=q*.524;u=(a*math.cos(t)+b*math.sin(t)*tall)*z;v=(-a*math.sin(t)+b*math.cos(t)*tall)*z;B.add(np.stack([pts-u-v,pts+u-v,pts+u+v,pts-u+v],1),np.zeros((4,2)),c,np.array([0,0,1.]),'ber')
 if K0=='pop':
     P=[];S=12.6
-    for v in(0,1):B=Bag();poplar(B,(24.0,22.6)[v],(1.15,1.4)[v],v+1);o=B.build()[0];o.scale=(1,1,.462);P.append([o])
+    for v in(0,1):B=Bag();poplar(B,(24.0,22.6)[v],(1.7,1.95)[v],v+1);o=B.build()[0];o.scale=(1,1,.462);P.append([o])
     AOD[0]=1.3
     for k in'cn':
         A=Image.new('RGBA',(2048,1024));sc.view_settings.view_transform='Standard' if k=='c' else 'Raw';shade(k)

@@ -119,4 +119,7 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 ## Pit stops (js/pitstop.js, mixed into Race for cars; in work)
 - `k.call {why:'drive'|'stop'|'repair',part}` what the driver was told; `k.stop {why,part,phase:'in'|'work'|'go',p,t,len,box}` while `k.rail==='thru'`; `k.bay` garage number, two per team in the order of the entry list. Events: `call`, `pitin`, `pitstop`, `pitout`.
 - `PIT.thru` (surface.js) is the lane straight through, `PIT.box(i)` a stop box, `PIT.hold` the penalty box. `rulings()` + `settle()` turn the stewards' decisions into what was served or added.
-- Test: test/cars/pit.mjs `<seed> [force]`.
+- Qualifying: `garages()`, `inGarage()`, `whereTo()` (pitstop.js); `k.rail==='push'` is a car being pushed back into its garage, `k.stage==='parked'` the end. After a race the first three stop below `PITS.podium`.
+- `js/pitcrew.js`: `buildPitCrew({scene,world,karts})` -> `{update(dt,race,camera),warm(on)}`, 12 people, four per stop. `karts.spare` (Map id -> {nose:Matrix4, whole}) places a nose that is being carried.
+- `js/ceremony.js` puts the stage on the permanent podium when the circuit is `cls:'car'`. `world.dressGarages(list)` paints 14 garages.
+- Tests: test/cars/pit.mjs `<seed> [force]`, test/cars/quali.mjs `<seed> [race]`, pictures with test/cars/look.cjs.
