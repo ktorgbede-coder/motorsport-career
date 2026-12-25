@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><base href="/gala1/"><title>Season gala, test page</title><style>@import url("css/none.css");body{margin:0;background:#000;color:#ddd;font:14px sans-serif;overflow:hidden}canvas{display:block}#i{position:fixed;left:12px;bottom:10px;text-shadow:0 0 4px #000}</style>
+<script type="importmap">{"imports":{"three/webgpu":"./lib/three.webgpu.js","three/tsl":"./lib/three.tsl.js","three":"./lib/three.webgpu.js"}}</script></head><body><div id=i></div>
+<script type="module">
+// /test/gala/page.html?t=0            the evening on its own. t second to start at, act=3 start at prize 3, q=high|medium|low, gl WebGL2, manual (tests drive it by themselves), d=other data file, mute
+import * as THREE from 'three/webgpu';import {Gala} from './js/gala.js';
+const Q=new URLSearchParams(location.search),r=new THREE.WebGPURenderer({antialias:false,forceWebGL:Q.has('gl')});document.body.append(r.domElement);const W=innerWidth,H=innerHeight;r.setPixelRatio(Q.has('manual')?1:Math.min(1.5,devicePixelRatio));r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.toneMapping=THREE.AgXToneMapping;r.toneMappingExposure=1;
+try{await r.init();const cam=new THREE.PerspectiveCamera(30,W/H,.1,120),data=await(await fetch('/test/gala/'+(Q.get('d')||'data.json'))).json();const t0=performance.now(),info=document.getElementById('i');let snd=null;
+const A={},g=window.__gala=new Gala({renderer:r,camera:cam,quality:Q.get('q')||'high',A,snd,on:e=>{(window.__ev??=[]).push(e);if(e.type==='call')info.textContent=e.title+': '+e.name}});window.__r=r;window.THREE_=THREE;await g.start(data,(k,w)=>console.log('step',k,w));console.log('built',Math.round(performance.now()-t0),JSON.stringify(g.times));
+if(Q.has('act'))g.seek(g.at[+Q.get('act')]+.01);else if(Q.has('t'))g.seek(+Q.get('t'));
+addEventListener('resize',()=>{r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight});addEventListener('keydown',e=>{if(e.key==='n')g.next();if(e.key==='l')g.last()});
+if(!Q.has('manual')){let l=performance.now();r.setAnimationLoop(()=>{const n=performance.now();g.update((n-l)/1000);l=n;g.render()})}window.__ready=true}catch(e){console.error(e);window.__err=String(e.stack||e)}
+</script></body></html>

@@ -1,7 +1,7 @@
 // Spectators, mechanics and marshals. a/people.glb (build/crowd.py) holds bodies in different poses and heads that go on any of them; here they are dressed, mixed and
 // baked into a few meshes with levels of detail. One picture, drawn once at load, holds the prints, seams, trousers and faces. Heads follow the karts.
 import * as THREE from 'three/webgpu';
-import {Fn,step,vec2,vec3,uniform,texture,attribute,positionLocal,positionWorld,normalLocal,modelWorldMatrix,mix,smoothstep,sin,cos,abs,max,atan,length,time,vec4} from 'three/tsl';
+import {Fn,normalWorldGeometry,step,vec2,vec3,uniform,texture,attribute,positionLocal,positionWorld,normalLocal,modelWorldMatrix,mix,smoothstep,sin,cos,abs,max,atan,length,time,vec4} from 'three/tsl';
 const S=2048,CW=400,CH=250,CO=5,rad=Math.PI/180;
 const look=uniform(new THREE.Vector3(0,0,-60)),joy=uniform(.35);
 const C={leg:0,top:1,skin:2,hair:3,shoe:4,sole:5,cap:6,gear:7,white:8,hand:9,bag:10},RO=[.92,.90,.56,.64,.50,.75,.88,.38,.55,.56,.80];
@@ -81,7 +81,7 @@ export function crowd({A,R:R0,scene,std,shadeOf,U,look:cl,brands:BR,FONT}){const
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('pc',new THREE.BufferAttribute(K,4,true));g.setAttribute('an',new THREE.BufferAttribute(A4,4));g.setAttribute('pu',new THREE.BufferAttribute(Q,4,true));g.setAttribute('hv',new THREE.BufferAttribute(V,4));g.setIndex(new THREE.BufferAttribute(I,1));for(const p of L)for(const a of p.at)if(a[0]===lod)a[0]=g;const o=new THREE.Mesh(g,mat);o.receiveShadow=o.castShadow=true;return o};
   let mat=null;
   const build=()=>{if(!G||!list.length)return 0;const at=paint(BR,FONT);mat=std({roughness:.85});const an=attribute('an','vec4'),hv=attribute('hv','vec4'),pu=attribute('pu','vec4'),pc=attribute('pc','vec4');
-    const k=texture(at,pu.xy),base=pc.xyz.mul(pc.xyz).mul(k.a.oneMinus()).add(k.rgb.mul(.86));mat.colorNode=base.mul(pc.w).mul(shadeOf(positionWorld.xz)).mul(mix(1,.72,U.wet));mat.roughnessNode=mix(pu.z,pu.z.mul(.62),U.wet);
+    const k=texture(at,pu.xy),raw=pc.xyz.mul(pc.xyz).mul(k.a.oneMinus()).add(k.rgb.mul(.86)),base=raw.mul(.965).add(vec3(.017,.018,.020));mat.emissiveNode=base.mul(pc.w).mul(shadeOf(positionWorld.xz).mul(.6).add(.4)).mul(U.hazeCol.mul(.5).add(vec3(.52,.49,.43).mul(U.hazeCol.g))).mul(normalWorldGeometry.y.mul(-.25).add(.75)).mul(mix(.42,.22,U.wet));mat.colorNode=base.mul(pc.w).mul(shadeOf(positionWorld.xz)).mul(mix(1,.72,U.wet));mat.roughnessNode=mix(pu.z,pu.z.mul(.62),U.wet);
     // breathing and shifting weight, arms that wave or clap, and heads that follow the karts
     mat.positionNode=Fn(()=>{const p=positionLocal.toVar(),t=time,h=an.x.mul(40),lx=cos(hv.z),lz=sin(hv.z).negate();
       const c=modelWorldMatrix.mul(vec4(hv.x,0,hv.y,1)).xz,d=look.xz.sub(c),r=length(d),raw=atan(d.x,d.y).sub(hv.z),a0=atan(sin(raw),cos(raw)),fol=a0.clamp(-1.15,1.15).mul(smoothstep(2.6,1.9,abs(a0))).mul(smoothstep(70,45,r)),idle=sin(t.mul(.37).add(h)).mul(.16).add(sin(t.mul(.83).add(h.mul(2.3))).mul(.07)),a=fol.add(idle).mul(hv.w),s=sin(a),q=cos(a);

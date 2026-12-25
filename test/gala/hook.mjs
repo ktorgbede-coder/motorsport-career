@@ -1,0 +1,2 @@
+import {register} from 'node:module';register('data:text/javascript,'+encodeURIComponent(`const L='file:///home/user/game/gala1/lib/';export async function resolve(s,c,n){if(s==='three/webgpu'||s==='three')return{url:L+'three.webgpu.js',shortCircuit:true,format:'module'};if(s==='three/tsl')return{url:L+'three.tsl.js',shortCircuit:true,format:'module'};return n(s,c)}
+export async function load(u,c,n){return n(u,u.includes('/gala1/')?{...c,format:'module'}:c)}`));

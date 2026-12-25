@@ -22,7 +22,7 @@ Handy addresses:
 
 | Address | What it does |
 |---|---|
-| `?track=valdoro` | Loads one circuit. Junior karts: `valdoro`, `karrvik`, `brisa`, `sorrel`, `akamori`. Gearbox karts: `ostervelde`, `montesarra` |
+| `?track=valdoro` | Loads one circuit. Junior karts: `valdoro`, `karrvik`, `brisa`, `sorrel`, `akamori`. Gearbox karts: `ostervelde`, `montesarra`, `vaubrun` |
 | `#meter`, `#meter-rain` | Runs a race by itself and shows frame times (nothing is saved to the career) |
 | `#bench` | Measures what each visual effect costs |
 | `#podium`, `#awards` | Jumps to the ceremonies |

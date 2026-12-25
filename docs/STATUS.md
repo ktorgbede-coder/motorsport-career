@@ -1,13 +1,13 @@
 # Status
 
-Last updated 25 December 2026, 11:05 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 25 December 2026, 15:48 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
 | Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend |
-| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra (gearbox karts) |
+| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun (gearbox karts) |
 | Racing | Damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series, licences and appeals |
 | Your agency | Up to three drivers, day planner, evaluation days, scouts' reports |
@@ -26,12 +26,12 @@ National cars and everything above them are calculated by the computer. They can
 | National car races | A whole weekend works from the home page: qualifying, race, result, podium. The files are in the live game, switched off until the Auerwald paddock is finished |
 | Pit stops for cars | Repairs, drive-through and stop-and-go work in test races, without cars touching in the lane. Qualifying starts and ends in each car's own garage. Mechanics are written, being checked on screen |
 | Auerwald, first car circuit | Garages with team names, penalty box, podium, paddock and forest are in the test version; race weekend life in the paddock still to come |
-| Season gala | The list of 21 prizes and winners works (js/galaday.js); the hall and the stage come next |
-| Vaubrun (KZ) | Scenery in progress, shown to the owner before release |
+| Season gala | The list of 21 prizes and winners works (js/galaday.js); the hall and the stage are being built |
 | Port Halcyon (KZ) | Approved apart from detail; finer cranes, ship and ground in progress |
 
 ## Planned
 
+0. Undecided: more realistic faces (MetaHuman) and walking from recorded motion (100STYLE). Asked about by the owner on 25 December, nothing changed yet
 1. Richer KZ2 and KZ paddocks with the drivers in them
 2. Season gala with every award, ending with the Grand Prix World Champion
 3. The other car circuits: Kingsmere, Lac Vernier, Serra Alta, each with garages, paddock and podium

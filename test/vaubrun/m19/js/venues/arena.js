@@ -110,7 +110,7 @@ export default {id:'arena',
   update(H,dt,race,camera){H.meet?.update(camera)},
   setWeather(H,w){const c=this.weather[w];
     // spectators under the roof stand in shade, they need not be drawn a second time into the shadow map; seen from the track they are far enough for the plainer figures
-    if(!seated){seated=true;H.scene.traverse(o=>{if(!o.isLOD||o.name!=='people'||!o.levels.length)return;const l=o.levels,{x,z}=o.position,s=inStand(x,z,4),far=s||outside(x,z,T)&&T.dist(x,z)>25,v=s?[0,24,52,140]:l.length===4?[0,17,38,110]:[0,8,22,50,108];
+    if(!seated){seated=true;H.scene.traverse(o=>{if(!o.isLOD||o.name!=='people'||!o.levels.length)return;const l=o.levels,{x,z}=o.position,s=inStand(x,z,4),far=s||outside(x,z,T)&&T.dist(x,z)>25,v=s?[0,24,52,140]:l.length===4?[0,17,38,110]:[0,8,22,47,96];
       l.forEach((q,i)=>{q.distance=v[i]??q.distance;if(far||i>1)q.object.traverse(m=>{m.castShadow=false})})})}
     U2.glow.value={day:.3,gold:.9,rain:.05}[w];const s=new H.THREE.Color(c.c);U2.sunC.value.set(s.r*c.I,s.g*c.I,s.b*c.I);
     const im=H.scene.background?.image;if(im?.data){const h=H.THREE.DataUtils.fromHalfFloat,hf=im.data instanceof Uint16Array,n=im.data.length/(im.width*im.height),avg=(e0,e1)=>{const o=[0,0,0];let k=0;for(let y=Math.round((.5-e1/180)*im.height);y<(.5-e0/180)*im.height;y+=3)for(let x=im.width*.02|0;x<im.width*.48;x+=9){for(let e=0;e<3;e++){const q=im.data[(y*im.width+x)*n+e];o[e]+=Math.min(3,hf?h(q):q)}k++}return o.map(q=>q/k)};U2.hor.value.set(...avg(.6,3));U2.zen.value.set(...avg(14,45))}}};

@@ -1,0 +1,3 @@
+// writes test/gala/data.json: the prizes of one played season. node dump.mjs [seed] [seasons]
+import {writeFileSync} from 'fs';const d='gala1',{Career}=await import(`../../${d}/js/career.js`),{gala}=await import(`../../${d}/js/galaday.js`);const m={},st={getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)}};const c=new Career({store:st,seed:+(process.argv[2]||4)});for(let s=0;s<+(process.argv[3]||1);s++){if(s)c.rollover();let n=0;while(!c.over&&n++<60)c.playRound();c.crown()}
+const G=gala(c);writeFileSync(new URL('data.json',import.meta.url),JSON.stringify(G));console.log(G.acts.map((a,i)=>i+' '+a.act+' '+a.title+' '+a.top.map(p=>p.name+' '+p.age+' '+p.nation+(p.driver?'':' !')).join('/')).join('\n'));console.log(JSON.stringify(G.acts.at(-1).top[0]).slice(0,900))

@@ -222,10 +222,10 @@ export function carWorld(A,scene,V){
     const c=texture(A[k+'_imp'],cell).bias(-.9),nn=texture(A[k+'_impn'],cell).rgb.mul(2).sub(1),R3=varying(right),D3=varying(vec3(dir.x,0,dir.y)),dist=varying(length(to)),wn=normalize(R3.mul(nn.x.mul(1.05).add(q.x.sub(.5).mul(1.15))).add(vec3(0,1,0).mul(nn.y.mul(1.0).add(q.y.sub(.3).mul(.95)))).add(D3.mul(nn.z.mul(.6).add(.35))));
     mt.normalNode=cameraViewMatrix.transformDirection(wn);const tint=varying(ib.y),hue=C3(sp.hue),back=dot(D3,U.sun).negate().max(0).mul(.28).add(1),leafy=smoothstep(.0,.03,c.g.sub(c.r.mul(.98)));
     const under=varying(attribute('ib','vec3').z.mul(0).add(1));// leaves: deep green with grey in it, clusters turned from the sun and gaps between them go dark, single leaves catch light close by
-    const lum=dot(c.rgb,vec3(.25,.65,.10)),lit_=smoothstep(-.45,.75,dot(wn,U.sun)),near_=smoothstep(70,18,dist),lf=nz(vec2(q.x.mul(ia.w),q.y.mul(ia.w)).add(ib.x),.31),
-      leaf=mix(vec3(lum),c.rgb,.80).mul(smoothstep(.0,sp.lum??.16,lum).mul(.62).add(.44)).mul(mix(vec3(.60,.70,.80),vec3(1.08,1.02,.90),lit_)).mul(lf.x.mul(near_).mul(.42).add(1));
+    const lum=dot(c.rgb,vec3(.25,.65,.10)),lit_=smoothstep(-.45,.75,dot(wn,U.sun)),near_=smoothstep(70,18,dist),lf=nz(vec2(q.x.mul(ia.w),q.y.mul(ia.w)).add(ib.x),.31),ln=nz(vec2(q.x.mul(ia.w).mul(1.6),q.y.mul(ia.w).mul(ib.z)).add(ib.x.mul(3)),.13).x.mul(smoothstep(55,14,dist)).mul(sp.fine??0),
+      leaf=mix(vec3(lum),c.rgb,.80).mul(smoothstep(.0,sp.lum??.16,lum).mul(.62).add(.44)).mul(mix(vec3(.60,.70,.80),vec3(1.08,1.02,.90),lit_)).mul(lf.x.mul(near_).mul(.42).add(ln.mul(1.0)).add(1));
     const cg=mix(c.rgb.mul(1.12),leaf,leafy).mul(hue).mul(mix(vec3(1),mix(vec3(.70,.84,.80),vec3(.94,.93,.80),tint),leafy)).mul(mix(sp.foot??.5,1.16,smoothstep(.12,.80,q.y))).mul(mix(1,back,leafy)).mul(under);
-    mt.colorNode=vec4(cg.mul(mix(1,.72,U.wet)),c.a.mul(mix(1.0,1.9,smoothstep(70,420,dist))));mt.roughnessNode=mix(.95,.7,U.wet);const o=add(g,mt,false,false);o.frustumCulled=false;o.name='trees '+k}
+    mt.colorNode=vec4(cg.mul(mix(1,.72,U.wet)),c.a.mul(mix(1.0,1.9,smoothstep(70,420,dist))).add(ln.mul(leafy).mul(.8)));mt.roughnessNode=mix(.95,.7,U.wet);const o=add(g,mt,false,false);o.frustumCulled=false;o.name='trees '+k}
    // live shadows: only the sun sees these crowns (layer 1), and only those near the action are drawn
    const mk=(tall,seed)=>{const r=rng(seed),P=[],a=new V3(),b=new V3();const q=(x,y,z,s)=>{a.set(r()-.5,r()-.5,r()-.5).normalize();b.set(r()-.5,r()-.5,r()-.5).cross(a).normalize();P.push(...[[-1,-.6],[1,-.6],[.2,1]].map(([e,f])=>[x+(a.x*e+b.x*f)*s,y+(a.y*e+b.y*f)*s,z+(a.z*e+b.z*f)*s]).flat())};for(let i=0;i<4;i++){const u=i*1.571,v=u+1.571,d=.013;P.push(Math.cos(u)*d,0,Math.sin(u)*d,Math.cos(v)*d,0,Math.sin(v)*d,0,.9,0)}
      for(let i=0;i<26;i++){const f=tall?.42+.54*r():.18+.8*r(),rad=(tall?.21*Math.sin(Math.min(1,(f-.36)*1.5+.15)*2.6):.17*Math.min(1,(1.03-f)*1.7))*Math.sqrt(r()),w=r()*6.283;for(let k=0;k<13;k++)q(Math.cos(w)*rad+(r()-.5)*.10,f+(r()-.5)*.045,Math.sin(w)*rad+(r()-.5)*.10,.010+r()*.014)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g};
@@ -256,6 +256,6 @@ export function carWorld(A,scene,V){
     for(let y=0;y<SHt;y+=256){const hh=Math.min(256,SHt-y),d=c.getImageData(0,y,SWd,hh).data;for(let i=0,o=y*SWd,e=SWd*hh;i<e;i++)sdat[o+i]=d[i*4]}shadeT.needsUpdate=true;cv.width=cv.height=1}}
   const v=new V3();let lx=1e9,lz=1e9,lf=0,warm=0;
   W.update=(dt,race,camera)=>{const c=camera.position,zoom=Math.tan(camera.fov*Math.PI/360)/.36;if(warm>0||Math.abs(c.x-lx)+Math.abs(c.z-lz)>4||Math.abs(zoom-lf)>.04){lx=c.x;lz=c.z;lf=zoom;for(const e of LODS){let d=1e9;for(const p of e.pts)d=Math.min(d,Math.hypot(p[0]-c.x,p[1]-c.z));d*=Math.max(.25,zoom);let k=0;for(let i=1;i<e.list.length;i++)if(d>=e.list[i].d)k=i;e.list.forEach((q,i)=>q.o.visible=warm>0||i===k)}if(warm>0){warm--;lx=1e9}}
-    H.shadows?.();H.tick?.(dt,race,camera);V.update?.(H,dt,race,camera);W.crowd.update(dt,race,camera);W.paddock?.update?.(camera)};
+    H.shadows?.();H.tick?.(dt,race,camera);H.park?.(camera);V.update?.(H,dt,race,camera);W.crowd.update(dt,race,camera);W.paddock?.update?.(camera)};
   W.setWeather=w=>{const c=V.weather[w];U.lamp.value=c.lamp;U.wind.value=c.wind;V.setWeather?.(H,w)};
   W.kit=H;return W}

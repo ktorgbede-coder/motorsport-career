@@ -103,7 +103,7 @@ const FLAG={ITA:'#009246 #ffffff #ce2b37',GER:'#101010 #dd0000 #ffce00',FRA:'#0b
 const MOTIFS=['star','bolt','hawk','shark','wave','hills','flame','comet','fox','crown','clover','bear'];
 const SAY={star:'a star',bolt:'a lightning bolt',hawk:'a hawk',shark:'a shark',wave:'a wave',hills:'the hills of home',flame:'flames',comet:'a comet',fox:'a fox',crown:'a crown',clover:'a clover',bear:'a bear'};
 // one line about each of the driver's own drawings
-export const OWNSAY=[m=>`The first idea: ${SAY[m]}, the way it was on the very first helmet.`,m=>`Colours the other way round, with ${SAY[m]} as big as the side allows and a painted chin.`,m=>`Two halves, a big race number, and ${SAY[m].replace(/^(a|an) /,'')} drawn small in a row over the visor.`];
+export const OWNSAY=[m=>`The first idea: ${SAY[m]}, the way it was on the very first helmet.`,m=>`Colours the other way round, with ${SAY[m]} as big as the side allows and a painted chin.`,m=>`Two halves, a big race number, and ${SAY[m]} drawn small, again and again over the visor.`];
 const idOf=d=>d.uid||((d.first||'')+' '+(d.last||'')+(d.art??d.id??0));
 export function coreOf(d){const h=hash(idOf(d)+'/helmet'),R=rng(h);let col=PALS[h%PALS.length];if(R()<.16&&FLAG[d.nation]){const f=FLAG[d.nation].split(' ');if(ratio(f[0],f[2])>1.3||ratio(f[0],f[1])>1.8)col=[f[0],ratio(f[1],f[0])>1.5?f[1]:f[2],f[2]===f[0]?DK:f[2]]}if(R()<.35)col=[col[1],col[0],col[2]];return{col,motif:MOTIFS[(h>>>7)%MOTIFS.length],seed:h}}
 // standing of a driver, 0 to 6: what the support pays for and how grown up the racing is

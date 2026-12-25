@@ -2,10 +2,10 @@
 // Called by pitroad.js with the kit H of carworld.js. Large things are always there, small ones leave the picture beyond 110 m. Metres.
 import * as THREE from 'three/webgpu';
 import {vec2,vec3,float,texture,attribute,positionWorld,positionLocal,mix,uv,step,fract,floor,smoothstep,time,sin,length,abs} from 'three/tsl';
-import {TEAMS} from './pitdata.js';import {paddockLife} from './paddocklife.js';
+import {TEAMS} from './pitdata.js';import {paddockLife} from './paddocklife.js';import {clothKit} from './paddocktruck.js';
 export function paddockDay(H,Q){const{T,W,U,R,add,std,canvas,P3,h,FONT,brands:BR,box,strut,paintG,bx,cyl,group,flush,turnG,solid,nz,mergeGeometries,lod,scene}=H,{c3,LT,cast}=Q,V2=THREE.Vector2;
   const AL=[.58,.59,.60],DK=[.035,.036,.04],WH=[.62,.62,.60],TY=[.028,.028,.030],GR=[.055,.20,.13],WOOD=[.26,.15,.075],RED=[.48,.03,.02],YEL=[.62,.40,.03];
-  const cells=[0,1,2].map(()=>({big:group(),small:group(),x:0,z:0,n:0})),cellOf=x=>cells[x<-100?0:x<100?1:2],put=(l,x,z,r,small,y=h(x,z))=>{const c=cellOf(x);c.x+=x;c.z+=z;c.n++;turnG(c[small?'small':'big'],l,x,y,z,r)},who=[];
+  const CX=[-178,-100,-34,34,100,136],cells=[0,1,2,3,4,5,6].map(()=>({big:group(),small:group(),x:0,z:0,n:0})),cellOf=x=>cells[CX.filter(a=>x>=a).length],CK=clothKit(H),put=(l,x,z,r,small,y=h(x,z))=>{if(l.C)CK.take(l,x,y,z,r);const c=cellOf(x);c.x+=x;c.z+=z;c.n++;turnG(c[small?'small':'big'],l,x,y,z,r)},who=[];
   const at=(x,z,r,a,b)=>[x+Math.cos(r)*a+Math.sin(r)*b,z-Math.sin(r)*a+Math.cos(r)*b],man=(k,x,z,r,o)=>who.push([k,x,z,r,o||{}]);
   // ---- pictures
   const M8=['BRATWURST','POMMES','KAFFEE','WAFFELN'],AT=canvas(2048,2048,c=>{const t=(s,x,y,z,w,col,f='900')=>{c.fillStyle=col;c.font=`${f} ${z}px ${FONT}`;c.fillText(s,x,y,w)};c.textBaseline='middle';c.textAlign='center';
@@ -38,7 +38,7 @@ export function paddockDay(H,Q){const{T,W,U,R,add,std,canvas,P3,h,FONT,brands:BR
     const p=[],id=[],m=n*4;for(let i=0;i<=m;i++)for(let k=0;k<=K;k++){const sag=Math.abs(Math.sin(i/4*Math.PI))*.07;p.push(-w/2-.1+(w+.2)*i/m,arc(k/K)+.05-sag,.25-(d+.5)*k/K)}for(let i=0;i<m;i++)for(let k=0;k<K;k++){const a=i*(K+1)+k,b=a+K+1;id.push(a,b,a+1,a+1,b,b+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(id);g.computeVertexNormals();l.B.push(paintG(g,c,.7));
     for(const[W_,D_,X,Z]of[[w,.03,0,-d]])box(l,W_,hh,D_,X,hh/2,Z,c.map(a=>a*.85),.75);for(const e of[-1,1])box(l,.03,hh,d*.62,e*w/2,hh/2,-d*.69,c.map(a=>a*.85),.75);box(l,w+.2,.55,.05,0,hh+.02,.27,c.map(a=>a*.8),.7)};
   // ---- tyre service at the west end
-  {const x=-132,z=-108,l=group(),s=group(),w=21,d=11;marquee(l,w,d,3.3,[.60,.60,.57]);box(l,w-.3,.05,d-.4,0,.02,-d/2,[.10,.105,.11],.55);sg([0,170,2048,160],l,11.5,.9,0,3.42,.34);for(let k=0;k<5;k++)rack(l,-8+k*4,-d+.8,11,3);for(const e of[-1,1])rack(l,e*(w/2-.7),-d+4.6,9,3,Math.PI/2);
+  {const x=-132,z=-108,l=group(),s=group(),w=21,d=11;CK.tent(l,w,d,3.3,{c:[.84,.83,.79]});box(l,w-.3,.05,d-.4,0,.02,-d/2,[.10,.105,.11],.55);sg([0,170,2048,160],l,11.5,.9,0,3.42,.34);for(let k=0;k<5;k++)rack(l,-8+k*4,-d+.8,11,3);for(const e of[-1,1])rack(l,e*(w/2-.7),-d+4.6,9,3,Math.PI/2);
    // two fitting machines, balancer, counter, piles of tyres
    for(const e of[-3.6,1.2]){box(s,.75,.8,.75,e,.45,-3.6,RED,.35);lathe(s,[[0,.88],[.34,.88],[.34,.95],[.12,1.0],[0,1.0]],AL,.3,e,0,-3.6,20);box(s,.16,1.5,.18,e+.42,1.2,-3.95,DK,.4);strut(s,P3(e+.42,1.95,-3.95),P3(e,1.95,-3.6),.05,8,0x8a8f93);strut(s,P3(e,1.95,-3.6),P3(e,1.15,-3.6),.03,8,0xc9ccce);tyre(s,e,1.13,-3.6,0,1)}
    box(s,.9,.95,.6,5.2,.5,-3.7,[.06,.14,.34],.35);strut(s,P3(5.2,1.0,-3.4),P3(5.2,1.0,-2.95),.035,8,0xc9ccce);box(s,.5,.34,.06,5.2,1.35,-3.8,DK,.3);box(s,3.2,1.02,.6,-7.6,.52,-1.5,[.04,.042,.046],.4);box(s,3.3,.05,.7,-7.6,1.05,-1.5,YEL,.35);
@@ -91,10 +91,11 @@ export function paddockDay(H,Q){const{T,W,U,R,add,std,canvas,P3,h,FONT,brands:BR
    const st=step(abs(u.y.sub(.5).sub(u.x.sub(.5).mul(.0))),.17).max(step(abs(u.x.sub(.26)),.075));m.colorNode=mix(a,b,st).mul(sin(ph.add(off).add(1.3)).mul(u.x).mul(.20).add(.80));m.emissiveNode=a.mul(.03);add(mergeGeometries(g),m,true).name='paddock flags'}
   // ---- people on the move between it all
   const kinds=['stand','cross','pocket','drink','photo','hips','point','clip','chin'];for(let i=0;i<54;i++){const x=-105+R()*225,z=-105.5-R()*9.5,r=R()<.7?(R()<.5?1:-1)*Math.PI/2+(R()-.5)*.8:R()*6.28,n=1+Math.floor(R()*2.6);for(let k=0;k<n;k++){const crew=R()<.45;man(kinds[Math.floor(R()*9)],x+k*.95,z+(R()-.5)*.8,n>1?(k?-1:1)*1.3+(R()-.5)*.6:r,crew?{top:c3(TEAMS[i%14][1]),leg:[.03,.03,.035],near:'g',team:i%14}:{})}}
-  paddockLife(H,{c3,LT,cast,put,put2,man,at,sg,lathe,tyre,rack,table,parasol,marquee,scooter,cart,brand,AL,DK,WH,TY,GR,WOOD,RED,YEL});W.dayBlock=who.filter(q=>q[4].y===undefined).map(q=>[q[1],q[2],.32]);
+  paddockLife(H,{c3,LT,cast,put,put2,man,at,sg,lathe,tyre,rack,table,parasol,marquee,scooter,cart,brand,CK,AL,DK,WH,TY,GR,WOOD,RED,YEL});W.dayBlock=who.filter(q=>q[4].y===undefined).map(q=>[q[1],q[2],.32]);
   H.dayPeople=P=>{for(const[k,x,z,r,o]of who){const y=o.y??h(x,z)+.03;if(!T||W.solids.some(s=>o.y===undefined&&x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1&&!(z>-113&&x<-120)))continue;P(k,x,y,z,r,o)}};
+  CK.done();
   // ---- into the scene
-  for(const c of cells){if(!c.n)continue;for(const o of flush(c.big,true,'paddock day'))o.receiveShadow=true;const g=new THREE.Group(),n=flush(c.small,true,'paddock day');if(!n.length)continue;for(const o of n){o.receiveShadow=true;g.add(o)}lod([[c.x/c.n,c.z/c.n]],[[g,0],[new THREE.Group(),165]],'paddock day')}
+  for(const c of cells){if(!c.n)continue;for(const o of flush(c.big,true,'paddock day'))o.receiveShadow=true;const g=new THREE.Group(),n=flush(c.small,true,'paddock day');if(!n.length)continue;for(const o of n){o.receiveShadow=true;g.add(o)}lod([[c.x/c.n,c.z/c.n]],[[g,0],[new THREE.Group(),105]],'paddock day')}
   {const m=std({roughness:.55});m.colorNode=texture(AT).rgb.mul(.78).mul(mix(1,.85,U.wet));m.emissiveNode=texture(AT).rgb.mul(U.lamp.mul(.32));add(mergeGeometries(SG),m,false).name='paddock boards'}
   {const m=std({roughness:.05}),w=positionWorld,k=fract(w.x.div(1.5)),n=nz(vec2(floor(w.x.div(1.5)).mul(.37),floor(w.y.div(3))),1);m.colorNode=vec3(.02,.026,.03).add(step(.75,n.x).mul(.08));m.emissiveNode=mix(vec3(.10,.08,.06),vec3(.34,.27,.19),smoothstep(.1,.9,fract(w.y.div(3.07)))).mul(n.x.mul(.3).add(.9)).mul(U.lamp.mul(1.0).add(.18));const g=H.hospG.map(([g,x,z])=>{g.translate(x,h(x,z),z);return g});add(mergeGeometries(g),m,true).name='club glass'}
 }

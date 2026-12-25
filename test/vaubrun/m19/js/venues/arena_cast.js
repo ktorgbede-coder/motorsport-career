@@ -44,7 +44,7 @@ export async function cast({scene,W,h,walkers}){const cr=W.crowd;if(!cr?.folk)re
   return{men,crew,root,get tris(){return live},
     update(dt,cam,warm){if(warm){for(const p of meshes()){p.m.visible=true;p.g.instanceCount=1}for(const o of[cups,phones,clips,papers]){o.visible=true;o.count=1;o.setMatrixAt(0,M.makeScale(0,0,0))}this.w=1;return}
       if(this.w){this.w=0;for(const p of meshes()){p.m.visible=false;p.g.instanceCount=0}for(const o of[cups,phones,clips,papers]){o.visible=false;o.count=0}}
-      eye.copy(cam.position);const inside=Math.abs(eye.x)<112&&eye.z<-66&&eye.z>-126&&eye.y<h(eye.x,eye.z)+3.6,cut=eye.distanceTo(was)>3;was.copy(eye);
+      eye.copy(cam.position);const inside=Math.abs(eye.x)<112&&eye.z<-66&&eye.z>-126&&eye.y<h(eye.x,eye.z)+3.2,cut=eye.distanceTo(was)>3;was.copy(eye);
       if(!inside){if(men.some(m=>m.p)){men.forEach(leave);for(const p of meshes())p.m.visible=false;for(const o of[cups,phones,clips,papers])o.visible=false}
         // while nobody needs them, work out the faces of those who stand near the fixed cameras
         if(!primed&&(tick++&3)===0){if(crew.heads.ready){primed=true;const l=[],f=cr.folk.filter(ok);for(const[x,z]of pads){const n=f.filter(p=>!p.group).map(p=>[Math.hypot(p.x-x,p.z-z),p]).filter(e=>e[0]<NEAR).sort((a,b)=>a[0]-b[0]).slice(0,N);for(const e of n)if(!l.includes(e[1]))l.push(e[1])}crew.soon_=l.slice(0,36).map(p=>crew.geneOf(looks(p)))}else crew.heads_()}else if(primed&&crew.soon_?.length&&(tick++&15)===0)crew.heads_();return}
