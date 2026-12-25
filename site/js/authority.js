@@ -11,7 +11,7 @@ export const CLASSES=[
  {key:'cha',name:'GP Challenger',size:22,groups:['GP Challenger'],age:17,need:14,cars:2,lp:[40,40,30,24,18,12,8,6,4,3],sk:85,pay:1100,text:'14 licence points and two seasons in cars'},
  {key:'gp',name:'Grand Prix',size:20,groups:['Grand Prix World Championship'],age:18,need:40,cars:2,lp:[],sk:90,pay:6000,text:'40 licence points, two seasons in cars and a theory test'}];
 import {GP,homeTeam,onLoan,ready,contracts,constructors} from './grandprix.js';
-import {SERIES,SER,ROLES,suits,offers,woman} from './series.js';
+import {SERIES,SER,ROLES,suits,offers,woman} from './series.js';import {adapts,missing,reading} from './adapt.js';
 const ALL=[...CLASSES,...SERIES],BY=Object.fromEntries(ALL.map(c=>[c.key,c])),AT=Object.fromEntries(CLASSES.map((c,i)=>[c.key,i])),PTS=[25,18,15,12,10,8,6,4,2,1];
 // Grand Prix teams. The first eight belong to a junior program (same order as PROGRAMS in career.js), the ninth program only has a GP Challenger team
 export const GPTEAMS=['Aurelio Corse','Norvane','Kronberg','Meridian','Castellane','Highmoor','Tessara','Akagane','Varnholt','Solenti']; // same order as GP in grandprix.js
@@ -42,7 +42,10 @@ export class Authority{
   car(d){return(d.pr!=null&&d.k!=='gp'?.25:0)+(d.k==='gp'?mod(hash(`${this.c.S.seed}/car/${d.t}/${Math.floor((this.S.s+d.t)/3)}`),1000)/1000:mod(hash(`${this.S.s}/${d.k}/${d.f}${d.l}/car`),1000)/1000)}
   // one race weekend for every class
   round(){const W=this.S;if(!W||W.r>=RACES)return;this.run(ALL,W.r);this.stand();W.r++}
-  run(K,r){const W=this.S;for(const k of K)k.groups.forEach((_,g)=>{const R=rng(hash(`${this.c.S.seed}/${W.s}/${r}/${k.key}${g}`)),F=this.field(k.key,g),x=F.map(([id,d])=>[id,d,d.sk+(this.car(d)-.5)*(k.key==='gp'?9:4)+bell(R)*(k.luck||3.3)-(R()<.05?25:0)+this.own(id)]);if(k.pair){const T={};for(const q of x)(T[q[1].t]||(T[q[1].t]=[])).push(q);const C=Object.values(T).map(q=>[q,mean(q.map(z=>z[2]))]).sort((a,b)=>b[1]-a[1]);C.forEach(([q],i)=>q.forEach(z=>z[1].p.push(i+1)))}else x.sort((a,b)=>b[2]-a[2]).forEach(([,d],i)=>d.p.push(i+1))})}
+  run(K,r){const W=this.S;for(const k of K)k.groups.forEach((_,g)=>{const R=rng(hash(`${this.c.S.seed}/${W.s}/${r}/${k.key}${g}`)),F=this.field(k.key,g),x=F.map(([id,d])=>[id,d,d.sk+(this.car(d)-.5)*(k.key==='gp'?9:4)+bell(R)*(k.luck||3.3)-(R()<.05?25:0)+this.own(id)-this.lost(id,d,r)]);if(k.pair){const T={};for(const q of x)(T[q[1].t]||(T[q[1].t]=[])).push(q);const C=Object.values(T).map(q=>[q,mean(q.map(z=>z[2]))]).sort((a,b)=>b[1]-a[1]);C.forEach(([q],i)=>q.forEach(z=>z[1].p.push(i+1)))}else x.sort((a,b)=>b[2]-a[2]).forEach(([,d],i)=>d.p.push(i+1))})}
+  // a driver who is new in a class: d.nw=[season, step]. A car driver has one figure for speed, so half of what a kart driver loses in single stats
+  lost(id,d,r){const w=d.nw;return w?missing(adapts(d.o||id,d.ad),w[1],(this.S.s-w[0])*RACES+r)*.42:0}
+  adapting(id){const d=this.S?.d[id],w=d?.nw;if(!w)return null;const n=(this.S.s-w[0])*RACES+this.S.r;return{...reading(d.o||id,d.ad,w[1],n),step:w[1],n}}
   // now and then a Grand Prix driver is ill or hurt and the reserve races
   stand(){const W=this.S;if(!W.staff)return;const R=rng(hash(`${this.c.S.seed}/${W.s}/${W.r}/reserve`));for(let t=0;t<10;t++){const u=R(),v=R(),r=W.staff[t]?.r;if(u>.035||!r||!W.d[r])continue;const F=this.field('gp').filter(([,d])=>d.t===t),q=F[v<.5?0:1];if(!q)continue;const was=q[1].p.at(-1),pos=Math.round(cl(was+(q[1].sk-W.d[r].sk)*.6+1+R()*5,1,20)),o=this.field('gp').find(([,d])=>d!==q[1]&&d.p.at(-1)===pos);if(o)o[1].p[o[1].p.length-1]=was;q[1].p[q[1].p.length-1]=21;W.sub.push([W.s,W.r+1,t,r,W.d[r].f+' '+W.d[r].l,q[1].f+' '+q[1].l,pos]);if(W.sub.length>30)W.sub.shift();if(this.c.ag?.has(r))this.c.ag.write(r,`Raced for ${GP[t].name} as reserve and finished P${pos}`,'good',null)}}
   // the three jobs beside the race seats, given out before every season. A reserve needs a Grand Prix licence, a development driver is a junior
@@ -69,7 +72,7 @@ export class Authority{
       const x={s:W.s,id:a.id,name:d.f+' '+d.l,age:d.a,p:a.p,kind:a.kind,cls:d.k,res,marks:s,add:a.add,total:t,why};W.rule.push(x);if(W.rule.length>40)W.rule.shift();d.ok=res==='granted'?a.kind:null;if(res==='practice')d.lp[0]+=4;out.push(x);if(this.c.ag?.has(a.id)){const m=this.c.ag.S.m[a.id];this.c.ag.write(a.id,`The council ruled on the appeal ${WHAT[a.kind]}: ${OUT[res].toLowerCase()}. ${why}`,res==='granted'?'good':res==='refused'?'bad':'plain');m.mo=cl(m.mo+(res==='granted'?12:res==='refused'?-9:-2),0,100);if(res==='refused')m.tr=cl(m.tr-4,0,100)}}
     W.ap=W.ap.filter(a=>!a.done);return out}
   // ---- end of the season. come: drivers who leave karting for cars [{uid,first,last,nation,age,sk,po,pr,cl}]
-  turn(come=[]){const W=this.S;if(!W)return;while(W.r<RACES)this.round();this.council();const s0=this.c.S.seed+'/'+W.s+'/turn',R=rng(hash(s0)),D=W.d,line={s:W.s,w:{}},left=[];for(const id in D){const m=this.c.ag?.S?.m[id],d=D[id];if(m?.st){const v=sum(Object.values(m.g))/11;d.sk=r1(d.sk+v);d.po=r1(Math.min(99,d.po+v*.6))}}
+  turn(come=[]){const W=this.S;if(!W)return;while(W.r<RACES)this.round();this.council();const s0=this.c.S.seed+'/'+W.s+'/turn',R=rng(hash(s0)),D=W.d,K0=Object.fromEntries(Object.entries(W.d).map(([id,d])=>[id,d.k])),line={s:W.s,w:{}},left=[];for(const id in D){const m=this.c.ag?.S?.m[id],d=D[id];if(m?.st){const v=sum(Object.values(m.g))/11;d.sk=r1(d.sk+v);d.po=r1(Math.min(99,d.po+v*.6))}}
     // the practice sessions of a development driver are worth licence points and speed
     for(const t in W.staff){const d=D[W.staff[t].d];if(d){d.pt=4;d.sk=r1(d.sk+.6)}}
     for(const k of ALL)k.groups.forEach((n,g)=>{const T=this.table(k.key,g);line.w[n]=T.slice(0,k.pair?2:1).map(x=>x.d.f+' '+x.d.l).join(' and ');T.forEach((x,i)=>{const d=x.d;d.q=i+1;const q=k.pair?i>>1:i;d.lp=[(k.lp[q]||0)+(d.pt||0),d.lp[0],d.lp[1]];delete d.pt;d.h.push([W.s,k.key,i+1]);if(d.h.length>9)d.h.shift()})});line.t=constructors(this).map(x=>x.t);W.champ.push(line);if(W.champ.length>20)W.champ.shift();
@@ -97,13 +100,14 @@ export class Authority{
         const C=of(from.key).filter(([,d])=>d.new!==W.s+1&&d.a>=k.age&&sum(d.lp)>=k.need&&d.cs>=k.cars&&d.q<=from.size*(key==='reg'?.6:.55)).sort((a,b)=>val(b[1])-val(a[1])),many=Math.ceil(C.length/(k.groups.length-g));for(const[id]of C.slice(0,Math.min(n,many))){go(id,key,g);n--}
         for(;n>0;n--){const d=this.spawn(key,g,true);d.sk=r1(d.sk-2)}})}
     for(const[id,d]of of('nat')){if(d.new===W.s+1)continue;if(d.y>=2||d.a>19||d.q>20&&R()<.5)own(id)&&d.y<3?0:out(id)}
-    for(const x of come){const g=[0,1,2].sort((a,b)=>this.field('nat',a).length-this.field('nat',b).length)[0],F=this.field('nat',g);if(F.length>=28){const w=F.filter(([id])=>!own(id)&&D[id].new!==W.s+1).sort((a,b)=>b[1].q-a[1].q)[0];if(!w)continue;out(w[0])}D[x.uid]=this.join({f:x.first,l:x.last,n:x.nation,a:x.age,sk:r1(x.sk),po:r1(cl(x.po,x.sk+1,99)),pr:x.pr??null,cs:0,lp:[x.lp||0,0,0],cl:x.cl,mt:x.mt,h:[],o:x.uid,num:x.num,new:W.s+1},'nat',g)}
+    for(const x of come){const g=[0,1,2].sort((a,b)=>this.field('nat',a).length-this.field('nat',b).length)[0],F=this.field('nat',g);if(F.length>=28){const w=F.filter(([id])=>!own(id)&&D[id].new!==W.s+1).sort((a,b)=>b[1].q-a[1].q)[0];if(!w)continue;out(w[0])}D[x.uid]=this.join({f:x.first,l:x.last,n:x.nation,a:x.age,sk:r1(x.sk),po:r1(cl(x.po,x.sk+1,99)),pr:x.pr??null,cs:0,ad:x.ad,nw:[W.s+1,'car'],lp:[x.lp||0,0,0],cl:x.cl,mt:x.mt,h:[],o:x.uid,num:x.num,new:W.s+1},'nat',g)}
     CLASSES[0].groups.forEach((_,g)=>{for(let n=28-this.field('nat',g).length;n>0;n--)this.spawn('nat',g,true)});
     // programs sign the best young car drivers too, at most three in cars below Grand Prix
     // they keep up to four below Grand Prix, so that somebody is ready when a seat comes free, and also pick up late developers in the upper classes
     for(let p=0;p<9;p++){const M=Object.entries(D).filter(([,d])=>d.pr===p&&d.k!=='gp');for(const[id,d]of M)if(d.a>22||d.y>=1&&d.q>(d.k==='cha'?14:12)&&!own(id))d.pr=null}
     for(let n=0;n<4;n++)for(let p=0;p<9;p++){const M=Object.values(D).filter(d=>d.pr===p&&d.k!=='gp');if(M.length!==n)continue;const up=M.some(d=>d.k==='cha'||d.k==='pro'),C=Object.entries(D).filter(([,d])=>d.pr==null&&d.k!=='gp'&&(up?d.a<=18&&(d.k==='nat'||d.k==='reg'):d.a<=20&&(d.k==='pro'||d.k==='cha'))&&d.sk>BY[d.k].sk+(n<2?1:2.5)).sort((a,b)=>b[1].sk-BY[b[1].k].sk-a[1].sk+BY[a[1].k].sk)[0];if(C)C[1].pr=p}
     this.others(left,own,R);
+    for(const id in D){const d=D[id],k=K0[id];if(k&&k!==d.k)d.nw=[W.s+1,d.k==='gp'?'gp':SER[d.k]?'side':'up'];else if(d.nw&&d.nw[0]<W.s)delete d.nw}
     W.s++;W.r=0;W.ap=[];for(const id in D)if(D[id].new<W.s)delete D[id].new}
   // the end of the season in the other series: who stops, and who of the drivers without a seat finds one there
   others(left,own,R){const W=this.S,D=W.d,H=(id,k)=>hash(`${id}/${k}/${W.s}`)%1000/1000,sit=(id,d,k,g,t)=>{D[id]=d;if(!SER[d.k])d.ex=d.k;const keep=d.pr;this.join(d,k.key,g);d.t=t;d.ok=null;if(!k.women)d.pr=null;else{d.pr=keep;d.w=(d.w||0)}d.new=W.s+1;delete d.c};

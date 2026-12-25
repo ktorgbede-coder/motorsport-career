@@ -105,3 +105,13 @@ All new sources from Poly Haven, licence CC0:
 - ground and walls: rocks_ground_09, rock_ground, aerial_rocks_04, burned_ground_01, stone_wall_04, withered_grass -> volcano_gnd_c.jpg (four ground pictures in one), volcano_wal_c/_n.jpg, volcano_gr_n.jpg (build/volcano_tex.py)
 - plants: grass_medium_02, shrub_02, shrub_03, tree_small_02, pine_tree_01, put together in volcano_veg.webp (build/volcano_plants.py)
 - umbrella pines, scrub, house fronts, plaster, tiles, boulder and sea pictures are the coast venue's files (coast_*), listed there
+
+## Circuit de Vaubrun (arena)
+All new sources from Poly Haven, https://polyhaven.com, licence CC0:
+- skies: sunflowers_puresky (day), citrus_orchard_puresky (low sun), farm_field_puresky (rain) -> arena_day/gold/rain.hdr (build/vaubrun_sky.py)
+- ground, wall, timber: red_mud_stones, stadium_limestone_gravel_floor, japanese_cedar_planks, white_sandstone_bricks -> arena_set_c.jpg (four pictures in one, build/vaubrun_tex.py)
+- plants: grass_medium_02, shrub_02, shrub_03, tree_small_02, taken apart and put together again with own sunflower, lavender and poppy shapes -> arena_veg.webp, arena_pop_imp.webp, arena_pop_impn.jpg (build/vaubrun_plants.py)
+- lawn, dry grass, aerial grass and concrete pictures are those of the dunes and coast venues, house fronts and roof tiles those of the coast venue, round trees those of the valley
+
+## Port Halcyon (js/venues/harbour.js)
+Ground, concrete and sheet metal: Poly Haven scans, all CC0, prepared by `build/harbour_tex.py`: `asphalt_04` (harbour_gnd), `concrete_layers_02` (harbour_conc), `container_side` and `dirty_concrete` (harbour_cont). Skies and one concrete normal map are those of Akamori (evening_*). Everything else (walls, cranes, ship, containers, city, water) is built in code; all names on boards and boxes are invented.

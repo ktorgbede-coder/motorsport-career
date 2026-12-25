@@ -113,6 +113,7 @@ export class Director{
     this.gans=(W.spans||[{s:1.2,w:7.5,y0:4.05,y1:5.8}]).map(q=>{const g=T.pos(q.s,0,{}),o={x:g.x,z:g.z,tx:Math.sin(g.h),tz:Math.cos(g.h),w:q.w,wl:q.wl||q.w,y0:g.y+q.y0,y1:g.y+q.y1};for(const s of[-1,1])for(const e of[-.8,0,.8]){const b=s*((s>0?o.wl:q.w)-.5),x=g.x+o.tz*b+o.tx*e,z=g.z-o.tx*b+o.tz*e;mark(x,z);if(q.leg)raise(x,z,q.leg)}return o}); // the gantry and the arches over the track
     this.crowns=[];for(const t of W.trees||[]){const e=(W.species&&W.species[t.k]&&W.species[t.k].crown)||TREE[t.k]||[3,3,1,5.5,.1],s=num(t.s,1);const d=T.dist(t.x,t.z);if(d>75)continue;const y=this.h(t.x,t.z)-num(t.dy),v=s*num(t.sy,1);this.crowns.push([t.x,y+(e[2]+e[3])/2*v,t.z,(e[0]+e[1])/2*s*.93,(e[3]-e[2])/2*v,e[4]*s+.1,y])}
     this.cams=PLAN.map((c,n)=>this.place({...c,n,kind:'fixed'})).filter(c=>c.score>(PLAN===VALDORO?0:c.n<4?.2:.42));
+    for(const c of W.shots||[]){const q=this.place({...c,n:this.cams.length,kind:'fixed'});if(q.score>.12)this.cams.push(q)} // cameras a venue adds (volcano: looking up the switchbacks)
     if(PLAN!==VALDORO)this.fill();
     this.pit={};for(const n in PITCAM){const c=PITCAM[n];this.pit[n]={...c,y:this.h(c.x,c.z)+c.h,type:'kerb',kind:'fixed',pit:n,q:NOQ}}
     this.q3={};for(const m of['drone','lead']){const Q=this.q3[m]=new Float32Array(NS);for(let i=0;i<NS;i++){const s=i*SD,c=this.fly(m,s,{x:0,y:0,z:0}),p=T.pos(s,T.at(s,LE),{});Q[i]=this.inTree(c.x,c.y,c.z,.6)||nearDeck(c.x,c.y,c.z,1)||!this.los(c.x,c.y,c.z,p.x,p.y+.6,p.z)?0:1}}}

@@ -1,0 +1,2 @@
+import * as THREE from 'three/webgpu';import {world} from './coverage/world.mjs';import {Director} from '../site/js/director.js';import {WALLD} from '../site/js/physics.js';import {HALF} from '../site/js/track.js';
+const W=await world(),D=new Director(new THREE.PerspectiveCamera(30,16/9,.1,2000),W);console.log('min limit over HALF',Math.min(...WALLD[0])-HALF,Math.min(...WALLD[1])-HALF);for(const s of W.shots){const c=D.place({...s,kind:'fixed',n:0});console.log(s.name,c.score.toFixed(2),[c.x,c.y,c.z,c.s,c.off].map(v=>v?.toFixed(1)).join(' '))}

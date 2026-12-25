@@ -1,0 +1,9 @@
+// forces karts off the road on both sides of every leg, at several speeds and angles, and measures how near their outline comes to a terrace wall
+import {track as T,HALF} from '../site/js/track.js';import {Body,WALLD} from '../site/js/physics.js';import {height} from '../site/js/surface.js';import {STEPS,STAIRS,lineZ,atWall} from '../site/js/venues/volcano_land.js';
+const SX=[118,66,134,96,132,76,146],worst=[];let n=0,through=0,drop=0,stop=0,maxd=0;
+for(let s=30;s<1100;s+=9)for(const side of[1,-1])for(const v of[9,18,30,42])for(const a of[.25,.7,1.2]){const b=new Body();b.place(s,side*3);b.yaw+=side*a;b.vx=Math.sin(b.yaw)*v;b.vz=Math.cos(b.yaw)*v;n++;let y0=height(b.x,b.z),md=9;
+  for(let q=0;q<360;q++){b.thr=q<120?1:.4;b.steer=0;b.step(0);const sy=Math.sin(b.yaw),cy=Math.cos(b.yaw);maxd=Math.max(maxd,Math.abs(b.d));
+    for(const[u,w]of[[.7,.95],[-.7,.95],[.7,-.95],[-.7,-.95]]){const x=b.x+cy*u+sy*w,z=b.z-sy*u+cy*w;STEPS.forEach((S,i)=>{const l=S.l;if(x<l[0][0]-5||x>l[l.length-1][0]+5||Math.abs(height(x,lineZ(l,x)+1.9)-height(x,lineZ(l,x)-1.9))<.4)return;const o=z-lineZ(l,x);if(Math.abs(o)>8)return;const face=(e=>{const q=(STAIRS[i]-x)*e;return q>-1&&q<7?2.35:1.12})(i%2?-1:1),gap=o<0?-o-face:o+.9;if(gap<md){md=gap;b.w=[i,x|0,o.toFixed(1)]}})}
+    const y=height(b.x,b.z);drop=Math.max(drop,Math.abs(y-y0));y0=y}
+  if(md<9)worst.push([+md.toFixed(2),s,side,v,a,...(b.w||[])]);if(md<0)through++}
+worst.sort((p,q)=>p[0]-q[0]);console.log('runs',n,'touching a wall',through,'largest |d|',maxd.toFixed(1),'largest height jump in one step',drop.toFixed(2));const lo=[[],[]];for(const b of[0,1])for(let i=0;i<T.N;i++)if(WALLD[b][i]<HALF+5)lo[b].push(i*T.ds|0);for(const b of[0,1])console.log('limit under HALF+5, side',b,[...new Set(lo[b])].filter((v,i,a)=>!i||v-a[i-1]>1||a[i+1]-v>1||i===a.length-1).join(' '));const seen={};for(const w of worst){const k=w[1]+','+w[2];if(seen[k])continue;seen[k]=1;if(Object.keys(seen).length<16)console.log(w.join(' '))}
