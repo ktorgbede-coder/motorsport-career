@@ -36,7 +36,7 @@ Fifteen abilities decide lap times, passing, starts, mistakes, tyre use and rain
 
 **Movements (in work):** the head turns toward the point the driver reaches about a second later, as measured with a Formula 3 driver by [Land and Tatler](https://discovery.dundee.ac.uk/en/publications/steering-with-the-head-the-visual-strategy-of-a-racing-driver/). The body leans outwards gradually and sits back under braking.
 
-## Helmets (in work)
+## Helmets
 A driver keeps two colours and one motif for life. Children draw their own helmet; six studios offer designs as a driver rises, from €380 to several thousand. For your own drivers you order in My drivers, the agency pays at once and the new helmet is worn from the next session on.
 
 ## Season gala (in work)

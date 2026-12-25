@@ -144,6 +144,9 @@ def from_high():      # smooth shading for the light models: direction and shade
     for h in b.objects:bpy.data.objects.remove(h)
 if AOS:
     bake()
+    me=objs['chassis:paint'].data;A_=me.color_attributes['AO'].data      # skin hidden under the louvre blades bakes black and would stain the skin round about
+    for v,a in zip(me.vertices,A_):
+        if .30<abs(v.co.x)<.60 and .62<-v.co.y<1.0 and v.co.z>.44 and a.color[0]<.93:a.color=(.93,.93,.93,1)
     if K.LOD:from_high()
 print('baked',round(time.time()-t0,1))
 # ---- file

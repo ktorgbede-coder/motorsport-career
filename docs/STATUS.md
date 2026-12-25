@@ -1,6 +1,6 @@
 # Status
 
-Last updated 25 December 2026, 05:00 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 25 December 2026, 11:05 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
@@ -11,6 +11,8 @@ Last updated 25 December 2026, 05:00 New York time. `main` holds what is live, `
 | Racing | Damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series, licences and appeals |
 | Your agency | Up to three drivers, day planner, evaluation days, scouts' reports |
+| Drivers | Six driving styles, seven development paths, eyes and body that lead into corners |
+| Helmets | Designs by the drivers and by six studios, seen on track and on the podium; ordered in My drivers |
 | Money | Teams, junior programs, sponsors found by families, who pays what and why |
 | Menu | Home, Watch, Prospects, My drivers, Teams, World |
 
@@ -20,14 +22,10 @@ National cars and everything above them are calculated by the computer. They can
 
 | Item | State |
 |---|---|
-| Driving styles | Works in race tests |
-| Development paths | Works in tests with old and new saves, page in "My drivers" checked |
-| Natural driver movements | Written, measured in tests, not yet looked at on screen |
-| National car (F4) model | Smooth panels and clean paint, race on screen with every team in its colours. Lettering on the front wing ends in progress |
-| National car races | Garages, pit lane, grid and racing seen on screen. Podium and mechanics written, being checked. Listed on the home page |
+| National car (F4) model | Done: smooth panels, clean paint, every team in its colours. Pictures and facts shown to the owner |
+| National car races | A whole weekend works from the home page: qualifying, race, result, podium. The files are in the live game, switched off until the Auerwald paddock is finished |
 | Pit stops for cars | Repairs, drive-through and stop-and-go work in test races, without cars touching in the lane. Qualifying starts and ends in each car's own garage. Mechanics are written, being checked on screen |
 | Auerwald, first car circuit | Garages with team names, penalty box, podium, paddock and forest are in the test version; race weekend life in the paddock still to come |
-| Helmets | Designs by drivers and designers done; page "Helmet" in My drivers (order, pay, wear) works in the test version; checks on the grid, on karts and in cars in progress |
 | Season gala | The list of 21 prizes and winners works (js/galaday.js); the hall and the stage come next |
 | Vaubrun (KZ) | Scenery in progress, shown to the owner before release |
 | Port Halcyon (KZ) | Approved apart from detail; finer cranes, ship and ground in progress |

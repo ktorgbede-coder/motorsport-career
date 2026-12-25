@@ -2,16 +2,18 @@
 
 Times are New York time.
 
-## 25 December 2026 (in progress, not live)
-- Driving styles: late braker, smooth, loose rear, planted, fighter, all-rounder. Each gains on some circuits and loses on others
-- Seven development paths. Growth goes mainly into three abilities; the owner chooses for the agency's drivers
-- Drivers look about a second ahead into corners, lean gradually and catch slides with a human delay
+## 25 December 2026
+- 11:00 Live: helmets drawn by the drivers and by six studios, helmet page in My drivers, driving styles, development paths, natural movements
+  - Driving styles: late braker, smooth, loose rear, planted, fighter, all-rounder. Each gains on some circuits and loses on others
+  - Seven development paths. Growth goes mainly into three abilities; the owner chooses for the agency's drivers
+  - Drivers look about a second ahead into corners, lean gradually and catch slides with a human delay
+
+Built today, not switched on yet:
 - National cars: driving, engine sound, weekend with qualifying and race, pit stops for repairs and penalties
 - National car model with paint and seated driver
 - National cars seen on screen at Auerwald for the first time: own garages with team names, pit lane, grid, racing
 - Mechanics for repairs and for pushing cars back after qualifying, podium above the pit lane
 - A whole National weekend can be watched from the home page: qualifying, race, podium
-- Helmet designs by the drivers themselves and by six studios, ordered in My drivers
 - List of prizes for the season gala
 
 ## 24 December 2026
