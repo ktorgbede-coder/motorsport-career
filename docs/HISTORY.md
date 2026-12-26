@@ -3,6 +3,10 @@
 Times are New York time.
 
 ## 25 December 2026
+- 23:40 Live: National car cameras
+  - Helmet camera, onboard and rear-facing camera sat 1.4 m too far back (they were measured from the wrong point of the car). The helmet camera is now at the driver's eye, with halo, wheel, gloves and the edge of the visor in view
+  - The display on the wheel shows the real gear, speed, revs, lap, position and lap time
+  - Before qualifying, chase and helicopter cameras showed the inside of the garage wall. A car in its garage is now filmed from the pit lane, and television goes from garage to garage until the lane opens
 - 22:20 Live: real kart starts and closer racing
   - Junior karts roll to the start in two files behind the pole kart, with painted corridors, a yellow line and their own cameras; KZ2 and KZ stand and have four lights
   - Fixed: the back half of every kart field braked almost to a stop on the start straight, because each kart copied the speed the one in front had at the same spot

@@ -135,3 +135,9 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 ## Starts (js/race.js)
 - `ROLL` (junior karts): `race.rolling`, state 'grid' is the formation lap from 430 m before the line (`form8`, `rollUp`), about 35 to 45 s; `race.out` is set when the pole kart passes `goAt`. `skipRoll()` steps to the last bends, called by the button on the grid sheet. `CORR0` length of the corridors, `YELLOW` 25 m, `LAMPS` 4 (cars 5).
 - How hard drivers fight: constants X1 to X8 at the top of race.js. Measure with `test/starts/start.mjs <dir> <seed> <n>` (VKR_TRACK), which prints touches, passes, lead changes and the share of karts side by side at the start, in the first lap and later.
+
+## Cameras in and around a car (25 December)
+- A car's x, y, z is the road under its REAR AXLE. `EYE` in js/director.js is measured from there; the driver's eye is `seat.eye` of the model (0, .785, 1.40).
+- `nat.display({gear,v,rpm,lap,pos,time,last})` (js/natcar.js) draws the wheel display; js/kart.js calls it for the car whose driver we look through. One picture for all cars.
+- The visor edge is an element in js/main.js, shown while `dir.hideHelmet` is on, cars only.
+- `indoors(k)` in js/director.js: a car in its garage is filmed with the shot kind `bay` from the pit lane, because chase and helicopter have no view there.

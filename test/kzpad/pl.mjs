@@ -1,1 +1,1 @@
-globalThis.VKR_TRACK='halcyon';globalThis.location={search:'?track=halcyon',hash:''};const m=await import('/home/user/game/kzpad3/js/paddock.js');const S={big:[18,12],team:[13,10.2],family:[6.8,8.6]};m.PLACES.forEach(p=>console.log(p.n,p.cls,p.x,p.z,p.f))
+globalThis.VKR_TRACK='halcyon';globalThis.location={search:'?track=halcyon',hash:''};const m=await import('/home/user/game/kzpad4/js/paddock.js');const S={big:[18,12],team:[13,10.2],family:[6.8,8.6]};m.PLACES.forEach(p=>console.log(p.n,p.cls,p.x,p.z,p.f))
