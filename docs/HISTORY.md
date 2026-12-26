@@ -3,7 +3,7 @@
 Times are New York time.
 
 ## 26 December 2026
-- 12:45: signing talks, promises, rival agencies, trust and confidence that move both ways (the owner had noticed that almost every answer only raised the meters)
+- 12:14: signing talks, promises, rival agencies, trust and confidence that move both ways (the owner had noticed that almost every answer only raised the meters)
   - Four questions before a driver signs; the answer can be yes, a condition, time to think, no, or a contract with another agency
   - Every driver has two main wishes and likes or dislikes each kind of answer; the same words please one and annoy another, repeating them stops working
   - Confidence compares the result with what was expected; penalties, exhaustion and broken promises lower it; above 78 a driver takes too many risks
