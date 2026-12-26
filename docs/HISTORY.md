@@ -3,6 +3,9 @@
 Times are New York time.
 
 ## 26 December 2026
+- 18:07: Fix: the menu could be missing
+  - The owner lost the menu at 18:06. The game's files refer to each other; since 17:31 a new link between them made the career fail when one of its files arrived last. Then the page had a race but no menu
+  - The career is now loaded first. Tested with every one of these files arriving late: 2 of 6 orders failed before, none now
 - 17:31: Car teams on the Teams page
   - The owner asked at 17:23 for the National, Regional, GP Prospect and GP Challenger teams on the Teams page: information, background, the teams they are tied to, and the scouting reports they get from them
   - New button "Car teams": fourteen teams with place, people, background, drivers, titles and former drivers; eleven of them race in GP Challenger
