@@ -10,7 +10,7 @@ export const PACE=1.4,WAIT=[14,11];              // m/s; seconds behind the barr
 const HOME=60,ROUND=1.3;                         // s after the last finisher until everybody counts as home at the latest; how much longer the way is than a straight line
 export class Whereabouts{
   constructor(o={}){this.o=o;this.V=0;this.reset(null)}
-  reset(race){this.race=race;this.field=new Map();this.nums=new Set();this.back=new Map();this.over=0;this.home=!race;this.stowed=!race;this.top=new Set();this.t=race?.t||0;if(race)for(const k of race.karts){const u=k.drv?.uid??'#'+k.id;this.field.set(u,k);if(k.drv?.num!=null)this.nums.add(+k.drv.num)}this.V++}
+  reset(race){this.race=race;this.hold=false;/* js/afterrace.js shows how everybody gets home: nobody is put there by magic meanwhile */this.field=new Map();this.nums=new Set();this.back=new Map();this.over=0;this.home=!race;this.stowed=!race;this.top=new Set();this.t=race?.t||0;if(race)for(const k of race.karts){const u=k.drv?.uid??'#'+k.id;this.field.set(u,k);if(k.drv?.num!=null)this.nums.add(+k.drv.num)}this.V++}
   // the session is over: whoever is behind the barrier or on the way counts as back, the trolleys get their karts
   finish(){if(this.home)return;this.home=true;for(const b of this.back.values())if(b.state!=='returned'||this.o.named?.())b.state='free';this.V++}
   // the karts are gone from the lane: they may stand on their trolleys
@@ -21,7 +21,7 @@ export class Whereabouts{
       if(r.ride&&!r.ride.over){if(r.ride.st!=='wait'||!(r.ride.t>120)){b.wait=b.t;b.at=[r.driver.x,r.driver.z]}continue}   // the scooter comes for him (scooter.js): from the gate of the paddock he goes on foot
       if(b.state==='barrier'&&b.t>b.wait){b.state='walk';b.t0=b.t;b.to=this.o.place?.(u,k)||null;b.far=b.to?ROUND*Math.hypot(b.to.x-b.at[0],b.to.z-b.at[1])+12:1e9;b.eta=b.far/PACE}
       else if(b.state==='walk'&&b.t-b.t0>=b.eta&&R.state!=='done'){b.state='returned';b.t1=b.t}}
-    if(R.state==='done'&&!this.home){this.over+=dt;if(R.karts.every(k=>k.out||k.stage==='parked'||(k.v||0)<.25)&&this.over>3||this.over>HOME)this.finish()}
+    if(R.state==='done'&&!this.home&&!this.hold){this.over+=dt;if(R.karts.every(k=>k.out||k.stage==='parked'||(k.v||0)<.25)&&this.over>3||this.over>HOME)this.finish()}
     const top=this.home&&podium?podium:[],key=top.join();if(key!==[...this.top].join()){this.top=new Set(top);this.V++}}
   state(uid){if(this.top.has(uid))return'podium';if(!this.field.has(uid))return'free';if(this.home)return this.back.get(uid)?.state==='returned'?'returned':'free';return this.back.get(uid)?.state||'track'}
   // 'returned' drivers stand there as well, but marshals.js draws them: a paddock must not put a second one next to them

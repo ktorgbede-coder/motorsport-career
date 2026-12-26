@@ -24,12 +24,15 @@ In the first corners karts run side by side, because whoever is outside hangs on
 ## Pit stops
 A car with a broken nose or bent wheel comes in, stops in front of its team's garage for about 10 to 23 seconds and rejoins. The pit lane limit is 60 km/h. No refuelling. A drive-through costs about 43 seconds at Auerwald including the slow lane, a new nose about 57.
 
+### After a race
+Drivers climb out, take the helmet off and walk to their own tent or garage. Two mechanics fetch each kart, for an independent driver it is the parents; three mechanics push a National car into its garage. Damaged karts and cars are repaired, the others get a new setup, and "Visit the paddock" says what is being done. The scene plays for about 13 seconds before the result appears ("Go to the results" skips it); "Watch the paddock" under the result goes back to it.
+
 ### Qualifying of the National cars
 All 28 cars share one session of 12 minutes. A lap begun before the flag still counts, and the best lap sets the grid.
 - **Pit wall:** every team has one, some better than others. It waits for a gap in the pit lane and on the track, tells the driver over the radio about traffic, tyres and time, and calls the car in. Most cars do one or two fast laps early, wait a minute or so in the garage and go again near the end, when the road is up to 0.6 % faster.
 - **Driver:** warms the tyres by weaving and braking, takes a second slow lap if they are still cold, lets faster cars by and opens a gap before pushing.
 - **What goes wrong:** missed flags, traffic, cold tyres, laps deleted for track limits. Good walls and experienced drivers get it wrong less often.
-- **Growth:** every session adds a little experience, which helps in the next ones. After four sessions your own drivers' pages say how well they handle it.
+- **Growth:** every session adds a little experience, which helps in the next ones. After four sessions your own drivers' pages say how well they handle it, and the scouts of the junior programs say it about their National drivers (Teams, Junior programs).
 
 In qualifying every car stands in its own garage, two per team. Afterwards drivers stop in front of their garage and two mechanics push the car back in. After a race the first three stop below the podium, everybody else lines up behind them in the pit lane. Up to four mechanics work on a car: two change the nose or the wheel, one holds or lifts the car, one waves it in and sends it off.
 

@@ -7,7 +7,7 @@ import {SW,SA} from './driver.js';import {CGZ} from './physics.js';import {POSTS
 const V=THREE.Vector3,Qt=THREE.Quaternion,PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>a-2*PI*Math.round(a/(2*PI)),v3=(x=0,y=0,z=0)=>new V(x,y,z),Y=v3(0,1,0);
 const Eu=new THREE.Euler(0,0,0,'YXZ'),qe=(x,y,z)=>new Qt().setFromEuler(Eu.set(x,y,z,'YXZ'));
 // smooth curve through keys [t, ...values]: flat where two neighbours are equal, never beyond them
-const curve=K=>{const n=K.length,m=K[0].length-1,D=K.map(()=>new Float64Array(m));for(let e=0;e<m;e++){const d=[];for(let i=0;i<n-1;i++)d.push((K[i+1][e+1]-K[i][e+1])/(K[i+1][0]-K[i][0]));for(let i=1;i<n-1;i++)D[i][e]=d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i])}
+export const curve=K=>{const n=K.length,m=K[0].length-1,D=K.map(()=>new Float64Array(m));for(let e=0;e<m;e++){const d=[];for(let i=0;i<n-1;i++)d.push((K[i+1][e+1]-K[i][e+1])/(K[i+1][0]-K[i][0]));for(let i=1;i<n-1;i++)D[i][e]=d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i])}
   return t=>{if(t<=K[0][0])return K[0].slice(1);if(t>=K[n-1][0])return K[n-1].slice(1);let i=0;while(t>K[i+1][0])i++;const h=K[i+1][0]-K[i][0],u=(t-K[i][0])/h,a=(1+2*u)*(1-u)**2,b=u*(1-u)**2*h,c=u*u*(3-2*u),d=u*u*(u-1)*h;return Array.from({length:m},(_,e)=>a*K[i][e+1]+b*D[i][e]+c*K[i+1][e+1]+d*D[i+1][e])}};
 const HX=.95; // the driver ends up this far beside the middle of the kart (see Recovery in race.js)
 // ---------------------------------------------------------------- climbing out: seconds, then values; x counts towards the side he leaves by

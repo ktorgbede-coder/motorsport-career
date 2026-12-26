@@ -102,7 +102,7 @@
 .final.on{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .4s}.has-final .tower{opacity:0;visibility:hidden}
 .f-head{display:flex;justify-content:space-between;align-items:baseline;gap:1em;padding:.6em 1em;background:var(--red)}.f-head h2{margin:0;font-size:1.5em;font-weight:900;font-style:italic;line-height:1.15}.f-scroll{overflow:auto;pointer-events:auto;min-height:0}
 .final table{width:100%;border-collapse:collapse}.final th{position:sticky;top:0;background:var(--ink2);color:var(--dim);font-weight:600;text-align:left;font-size:max(13px,.88em)}.final th,.final td{padding:.2em .6em;white-space:nowrap;height:1.8em}.final .r{text-align:right}.final .n{text-align:right;width:2.6em;font-weight:800}.final td{border-top:1px solid #ffffff12}.final .who{font-weight:700}
-.final .plain .x{display:none}.has-final .map{opacity:0}.final td.fast{color:var(--fast)}.f-foot{display:flex;gap:.6em;padding:.7em 1em;background:var(--ink2)}
+.tents :is(.map,.card){opacity:0;visibility:hidden}.final .plain .x{display:none}.has-final .map{opacity:0}.final td.fast{color:var(--fast)}.f-foot{display:flex;gap:.6em;padding:.7em 1em;background:var(--ink2)}
 .f-foot button,.l-go button,.wide{height:2.7em;padding:0 1.3em!important;border-radius:3px;background:#ffffff1f!important;font-weight:700!important}.f-foot button:hover,.l-go button:hover,.wide:hover{background:#ffffff38!important}.hud .primary{background:var(--plate)!important;color:#12130f}.hud .primary:hover{background:#ffe269!important}
 
 /* points strip under the grid, and in the results */
@@ -257,3 +257,5 @@
 .tyres{display:grid;grid-template-columns:5.4em auto 1fr;gap:.6em;align-items:center;padding:.1em .8em .55em}.ty-n,.ty-t{color:var(--dim);font-size:max(13px,.86em)}.ty-t{color:var(--text);font-weight:700}
 .ty-g{display:grid;grid-template-columns:repeat(2,2.5em);gap:.22em .5em}.ty-g i{position:relative;display:grid;place-items:center;height:1.35em;border-radius:3px;background:#ffffff14;overflow:hidden;font-style:normal}.ty-g em{position:absolute;inset:0;transform-origin:bottom;background:#2f8f5b}.ty-g .cold em{background:#2f6fb0}.ty-g .hot em{background:#c4371f}.ty-g b{position:relative;font-size:.92em;line-height:1;color:#fff}
 .hud .to-grid{position:absolute;left:50%;bottom:calc(var(--edge) + 4.2em);transform:translateX(-50%);padding:.7em 1.2em;font-weight:700}.hud .to-grid:hover{background:#2b343f}.to-grid[hidden]{display:none}
+/* what a team does with the kart until the next session (js/afterrace.js) */
+.vis .vis-j{max-width:34em;margin-top:.15em}.vis .vis-j[hidden]{display:none}
