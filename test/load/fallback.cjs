@@ -1,0 +1,5 @@
+// node fallback.cjs <dir>: when the browser remembers two failed loads of the saved circuit, the next visit opens at Valdoro. After two failed loads of the saved circuit the game opens at Valdoro
+const {chromium}=require('playwright');(async()=>{const d=process.argv[2],b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:320,height:180}});
+const see=()=>p.evaluate(()=>[localStorage.getItem('vkr.track'),localStorage.getItem('vkr.load')].join(' ')).catch(()=>'(reloading)');p.on('framenavigated',f=>console.log('  opened',f.url().slice(-40)));
+await p.addInitScript(()=>{if(!localStorage.getItem('vkr.track')){localStorage.setItem('vkr.track','auerwald');localStorage.setItem('vkr.load',JSON.stringify(['auerwald','world done',900,7,2]))}});
+for(let i=1;i<=1;i++){await p.goto(`http://localhost:8124/${d}/index.html?gl&q=low&px=.3`,{waitUntil:'commit'});for(let k=0;k<3;k++){await p.waitForTimeout(1200);console.log('load',i,await see())}}process.exit()})()

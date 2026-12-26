@@ -1,0 +1,8 @@
+// node seat.mjs <dir> <seed> [run letters]: a career up to a single-seater day, the runs driven for real next to the worked-out ones
+globalThis.VKR_TRACK='auerwald';globalThis.VKR_CAR=true;const D='/home/user/game/'+process.argv[2]+'/js/',{Career}=await import(D+'career.js'),{Race}=await import(D+'race.js');const seed=+process.argv[3]||1,W=process.argv[4]||'A';
+const c=new Career({seed});while(!c.S.sd&&c.round<9)c.playRound();const d=c.S.sd;if(!d){console.log('no day');process.exit()}console.log('round',c.round,c.programs[d.p].name,'task',d.task,'wet',d.wet,d.u.map(u=>c.E[u].driver.last+' '+c.E[u].driver.age).join(', '),'bench',d.b);
+const G=JSON.parse(JSON.stringify(d));
+for(const id of 'ABCD'){if(W.includes(id)){const s=c.seatSession('sd-'+id),r=new Race(seed*10+id.charCodeAt(0),s.wet,s);const t0=Date.now();while(r.state!=='done'&&r.t<1500&&Date.now()-t0<50000)r.step(1/20);console.log(id,r.state,'t',r.t.toFixed(0),'ms',Date.now()-t0);c.seatDone(r,'sd-'+id)}else c.seatGuess(id);
+ const o=d.run[id];for(const u in o)console.log(' ',(c.E[u]?.driver.last||'BENCH').padEnd(13),o[u].l.map(x=>x.toFixed(1)).join(' '),'| t',o[u].t,'worn',o[u].f,o[u].w,'e',o[u].e,'p',o[u].p,'ps',o[u].ps,'ct',o[u].ct,'out',o[u].out);
+ const real=d.run[id];if(W.includes(id)){delete d.run[id];c.seatGuess(id);console.log('  guess',Object.values(d.run[id]).map(x=>x.l.slice(0,6).map(y=>y.toFixed(1)).join(' ')+' w'+x.w+' t'+x.t).join(' / '));d.run[id]=real}}
+for(const v of c.seatFinish()){const o=c.seatSheet(v.uid);console.log(v.n,v.k,v.name,v.t,'|',o.parts.map(p=>p.k+' '+p.v.toFixed(2)).join(' '),o.feel?.ok)}

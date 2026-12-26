@@ -1,0 +1,5 @@
+// node tywet.mjs <dir> <seed> <wet 0|1> <kind race|quali>: finishers, laps, tyres in the rain and in qualifying
+globalThis.VKR_TRACK='auerwald';globalThis.VKR_CAR=true;const D='/home/user/game/'+process.argv[2]+'/js/',{Race,makeField}=await import(D+'race.js');const s=+process.argv[3]||1,wet=+process.argv[4]||0,q=process.argv[5]==='quali';
+const F=makeField(28,s).map(d=>({...d,cls:'car'})),r=new Race(s,wet,{entries:F,kind:q?'qualifying':'final',format:{laps:q?3:6,kind:q?'qualifying':'final'}});let n=0;const t0=Date.now();while(r.state!=='done'&&r.t<1200&&Date.now()-t0<50000){r.step(1/20)}
+const med=a=>a.sort((x,y)=>x-y)[a.length>>1],L=[];for(let l=0;l<6;l++){const a=r.karts.map(k=>k.lt[l]).filter(x=>x>0);if(a.length)L.push(med(a).toFixed(1))}
+console.log(process.argv.slice(3).join(' '),r.state,'t',r.t.toFixed(0),'laps',L.join(' '),'best',r.karts.filter(k=>k.best>0).map(k=>k.best).sort((a,b)=>a-b).filter((_,i)=>i%9===0).map(x=>x.toFixed(2)).join('/'),'out',r.karts.filter(k=>k.out).length,'worn',med(r.karts.map(k=>Math.max(...k.ty.w))).toFixed(2),'temp',med(r.karts.map(k=>k.ty.S[2])).toFixed(0),'min grip',Math.min(...r.karts.map(k=>k.tyre)).toFixed(3))

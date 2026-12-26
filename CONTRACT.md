@@ -141,3 +141,6 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 - `nat.display({gear,v,rpm,lap,pos,time,last})` (js/natcar.js) draws the wheel display; js/kart.js calls it for the car whose driver we look through. One picture for all cars.
 - The visor edge is an element in js/main.js, shown while `dir.hideHelmet` is on, cars only.
 - `indoors(k)` in js/director.js: a car in its garage is filmed with the shot kind `bay` from the pit lane, because chase and helicopter have no view there.
+
+## Loading
+main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loading and removes it 8 s after the start. Two tries without success: next visit opens Valdoro. A Race without entries has 34 karts or 28 cars (28 garages). Checks: test/load/nosession.mjs, test/load/fallback.cjs. Never give one material meshes whose vertex attributes differ in number format (float and half float): WebGPU draws the second one with wrong colours.
