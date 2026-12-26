@@ -567,7 +567,7 @@ const MODE={tv:0,chase:1,onboard:2,helmet:3,heli:4};
 
 export class Sound{
   static force={worker:'',host:''};                 // tests can force a fallback
-  constructor(){this.on=true;this.ctx=null;this.ready=null;this.post=null;this.host='';this.race=null;this.ei=0;this.pp=null;this.cam=null;this.ms=0;this.testTime=null;this.wh=[];this.line=null;this.bk=banks();clips();try{const S=globalThis.speechSynthesis;S?.getVoices();S?.addEventListener?.('voiceschanged',()=>{VOICE=undefined},{once:true})}catch{}}
+  constructor(){this.on=true;this.vol=1;this.ctx=null;this.ready=null;this.post=null;this.host='';this.race=null;this.ei=0;this.pp=null;this.cam=null;this.ms=0;this.testTime=null;this.wh=[];this.line=null;this.bk=banks();clips();try{const S=globalThis.speechSynthesis;S?.getVoices();S?.addEventListener?.('voiceschanged',()=>{VOICE=undefined},{once:true})}catch{}}
   // Call from a click. Resolves when the audio path is up (engines fade in once the banks are rendered).
   start(ctx){
     if(this.ready){this.ctx.resume?.().catch(()=>{});return this.ready}
@@ -596,12 +596,14 @@ export class Sound{
     const bus=this.bus=k(c.createGain(),{gain:BUS}),low=k(c.createBiquadFilter(),{type:'highpass',frequency:34,Q:.7}),air=k(c.createBiquadFilter(),{type:'peaking',frequency:2900,Q:.6,gain:3.5});
     const glue=k(c.createDynamicsCompressor(),{threshold:-21,knee:14,ratio:2.6,attack:.012,release:.22}),lim=k(c.createDynamicsCompressor(),{threshold:-5,knee:3,ratio:20,attack:.001,release:.09});
     const trim=k(c.createGain(),{gain:Sound.LEVEL}),clip=c.createWaveShaper(),cu=new Float32Array(4097);for(let i=0;i<4097;i++){const x=(i-2048)/2048*2,a=Math.abs(x);cu[i]=Math.sign(x)*(a<.75?a:.75+.21*Math.tanh((a-.75)/.21))}clip.curve=cu;const pre=k(c.createGain(),{gain:.5});N.push(clip);
-    const out=this.out=k(c.createGain(),{gain:this.on?1:0});
+    const out=this.out=k(c.createGain(),{gain:this.on?this.vol*this.vol:0});
     dry[0].connect(bus,dry[1]);send[0].connect(cv,send[1]);cv.connect(bus);bus.connect(low);low.connect(air);air.connect(glue);glue.connect(lim);lim.connect(trim);trim.connect(pre);this.vbus=trim;clips().then(async b=>{const d=await Promise.all(b.map(x=>x?c.decodeAudioData(x.slice(0)).catch(()=>null):null));this.clips={start:d[0],win:d[1]};this.clipsReady=true});pre.connect(clip);clip.connect(out);out.connect(c.destination);
     // banks: hand over what exists, then the rest as it arrives. They are copied, so a second Sound can reuse them.
     for(const m of this.bk.list)this.post(m);this.bk.subs.add(this._sub=m=>this.post(m));this.post({k:'on',v:this.on?1:0})}
-  setOn(b){this.on=!!b;if(!b)this.hush();const c=this.ctx;if(!c)return;this.post?.({k:'on',v:this.on?1:0});if(b)c.resume?.().catch(()=>{});if(this.out){const g=this.out.gain;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(b?1:0,c.currentTime,.04)}
+  setOn(b){this.on=!!b;if(!b)this.hush();const c=this.ctx;if(!c)return;this.post?.({k:'on',v:this.on?1:0});if(b)c.resume?.().catch(()=>{});if(this.out){const g=this.out.gain;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(b?this.vol*this.vol:0,c.currentTime,.04)}
     clearTimeout(this._st);if(!b&&c.suspend&&!c.startRendering)this._st=setTimeout(()=>{if(!this.on)c.suspend().catch(()=>{})},600)}
+  // v 0..1 as the slider stands; squared, because loudness is heard that way (half the slider sounds about half as loud)
+  setVolume(v){this.vol=cl(num(v,1),0,1);const c=this.ctx;if(c&&this.out&&this.on){const g=this.out.gain;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(this.vol*this.vol,c.currentTime,.03)}}
   dispose(){this.hush();this.bk.subs.delete(this._sub);this.post?.({k:'end'});this.nodes?.forEach(n=>{try{n.disconnect()}catch{}});document.removeEventListener('visibilitychange',this._vis);removeEventListener('pointerdown',this._vis);if(this.ctx?.close&&!this.ctx.startRendering)this.ctx.close().catch(()=>{})}
   _ev(e,o){this.post({k:'e',e,t:this.testTime||0,...o})}
   update(dt,q){
@@ -674,7 +676,7 @@ export class Sound{
     if(this.ctx.startRendering)return false;
     if(!this.robot)return false; // no recording: say nothing rather than switch to the browser's own voice
     const S=globalThis.speechSynthesis;if(!S||typeof SpeechSynthesisUtterance!=='function')return false;
-    this.line={tm:setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(text),v=pickVoice(S);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=1.2;u.pitch=1.12;u.volume=cl(Sound.LEVEL*1.2,0,1);
+    this.line={tm:setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(text),v=pickVoice(S);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=1.2;u.pitch=1.12;u.volume=cl(Sound.LEVEL*1.2*this.vol,0,1);
         this._duck(c.currentTime,4);u.onend=u.onerror=()=>{if(this.line?.u===u){this.line=null;this._duck(c.currentTime,0)}};this.line={u};S.speak(u)}catch{this.line=null}},delay*1000)};return true}
   hush(){const l=this.line;if(!l)return;this.line=null;const t=this.testTime||this.ctx.currentTime;if(l.s){l.g.gain.setTargetAtTime(0,t,.015);try{l.s.stop(t+.1)}catch{}}if(l.tm)clearTimeout(l.tm);if(l.u)try{globalThis.speechSynthesis.cancel()}catch{}this._duck(t,0)}
   _duck(t,len){const g=this.bus?.gain;if(!g)return;g.cancelScheduledValues(t);if(len)g.setTargetAtTime(BUS*.52,t,.05);g.setTargetAtTime(BUS,t+len,.25)}

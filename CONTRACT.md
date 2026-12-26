@@ -200,3 +200,6 @@ main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loadi
 ## Kingsmere (js/venues/kingsmere*.js, a/kings_*)
 - Level ground from track.js for theme kingsmere. Optional hooks for a venue: `GR.hard`, `GR.tuft`, `GR.bare` (carworld.js), `look.trim`, `look.words` (pit road, garages, paddock), `near:'wide'` (crowd.js).
 - Build scripts: build/kings_sky.py, kings_tex.py, kings_tree.py. Weekend test: test/cars/flowk.cjs.
+
+## Volume
+`hud.volume` 0..1 (localStorage `vkr.vol`), `setVolume(v)`, callback `volume(v)`; `Sound.setVolume(v)` drives the last gain with v squared. Zero means sound off, and turning it on again then starts at 0.3 or more. Test: test/cars/vol.cjs.

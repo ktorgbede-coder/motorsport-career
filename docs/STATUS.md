@@ -1,6 +1,6 @@
 # Status
 
-Last updated 26 December 2026, 11:00 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 26 December 2026, 11:20 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
@@ -18,6 +18,7 @@ Last updated 26 December 2026, 11:00 New York time. `main` holds what is live, `
 | Helmets | Designs by the drivers and by six studios, seen on track, on the podium and on every driver card; ordered in My drivers |
 | Money | Teams, junior programs, sponsors found by families, who pays what and why |
 | Driver pages | Karters under Prospects with grades, scouts and abilities; every driver in cars, from National cars to Grand Prix and the other series, with standings, results per round, abilities against the class, style, scouts and karting years (js/carsheet.js) |
+| Sound | Volume slider beside the sound button and in the settings, keys + and −, M for off; remembered in the browser |
 | Menu | Home, Watch, Prospects, My drivers, Teams, World. During a session it stands beside the race, which goes on; "Full size" uses the whole picture and pauses |
 
 National rounds at circuits that are not drawn yet, and every class above National cars, are calculated by the computer.
