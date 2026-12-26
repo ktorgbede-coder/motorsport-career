@@ -260,7 +260,7 @@
 /* what a team does with the kart until the next session (js/afterrace.js) */
 .vis .vis-j{max-width:34em;margin-top:.15em}.vis .vis-j[hidden]{display:none}
 
-.names .c-team{font-size:max(12px,.92em);overflow:hidden;text-overflow:ellipsis}.p-who .p-team{display:block;color:var(--dim)}.p-deal .link{margin-top:.3em}
+.names .c-team{font-size:max(12px,.92em);overflow:hidden;text-overflow:ellipsis}.p-who .p-team{display:block;color:var(--dim)}.p-deal .link{margin-top:.3em}.p-deal .link+.link{margin-left:1.1em}
 
 /* volume */
 .vol-b{display:flex;align-items:center;padding:0 .8em 0 .1em}.vol{-webkit-appearance:none;appearance:none;width:6.2em;height:2.6em;margin:0;padding:0;background:none;cursor:pointer;touch-action:none}

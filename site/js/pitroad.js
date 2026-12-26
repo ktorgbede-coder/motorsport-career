@@ -5,7 +5,7 @@ import {uniformArray,int,select,vec2,vec3,vec4,float,texture,attribute,positionW
 import {paddock} from './paddock.js';
 import {CORNERS,BIG,BRIDGES} from './surface.js';
 import {rng} from './race.js';
-import {TEAMS} from './pitdata.js';
+import {TEAMS,PITS} from './pitdata.js';
 import {gear} from './pitgear.js';import {CS,CK,SIGN} from './carclass.js';import {TODAY} from './tyres.js';
 import {paddockDay} from './paddockday.js';
 const V3=THREE.Vector3,G0=-104,BAY=6.6,NB=28,ZF=-84,ZB=-100;
@@ -20,7 +20,7 @@ export function facilities(H){
   const cast=(x0,x1,z0,z1,y0,y1)=>W.casts.push([x0,x1,z0,z1,y0,y1]),hx=x=>h(x,ZF-3);let YS=-99;for(let k=0;k<=NB;k++)YS=Math.max(YS,hx(G0+k*BAY));YS+=3.95;const GX1=G0+NB*BAY;
   // ---------------------------------------------------------------- materials
   // the teams' colours are told by number and looked up when drawn, so that dressGarages can change them: a colour [-(1+n), brightness, 0] means entry n, two a team
-  const tcol=uniformArray(Array.from({length:28},()=>new THREE.Color())),teamC=v=>select(v.x.lessThan(-.5),tcol.element(int(v.x.negate().sub(.5))).mul(v.y),v.xyz),ta=i=>[-(1+i*2),1,0],tb=i=>[-(2+i*2),1,0],lumT=(c,q)=>c[0]<0?[c[0],c[1]*q,0]:c.map(v=>v*q),TM=[],tbox=(w,hh,d,x,y,z,c,ro=.5)=>TM.push(paintG(bx(w,hh,d,x,y,z),c,ro));H.teamC=teamC;H.tcol=tcol;
+  const{tcol,teamC}=H,ta=i=>[-(1+i*2),1,0],tb=i=>[-(2+i*2),1,0],lumT=(c,q)=>c[0]<0?[c[0],c[1]*q,0]:c.map(v=>v*q),TM=[],tbox=(w,hh,d,x,y,z,c,ro=.5)=>TM.push(paintG(bx(w,hh,d,x,y,z),c,ro));
   const vcA=attribute('vc','vec4'),wp=positionWorld,sideP=vec2(wp.x.add(wp.z),wp.y),conc=std({});{const n=nz(sideP,3.1),r=nz(vec2(sideP.x.mul(1.8),sideP.y.mul(.2)),2.7),up=smoothstep(.6,.9,abs(H.K3?vec3(0,1,0).y:1)).mul(0),t=texture(A.conc_c,sideP.div(2.4)).rgb,l=t.r.add(t.g).add(t.b).div(3),j=smoothstep(.012,.004,abs(fract(sideP.x.div(3)).sub(.5)).oneMinus().sub(.5).mul(3));
    conc.colorNode=vcA.rgb.mul(l.div(.30).mul(.8).add(.2)).mul(smoothstep(.2,1.3,r.x.add(n.y.mul(.4))).mul(.35).oneMinus()).mul(j.mul(.5).oneMinus()).mul(shadeOf(wp.xz).mul(.6).add(.4)).mul(mix(1,.6,U.wet));conc.roughnessNode=mix(.86,.4,U.wet)}
   // ribbed sheet metal: ribs and joints drawn from the position, so they stay sharp
@@ -38,7 +38,10 @@ export function facilities(H){
   let nameC=null;const nameT=L=>L.forEach(([t,a,b],i)=>{const c=nameC;c.textBaseline='middle';const x=(i%2)*1024,y=(i>>1)*96;c.fillStyle=a;c.fillRect(x,y,1024,96);c.fillStyle=b;c.beginPath();c.moveTo(x+760,y+96);c.lineTo(x+800,y);c.lineTo(x+1024,y);c.lineTo(x+1024,y+96);c.fill();c.font=`italic 900 72px ${FONT}`;c.textAlign='left';c.fillText(t,x+30,y+52,700);c.fillStyle=a;c.textAlign='center';c.font=`900 74px ${FONT}`;c.fillText(''+(i+1),x+910,y+52)});
   const names=canvas(2048,1024,c=>{nameC=c;nameT(TEAMS);c.fillStyle='#0f1b16';c.fillRect(0,672,2048,160);c.fillStyle='#f3efe0';c.font=`900 128px ${FONT}`;c.textAlign='center';c.fillText(T.info.name.toUpperCase(),1024,756,T.info.theme==='sakurano'?1280:1500);c.fillStyle='#c8102e';c.fillRect(60,740,300,28);c.fillRect(1688,740,300,28);
     c.fillStyle='#12402b';c.fillRect(0,832,1024,192);c.fillStyle='#fff';c.font=`900 104px ${FONT}`;c.fillText('RACE CONTROL',512,934,900);c.fillStyle='#c8102e';c.fillRect(1024,832,1024,192);c.fillStyle='#fff';c.fillText(`${SIGN} SERIES`,1536,934,900)});
-  W.dressGarages=L=>{const l=TEAMS.map((d,i)=>{const q=L?.[i];return q?Array.isArray(q)?q:[String(q.name||d[0]).toUpperCase(),q.a||d[1],q.b||d[2]]:d});l.forEach(([,a,b],i)=>{tcol.array[i*2].set(a);tcol.array[i*2+1].set(b)});nameT(l);names.needsUpdate=true;W.garageTeams=l};
+  W.dressGarages=L=>{const l=TEAMS.map((d,i)=>{const q=L?.[i];return q?Array.isArray(q)?q:[String(q.name||d[0]).toUpperCase(),q.a||d[1],q.b||d[2]]:d});l.forEach(([,a,b],i)=>{tcol.array[i*2].set(a);tcol.array[i*2+1].set(b)});nameT(l);names.needsUpdate=true;W.garageTeams=l;H.trucksOf?.(l)};
+  // a look at a team: its garage from the pit lane, or its truck and awning (js/paddocklife.js) where it has one; bay = garage of the car, 0 to 27
+  W.teamViews=bay=>[['garage','Garage'],...(H.trucks?.[bay>>1]?[['truck','Truck']]:[])];
+  W.teamSpot=(bay,v)=>{const b=PITS.bays[bay];if(!b)return null;const t=H.trucks?.[bay>>1];if(v==='truck'&&t)return{p:[t[0]+t[3],h(t[0]+t[3],t[1]+t[4])+t[5],t[1]+t[4]],t:[t[0]+t[6],h(t[0],t[1])+1.7,t[1]+t[7]],fov:46};const g=b.garage,o=PITS.bays[bay^1]?.garage||g,m=(g.x+o.x)/2;return{p:[m+1.6,b.y+1.9,-74.6],t:[m,b.y+1.6,g.z],fov:52}};
   const nameM=std({roughness:.45});nameM.colorNode=texture(names).rgb.mul(nz(sideP,3).x.mul(.06).add(.78));nameM.emissiveNode=texture(names).rgb.mul(U.lamp.mul(.45));
   const NQ=[],ns=(u0,v0,u1,v1,w,hh,x,y,z,ry)=>{const g=new THREE.PlaneGeometry(w,hh),t=g.attributes.uv;for(let i=0;i<4;i++)t.setXY(i,(u0+(u1-u0)*t.getX(i))/2048,1-(v1+(v0-v1)*t.getY(i))/1024);g.rotateY(ry);g.translate(x,y,z);NQ.push(g)};
   // ---------------------------------------------------------------- pit building
