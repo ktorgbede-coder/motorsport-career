@@ -26,8 +26,19 @@ A car with a broken nose or bent wheel comes in, stops in front of its team's ga
 
 In qualifying every car stands in its own garage, two per team, and leaves one by one when the light turns green. Afterwards drivers stop in front of their garage and two mechanics push the car back in. After a race the first three stop below the podium, everybody else lines up behind them in the pit lane. Up to four mechanics work on a car: two change the nose or the wheel, one holds or lifts the car, one waves it in and sends it off.
 
+## Picking up a stranded driver
+At the National circuits a driver who stops far from the pits (more than about 350 m along the service road) waits behind the barrier until a marshal in orange overalls comes on a scooter, climbs on behind and is taken to the paddock gate. Nearer to the pits the driver walks.
+
 ## Factory teams
 Grand Prix teams run works or partner teams beside Grand Prix: Aurelio Corse (endurance), Norvane, Highmoor and Solenti (open-wheel), Kronberg and Castellane (electric, endurance), Meridian (electric, open-wheel), Tessara (electric), Akagane (electric, endurance). At the end of a season each factory places up to two of its own drivers there: juniors for whom no seat came free, or its former Grand Prix drivers. They stay under contract, count first as reserve drivers, and can be called back while they are 29 or younger, finish near the top and hold 40 licence points. Data: `WORKS` in js/series.js, rules: `turn` and `others` in js/authority.js.
+
+### Factory team days
+After every round the scouts of the factories write down whom they saw. Only a driver who made a good impression over several weekends can be invited.
+
+- **Karts, after round 8:** up to two kart makers invite up to three drivers each and put them against up to three of their own, in factory livery, on a circuit that suits the class. Three runs: first laps, after the change (what the engineer asks for), a short race. Watch them, look only at the numbers, or go straight to the verdict.
+- **Cars, after round 10:** up to three factory teams of the endurance, electric and open-wheel series test one or two drivers against a reference driver. Results and comments only.
+- **Verdict:** a seat (at most one per day), keep in touch, or no. Each director looks at one thing first. For your own driver you say yes or turn it down. A car seat needs your yes, because it leaves the road to Grand Prix.
+- **Where:** Teams page, tab "Factory teams": what each team offers, whom it follows, open and past days.
 
 ## Scouts
 Each of the nine junior programs has a head scout who keeps a notebook (js/scoutbook.js, saved as `bk`):

@@ -94,6 +94,8 @@ for(let i=0;i<N;i++){if(Math.abs(T.Z[i]-T.z0)>.3)continue;const x=T.X[i],lim=(a,
 for(const b of[0,1])for(let i=0;i<N;i++)WALLD[b][i]=Math.min(WALLD[b][i],LIMIT[b][i]);   // the walls of the crossing and the tyres in front of them
 if(current.theme==='volcano')for(const b of[0,1]){const g=b?-1:1,r=new Float32Array(N).fill(99);for(let i=0;i<N;i++)for(let d=HALF+3;d<HALF+8.8;d+=.1)if(atWall(T.X[i]+T.TZ[i]*d*g,T.Z[i]-T.TX[i]*d*g)){r[i]=d-.1;break}for(let i=0;i<N;i++)for(let k=-24;k<=24;k++)WALLD[b][i]=Math.min(WALLD[b][i],r[m(i+k)]+Math.max(0,Math.abs(k)*T.ds-3)*.35)} // volcano: karts stop at the terrace walls
 if(FACE)limits(T,HALF,BLOCKS,WALLD); // harbour: karts stop at the concrete
+// circuits for cars: footbridges over the track, metres along the lap; their stairs come down on the service road over the ten metres after that (pitroad.js builds them, scooter.js rides round them)
+export const BRIDGES=CARS?[842,3140]:[];
 // ---- marshal posts: [x, z, node, side(1 left, -1 right)], on the outside of the bends behind the run-off, 60 m or more apart. race.js sends the recovery crews from here.
 export const POSTS=[];{let last=-99;for(let i=20;i<N;i+=6){if(i-last<(CARS?140:63)/T.ds)continue;const s=T.K[i]>.02?-1:T.K[i]<-.02?1:(i%12?1:-1);for(const q of[s,-s]){const d=HALF+RUN-.1,x=T.X[i]+T.TZ[i]*d*q,z=T.Z[i]-T.TX[i]*d*q,b=q>0?0:1;
   if(T.dist(x,z)<HALF+RUN-1.7||Math.max(TARMAC[b][i],GRAVEL1[b][i])>d-.8||z<T.z0+2&&x>(CARS?-440:-100)&&x<(CARS?300:100)||T.LEVEL[i]||POSTS.some(p=>Math.hypot(p[0]-x,p[1]-z)<30))continue;last=i;POSTS.push([x,z,i,q]);break}}}

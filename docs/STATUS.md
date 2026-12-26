@@ -6,8 +6,8 @@ Last updated 26 December 2026, 01:32 New York time. `main` holds what is live, `
 
 | Area | What you can do |
 |---|---|
-| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars when a series visits Auerwald |
-| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald (National cars) |
+| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars when a series visits Auerwald or Serra Alta; test days of kart factory teams |
+| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Serra Alta (National cars) |
 | Spare karts | Faults before the start, spare karts by size of team, repairs, missed sessions; on the grid sheet, in the report and in the team offers (js/spares.js) |
 | Starts | Rolling start with formation lap for junior karts, four lights and standing start for KZ2 and KZ. National cars drive a formation lap with weaving and a burnout, take their places and start on five lights |
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
@@ -25,14 +25,14 @@ National rounds at circuits that are not drawn yet, and every class above Nation
 | Item | State |
 |---|---|
 | Auerwald frame rate | About 50 on the owner's Mac, aim is 60 |
-| Evaluation days of factory teams | Kart factories to watch, other series as results |
-| KZ2 and KZ paddocks | Real drivers; nobody stands there while racing, a retired driver walks over |
+| National qualifying | 12 minutes, run from the pit wall: release, gaps, tyre warm-up, second run near the end |
+| After the race | Drivers walk to their trailers, engineers or parents take the kart back for repairs and setup |
 
 ## Planned
 
 0. Undecided: more realistic faces (MetaHuman) and walking from recorded motion (100STYLE). Asked about by the owner on 25 December, nothing changed yet
-1. Formation lap for National cars so that drivers can warm their tyres
-2. The other car circuits: Kingsmere, Lac Vernier, Serra Alta, each with garages, paddock and podium. With all four there is a National race to watch every weekend
+1. Grand Prix qualifying in three knockout parts on the system of the National one
+2. The other car circuits: Kingsmere and Lac Vernier, each with garages, paddock and podium. With both there is a National race to watch every weekend
 
 ## On hold
 
@@ -41,6 +41,7 @@ Karts no longer queueing behind a wreck: stopped at the owner's request on 24 De
 ## Not checked
 
 - Frame rate on the owner's Mac in rain with a full field, and on a larger window. Measured on 25 December: 60 frames a second at high quality at Vaubrun, dry, 900x495 window
-- Auerwald on the owner's Mac: the heaviest scenery so far (at most 3.4 million triangles in the views measured), not measured yet
-- Port Halcyon on the owner's Mac, above all in rain
+- Auerwald after the speed work of 26 December (a fifth to a third fewer triangles in the views measured)
+- Serra Alta on the owner's Mac
+- Port Halcyon on the owner's Mac in rain; the brief grey screen while it loads
 - National car engine sound: only measured, nobody has listened to it

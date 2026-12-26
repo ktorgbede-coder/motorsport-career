@@ -3,6 +3,14 @@
 Times are New York time.
 
 ## 26 December 2026
+- 02:49 Live: Autodromo Serra Alta, factory team days, marshal on a scooter
+  - Serra Alta: 3.7 km, 16 corners, 74 m up to the ridge and down again, 11 % at the steepest, laps of about 95 s, 28 to 41 passes in three test races. The first National circuit in the mountains, opener of the Corrada National Cars in season 1
+  - The mountains are the real Dolomites: heights of the Geisler group from the Copernicus programme (the owner chose this over an invented wall). The notice its licence asks for stands in the settings panel
+  - Village with church, lanes and flower balconies, chapel, hay barns, rail fences and a cable car that moves over the circuit. Spruces and larches drawn for this circuit
+  - Factory team days: after round 8 up to two kart factories try drivers whom their scouts have followed over several weekends, in three runs that can be watched. After round 10 factory teams of other series do the same, as results. Verdict: seat, keep in touch, no. Own tab "Factory teams" on the Teams page
+  - Marshal on a scooter (the owner's idea): a driver who is out more than about 350 m from the pits along the service road is fetched. Climbs on behind, is dropped at the paddock gate. One scooter on each side of the track; it never crosses the road
+  - National cars: hands and steering wheel turned against the direction of the bend. Seen by the owner, fixed
+  - National circuits draw less: cars outside the picture and scenery behind the camera are left out
 - 01:32 Live: formation lap for National cars, burnout, real helmets on the cards
   - Formation lap: green flag, one lap in grid order behind the pole car, no passing, weaving on the straights, brakes dragged against the engine, then back to the own place and the five lights. About 2 min 50 s with 28 cars. Tyres go from 28 to about 48 degrees, 38 to 65 depending on the driver. A button skips it
   - Burnout before the grid (the owner's idea): clutch dropped at 6,000 rpm, rear wheels at twice the road speed, smoke. Measured over three races: rear tyres 2 to 3 degrees warmer on the grid, rear grip up 0.3 %, a few thousandths of a second over the first 50 m. The heat is mostly in the surface and fades while the field lines up

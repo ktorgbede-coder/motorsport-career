@@ -2,7 +2,7 @@
 // Each driver only has a steering wheel and two pedals; nothing here moves a kart directly, and nobody gets catch-up help:
 // packs form because a kart in the tow has less drag and because following the kart ahead costs nothing in the corners.
 import {track as T,HALF} from './track.js';
-import {KERBS,PIT,POSTS,BIG,RUN} from './surface.js';import {carBrain,LEN as CLEN} from './carbrain.js';import {formUp} from './formup.js';
+import {KERBS,PIT,POSTS,BIG,RUN} from './surface.js';import {carBrain,LEN as CLEN} from './carbrain.js';import {formUp} from './formup.js';import {Ride} from './scooter.js';
 import {pitRace} from './pitstop.js';import {fit} from './tyres.js';
 import {decide,classify} from './stewards.js';import {styleOf} from './style.js';
 import {banked,Body,collide,HIT,LINES,WALLD,groundOff,profile,muRoad,H,M,G,CGZ,WB,AP,BRK,GEARS,KZ,CAR,RF,RR} from './physics.js';
@@ -98,6 +98,7 @@ function weatherData(wet){const key=wet.toFixed(3);let w=cache.get(key);if(w)ret
 const CLR=CAR?2.6:1.5,K0=r=>r.karts,mw=x=>wrap(x);
 /* After a retirement: the driver sits a moment, climbs out, walks behind the barrier. Two marshals come from the nearest free post, one shows the yellow flag, then they push the kart
    to the barrier, lift it over and go home. Everything moves by simple rules on the race's own clock, so the same race always looks the same. No drawing here.
+   On circuits for cars a driver far from the pits is fetched by a marshal on a scooter: k.rec.ride, see scooter.js.
    k.rec: phase (driver) sit climb walk safe; p 0..1 through the phase; t seconds in it; side 1 left -1 right of the road; driver and crew[2] {x,z,yaw,v,act}; kart.lift 0..1; work (crew) wait come push lift home done */
 // foam blocks stand in front of the tyres outside the heavy braking zones: the wall is thicker there
 const foam=(i,side)=>BIG.some(c=>c.s===-side&&(i-c.a+Math.round(11/DS)+2*N)%N<=Math.round(39/DS));
@@ -106,7 +107,8 @@ class Recovery{
     const E=this.exit=this.plan(b);this.side=E.side;const c=k.pass=Math.abs(b.d)<1.2?-(k.side0||E.side):b.d>0?-1:1;
     const lx=Math.cos(b.yaw),lz=-Math.sin(b.yaw),o=T.pos(b.dist,0,{}),out=(lx*Math.cos(o.h)-lz*Math.sin(o.h))*E.side>=0?1:-1;this.hop=[lx*out,lz*out];
     this.driver={x:b.x,z:b.z,yaw:b.yaw,v:0,act:'idle',hold:0};this.crew=[];this.home=null;   // the crew appears at its post when it is sent
-    this.goal=this.spot(E,3.2);this.path=E.path.slice();R.ev('yellow',null,null,{zone:this.zone={s0:mod2(b.s-(CAR?180:75)),s1:mod2(b.s+8),len:CAR?188:83},s0:mod2(b.s-(CAR?180:75)),s1:mod2(b.s+8),kart:k.id});R.zones.push(this.zone)}
+    if(CAR)this.ride=new Ride(R,this,()=>R.recs.filter(o=>o!==k&&o.rec&&o.rec.side===E.side).map(o=>o.rec.exit.s));   // too far to walk: a marshal fetches him with the scooter
+    this.goal=this.spot(E,this.ride?.p?3.2*this.ride.g:3.2);this.path=E.path.slice();R.ev('yellow',null,null,{zone:this.zone={s0:mod2(b.s-(CAR?180:75)),s1:mod2(b.s+8),len:CAR?188:83},s0:mod2(b.s-(CAR?180:75)),s1:mod2(b.s+8),kart:k.id});R.zones.push(this.zone)}
   // where the kart leaves the circuit: over the barrier on the nearest side that has open ground behind it, never into the pit lane, along the edge first if there is a wall in the way
   plan(b){let best=null,o={};for(let off=0;off<=110;off+=off<12?3:7)for(const g of off?[1,-1]:[1])for(const side of[1,-1]){const s=b.dist+off*g,i=mod2n(s),w=WALLD[side>0?0:1][i],d=Math.max(w+(CAR?3.6:1.9)+(foam(i,side)&&w>HALF+RUN-1.2?1.4:0),HALF+RUN-1.2);T.pos(s,side*d,o);const x=o.x,z=o.z,free=T.dist(x,z);if(z<T.z0-HALF&&(CAR?x>-450&&x<310:x>-90&&x<62))continue;if(T.LEVEL[i]||w<HALF+4)continue;
       const along=off>0,cross=b.d*side<-.8?18+7*Math.abs(b.d):0,c=(d-b.d*side)+off*1.35+cross+Math.max(0,Math.min(d,HALF+RUN-.1)-free)*9;if(!best||c<best.c)best={c,side,s,d,w,x,z,off:off*g}}
@@ -132,13 +134,14 @@ class Recovery{
     if(!v&&!m.cr&&this.danger(R,m.x,m.z,.9,2.1)){const i=T.nearest(m.x,m.z),e=(m.x-T.X[i])*T.TZ[i]-(m.z-T.Z[i])*T.TX[i]>0?1:-1;m.x+=T.TZ[i]*e*3.2*dt;m.z-=T.TX[i]*e*3.2*dt;m.v=3.2;m.act='run';m.yaw+=mw(Math.atan2(T.TZ[i]*e,-T.TX[i]*e)-m.yaw)*Math.min(1,dt*8);return false}   // jumps back
     m.v+=cl(v-m.v,-6*dt,3*dt);if(m.v<.05&&!v){m.act='look';return false}const st=Math.min(d,m.v*dt);m.x+=ux*st;m.z+=uz*st;m.yaw+=mw(Math.atan2(ux,uz)-m.yaw)*Math.min(1,dt*7);m.act=m.v>2.2?'run':m.v>.1?'walk':'look';return false}
   face(m,x,z,dt){m.yaw+=mw(Math.atan2(x-m.x,z-m.z)-m.yaw)*Math.min(1,dt*5)}
-  tick(R,dt){if(this.work==='done'&&this.phase==='safe')return false;this.age+=dt;this.t+=dt;const k=this.k,b=k.b,D=this.driver;
+  tick(R,dt){const Q=this.ride;if(this.work==='done'&&this.phase==='safe'&&(!Q||Q.over))return false;this.age+=dt;this.t+=dt;const k=this.k,b=k.b,D=this.driver;
     // ---- the driver
     if(this.phase==='sit'){this.p=cl(this.t/this.sitT,0,1);D.act='idle';D.x=b.x;D.z=b.z;D.yaw=b.yaw;if(this.t>this.sitT&&(!this.danger(R,b.x+this.hop[0]*.9,b.z+this.hop[1]*.9,1.1,1.9)||this.t>25))this.to('climb')}
     else if(this.phase==='climb'){const p=this.p=cl(this.t/3,0,1),e=p*p*(3-2*p);D.act='climbout';D.x=b.x+this.hop[0]*.95*e;D.z=b.z+this.hop[1]*.95*e;if(p>=1)this.to('walk')}
     else if(this.phase==='walk'){this.p=cl(1-Math.hypot(this.goal[0]-D.x,this.goal[1]-D.z)/(this.wd??=Math.hypot(this.goal[0]-D.x,this.goal[1]-D.z)+.1),0,1);if(this.t<.9){D.act='look';D.v=0}
       else if(this.go(R,D,this.goal[0],this.goal[1],Math.abs(k.b.d)<HALF+2&&this.t<9?2.5:1.7,dt,T.dist(D.x,D.z)<HALF+2&&b.d*this.side>-.8))this.to('safe')}
-    else{this.p=1;D.v=0;D.act='stand';const o=T.pos(b.dist,0,this.o||(this.o={}));this.face(D,o.x,o.z,dt)}
+    else if(Q&&!Q.over&&Q.st!=='wait')this.p=1;else{this.p=1;D.v=0;D.act='stand';const o=T.pos(b.dist,0,this.o||(this.o={}));this.face(D,o.x,o.z,dt)}
+    if(Q)Q.tick(dt);if(this.work==='done')return false;
     // ---- the crew
     this.wt+=dt;const C=this.crew;
     if(this.work==='wait'){for(const m of C){m.act='stand';m.v=0}if(this.age>2.5&&R.recs.filter(o=>o.rec.post>=0&&o.rec.work!=='done').length<3){const i=POSTS.length?this.near(b.x,b.z,true,R):-1;if(i>=0){this.post=i;R.posts[i]=k;const p=POSTS[i];for(const j of[0,1])C.push({x:p[0]+j*.9-.45,z:p[1],yaw:Math.atan2(b.x-p[0],b.z-p[1]),v:0,act:'stand',at:0,hold:0});this.home=p;this.set('come')}}}
@@ -208,7 +211,7 @@ export class Race{
       const y=k.sty=a.style||styleOf(a),Q=k.q;Q.late+=.85*y.line;Q.mid-=.0062*y.line;Q.thr=cl(Q.thr-.10*y.line-.03*y.rear,0,.6);
       Q.warm=Math.max(.0004,Q.warm*(1-.30*y.hands-.12*y.rear));Q.fade+=.0011*y.hands+.0009*y.rear;Q.nz*=1+.25*Math.max(0,y.hands);Q.mid+=.0014*y.rear;Q.err*=1+.10*y.rear+.06*y.hands;Q.f+=.0018*y.hands+.0008*Math.abs(y.hands)-.0017*y.rear+.0008*Math.abs(y.rear)-.0009*y.line+.0005*Math.abs(y.line)+(.0022*y.rear+.0010*y.hands)*wet;Q.catch=1-.30*y.rear;Q.busy=.0020+.0042*Math.max(0,.35+y.hands)+.0012*Math.max(0,y.rear);Q.turn=1+.10*y.line;k.hn=0;k.hv=0;k.sld=1;
       k.dv=b.d-at(E1,b.dist);k.slow=0;if(CAR){Q.care=cl(.5+.45*x('tyres'),.05,1);fit(k,{wet,care:cl(x('tyres'),-1,1)-.35*y.hands-.25*y.rear-.2*Q.ag,warm:live||o0.form!==false?0:34})}return k});
-    if(live){this.out=4+this.r()*1.5;this.gap0=this.seat?9:Math.max(1.3,Math.min(3.2,50/n));if(CAR)this.garages();this.karts.forEach((k,i)=>{const s=k.drv.stats,x=(s.awareness+s.overtaking)/2+ (this.r()-.5)*40;k.rail='out';if(CAR)this.inGarage(k,laneOf);else{k.l=PIT.slots(i,n);k.lat=PIT.lat(i,n)}k.qg=x>84?.7+this.r()*.5:Math.min(1.5+this.r()*3,.82*W.wetT/n);k.peak=this.r()<.55?2:3;this.railPose(k)})}
+    if(live){this.out=4+this.r()*1.5;this.gap0=this.seat?9:this.session?.fk?7.5:Math.max(1.3,Math.min(3.2,50/n));if(CAR)this.garages();this.karts.forEach((k,i)=>{const s=k.drv.stats,x=(s.awareness+s.overtaking)/2+ (this.r()-.5)*40;k.rail='out';if(CAR)this.inGarage(k,laneOf);else{k.l=PIT.slots(i,n);k.lat=PIT.lat(i,n)}k.qg=x>84?.7+this.r()*.5:Math.min(1.5+this.r()*3,.82*W.wetT/n);k.peak=this.r()<.55?2:3;this.railPose(k)})}
     this.order=this.karts.slice();this.ahead=new Int8Array(n*n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)this.ahead[i*n+j]=i<j?1:0; // indexed by grid slot
     this.road=this.karts.slice();this.hitT=new Float32Array(n*n).fill(-99);this.hitF=new Float32Array(n*n);this.outs=0;this.inn=[];this.secB=[0,0,0];this.pit=live?{green:false}:null;this.pw=0;this.look=0;this.told={};this.edge=[];this.E1=E1;this.files=0;if(CAR){for(const k of this.karts){k.calls=[];k.call=k.stop=null;k.fixing=0}this.garages()}this.haz=[];this.zones=[];this.recs=[];this.posts=POSTS.map(()=>null);this.R3=rng(seed*4513+29);this.result=null;this.provisional=null;this.stewards=null;this.R2=rng(seed*6007+5);
     // what happened between two drivers in earlier races: heat 0..1, respect 0..1

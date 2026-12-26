@@ -1,6 +1,6 @@
 // Who is where during a meeting: the only source for every paddock (karts, KZ2, KZ, circuits for cars). Plain logic, no DOM, no graphics.
 // Rule: nobody is in two places. Whoever is in the field of the race on screen is out on the circuit until the session is over and the karts are in. A driver who has retired waits behind the barrier, walks
-// home at 1.4 m/s and then stands at the place of his own team; the body is the same one all the way (marshals.js), so there is never a double. His kart and those of the field are missing on the trolleys until the session is over.
+// home at 1.4 m/s (far from the pits a marshal takes him there on a scooter) and then stands at the place of his own team; the body is the same one all the way (marshals.js), so there is never a double. His kart and those of the field are missing on the trolleys until the session is over.
 //   new Whereabouts({place}) : place(uid, kart) -> {x,z,yaw,from:[x,z]} where somebody stands at his team's place, or null
 //   update(race,dt,{podium})   every frame; V goes up whenever a paddock has to be dressed again
 //   state(uid)   'track' | 'barrier' | 'walk' | 'returned' | 'podium' | 'free'          free(uid)  may a paddock show this driver by name?
@@ -18,6 +18,7 @@ export class Whereabouts{
   update(race,dt=0,{podium=null}={}){if(!race)return;if(race!==this.race)this.reset(race);const R=race,step=Math.max(R.t-this.t,R.state==='done'?dt:0,0);this.t=R.t;
     for(const k of R.recs||[]){const r=k.rec,u=k.drv?.uid??'#'+k.id;if(r?.phase!=='safe')continue;let b=this.back.get(u);if(!b){b={uid:u,k,rec:r,state:'barrier',t:0,wait:WAIT[0]+(k.id*7)%WAIT[1],at:[r.driver.x,r.driver.z]};this.back.set(u,b);r.back=b}
       if(this.home||b.state==='free')continue;b.t+=step;
+      if(r.ride&&!r.ride.over){if(r.ride.st!=='wait'||!(r.ride.t>120)){b.wait=b.t;b.at=[r.driver.x,r.driver.z]}continue}   // the scooter comes for him (scooter.js): from the gate of the paddock he goes on foot
       if(b.state==='barrier'&&b.t>b.wait){b.state='walk';b.t0=b.t;b.to=this.o.place?.(u,k)||null;b.far=b.to?ROUND*Math.hypot(b.to.x-b.at[0],b.to.z-b.at[1])+12:1e9;b.eta=b.far/PACE}
       else if(b.state==='walk'&&b.t-b.t0>=b.eta&&R.state!=='done'){b.state='returned';b.t1=b.t}}
     if(R.state==='done'&&!this.home){this.over+=dt;if(R.karts.every(k=>k.out||k.stage==='parked'||(k.v||0)<.25)&&this.over>3||this.over>HOME)this.finish()}

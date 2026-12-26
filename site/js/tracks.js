@@ -22,6 +22,8 @@ vaubrun:{id:'vaubrun',name:'Circuit de Vaubrun',place:'Vaubrun',nation:'FRA',the
  // circuits for cars (cls 'car'): the National cars and up
  auerwald:{id:'auerwald',name:'Auerwaldring',place:'Auerwald',nation:'DEU',theme:'auerwald',cls:'car',width:12,kerbH:1.1,waves:.5,flat:1100,relief:[[700,250,9,60000],[-500,380,-5,50000]],feature:'The forest: long straights between old trees, three chicanes, a never-ending last bend',
   points:[[420,-62,34],[455,-10,30],[560,20,60],[860,60,260],[1010,330,130],[860,430,60],[640,350,46],[610,430,46],[420,480,160],[150,330,55],[60,390,40],[-120,360,90],[-420,520,80],[-640,470,110],[-700,-62,150]]},
+ serraalta:{id:'serraalta',name:'Autodromo Serra Alta',place:'Serra Alta',nation:'ITA',theme:'serra',cls:'car',width:11.5,kerbH:1,waves:0,flat:1400,relief:[],feature:'The mountain: 74 metres up one side, blind bends along the ridge, then a plunge through seven linked bends',
+  points:[[430,-62,30],[392,250,130],[510,480,48],[424,640,44],[492,820,55],[352,930,42],[184,862,52],[60,960,46],[-96,896,40],[-50,762,36],[-176,686,34],[-116,580,34],[-240,496,34],[-176,392,36],[-330,296,64],[-560,-62,46]]},
 };
 // Which one is loaded. Everything else derives its tables from the centre line at import time, so changing circuit means loading the page again.
 const pick=()=>{try{const h=/[#&?]track=(\w+)/.exec((globalThis.location?.hash||'')+(globalThis.location?.search||''))||/^#(?:show|meter)-(?!rain)(\w+)$/.exec(globalThis.location?.hash||'');return globalThis.VKR_TRACK||globalThis.process?.env?.VKR_TRACK||h?.[1]||globalThis.localStorage?.getItem('vkr.track')}catch{return null}};
