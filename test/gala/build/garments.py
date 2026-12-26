@@ -70,21 +70,21 @@ def lap_poly(p): # plan of a peak lapel in front view: distance to its outline, 
 def lapel(p):
     j=jbody(p,0,False);k=lap_poly(p);sl=np.abs(j-.0035)-.0028;d=smax(sl,k,.004);d=np.maximum(d,.0-p[...,2]+.0)
     # the collar goes round the back of the neck
-    y=p[...,1];r=np.hypot(p[...,0],p[...,2]+.010);ln=.0700+np.clip(1.468-y,0,1)*.80;c=np.abs(r-ln)-.0035;c=smax(c,np.abs(y-1.449)-.021,.004);c=np.maximum(c,p[...,2]-.055+0*y);gap=np.maximum(c,(.048-np.abs(p[...,0]))*np.where(p[...,2]>0,1,-9))
+    y=p[...,1];r=np.hypot(p[...,0],p[...,2]+.010);ln=.0655+np.clip(1.468-y,0,1)*.80;c=np.abs(r-ln)-.0035;c=smax(c,np.abs(y-1.449)-.021,.004);c=np.maximum(c,p[...,2]-.055+0*y);gap=np.maximum(c,(.048-np.abs(p[...,0]))*np.where(p[...,2]>0,1,-9))
     return np.minimum(d,gap)
 def shirt(p):
     x,y,z=p[...,0],p[...,1],p[...,2];d=jbody(p,-.0095,False);ax=np.abs(x)
     pl=.0012*np.cos(ax/.0062*np.pi*1)*(ax>.012)*(ax<.045)*(y<1.40)       # pleats beside the placket
     d=d-pl-.0016*(ax<.0105);d=np.maximum(d,opening(p)-.012);d=np.maximum(d,.0-z);d=np.maximum(d,-jbody(p,-.022,False));d=np.maximum(d,y-1.452);d=np.maximum(d,1.085-y);return d
 def collar(p): # turned-down collar with points
-    x,y,z=p[...,0],p[...,1],p[...,2];zc=-.008;r=np.hypot(x,z-zc);an=np.abs(np.arctan2(x,z-zc));st=np.abs(r-.0585)-.0016;top=1.474+.004*np.cos(an);d=smax(st,np.maximum(y-top,1.43-y),.002)
-    fall=np.abs(r-(.0625+(1.472-y)*.17))-.0017;low=np.interp(an,[0,.20,.45,1.0,np.pi],[1.450,1.414,1.434,1.442,1.444]);f=smax(fall,np.maximum(y-(top+.001),low-y),.002);f=np.maximum(f,(.12-an)*.06);return smin(d,f,.003)
+    x,y,z=p[...,0],p[...,1],p[...,2];zc=-.008;r=np.hypot(x,z-zc);an=np.abs(np.arctan2(x,z-zc));st=np.abs(r-.0528)-.0017;top=1.474+.004*np.cos(an);d=smax(st,np.maximum(y-top,1.43-y),.002)
+    fall=np.abs(r-(.0562+(1.472-y)*.25))-.0018;low=np.interp(an,[0,.20,.45,1.0,np.pi],[1.450,1.414,1.434,1.442,1.444]);f=smax(fall,np.maximum(y-(top+.001),low-y),.002);f=np.maximum(f,(.12-an)*.06);return smin(d,f,.003)
 def bow(p):
-    x,y,z=p[...,0],p[...,1]-1.4445,p[...,2]-.066;ax=np.abs(x);h=.010+np.interp(ax,[0,.01,.045,.062],[.001,.002,.017,.020]);w=.0055+.004*np.sin(np.clip(ax/.06,0,1)*np.pi)-.0012*np.cos(y/.0085*np.pi)*np.clip(1-ax/.05,0,1);z2=z+ax*ax*4.6+.002
+    x,y,z=p[...,0],p[...,1]-1.4465,p[...,2]-.0585;ax=np.abs(x);h=.010+np.interp(ax,[0,.01,.045,.062],[.001,.002,.017,.020]);w=.0055+.004*np.sin(np.clip(ax/.06,0,1)*np.pi)-.0012*np.cos(y/.0085*np.pi)*np.clip(1-ax/.05,0,1);z2=z+ax*ax*4.6+.002
     lobe=np.maximum(np.maximum(np.abs(y)-h,np.abs(z2)-w),ax-.060)*.8;kn=np.linalg.norm(np.stack([x/1.15,y/1.25,z-.004],-1),axis=-1)-.0088;return smin(lobe,kn,.003)
 def tie(p):
     x,y,z=p[...,0],p[...,1],p[...,2];j=jbody(p,-.0095,False);w=np.interp(y,[1.02,1.04,1.10,1.30,1.418],[.024,.029,.030,.021,.0145]);bl=smax(np.abs(j-.0080)-.0034,np.abs(x)-w,.003);bl=np.maximum(np.maximum(bl,y-1.425),.99-y);bl=np.maximum(bl,-z)
-    kn=np.maximum(np.abs(x)-np.interp(y,[1.405,1.445],[.0125,.0205]),np.maximum(np.abs(y-1.4265)-.0195,np.abs(z-.0605-(1.44-y)*.12)-.0095));return smin(bl,kn*.9,.004)
+    kn=np.maximum(np.abs(x)-np.interp(y,[1.405,1.445],[.0125,.0205]),np.maximum(np.abs(y-1.4265)-.0195,np.abs(z-.0555-(1.44-y)*.16)-.0095));return smin(bl,kn*.9,.004)
 def cuffs(p):
     q=sx(p);u=(q-EL)@D2;r=np.linalg.norm(q-EL-u[...,None]*D2,axis=-1);return smax(np.abs(r-.0345)-.0022,np.abs(u-.236)-.0145,.002)
 def trousers(p):
@@ -99,10 +99,20 @@ def trousers(p):
 GB=[(.80,.170,.105,-.120),(.90,.172,.108,-.122),(.97,.160,.112,-.106),(1.03,.140,.110,-.084),(1.08,.130,.108,-.074),(1.14,.134,.114,-.074),(1.20,.143,.126,-.080),(1.26,.148,.128,-.086),(1.31,.148,.112,-.092),(1.355,.146,.086,-.092),(1.385,.118,.066,-.086),(1.41,.078,.052,-.074),(1.43,.0555,.037,-.062),(1.45,.0490,.030,-.0580),(1.463,.0462,.0268,-.0545),(1.49,.041,.020,-.047)]
 def gown(p): # body from the hips up with slim arms
     q=sx(p);d=torso(p,GB,2.15);b=np.linalg.norm((q-A([.062,1.232,.080]))/A([1.0,1.06,1.0]),axis=-1)-.0555;d=smin(d,b,.030)
-    s=cap(q,A([.030,1.432,-.026]),A([.160,1.384,-.014]),.024,.034);d=smin(d,s,.040)
-    a=cap(q,SH+A([-.004,-.004,0]),SH+D1*.12,.0465,.0400);a=smin(a,cap(q,SH+D1*.10,EL,.0400,.0315),.02);f=smin(cap(q,EL,EL+D2*.09,.0325,.0345),cap(q,EL+D2*.08,WR+D2*.016,.0335,.0232),.02);a=smin(a,f,.012);d=smin(d,a,.018)
+    s=cap(q,A([.030,1.432,-.026]),A([.158,1.386,-.014]),.024,.031);d=smin(d,s,.040)
+    a=cap(q,SH+A([-.004,-.004,0]),SH+D1*.12,.0415,.0370);a=smin(a,cap(q,SH+D1*.10,EL,.0370,.0288),.02);f=smin(cap(q,EL,EL+D2*.08,.0290,.0300),cap(q,EL+D2*.07,WR+D2*.016,.0295,.0218),.02);a=smin(a,f,.012);d=smin(d,a,.018)
     # collar bones, hollow of the throat, spine
-    x,y,z=q[...,0],q[...,1],q[...,2];tt=np.clip((x-.018)/.115,0,1);d=d-.0045*np.exp(-((y-(1.396+.018*tt))/.0075)**2)*sst(.008,.03,x)*(1-sst(.10,.14,x))*(z>-.005);d=d+.0045*np.exp(-((x/.014)**2+((y-1.408)/.014)**2))*(z>0)+.004*np.exp(-(x/.016)**2)*(z<0)*sst(1.02,1.1,y)*(1-sst(1.34,1.40,y));return d
+    x,y,z=q[...,0],q[...,1],q[...,2];tt=np.clip((x-.018)/.115,0,1);d=d-.0045*np.exp(-((y-(1.396+.018*tt))/.0075)**2)*sst(.008,.03,x)*(1-sst(.10,.14,x))*(z>-.005);d=d+.0045*np.exp(-((x/.014)**2+((y-1.408)/.014)**2))*(z>0)+.004*np.exp(-(x/.016)**2)*(z<0)*sst(1.02,1.1,y)*(1-sst(1.34,1.40,y))
+    # cloth: pulls from the bust to the side, gathers over the belt, creases in the bend of the elbow and the arm hole
+    o=0;an=np.arctan2(x,z+.004)
+    for i,(cy,sl,cx,am) in enumerate([(1.205,.55,.085,1.),(1.18,.80,.10,.9),(1.155,.95,.115,.7),(1.262,-.55,.128,.9),(1.285,-.8,.135,.7),(1.13,.35,.05,.6)]):o=o+am*ridge(y-cy-sl*(q[...,0]-cx)*.45,.0065)*ridge(q[...,0]-cx,.045)*(z>-.02)
+    for i,(cy,am) in enumerate([(1.092,1.),(1.108,.8),(1.128,.6),(1.150,.4)]):o=o+am*(.55+.45*np.sin(an*5+i*2.1))*ridge(y-cy-.007*np.sin(an*3+i*1.7),.0055)
+    u=(q-EL)@D2;t2=(q-SH)@D1;ea=np.arctan2(q[...,2]+.01,(q-EL)@A([.766,.643,0]))
+    for i,(c,am) in enumerate([(-.040,.7),(-.022,1.),(-.004,1.1),(.014,1.),(.034,.7),(.075,.35),(.13,.3)]):o=o+.9*am*ridge(u-c-.012*np.sin(ea+i*1.9),.0055)*(.5+.5*np.cos(ea-i*1.3))*(q[...,0]>.25)
+    for i,(c,am) in enumerate([(.022,.9),(.046,.7),(.075,.4)]):o=o+am*ridge(t2-c-.014*np.sin(ea+i*2.1),.007)*(u<0)*(q[...,0]>.165)
+    d=d-.0026*o*(y<1.40)
+    # a belt of the same cloth hides where the skirt is set on
+    d=d-.0042*sst(1.030,1.034,y)*(1-sst(1.074,1.078,y))*(q[...,0]<.2);return d
 def weights(v,skirt=False):
     # joints share: worked out from the bones, not taken from the old suit
     n=len(v);W=np.zeros((n,26));x,y,z=v.T;s=np.where(x>=0,0,1);q=np.abs(x);Q=np.stack([q,y,z],-1);R=np.arange(n)
@@ -130,12 +140,12 @@ def jacket_w(v):
     W[:,:18]*=(1-low)[:,None];return W
 def skirt():
     # rings from the waist to the floor; deep folds that open towards the hem
-    NT,NY=192,46;th=np.linspace(0,2*np.pi,NT,endpoint=False);Y=np.r_[np.linspace(1.045,.80,14),np.linspace(.775,.012,NY-14)];V=[]
+    NT,NY=192,46;th=np.linspace(0,2*np.pi,NT,endpoint=False);Y=np.r_[np.linspace(1.040,.80,14),np.linspace(.775,.012,NY-14)];V=[]
     from scipy.interpolate import PchipInterpolator as P
     G=A(GB)[:5];r=np.random.default_rng(3);fk=np.cumsum(r.uniform(.75,1.3,17));fk=fk/fk[-1]*2*np.pi;ph=np.interp(th,np.r_[0,fk],np.arange(18)*2*np.pi)
     for y in Y:
         yy=max(y,.80);f=lambda c:float(P(GB_[:,0],GB_[:,c])(np.clip(yy,.80,1.05)));o_=.0005+.0040*float(sst(1.045,.985,y));a,zf,zb=f(1)+o_,f(2)+o_,f(3)-o_;zc=(zf+zb)/2;b=(zf-zb)/2;t=np.clip((.86-y)/.86,0,1);g=t**1.12
-        a=a+(.345-.172)*g;bf=b+(.330-.11)*g;am=.085*t**1.25*(1-.0*t);w=1+am*np.cos(ph+.5*np.sin(ph*.5)+1.1*t)+am*.35*np.cos(2*ph+2.0*t)*t
+        a=a+(.345-.172)*g;bf=b+(.330-.11)*g;am=.092*t**1.15+.010*float(sst(1.04,.99,y));w=1+am*np.cos(ph+.5*np.sin(ph*.5)+1.1*t)+am*.35*np.cos(2*ph+2.0*t)*t+.010*np.cos(3*ph+1.3)*float(sst(1.04,.99,y))*float(sst(.55,.95,y))
         c,s=np.sin(th),np.cos(th);n=2.15;q=(np.abs(c)**n+np.abs(s)**n)**(-1/n);V.append(np.stack([c*q*a*w,np.full(NT,y)+(.006*np.cos(ph)*t),zc*(1-t)+(-.012)*t+s*q*bf*w],-1))
     V=A(V);F=[];
     for i in range(NY-1):
