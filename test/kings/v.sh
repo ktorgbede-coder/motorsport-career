@@ -1,0 +1,1 @@
+L=/tmp/claude-0/-home-user/a3d241c9-dfcb-580d-a80a-578c31aef3db/scratchpad/live; printf '//%s\n%s' "$1" "$2" > $L/t; mv $L/t $L/cmd; for i in $(seq 200); do sleep .5; grep -q "^$1 " $L/log 2>/dev/null && { grep "^$1 \|ERR" $L/log | tail -3; exit; }; done; tail -3 $L/log

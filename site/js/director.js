@@ -187,7 +187,7 @@ export class Director{
     else if(e.type==='lap'){x.good=num(k.best,999)>=num(e.time)-1e-3;x.done=this.now;x.n=0;x.up=0;x.off=0;if(k===this.focus)this.split=this.now}
     else if(e.type==='off'||e.type==='spin'||e.type==='limits'||e.type==='lapDeleted')x.off=1}
   // how much a kart in qualifying is worth showing: a lap that is getting better counts more the closer it comes to the line
-  worth(race,k){const st=stage(k),rest=Math.min(1,(this.now-num(this.seen[k.id],-60))/60);if(st==='out')return inLane(k)?0:.2+.14*rest+.1*mod(num(k.dist),L)/L;if(st!=='fly')return 0;
+  worth(race,k){const st=stage(k),rest=Math.min(1,(this.now-num(this.seen[k.id],-60))/60);if(st==='out')return inLane(k)?0:k.wall?.phase==='cool'?.06+.06*rest:k.wall&&k.wall.next==='push'&&mod(num(k.dist),L)>L*.8?.5:.2+.14*rest+.1*mod(num(k.dist),L)/L;if(st!=='fly')return 0;
     const x=this.laps[k.id],u=mod(num(k.dist),L)/L,up=x?x.up:0;let w=.42+.16*rest+.1*(1-num(k.pos,9)/Math.max(1,race.karts.length))+up*(.16+.34*u)+(up>=0?.22*u*u:0);if(x&&x.off)w*=.45;if(num(k.v)<4)w*=.4;
     const tl=(1-u)*L/Math.max(10,num(k.v));if(this.focus!==k)w*=tl<1.9?.1:tl>2.5&&tl<5.6?.55:1; // too late to join, or too little time for a picture before the finish camera
     if(u<.05&&x&&this.now-x.done<4&&this.focus!==k)w*=.7;return w}
@@ -202,7 +202,9 @@ export class Director{
     // karts leaving: the first few of the session one after the other, later only when nobody is on a lap and the lane has not been seen for a while
     const f=old&&K.includes(old)?old:null;
     if(f&&this.story==='leaving'&&stage(f)!=='in'&&(inLane(f)||mod(num(f.dist),L)<PIT.join.s+14))return false;
-    if(go&&(this.left<3||this.now-num(this.last.go,-99)>22&&!K.some(k=>stage(k)==='fly'))&&go.x<LX+9*NEAR&&(this.story!=='flying'||this.hold<=0)){this.left++;this.last.go=this.now;return pick(go,'leaving',2)}
+    // the wall sends a car out: shown from its garage, early in the session and again when the second runs begin
+    if(race.qs&&race.state==='race'&&(this.story!=='flying'||this.hold<=0)&&this.now-num(this.last.go,-99)>(this.left<3?14:run>9?95:55)){const g=K.find(k=>k.wall.go&&k.rail==='out'&&!k.away);if(g){this.left++;this.last.go=this.now;return pick(g,'leaving',2)}}
+    if(go&&!race.qs&&(this.left<3||this.now-num(this.last.go,-99)>22&&!K.some(k=>stage(k)==='fly'))&&go.x<LX+9*NEAR&&(this.story!=='flying'||this.hold<=0)){this.left++;this.last.go=this.now;return pick(go,'leaving',2)}
     if(!run&&!go){if(head)return pick(head,'queue',0)&&this.story!=='queue';if(back)return f===back?false:f&&stage(f)==='in'&&num(f.v)>2&&this.hold>0?false:pick(back,'back',6);if(CAR&&race.state!=='done'){if(f&&this.story==='garage'&&this.hold>0)return false;const G=K.filter(k=>k!==f&&indoors(k));if(G.length)return pick(G[Math.floor(this.rnd()*G.length)],'garage',6)}return f?false:pick(race.order[0]||K[0],'wrap',0)}
     if(!b){if(f)return false;return pick(go||head||race.order[0],'on track',2)}
     if(f&&this.story==='line'){if(this.now-num(this.laps[f.id]&&this.laps[f.id].done,-99)<1.7)return false}

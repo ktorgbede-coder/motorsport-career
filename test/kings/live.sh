@@ -1,0 +1,2 @@
+# opens one page of this circuit that stays open (own files, own log)
+L=/tmp/claude-0/-home-user/a3d241c9-dfcb-580d-a80a-578c31aef3db/scratchpad/live; cd /home/user/game; [ -f $L/pid ] && { printf q > $L/cmd; for i in $(seq 20); do kill -0 $(cat $L/pid) 2>/dev/null || break; sleep 1; done; kill $(cat $L/pid) 2>/dev/null; }; rm -f $L/log $L/cmd; nohup node test/kings/live.cjs > $L/log 2>&1 & echo $! > /tmp/claude-0/-home-user/a3d241c9-dfcb-580d-a80a-578c31aef3db/scratchpad/live/pid

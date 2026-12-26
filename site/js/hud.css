@@ -12,7 +12,7 @@
 .tower{position:absolute;left:var(--edge);top:var(--edge);width:calc(var(--u)*15.2);overflow:hidden}
 .t-head{display:flex;align-items:center;justify-content:space-between;padding:.42em .6em .42em .7em;background:var(--red)}
 .mark{line-height:1.02}.mark b{display:block;font-weight:900;font-style:italic;font-size:1.32em}.mark span{font-size:max(13px,.8em);font-weight:600}
-.lap{text-align:right;line-height:1.05}.lap b{display:block;font-weight:800;font-size:1.32em}.lap span{font-size:max(13px,.8em)}
+.lap{text-align:right;line-height:1.05}.lap b{display:block;font-weight:800;font-size:1.32em}.lap span{font-size:max(13px,.8em)}.lap.clock b{font-size:1.9em;font-variant-numeric:tabular-nums;line-height:.95}.lap.soon b{color:var(--down)}.quali .chg.home{opacity:.6}
 .flag{display:flex;justify-content:space-between;align-items:center;height:calc(var(--row)*1.02);padding-left:.7em;background:var(--ink2);border-bottom:1px solid var(--line)}
 .flag::before{content:'';width:.95em;height:.7em;margin-right:.5em;border-radius:1px;background:#8a929b}.flag span{flex:1}
 .flag[data-flag=green]::before{background:#1fbf63}.flag[data-flag=yellow]{background:var(--plate);color:#12130f}.flag[data-flag=yellow]::before{background:#12130f}.flag[data-flag=last]::before{background:#fff}

@@ -26,7 +26,8 @@ export function carBrain({ADT,PIT}){return{
     if(this.t<k.react&&!k.jumped){b.brkC=1;b.thrC=cl((4500-b.we*9.549)/1400,0,.6);return}
     const h=wrap(b.yaw-Math.atan2(b.tx,b.tz)),off=Math.abs(b.d)-HALF,beta=sp>3?Math.atan2(b.vl,b.vf):0;
     b.push=0;k.cool-=ADT;k.errT-=ADT;
-    if(k.fin&&!k.out&&this.turnIn(k))return;const pg=this.toPits(k)?this.toLane(b.dist-CGZ):1e9;if(pg>L-9&&pg<=L&&this.pitIn(k))return;
+    const home=k.fin||k.stage==='in',qw=this.qs?k.wall:null;if(home&&!k.out&&this.turnIn(k))return;                   // home: on the way back to the pits. qw: qualifying against the clock (js/pitwall.js)
+    const pg=this.toPits(k)?this.toLane(b.dist-CGZ):1e9;if(pg>L-9&&pg<=L&&this.pitIn(k))return;
     if(k.out&&!k.spin){k.dv=b.d-at(E1,b.dist);k.dvv=k.dva=0;this.pullOff(k,h,sp);return}
     // ---- a spin: both feet on the pedals until it stops, look for a gap, turn it round on the throttle, go again
     if(!k.spin&&sp>4&&Math.abs(h)>1.2&&this.t<k.spinT+3)k.spin=.5;
@@ -45,13 +46,13 @@ export function carBrain({ADT,PIT}){return{
     const nb=W.nb[ix],turn=Math.abs(kA)>.0045?Math.sign(kA):zn<v*1.1?Z.s:0;
     // a car in the inside or outside lane keeps its place in that lane as the ideal line swings across the road
     let nP=0;for(let i=0;i<k.sd.length;i++)if(k.sd[i])nP++;
-    {const side=k.dv>0?1:0,g=(side?e2:e0)-e1,g0=side?k.lg1:k.lg0;if(Math.abs(g0)>.8)k.lu=cl(k.dv/g0,0,1);else k.lu+=((nP?1:0)-k.lu)*ADT*1.2;if(Math.abs(g-g0)<.6)k.dv+=k.lu*(g-g0);k.lg0=e0-e1;k.lg1=e2-e1}
+    {const side=k.dv>0?1:0,g=(side?e2:e0)-e1,g0=side?k.lg1:k.lg0;if(Math.abs(g0)>.8)k.lu=cl(k.dv/g0,0,1);else k.lu+=((nP?1:0)-k.lu)*ADT*1.2;if(Math.abs(g-g0)<.6&&!(qw&&k.asd))k.dv+=k.lu*(g-g0);k.lg0=e0-e1;k.lg1=e2-e1}
     // ---- who is around
     let A=null,ag=1e9,B=null,bg=1e9,lo=-99,hi=99,cap=199,capT=199,capA=0,urgent=0,wild=false,tow=0,wash=0,nPair=0,ease=0,fl=null,flg=1e9;
-    const O=this.road,nk=O.length,tk=++k.look,mu0=1-.30*wet,BR=11.5*mu0,slowly=k.fin||this.live&&k.stage==='out',room0=SEP+.12*wet,ahead=20+v*3.2,back=slowly?-160:-(LEN+8);
+    const O=this.road,nk=O.length,tk=++k.look,mu0=1-.30*wet,BR=11.5*mu0,slowly=home||this.live&&k.stage==='out',room0=SEP+.12*wet,ahead=20+v*3.2,back=slowly?qw?-300:-160:-(LEN+8);
     for(let dir=1;dir>-2;dir-=2)for(let e=1;e<nk;e++){const o=O[(k.ri+dir*e+nk)%nk],oi=o.i,c=o.b,ds=near(c.dist-me);if(dir>0?ds>ahead||ds<-LEN:ds<back||ds>LEN)break;if(k.seen[oi]===tk)continue;k.seen[oi]=tk;if(o.rail)continue;
       const dq=b.d-c.d,aq=Math.abs(dq),rv=v-c.vf,lost=Math.abs(c.d)>HALF+1.8,od=c.d-at(E1,c.dist),gp=ds-LEN;
-      if(slowly&&ds<2&&-ds<flg&&!o.fin&&!o.out&&(!this.live||o.stage==='fly')&&c.vf>12){flg=-ds;fl=o}if(ds<-(LEN+8))continue;
+      if(slowly&&ds<2&&-ds<flg&&!o.fin&&!o.out&&(!this.live||o.stage==='fly'||qw&&(home||qw.phase==='cool')&&o.stage==='out'&&o.wall.phase!=='cool'&&c.vf>v+2)&&c.vf>12){flg=-ds;fl=o}if(ds<-(LEN+8))continue;
       // ---- something to drive round: a car that is out, spinning or crawling. Everybody goes past on the same side
       const odd=o.out!==null||o.spin>0||c.push>0||c.vf<.45*this.V[c.fi]&&rv>8&&this.t>10;
       if(odd){if(lost&&!(o.rec&&o.rec.work==='push'&&Math.abs(c.d)<HALF+3)||ds<-LEN)continue;wild=true;const hx=c.yaw-Math.atan2(c.tx,c.tz),w=Math.max(o.park?3.2:3.6,2.4*Math.abs(Math.sin(hx))+.87*Math.abs(Math.cos(hx))+1.85),fi=c.fi,lat=o.park?0:c.vx*T.TZ[fi]-c.vz*T.TX[fi],cd=cl(c.d+lat*cl(gp/Math.max(6,rv),0,1.2),-HALF-2,HALF+2);
@@ -61,12 +62,16 @@ export function carBrain({ADT,PIT}){return{
       // ---- the air behind a car: less drag on a straight, less load on the wings in a corner
       if(gp>-.5&&ds<75&&aq<2){const x=(1-ds/80)*(1-aq*aq/4.6);tow=Math.max(tow,G_[0]*x);wash=Math.max(wash,G_[1]*x*(1-ds/90))}
       if(ds>0){if(ds<ag&&!(ds<LEN&&aq>1.35)&&(aq<4||gp>3)){ag=ds;A=o}}else if(-ds<bg){bg=-ds;B=o}
+      // ---- a push lap, and a car on a slow lap ahead: it goes to one side, I plan my way past it early and leave the ideal line only as far as I must
+      const quick=qw&&k.stage==='fly',slowO=quick&&o.stage!=='fly'&&ds>0;let pass=false;
+      const rq=slowO?Math.max(rv,Math.min(9,.7*(.93*this.V[ix]-c.vf)),1):1;if(slowO&&rq>1.5&&gp<rq*3+8){const t0=cl(gp/rq,Lp/v,3),t1=t0+cl(2*LEN/rq,.2,.9);let a=99,z=-99;for(let w=0;w<4;w++){const x=at(E1,me+v*(t0+(t1-t0)*w/3));a=Math.min(a,x);z=Math.max(z,x)}
+        const cd=o.asd?o.asd*(HALF-.65):c.d+c.vl*.5,sv=gp<8&&aq>1.9?Math.sign(dq):o.asd?-o.asd:cd>0?-1:1,t=cd+sv*(SEP+.1);if(Math.abs(t)<EDGE+.3){if(sv>0)lo=Math.max(lo,t-(gp<v*.35?Math.min(a,e1):a));else hi=Math.min(hi,t-(gp<v*.35?Math.max(z,e1):z));urgent=Math.max(urgent,gp<rq*1.5?1:.6);const sep=sv*dq,tm=gp/rq,sh=sv>0?t-a-k.dv:z+k.dv-t;pass=sep>1.95&&sv*(b.vl-c.vl)>-1.2||gp>rq*1.1+3||o.asd&&Math.abs(c.d-cd)<.9&&sh<2.6*Math.max(0,tm-.2)+.25}}
       // ---- side by side: decided once, kept until one of the two is clearly clear
       const latv=b.vl-c.vl+(h-wrap(c.yaw-Math.atan2(c.tx,c.tz)))*v;
       if(k.sd[oi]){if(Math.abs(ds)>LEN+1.4)k.sd[oi]=0}else if(aq>1.35&&Math.abs(ds)<LEN+(ds<0?.7+.35*cl(q.aw,-1,1):.35))k.sd[oi]=dq>0?1:-1;
       if(!k.sd[oi]&&o.tgt===k&&o.ph>0&&ds<0&&gp>-2*LEN-2.4-q.aw&&aq>1.1)k.sd[oi]=dq>0?1:-1;                       // sees the attack coming and leaves the room
       let s=k.sd[oi];if(k.tgt===o&&k.ph>0&&ds>0)s=aq>1.2&&ds<LEN+.5?k.side=Math.sign(dq):k.side;
-      if(s){nPair++;const inner=turn!==0&&s===turn,oDev=.6*o.dv+.4*od,re=k.rel&&k.rel[oi],room=room0+(turn?.25:0)+(re?.10*re.r-.14*re.h:0)+(o.fin||slowly?.8:0);let need=oDev+s*room;
+      if(s){nPair++;const inner=turn!==0&&s===turn,oDev=.6*o.dv+.4*od,re=k.rel&&k.rel[oi],room=room0+(turn?.25:0)+(re?.10*re.r-.14*re.h:0)+(o.fin||o.stage==='in'||slowly?.8:0);let need=oDev+s*room;
         if(ds>.5&&!k.ph)ease=Math.max(ease,(turn&&!inner?.020:.006)*cl(ds/LEN,.2,1));
         if(!inner)for(const w of[.5,1,1.5]){const l=s*EDGE*-1-at(E1,sa+v*w),od2=s>0?Math.max(oDev,l):Math.min(oDev,l),n2=od2+s*room;need=s>0?Math.max(need,n2):Math.min(need,n2)}   // the road closes in at the apex: be there in time
         else{const inn=(s>0?e2:e0)-e1;need=s>0?Math.min(need,Math.max(inn,oDev+2.15)):Math.max(need,Math.min(inn,oDev-2.15))}
@@ -75,14 +80,15 @@ export function carBrain({ADT,PIT}){return{
         if(racing&&Math.abs(c.d)>HALF+.45&&c.d*s<0&&aq<2.6&&Math.abs(ds)<LEN*.8&&v>12&&o.errT<=0&&!(k.pushed>this.t)&&this.t>(k.pushT||0)){k.pushT=this.t+8;o.pushed=this.t+1.5;this.ev('push',k.id,o.id,{x:c.x,z:c.z})}}
       // ---- nose to tail: never faster than what can still be braked away, and the speed the car ahead had at this very spot
       if(ds>LEN*.55){const own=s||k.tgt===o&&k.ph>0,pq=Math.abs(dq+latv*.4),yieldTo=ds>LEN*.6&&(turn!==0||zn<v*1.2)&&s!==(turn||Z.s)&&!(k.tgt===o&&k.ph>1),blk=yieldTo?aq<6:own?Math.min(aq,pq)<1.88:Math.min(aq,pq)<2.25||Math.abs(k.dv-o.dv)<1.7||ds>30&&rv>4;
-        if(blk){const set=k.ph===1&&k.tgt===o||k.run===o,g=gp-(set?.5:1.0+.022*v*(this.t<40?1.35:1))-(yieldTo&&aq>2?2.5:0)-(this.live&&!slowly?6:0)-(k.fin?8:0)-.6*wet;
-          const cv=c.vf+cl(c.ax,-20,0)*.30+(set?0:cl((o.vt??c.vf)-c.vf,-6,0)*.35);cap=Math.min(cap,g>0?cv+Math.sqrt(2*(set?5:3.6)*mu0*g):cv-(own&&set?.3:.8)-cl(-g,0,2)*1.4);
-          const ta=o.tt[ix];if(ta>0&&this.t-ta<2.2&&!set){const cell=mod(ix+Math.round(v*.13/DS)),gs=this.t-ta,des=Math.max((k.hunt&&k.zone===zi?.20:.27)+.10*wet+(k.fin?.4:0)+(this.live?.5:0)+k.ran,(LEN+1.6)/Math.max(6,v)),r=o.tt[cell]>ta?cell:c.fi,vf=o.tr[r]+(gs-des)*v*(1.0+.3*Math.min(0,q.aw));
+        const same=quick&&o.stage==='fly'&&ds>v*.85&&c.vf>.72*this.V[c.fi];                 // both on a fast lap: he brakes where I will brake, no reason to lift
+        if(blk&&!same&&!pass){const set=k.ph===1&&k.tgt===o||k.run===o,g=gp-(set?.5:1.0+.022*v*(this.t<40?1.35:1))-(yieldTo&&aq>2?2.5:0)-(this.live&&!slowly?6:0)-(home?8:0)-.6*wet;
+          const cv=c.vf+cl(c.ax,-20,0)*.30+(set?0:cl((o.vt??c.vf)-c.vf,-6,0)*.35);cap=Math.min(cap,g>0?cv+Math.sqrt(2*(set?5:quick?7:3.6)*mu0*g):cv-(own&&set?.3:.8)-cl(-g,0,2)*1.4);
+          const ta=o.tt[ix];if(ta>0&&this.t-ta<2.2&&!set){const cell=mod(ix+Math.round(v*.13/DS)),gs=this.t-ta,des=Math.max((k.hunt&&k.zone===zi?.20:.27)+.10*wet+(home?.4:0)+(this.live?.5:0)+k.ran,(LEN+1.6)/Math.max(6,v)),r=o.tt[cell]>ta?cell:c.fi,vf=o.tr[r]+(gs-des)*v*(1.0+.3*Math.min(0,q.aw));
             if(vf<capT){capT=Math.max(vf,c.vf-7);const r2=mod(r+4);capA=o.tt[r2]>ta?(o.tr[r2]-o.tr[r])/(4*DS)*v:0}}}}}
     if(nk>1)for(let i=0;i<nk;i++)if(k.sd[i]&&k.seen[i]!==tk)k.sd[i]=0;
     let yel=0,hg=999,nh=0;for(const z of this.haz){let g=z-b.s;if(g<0)g+=L;if(g<260){nh++;hg=Math.min(hg,g)}if(g>10&&g<220)yel=Math.max(yel,g<130?1:(220-g)/90)}
     b.draft+=(tow-b.draft)*.05;b.wash+=(wash-b.wash)*.05;
-    if(fl&&flg<30+Math.max(0,fl.b.vf-v)*4.5){if(!k.asd)k.asd=Math.abs(b.d)>1.6?Math.sign(b.d):at(E1,me+v*1.2)>0?-1:1}else k.asd=0;
+    if(fl&&flg<(qw?45+v*.5:30)+Math.max(0,fl.b.vf-v)*(qw?6:4.5)){if(qw&&flg>18&&flg>Math.max(18,fl.b.vf-v)*4.5&&(k.asT=(k.asT||0)-ADT)<0){k.asT=.5;k.asd=this.offLine(k,fl,k.asd)}else if(!k.asd)k.asd=Math.abs(b.d)>(qw?.8:1.6)?Math.sign(b.d):at(E1,me+v*1.2)>0?-1:1}else k.asd=0;
     const aside=k.asd||0,pressed=B&&bg<LEN+v*.35?1:0,m5=(k.momentum-50)/50;
 
     // ---- racecraft. One decision per braking zone; the tow does the work, the brakes finish it
@@ -109,41 +115,47 @@ export function carBrain({ADT,PIT}){return{
     if((k.nT-=ADT)<0){const tired=this.t/this.RT*q.tire*260;k.nT=2+R()*4;k.nG=rn2(R)*q.nz*(1+tired);k.latG=rn2(R)*q.nl*1.3*(1+tired)}
     k.noise+=(k.nG-k.noise)*ADT*.7;k.lat+=(k.latG-k.lat)*ADT*.8;let want=k.bias+k.lat;
     if(k.ph&&k.tgt)want=(.6*k.tgt.dv+.4*(k.tgt.b.d-at(E1,k.tgt.b.dist)))+k.side*(SEP+.15);
-    if(aside)want=aside*(HALF-1)-e1;
-    {const g=((PIT.leave.s-me)%L+L)%L;if(k.fin&&g<160&&me-k.finD>400)want=PIT.leave.d-e1;if(pg<330)want=PIT.leave.d-e1;if(k.joinD&&me-k.joinD<110)want=Math.max(want,PIT.join.d-e1);const j=me-PIT.join.s;if(k.stage==='out'&&k.lap===1&&j<PIT.blend.s1-PIT.join.s+20)want=Math.max(want,PIT.join.d-e1)}
+    if(aside)want=aside*(HALF-(qw?.65:1))-e1;
+    {const g=((PIT.leave.s-me)%L+L)%L;if(home&&g<160&&me-k.finD>400)want=PIT.leave.d-e1;if(pg<330)want=PIT.leave.d-e1;if(k.joinD&&me-k.joinD<110)want=Math.max(want,PIT.join.d-e1);const j=me-(qw?k.joinB:0)-PIT.join.s;if(k.stage==='out'&&(qw||k.lap===1)&&j<PIT.blend.s1-PIT.join.s+20)want=Math.max(want,PIT.join.d-e1)}
     if(k.def>0){k.defT+=ADT;want=Z.s*2.7-e1}
     if(A&&!k.ph&&ag<45&&v>30&&nb>25&&Math.abs(kA)<.003&&!nPair&&!k.def)want+=cl(A.dv+at(E1,A.b.dist)-at(E1,A.b.dist),-1.5,1.5)*(.6+.3*q.aw);        // stays in the tow
-    const wide=k.wide;if(wide){const n1=(wide[1]-ix+N)%N;if(n1>N/2||nPair)k.wide=null;else want=wide[2]*(HALF+1.2)-e1}else if(k.wq!==zi&&racing&&W.past[ix]<30&&!nPair){k.wq=zi;const w=this.wideFor(ix);if(w&&this.R2()<k.wideP)k.wide=w}
-    const edge=k.wide?HALF+1.25:urgent?HALF-.35:EDGE;
+    const wide=k.wide;if(wide){const n1=(wide[1]-ix+N)%N;if(n1>N/2||nPair)k.wide=null;else want=wide[2]*(HALF+1.2)-e1}else if(k.wq!==zi&&(racing||qw&&k.stage==='fly')&&W.past[ix]<30&&!nPair){k.wq=zi;const w=this.wideFor(ix);if(w&&this.R2()<k.wideP*(qw?.16:1))k.wide=w}
+    const edge=k.wide?HALF+1.25:urgent||qw&&aside?HALF-.35:EDGE;
     if(this.edge.length&&!this.edge.includes(k)&&this.leftEdge(k)){const m=PIT.join.d-SEP-.7;hi=Math.min(hi,m-e1);if(b.d>m-.6)urgent=Math.max(urgent,.6)}
     if(lo>hi){const m=(lo+hi)/2;lo=hi=m;cap=Math.min(cap,Math.max(12,v-2))}
     want=cl(want,lo,hi);want=cl(want,-edge-e1,edge-e1);const er=k.errT>0?k.err:0;if(er===2)want=cl(dHere-Z.s*.8*0-Math.sign(at(K1,me)||1)*.8,-HALF-1.5-e1,HALF+1.5-e1);
-    {const w0=urgent>=1?2.6:urgent>0?2.3:k.ph?1.9:nPair?1.8:k.def>0?1.5:1.15,am=(urgent>=1?9:urgent>0?6:4)*cl(v/25,.25,1);let a=cl(w0*w0*(want-k.dv)-2*w0*k.dvv,-am,am);const jm=(urgent>=1?40:18)*ADT;
-      k.dva+=cl(a-k.dva,-jm,jm);k.dvv+=k.dva*ADT;k.dvv=cl(k.dvv,-.12*v-.3,.12*v+.3);k.dv+=k.dvv*ADT;const e=dHere-k.dv;if(Math.abs(e)>1.6){k.dv+=(Math.abs(e)-1.6)*Math.sign(e)*.08;k.dvv*=.95}}
+    if(qw&&aside&&k.aE!==undefined)k.dv-=e1-k.aE;if(qw)k.aE=aside?e1:undefined;                                                    // out of the way: a place on the road, not an offset to a line that swings across it
+    {const w0=urgent>=1?2.6:urgent>0?2.3:qw&&aside?1.7:k.ph?1.9:nPair?1.8:k.def>0?1.5:1.15,am=(urgent>=1?9:urgent>0||qw&&aside?6:4)*cl(v/25,.25,1);let a=cl(w0*w0*(want-k.dv)-2*w0*k.dvv,-am,am);const jm=(urgent>=1?40:18)*ADT;
+      k.dva+=cl(a-k.dva,-jm,jm);k.dvv+=k.dva*ADT;k.dvv=cl(k.dvv,-.12*v-.3,.12*v+.3);k.dv+=k.dvv*ADT;const e=(qw&&aside?b.d-e1:dHere)-k.dv;if(Math.abs(e)>1.6){k.dv+=(Math.abs(e)-1.6)*Math.sign(e)*.08;k.dvv*=.95}}
 
     // ---- concentration: now and then it goes wrong in a braking zone
     const zone=nb<4&&v>28;if(zone&&!k.brz&&racing&&k.errT<=0&&this.t>12){
       const last=k.lap>=this.end-1?.5:0,press=(pressed||k.pos===1||last?1:0)*(.8*q.comp)+last*q.comp*.4,c=q.err*(1+.5*wet)*(.48+press)*(1-.25*m5)*(k.ph?1.15+.25*q.ag:1)*(1+(this.t/this.RT)*q.tire*45),u=R();
       if(u<.0060*c){k.err=1;k.errT=1.6+R()*.5;this.slip(k,-5)}else if(u<.0095*c){k.err=2;k.errT=1.8;this.slip(k,-7)}else if(u<.0104*c&&ag>LEN+22&&!nPair){k.err=3;k.errT=1.6;this.slip(k,-3)}}k.brz=zone;
 
+    // qualifying: a push lap on cold tyres goes wrong more often
+    if(qw&&zone&&!k.qz&&k.stage==='fly'&&k.errT<=0){const c=q.err*(1+.5*wet)*(.45+2.2*cl((.957-k.tyre)/.025,0,1)),u=this.rq();if(u<.0028*c){k.err=u<.0015*c?1:u<.0026*c?2:3;k.errT=1.7;this.slip(k,-5);if(this.rs()<.5)this.say(k,'lock','driver')}}if(qw)k.qz=zone;
+
     // ---- speed from the profile, blended between the three lines at the car's own offset
-    const prog=this.t/this.RT,Y=k.ty;b.grip=TG;k.tyre=Math.min(Y.f,Y.r);if((k.tyT=(k.tyT||0)+1)>=6){k.tyT=0;wearOn(k,6*ADT,Math.max(0,v),k.fin?1e12:this.end*L*(this.live&&!this.seat?.long?2:1),wet)}
+    const prog=qw?0:this.t/this.RT,Y=k.ty,road=qw?this.qRoad():0;b.grip=TG*(1+road);k.tyre=Math.min(Y.f,Y.r);if((k.tyT=(k.tyT||0)+1)>=6){k.tyT=0;wearOn(k,6*ADT,Math.max(0,v),home?1e12:qw?8*L:this.end*L*(this.live&&!this.seat?.long?2:1),wet)}
     // the driver feels what the tyres give and drives to it; careful drivers look after them while nobody is near, hot heads only when it is late
-    const spare=this.live||k.fin?0:cl((Y.worn-(.06+.36*prog))*6+(Y.S[2]+Y.S[3]>216?.35:0),0,1)*(k.ph||k.def>0||k.lap>=this.end-1?.15:pressed?.55:1);k.save=(k.save||0)+(spare*q.care-(k.save||0))*ADT*.5;
-    let f=(q.f+TF+k.noise)*Math.sqrt(k.tyre)*(1-.35*(1-k.tyre)*(1-q.care))-.014*k.save-(prog>.5?q.tire*(prog-.5)*2:0)-q.warm*.4*Math.exp(-(this.t-(k.joinT||0))/(q.warmT*1.6))+.0032*m5+(Math.abs(at(K1,me))>.006?q.mid:0);
+    const spare=this.live||home?0:cl((Y.worn-(.06+.36*prog))*6+(Y.S[2]+Y.S[3]>216?.35:0),0,1)*(k.ph||k.def>0||k.lap>=this.end-1?.15:pressed?.55:1);k.save=(k.save||0)+(spare*q.care-(k.save||0))*ADT*.5;
+    let f=(q.f+TF+k.noise)*Math.sqrt(k.tyre*(1+road))*(1-.35*(1-k.tyre)*(1-q.care))-.014*k.save-(prog>.5?q.tire*(prog-.5)*2:0)-q.warm*.4*Math.exp(-(this.t-(k.joinT||0))/(q.warmT*1.6))+.0032*m5+(Math.abs(at(K1,me))>.006?q.mid:0);
     const nc=k.nc;let nB=0,nT=0;if(nc){const n=nc.n0+Math.max(0,me/L),tk=this.seat?.task,told=tk&&this.seat.run==='A'?me<3*L?0:cl(.35+.25*(me/L-3),0,.9):nc.told||0;if((nc.c=(nc.c||0)+1)%30===1){nc.b=lacks(nc,'brake',n,tk==='brake'?told:0);nc.w=lacks(nc,'wings',n,tk==='wings'?told:0);nc.p=lacks(nc,'power',n,tk==='power'?told:0)}nB=nc.b;nT=nc.p;f-=Math.abs(kA)>.0035?NC[1]*nc.w*cl((v-26)/18,0,1)+NC[2]*(nc.b+nc.w)*.5:0}
-    if(this.live&&k.stage==='fly')f+=k.lapF;f-=ease+k.slow;if(k.ph)f+=.003+.004*q.ovt;if(k.def>0)f-=.005;if(er===1)f+=.012;if(er===2)f+=.04;
+    if(this.live&&k.stage==='fly')f+=k.lapF+(qw?qw.one:0);f-=ease+k.slow;if(k.ph)f+=.003+.004*q.ovt;if(k.def>0)f-=.005;if(er===1)f+=.012;if(er===2)f+=.04;
     const late=q.late*2-NC[0]*nB+(k.ph?7.5+3.5*q.ovt+1.5*q.ag:B&&B.tgt===k&&B.ph&&!k.def?.5+2.5*q.def:0)+(er===1?6:er===2?4:0),look=v*.10,P=this.P,dd=cl(b.d,1-HALF,HALF-1),h1=at(E1,me),h0=at(E0,me),h2=at(E2,me);
     const vAt=s=>{const p1=at(P[1].V,s);if(dd>h1){const t=cl((dd-h1)/Math.max(1,h2-h1),0,1);return p1+(at(P[2].V,s)-p1)*t}const t=cl((h1-dd)/Math.max(1,h1-h0),0,1);return p1+(at(P[0].V,s)-p1)*t};
     const airy=1-.5*b.wash*.45*AERO*v*v/(G+AERO*v*v);                                                                    // what the lost load costs in this corner
     const vNow=vAt(me+look-late);let vt=Math.min(vNow,vAt(me+look*.4)*1.035)*f*(Math.abs(kA)>.004?airy:1),ff=cl((vAt(me+look-late+4)-vNow)/4*v,-19*mu0,0);
-    if(k.fin){const g=((PIT.leave.s-me)%L+L)%L,late=me-k.finD>400;vt=Math.min(vt*(aside?.7:.78),Math.max(30,56-(this.t-k.ft)*2.5));if(late&&g<260)vt=Math.min(vt,Math.sqrt(15.5*15.5+2*3.2*g));ff=Math.max(ff,-4);
-      if(late&&g<400){let sg=1e9,sv=0;const z=this.inn[this.inn.length-1];if(z&&z.l<90){sg=g+z.l;sv=z.rv}for(const o of K)if(o!==k&&o.fin&&!o.rail&&!o.park&&!o.out&&o.b.dist-o.finD>400){const go=((PIT.leave.s-o.b.dist)%L+L)%L,x=g-go;if((x>0||x===0&&o.i<k.i)&&x<sg&&go<400){sg=x;sv=o.b.vf}}
+    const free=vt;if(home){const g=((PIT.leave.s-me)%L+L)%L,late=me-k.finD>400;vt=Math.min(vt*(aside?qw?.74:.7:qw?.93:.78),Math.max(qw&&!this.qs.flag?52:30,56-(this.t-(qw?qw.inT:k.ft))*2.5));if(late&&g<260)vt=Math.min(vt,Math.sqrt(15.5*15.5+2*3.2*g));ff=Math.max(ff,qw?-9:-4);
+      if(late&&g<400){let sg=1e9,sv=0;const z=this.inn[this.inn.length-1];if(z&&z.l<90){sg=g+z.l;sv=z.rv}for(const o of K)if(o!==k&&(o.fin||o.stage==='in')&&!o.rail&&!o.park&&!o.out&&o.b.dist-o.finD>400){const go=((PIT.leave.s-o.b.dist)%L+L)%L,x=g-go;if((x>0||x===0&&o.i<k.i)&&x<sg&&go<400){sg=x;sv=o.b.vf}}
         cap=Math.min(cap,Math.sqrt(Math.max(0,sv)**2+2*3.5*Math.max(0,sg-9)))}}
     if(pg<330){vt=Math.min(vt,Math.sqrt(15.2**2+2*8.5*Math.max(0,pg-6)));ff=Math.max(ff,-10)}
-    if(this.live&&k.stage==='out'){vt*=.78+.12*k.i/nk;ff*=.8;if(A&&ag<v*k.qg)vt*=me%L>L*.35||me>L*.35?.78:.92;if(me>L*.94)vt=Math.max(vt,Math.min(vNow*.97,v+3));if(aside)vt*=.8}
+    if(qw){if(k.stage==='out'){vt=this.qPace(k,vt,vNow,v,aside);if(aside&&(Math.abs(kA)>.005||off>-.45))vt*=.92;ff*=.85}}
+    else if(this.live&&k.stage==='out'){vt*=.78+.12*k.i/nk;ff*=.8;if(A&&ag<v*k.qg)vt*=me%L>L*.35||me>L*.35?.78:.92;if(me>L*.94)vt=Math.max(vt,Math.min(vNow*.97,v+3));if(aside)vt*=.8}
     if(off>-.2){const easy=k.wide&&b.grass[2]+b.grass[3]===0;vt=Math.min(vt,off>1&&!easy?Math.max(18-3*wet,v*.8):vt*(easy?.985:.96));if(off>1&&!easy)ff=0}
     let held=false;if(capT<vt){vt=capT;ff=cl(capA,-19*mu0,0);held=true}if(cap<vt){vt=cap;held=true;if(v-cap>4)ff=Math.min(ff,-8*mu0)}
+    if(qw&&held&&k.stage==='fly'&&v<free-1&&vt<v+1.5&&A){qw.lost+=ADT*cl(1-v/free,0,1);qw.by=A.id}                                    // seconds lost behind somebody
     if(yel&&v>14){const y=Math.max(18,Math.min(vNow*(1-.30*yel),34+20*(1-yel)));if(y<vt){vt=y;ff=Math.max(ff,-7)}}
     if(nh>1){const y=Math.sqrt(15*15+2*6*Math.max(0,hg-20));if(y<vt)vt=y}
 
@@ -151,6 +163,7 @@ export function carBrain({ADT,PIT}){return{
     if(er!==2&&off<.3)k.dv=cl(k.dv,-edge-.1-e1,edge+.1-e1);
     const inLane=me<0&&!this.live&&!k.fin;if(inLane){let w=k.lane0;if(k.cut&&this.t>k.react+.9)w-=Math.sign(k.lane0)*k.cut*1.7;if(A&&A.b.vf<v-2.5&&ag<LEN+14)w=cl(A.b.d+(k.lane0>0?1:-1)*2.6*(Math.abs(A.b.d)>4?-1:1),-EDGE,EDGE);if(lo>-90||hi<90)w=cl(w,lo+e1,hi+e1);k.dv+=cl(cl(w,-EDGE,EDGE)-e1-k.dv,-4*ADT,4*ADT);k.dvv=k.dva=0;k.laneX=Math.max(k.laneX,this.t<3?Math.abs(b.d-k.lane0):0)}
     let td=e1+k.dv;{const m=Lp*(this.t<6?.10:.22)+.2,c=b.d+e1-at(E1,me);td=cl(td,Math.min(c,b.d)-m,Math.max(c,b.d)+m)}
+    if(qw&&k.stage==='out')td=cl(td+this.qWarm(k,v,me,!aside&&!nPair&&off<-.6&&!(A&&ag<v*.55)&&!yel&&!urgent),-EDGE,EDGE);
     if(off>1&&v<14&&!this.clearBehind(k,110)&&off<9){td=Math.sign(b.d)*Math.min(Math.abs(b.d),WALLD[b.d>0?0:1][ix]-1.2);td=Math.sign(b.d)*Math.max(HALF+2.2,Math.abs(td));vt=Math.min(vt,7)}       // waits beside the road for a gap
     else if(off>1.5)td=Math.sign(b.d)*Math.max(HALF-1.5,Math.abs(b.d)-Lp*.28);
     const o=T.pos(sa,td,k.tp),tx=o.x-b.x,tz=o.z-b.z,cr=sp>4?Math.atan2(b.vx,b.vz):b.yaw,eta=wrap(Math.atan2(tx,tz)-cr),kd=2*Math.sin(cl(eta,-1.4,1.4))/Math.max(3,Math.hypot(tx,tz));
@@ -173,8 +186,9 @@ export function carBrain({ADT,PIT}){return{
     if(er===1&&k.errT<.6)k.err=0;
     if(b.grass[2]+b.grass[3]&&v<12)th=Math.min(th,.45);
     if(k.still>3.4){b.push=1;b.pushV=k.still%11>8?-2:3.5;b.pushYaw=cl(eta,-.7,.7);br=0;th=.4}
+    if(qw&&k.stage==='out'&&qw.brk&&!br&&corner<.4){br=qw.brk;th=cl(.62+e*.12,.3,.95)}
     if(k.ph===1&&held&&e>-1&&zn>20){br=0;th=Math.max(th,.45)}
-    if(nT&&!k.fin&&W.past[ix]<110&&zn>25&&v>9)th=Math.min(th,cl(1-NC[4]*nT*cl(1-W.past[ix]/(45+60*nT),0,1),.25,1));
+    if(nT&&!home&&W.past[ix]<110&&zn>25&&v>9)th=Math.min(th,cl(1-NC[4]*nT*cl(1-W.past[ix]/(45+60*nT),0,1),.25,1));
     b.thrC=th;b.brkC=br;if(k.tel)meter(this,k,b,me,v,th,br);
     const lk=br>.3&&v>12&&Math.min(b.wf[0],b.wf[1])*.266<v*.55;if(lk){if(k.lockT<=0){this.ev('lockup',k.id);k.stat.lock=(k.stat.lock||0)+1}k.lockT=1.5}else k.lockT-=ADT;
     const gw=b.grass[0]+b.grass[1]+b.grass[2]+b.grass[3];
@@ -191,5 +205,8 @@ export function carBrain({ADT,PIT}){return{
     else if(g>LEN+1.2&&k.pT-k.mt>1)this.endMove(k,'fail');
     else if(k.ph===2&&this.W.past[k.b.fi]<30&&zi!==k.mz)k.ph=3;
     else if(k.pT>16)this.endMove(k,g<0?'pass':'fail')},
+  // a slow car in qualifying: which side is off the line where the fast one will come by
+  offLine(k,o,was){let a=k.b.dist,b=a-((a-o.b.dist)%L+L)%L,m=0,n=0;const r=cl(k.b.vf/Math.max(12,this.V[k.b.fi]),.45,.85);for(let i=0;i<36&&b<a+8;i++){a+=this.V[mod(Math.floor(a/DS))]*r*.22;b+=this.V[mod(Math.floor(b/DS))]*.97*.22}
+    for(let x=-24;x<=32;x+=8){m+=at(E1,b+x);n++}m/=n;return was&&m*was<1.2?was:Math.abs(m)>.5?m>0?-1:1:was||(k.b.d>0?1:-1)},
   clearBehind(k,r){const me=k.b.dist;for(const o of this.karts){if(o===k||o.rail||o.park)continue;const g=near(me-o.b.dist);if(g>-4&&g<r&&o.b.vf>3&&g<8+o.b.vf*2.6)return false}return true}
 }}
