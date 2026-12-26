@@ -4,7 +4,7 @@
 import {H} from './physics.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x;
 export const AIR=24,LOW=74,HIGH=102;              // degrees: outside air, and the window in which the core works
-const CS=1500,CC=9000,H1=120,KS=.8;             // J/K of the skin and of the core, W/K between them, share of the friction heat that stays in the tyre
+const CS=1500,CC=5200,H1=120,KS=.8;             // J/K of the skin and of the core, W/K between them, share of the friction heat that stays in the tyre
 // rain tyres work 44 degrees cooler: low is shifted by that
 export const RAIN=44,grip=(T,w,sh=0)=>{T+=sh;const c=T<LOW?.0016*(LOW-T)+.0000085*(LOW-T)**2:0,h=T>HIGH?.0018*(T-HIGH):0;return Math.max(.72,1-c-h-(.045*w+(w>.65?.16*(w-.65):0)))};
 export function fit(k,{wet=0,care=0,track=30,warm=0}={}){k.ty={S:[AIR,AIR,AIR,AIR].map(x=>x+4+warm),C:[AIR,AIR,AIR,AIR].map(x=>x+4+warm),w:[0,0,0,0],flat:0,sh:RAIN*wet,hands:cl(1.02-.22*care,.8,1.25),track:track-10*wet};k.b.te.fill(0);read(k)}

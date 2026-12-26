@@ -3,6 +3,12 @@
 Times are New York time.
 
 ## 26 December 2026
+- 01:32 Live: formation lap for National cars, burnout, real helmets on the cards
+  - Formation lap: green flag, one lap in grid order behind the pole car, no passing, weaving on the straights, brakes dragged against the engine, then back to the own place and the five lights. About 2 min 50 s with 28 cars. Tyres go from 28 to about 48 degrees, 38 to 65 depending on the driver. A button skips it
+  - Burnout before the grid (the owner's idea): clutch dropped at 6,000 rpm, rear wheels at twice the road speed, smoke. Measured over three races: rear tyres 2 to 3 degrees warmer on the grid, rear grip up 0.3 %, a few thousandths of a second over the first 50 m. The heat is mostly in the surface and fades while the field lines up
+  - The core of the tyre warms faster than before (5,200 instead of 9,000 J/K), so tyres come in after about three laps
+  - Smoke and dust now start at the wheels of a car, not where a kart has them, and rest on the ground
+  - Driver cards show the real helmet of each driver instead of a drawn icon
 - 00:40 Live: tyres for National cars, the single-seater day, KZ2 and KZ paddocks, season gala
   - Tyres: heat and wear for each tyre from sliding, locking and wheelspin; cold tyres in the first laps, drivers push or save. The driver panel shows what is left of each tyre
   - Single-seater day, twice a season (after rounds 4 and 9): a junior program invites six karters aged 13 to 16 to Auerwald. First laps against the program's own junior, an engineer's task, new tyres, a ten-lap long run, a short race. Four runs that can be watched or skipped, then a verdict: sign, invited back, watched, turned down

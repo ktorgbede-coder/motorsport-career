@@ -19,6 +19,7 @@ export function carBrain({ADT,PIT}){return{
 
   think(k){
     const b=k.b,q=k.q,v=b.vf,sp=Math.hypot(b.vx,b.vz),R=this.r,wet=this.wet,W=this.W,K=this.karts,{TG,TF,TW}=this;
+    if(this.lap0){this.formDrive(k);return}
     if(this.state==='grid'&&k.jump&&this.clock>this.out-k.jump){b.brkC=0;b.thrC=.6;b.steerC=0;if(!k.jumped&&b.vf>.5){k.jumped=1;this.ev('jump',k.id,null,{kind:'jump'})}return}
     if(this.state==='grid'){k.blip+=ADT;b.steerC=0;b.brkC=1;const up=this.lightsOn>=3;b.thrC=up?cl((4300+260*Math.sin(k.blip*3+k.i)-b.we*9.549)/1400,0,.6):Math.max(0,Math.sin(k.blip*1.9+k.i)-.6)*.5;return}
     {const c=b.fi;if(k.tc!==c){const g=(c-k.tc+N)%N;if(g<14)for(let i=1;i<=g;i++){const j=(k.tc+i)%N;k.tr[j]=v;k.tt[j]=this.t}k.tc=c}}      // where and when: what the car behind sees
