@@ -41,7 +41,7 @@ Karts no longer queueing behind a wreck: stopped at the owner's request on 24 De
 ## Not checked
 
 - Frame rate on the owner's Mac in rain with a full field, and on a larger window. Measured on 25 December: 60 frames a second at high quality at Vaubrun, dry, 900x495 window
-- Auerwald after the speed work of 26 December (a fifth to a third fewer triangles in the views measured)
-- Serra Alta on the owner's Mac
-- Port Halcyon on the owner's Mac in rain; the brief grey screen while it loads
+- Auerwald on the owner's Mac in rain. Measured dry on 26 December: 59 to 60 frames a second while driving, 51 to 54 with the whole field on the grid
+- Serra Alta on the owner's Mac in rain and evening light. Measured dry on 26 December over a whole race: 60 frames a second at high quality, 900x495 window
+- Port Halcyon on the owner's Mac in rain
 - National car engine sound: only measured, nobody has listened to it
