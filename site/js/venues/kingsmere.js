@@ -9,9 +9,9 @@ let den=null,KT=null;const kit=H=>KT??=((H.cloudK=uniform(1)),(H.cloud=p=>{const
 const copses=PLAN.fields.filter(f=>f.k==='copse');
 export default {id:'kingsmere',view:8000,hillsOut:4300,models:[],
   weather:{
-    day:{sky:'kings_day.hdr',u:.59,el:47.8,I:7.6,c:0xfff2e0,exp:.66,env:1.08,haze:[.52,.64,.80],hd:.000115,wet:0,warm:[1.01,1,.985],fx:[1.3,1.25,1.15],lamp:.04,wind:1.15},
-    gold:{sky:'kings_gold.hdr',u:.62,el:12.9,I:10,c:0xffc290,exp:.80,env:.92,haze:[.86,.72,.60],hd:.00019,wet:0,warm:[1.03,1,.94],fx:[1.25,.96,.66],lamp:.6,wind:.6},
-    rain:{sky:'serra_rain.hdr',u:.6,el:36,I:.32,c:0xdfe8f2,exp:.80,env:.84,haze:[.60,.64,.68],hd:.00080,wet:1,warm:[.97,1,1.02],fx:[.72,.77,.82],lamp:.85,wind:1.5}},
+    day:{sky:'kings_day_sky.png',u:.59,el:47.8,I:7.6,c:0xfff2e0,exp:.66,env:1.08,haze:[.52,.64,.80],hd:.000115,wet:0,warm:[1.01,1,.985],fx:[1.3,1.25,1.15],lamp:.04,wind:1.15},
+    gold:{sky:'kings_gold_sky.png',u:.62,el:12.9,I:10,c:0xffc290,exp:.80,env:.92,haze:[.86,.72,.60],hd:.00019,wet:0,warm:[1.03,1,.94],fx:[1.25,.96,.66],lamp:.6,wind:.6},
+    rain:{sky:'serra_rain_sky.png',u:.6,el:36,I:.32,c:0xdfe8f2,exp:.80,env:.84,haze:[.60,.64,.68],hd:.00080,wet:1,warm:[.97,1,1.02],fx:[.72,.77,.82],lamp:.85,wind:1.5}},
   odds:{day:.5,gold:.2,rain:.3},
   textures:[['gr_c','forest_gr_c.jpg',1,1],['gr_n','gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['und','forest_und.webp',1,0],['conc_c','dunes_conc_c.jpg',1,1],['kcon','kings_con.jpg',0,1],
     ['brk_c','kings_brk_c.jpg',1,1],['brk_n','kings_brk_n.jpg',0,1],['cor_c','kings_cor_c.jpg',1,1],['cor_n','kings_cor_n.jpg',0,1],['sla_c','kings_sla_c.jpg',1,1],['sla_n','kings_sla_n.jpg',0,1],['plas_c','coast_plas_c.jpg',1,1],['til_c','dunes_roof_c.jpg',1,1],['plk_c','forest_plk_c.jpg',1,1],['sky_day','kings_sky_day.jpg',0,1],['sky_gold','kings_sky_gold.jpg',0,1]],

@@ -42,9 +42,9 @@ const cellRnd=(A,c)=>fract(texture(A.nz,c.mul(vec2(3,7)).add(.5).div(512)).level
 export default {id:'harbour',
   // three evenings on the docks: dusk, deep night, rain. u, el: only the direction of the floodlight
   weather:{
-    day:{sky:'evening_dusk.hdr',u:.595,el:40,I:9.4,c:0xfff0da,exp:.88,env:.60,haze:[.060,.072,.125],hd:.00050,wet:0,warm:[1.0,1,1.02],fx:[.95,.93,.9],lamp:.9,wind:.6,air:1.1},
-    gold:{sky:'evening_night.hdr',u:.595,el:40,I:8.6,c:0xf6f3ff,exp:.96,env:.95,haze:[.030,.040,.075],hd:.0005,wet:0,warm:[.985,1,1.04],fx:[.9,.92,.96],lamp:1,wind:.4,air:1.2},
-    rain:{sky:'evening_rain.hdr',u:.595,el:40,I:8.0,c:0xf2f2ff,exp:1.25,env:1.15,haze:[.060,.064,.085],hd:.0012,wet:1,warm:[.98,1,1.03],fx:[.8,.84,.9],lamp:1,wind:1.1,air:2.0}},
+    day:{sky:'evening_dusk_sky.png',u:.595,el:40,I:9.4,c:0xfff0da,exp:.88,env:.60,haze:[.060,.072,.125],hd:.00050,wet:0,warm:[1.0,1,1.02],fx:[.95,.93,.9],lamp:.9,wind:.6,air:1.1},
+    gold:{sky:'evening_night_sky.png',u:.595,el:40,I:8.6,c:0xf6f3ff,exp:.96,env:.95,haze:[.030,.040,.075],hd:.0005,wet:0,warm:[.985,1,1.04],fx:[.9,.92,.96],lamp:1,wind:.4,air:1.2},
+    rain:{sky:'evening_rain_sky.png',u:.595,el:40,I:8.0,c:0xf2f2ff,exp:1.25,env:1.15,haze:[.060,.064,.085],hd:.0012,wet:1,warm:[.98,1,1.03],fx:[.8,.84,.9],lamp:1,wind:1.1,air:2.0}},
   odds:{day:.4,gold:.35,rain:.25},
   models:[],species:{},near:null,clear:[],
   brands:[['VELTRO','#c8102e','#fff'],['ARKOS TYRES','#111','#ffd100'],['PORT HALCYON','#06324a','#7fe9e0'],['HARROW & PIKE','#f1efe6','#12324f'],['PULSAR','#ff6a13','#111'],['BRIGHTWATER','#e9f3f4','#0a6c78'],['NORTHLINE CARGO','#123a63','#ffffff'],['SOLVANE','#1d1d6b','#6fe0ff']],

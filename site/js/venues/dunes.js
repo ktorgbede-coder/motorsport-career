@@ -60,9 +60,9 @@ function tar(H,p,k,rub){const{nz}=H,m=texture(roadPaint(H),vec2(k.y.div(T.L),k.x
 const kerb=(H,p,k,c)=>{const n=H.nz(p,2.3),n2=H.nz(p,23);return mix(c,G(H,'sand',p.div(1.9)).mul(.85),smoothstep(.42,1.02,k.x.add(n.x.mul(.16)).add(n2.x.mul(.30))).mul(.80))};
 export default {id:'dunes',
   weather:{
-    day:{sky:'dunes_day.hdr',u:.640,el:47.2,I:6.4,c:0xfff3e2,exp:.70,env:.64,haze:[.56,.62,.69],hd:.00026,wet:0,warm:[.99,1,1.015],fx:[1.3,1.24,1.10],lamp:0,wind:1.7},
-    gold:{sky:'dunes_gold.hdr',u:.800,el:13.3,I:7.6,c:0xffcb98,exp:.94,env:.92,haze:[.60,.50,.39],hd:.00036,wet:0,warm:[1.005,1,.985],fx:[1.3,1.0,.70],lamp:.55,wind:1.1},
-    rain:{sky:'dunes_rain.hdr',u:.70,el:58,I:.30,c:0xdbe5ee,exp:1.05,env:1.05,haze:[.36,.39,.42],hd:.0014,wet:1,warm:[.965,1,1.03],fx:[.74,.80,.88],lamp:.9,wind:2.6}},
+    day:{sky:'dunes_day_sky.png',u:.640,el:47.2,I:6.4,c:0xfff3e2,exp:.70,env:.64,haze:[.56,.62,.69],hd:.00026,wet:0,warm:[.99,1,1.015],fx:[1.3,1.24,1.10],lamp:0,wind:1.7},
+    gold:{sky:'dunes_gold_sky.png',u:.800,el:13.3,I:7.6,c:0xffcb98,exp:.94,env:.92,haze:[.60,.50,.39],hd:.00036,wet:0,warm:[1.005,1,.985],fx:[1.3,1.0,.70],lamp:.55,wind:1.1},
+    rain:{sky:'dunes_rain_sky.png',u:.70,el:58,I:.30,c:0xdbe5ee,exp:1.05,env:1.05,haze:[.36,.39,.42],hd:.0014,wet:1,warm:[.965,1,1.03],fx:[.74,.80,.88],lamp:.9,wind:2.6}},
   odds:{day:.42,gold:.2,rain:.38},
   textures:[['gr_n','dunes_gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],...STACK.map(k=>[k,`dunes_${k}_c.jpg`,1,1]),['roof','dunes_roof_c.jpg',1,1],['conc_c','dunes_conc_c.jpg',1,1],['conc_n','dunes_conc_n.jpg',0,1],['front','dunes_front_c.webp',1,0],['veg','dunes_veg.webp',1,0],['wat','coast_wat.jpg',0,1],['foam','coast_foam.jpg',0,1]],
   species:{

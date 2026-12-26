@@ -61,9 +61,9 @@ const SHOTS=[{name:'Up the switchbacks',type:'tower',win:[392,486],at:[62,134],d
   {name:'Up the switchbacks, fourth leg',type:'tower',win:[752,846],at:[600,684],d:[-9,-10.5,-12],h:5,view:27,shake:.5,far:140,hero:1}];
 export default {id:'volcano',
   weather:{
-    day:{sky:'volcano_day.hdr',u:.185,el:53.2,I:9.6,c:0xfff1dc,exp:.62,env:.62,haze:[.41,.51,.66],hd:.00014,wet:0,warm:[1.01,1,.985],fx:[1.3,1.2,1.05],lamp:0,wind:.8},
-    gold:{sky:'volcano_gold.hdr',u:.095,el:9,I:8.2,c:0xffb978,exp:.92,env:.80,haze:[.62,.46,.34],hd:.00026,wet:0,warm:[1.02,1,.96],fx:[1.3,1.0,.70],lamp:.6,wind:.6},
-    rain:{sky:'volcano_rain.hdr',u:.30,el:40,I:.35,c:0xdde4ec,exp:1.70,env:1.0,haze:[.40,.42,.445],hd:.0009,wet:1,warm:[.97,1,1.02],fx:[.74,.80,.88],lamp:.9,wind:1.7}},
+    day:{sky:'volcano_day_sky.png',u:.185,el:53.2,I:9.6,c:0xfff1dc,exp:.62,env:.62,haze:[.41,.51,.66],hd:.00014,wet:0,warm:[1.01,1,.985],fx:[1.3,1.2,1.05],lamp:0,wind:.8},
+    gold:{sky:'volcano_gold_sky.png',u:.095,el:9,I:8.2,c:0xffb978,exp:.92,env:.80,haze:[.62,.46,.34],hd:.00026,wet:0,warm:[1.02,1,.96],fx:[1.3,1.0,.70],lamp:.6,wind:.6},
+    rain:{sky:'volcano_rain_sky.png',u:.30,el:40,I:.35,c:0xdde4ec,exp:1.70,env:1.0,haze:[.40,.42,.445],hd:.0009,wet:1,warm:[.97,1,1.02],fx:[.74,.80,.88],lamp:.9,wind:1.7}},
   odds:{day:.62,gold:.26,rain:.12},
   textures:[['gr_n','volcano_gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['gnd','volcano_gnd_c.jpg',1,0],['wal_c','volcano_wal_c.jpg',1,1],['wal_n','volcano_wal_n.jpg',0,1],['veg','volcano_veg.webp',1,0],['dry','coast_dry_c.jpg',1,1],['lawn','coast_lawn_c.jpg',1,1],['hill','coast_hill_c.jpg',1,1],['roof','coast_roof_c.jpg',1,1],['plas','coast_plas_c.jpg',1,1],['front','coast_front_c.webp',1,0],['wat','coast_wat.jpg',0,1],['foam','coast_foam.jpg',0,1],['boul_c','coast_boul_c.jpg',1,1],['boul_n','coast_boul_n.jpg',0,1]],
   models:[['boul','coast_boul.glb']],

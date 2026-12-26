@@ -72,9 +72,9 @@ const kerb=(H,p,k,c)=>{const n=H.nz(p,1.1),n2=H.nz(p,4.7),t=mod(floor(k.y.div(1.
 const glow=(c,q,back,wet)=>c.mul(U2.zen.mul(.42).add(U2.sunC.mul(vec3(1,.86,.42)).mul(back.mul(back)).mul(abs(q.x.sub(.5)).mul(.10).add(q.y.mul(.05)).add(.028))).mul(wet.mul(.6).oneMinus()));
 export default {id:'arena',
   weather:{
-    day:{sky:'arena_day.hdr',u:.89,el:43,I:8.6,c:0xfff0da,exp:.62,env:.80,haze:[.50,.58,.68],hd:.00022,wet:0,warm:[1.015,1,.98],fx:[1.3,1.2,1.05],lamp:0,wind:.7},
-    gold:{sky:'arena_gold.hdr',u:.93,el:11.5,I:8.4,c:0xffb468,exp:.80,env:1.05,haze:[.66,.46,.28],hd:.00030,wet:0,warm:[1.035,1,.94],fx:[1.3,1.0,.70],lamp:.4,wind:.5},
-    rain:{sky:'arena_rain.hdr',u:.89,el:51,I:.33,c:0xdde4ec,exp:1.02,env:1.0,haze:[.40,.42,.45],hd:.0011,wet:1,warm:[.98,1,1.01],fx:[.74,.80,.88],lamp:.9,wind:1.6}},
+    day:{sky:'arena_day_sky.png',u:.89,el:43,I:8.6,c:0xfff0da,exp:.62,env:.80,haze:[.50,.58,.68],hd:.00022,wet:0,warm:[1.015,1,.98],fx:[1.3,1.2,1.05],lamp:0,wind:.7},
+    gold:{sky:'arena_gold_sky.png',u:.93,el:11.5,I:8.4,c:0xffb468,exp:.80,env:1.05,haze:[.66,.46,.28],hd:.00030,wet:0,warm:[1.035,1,.94],fx:[1.3,1.0,.70],lamp:.4,wind:.5},
+    rain:{sky:'arena_rain_sky.png',u:.89,el:51,I:.33,c:0xdde4ec,exp:1.02,env:1.0,haze:[.40,.42,.45],hd:.0011,wet:1,warm:[.98,1,1.01],fx:[.74,.80,.88],lamp:.9,wind:1.6}},
   odds:{day:.56,gold:.30,rain:.14},
   textures:[['gr_n','dunes_gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['green','gr_c.jpg',1,1],['set','arena_set_c.jpg',1,0],['dry','coast_dry_c.jpg',1,1],['air','dunes_air_c.jpg',1,1],['conc','dunes_conc_c.jpg',1,1],['lawn','dunes_lawn_c.jpg',1,1],['roof','coast_roof_c.jpg',1,1],['front','coast_front_c.webp',1,0],['veg','arena_veg.webp',1,0]],
   species:{jac:{size:.62,hue:[1.02,1.44,1.16],leaf:[.80,1.10,.82],crown:[11.6,10.2,1.6,19.8,.42],glow},arena_pop:{far:true,height:12.6,size:1,lean:.17,hue:[.60,.68,.70],crown:[2.4,2.4,2.6,22,.30],glow:(...q)=>glow(...q).mul(vec3(.42,.52,.50))},dunes_buc:{far:true,height:3.3,size:1,hue:[.74,.96,.66],crown:[1.7,1.7,.1,3.1,.2],glow}},

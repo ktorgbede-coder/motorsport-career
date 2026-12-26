@@ -12,9 +12,9 @@ const K=1.5,MX=300,MZ=290; // picture of the forest floor: K metres a cell, x -3
 const SKIP=[[-43.4,-1]]; // places of near trees that are not used
 export default {id:'forest',models:[['fscan','forest_scan.glb']],
   weather:{
-    day:{sky:'forest_day.hdr',u:.603,el:39,I:6.8,c:0xfff1de,exp:.72,env:1.4,haze:[.42,.56,.74],hd:.00035,wet:0,warm:[1,1,1],fx:[1.2,1.24,1.25],lamp:.12,wind:.8},
-    gold:{sky:'forest_gold.hdr',u:.638,el:10,I:10.5,c:0xffb878,exp:.88,env:1.05,haze:[.76,.70,.66],hd:.0003,wet:0,warm:[1.03,1,.94],fx:[1.25,.96,.66],lamp:.75,wind:.4},
-    rain:{sky:'forest_rain.hdr',u:.619,el:38,I:.30,c:0xdfe8f2,exp:.80,env:.82,haze:[.52,.57,.61],hd:.0022,wet:1,warm:[.97,1,1.02],fx:[.72,.77,.82],lamp:.9,wind:.9}},
+    day:{sky:'forest_day_sky.png',u:.603,el:39,I:6.8,c:0xfff1de,exp:.72,env:1.4,haze:[.42,.56,.74],hd:.00035,wet:0,warm:[1,1,1],fx:[1.2,1.24,1.25],lamp:.12,wind:.8},
+    gold:{sky:'forest_gold_sky.png',u:.638,el:10,I:10.5,c:0xffb878,exp:.88,env:1.05,haze:[.76,.70,.66],hd:.0003,wet:0,warm:[1.03,1,.94],fx:[1.25,.96,.66],lamp:.75,wind:.4},
+    rain:{sky:'forest_rain_sky.png',u:.619,el:38,I:.30,c:0xdfe8f2,exp:.80,env:.82,haze:[.52,.57,.61],hd:.0022,wet:1,warm:[.97,1,1.02],fx:[.72,.77,.82],lamp:.9,wind:.9}},
   odds:{day:.42,gold:.23,rain:.35},
   textures:[['gr_c','forest_gr_c.jpg',1,1],['gr_n','gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['lit_c','forest_lit_c.jpg',1,1],['mos_c','forest_mos_c.jpg',1,1],['und','forest_und.webp',1,0],['scan_c','forest_scan_c.jpg',1,0],['scan_n','forest_scan_n.jpg',0,0],['plk_c','forest_plk_c.jpg',1,1],['plk_n','forest_plk_n.jpg',0,1],['rof_c','forest_rof_c.jpg',1,1],['rof_n','forest_rof_n.jpg',0,1]],
   // the pictures are twice as high as wide, so every far tree is planted with a stretch of 2; `half` below undoes that for the cameras and shadows, which know the real height

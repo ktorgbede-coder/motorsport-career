@@ -10,9 +10,9 @@ export const dem=(x,z)=>{const u=Math.max(0,Math.min(DN-1.001,(x-DX)/DS)),v=Math
 const out=(x,z)=>Math.max(-660-x,x-630,-300-z,z-1050,0);
 export default {id:'serra',view:16000,hillsOut:690,models:[['fscan','forest_scan.glb']],
   weather:{
-    day:{sky:'serra_day.hdr',u:.861,el:34.6,I:7.6,c:0xfff0dc,exp:.66,env:1.0,haze:[.50,.62,.82],hd:.000085,wet:0,warm:[1.01,1,.985],fx:[1.3,1.27,1.22],lamp:.05,wind:.9},
-    gold:{sky:'serra_gold.hdr',u:.942,el:11,I:9.5,c:0xffb074,exp:.80,env:.9,haze:[.86,.70,.62],hd:.00012,wet:0,warm:[1.03,1,.94],fx:[1.25,.96,.66],lamp:.6,wind:.5},
-    rain:{sky:'serra_rain.hdr',u:.6,el:36,I:.32,c:0xdfe8f2,exp:.80,env:.84,haze:[.60,.64,.68],hd:.00075,wet:1,warm:[.97,1,1.02],fx:[.72,.77,.82],lamp:.85,wind:1.2}},
+    day:{sky:'serra_day_sky.png',u:.861,el:34.6,I:7.6,c:0xfff0dc,exp:.66,env:1.0,haze:[.50,.62,.82],hd:.000085,wet:0,warm:[1.01,1,.985],fx:[1.3,1.27,1.22],lamp:.05,wind:.9},
+    gold:{sky:'serra_gold_sky.png',u:.942,el:11,I:9.5,c:0xffb074,exp:.80,env:.9,haze:[.86,.70,.62],hd:.00012,wet:0,warm:[1.03,1,.94],fx:[1.25,.96,.66],lamp:.6,wind:.5},
+    rain:{sky:'serra_rain_sky.png',u:.6,el:36,I:.32,c:0xdfe8f2,exp:.80,env:.84,haze:[.60,.64,.68],hd:.00075,wet:1,warm:[.97,1,1.02],fx:[.72,.77,.82],lamp:.85,wind:1.2}},
   odds:{day:.5,gold:.2,rain:.3},
   textures:[['gr_c','forest_gr_c.jpg',1,1],['gr_n','gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['lit_c','forest_lit_c.jpg',1,1],['mos_c','forest_mos_c.jpg',1,1],['und','forest_und.webp',1,0],['scan_c','forest_scan_c.jpg',1,0],['scan_n','forest_scan_n.jpg',0,0],['conc_c','dunes_conc_c.jpg',1,1],
     ['rk_c','serra_rk_c.jpg',1,1],['rk_n','serra_rk_n.jpg',0,1],['me_c','serra_me_c.jpg',1,1],['ga_c','serra_gr_c.jpg',1,1],['plk_c','forest_plk_c.jpg',1,1],['plk_n','forest_plk_n.jpg',0,1],['rof_c','forest_rof_c.jpg',1,1],['rof_n','forest_rof_n.jpg',0,1]],

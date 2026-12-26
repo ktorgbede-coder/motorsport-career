@@ -4,9 +4,9 @@ const ss=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t
 let den=null;
 export default {id:'auerwald',models:[['fscan','forest_scan.glb']],
   weather:{
-    day:{sky:'forest_day.hdr',u:.603,el:47,I:7.4,c:0xfff1de,exp:.70,env:1.25,haze:[.44,.56,.70],hd:.00042,wet:0,warm:[1.01,1,.985],fx:[1.2,1.24,1.25],lamp:.10,wind:.8},
-    gold:{sky:'forest_gold.hdr',u:.638,el:19,I:10.5,c:0xffb878,exp:.84,env:.95,haze:[.80,.70,.60],hd:.0006,wet:0,warm:[1.03,1,.94],fx:[1.25,.96,.66],lamp:.6,wind:.4},
-    rain:{sky:'forest_rain.hdr',u:.619,el:38,I:.30,c:0xdfe8f2,exp:.80,env:.82,haze:[.52,.57,.61],hd:.0021,wet:1,warm:[.97,1,1.02],fx:[.72,.77,.82],lamp:.85,wind:.9}},
+    day:{sky:'forest_day_sky.png',u:.603,el:47,I:7.4,c:0xfff1de,exp:.70,env:1.25,haze:[.44,.56,.70],hd:.00042,wet:0,warm:[1.01,1,.985],fx:[1.2,1.24,1.25],lamp:.10,wind:.8},
+    gold:{sky:'forest_gold_sky.png',u:.638,el:19,I:10.5,c:0xffb878,exp:.84,env:.95,haze:[.80,.70,.60],hd:.0006,wet:0,warm:[1.03,1,.94],fx:[1.25,.96,.66],lamp:.6,wind:.4},
+    rain:{sky:'forest_rain_sky.png',u:.619,el:38,I:.30,c:0xdfe8f2,exp:.80,env:.82,haze:[.52,.57,.61],hd:.0021,wet:1,warm:[.97,1,1.02],fx:[.72,.77,.82],lamp:.85,wind:.9}},
   odds:{day:.5,gold:.2,rain:.3},
   textures:[['gr_c','forest_gr_c.jpg',1,1],['gr_n','gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['lit_c','forest_lit_c.jpg',1,1],['mos_c','forest_mos_c.jpg',1,1],['und','forest_und.webp',1,0],['scan_c','forest_scan_c.jpg',1,0],['scan_n','forest_scan_n.jpg',0,0],['conc_c','dunes_conc_c.jpg',1,1]],
   // height: of the picture; tall: bare trunk, crown high up; wide: crown against height; foot: how dark it is at the ground
