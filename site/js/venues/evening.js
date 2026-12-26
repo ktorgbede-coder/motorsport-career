@@ -18,9 +18,9 @@ const board={c:null,t:null,age:9,back:null,font:''},INK=['#ffd100','#d8dde2','#d
 export default {id:'evening',
   // u: only the direction of the floodlight; the sun has set (its afterglow is painted into the sky, towards +x)
   weather:{
-    day:{sky:'evening_dusk.hdr',u:.595,el:38,I:9.2,c:0xfff0da,exp:.80,env:.50,haze:[.075,.085,.150],hd:.00055,wet:0,warm:[1.0,1,1.02],fx:[.95,.93,.9],lamp:.85,wind:.6,air:1.1},
-    gold:{sky:'evening_night.hdr',u:.595,el:38,I:8.6,c:0xf6f3ff,exp:.86,env:.95,haze:[.028,.040,.085],hd:.0006,wet:0,warm:[.985,1,1.04],fx:[.9,.92,.96],lamp:1,wind:.4,air:1.3},
-    rain:{sky:'evening_rain.hdr',u:.595,el:38,I:4.8,c:0xf2f2ff,exp:.95,env:1.1,haze:[.060,.064,.085],hd:.0017,wet:1,warm:[.98,1,1.03],fx:[.8,.84,.9],lamp:1,wind:1.1,air:2.4}},
+    day:{sky:'evening_dusk_sky.png',u:.595,el:38,I:9.2,c:0xfff0da,exp:.80,env:.50,haze:[.075,.085,.150],hd:.00055,wet:0,warm:[1.0,1,1.02],fx:[.95,.93,.9],lamp:.85,wind:.6,air:1.1},
+    gold:{sky:'evening_night_sky.png',u:.595,el:38,I:8.6,c:0xf6f3ff,exp:.86,env:.95,haze:[.028,.040,.085],hd:.0006,wet:0,warm:[.985,1,1.04],fx:[.9,.92,.96],lamp:1,wind:.4,air:1.3},
+    rain:{sky:'evening_rain_sky.png',u:.595,el:38,I:4.8,c:0xf2f2ff,exp:.95,env:1.1,haze:[.060,.064,.085],hd:.0017,wet:1,warm:[.98,1,1.03],fx:[.8,.84,.9],lamp:1,wind:1.1,air:2.4}},
   odds:{day:.5,gold:.25,rain:.25},
   // red maples (isl), yellow ginkgos (sml), dark cedars (fir) and other broadleaves (jac): the shapes of the valley, autumn colours
   species:{

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import {GLTFLoader} from '../lib/loaders/GLTFLoader.js';import {HDRLoader} from '../lib/loaders/HDRLoader.js';
+import {GLTFLoader} from '../lib/loaders/GLTFLoader.js';import {loadSky} from './skyfile.js';
 import {Fn,positionPrevious,fog,uniform,densityFogFactor,color,vec3,mix,positionWorld,cameraPosition,smoothstep,positionView,exp,float} from 'three/tsl';
 import {kartColours} from './livery.js';import {TRACKS,current} from './tracks.js';import valley from './venues/valley.js';import {buildWorld,U} from './world.js';import {buildKarts} from './kart.js';import {buildFX} from './fx.js';import {buildPost} from './post.js';import {Race} from './race.js';import {Director} from './director.js';import {HUD} from './hud.js';import {Sound,prepare} from './audio.js';import {Ceremony} from './ceremony.js';import {buildMarshals} from './marshals.js';import {buildAfter} from './afterfolk.js';
 globalThis.VKR_KZ=current.cls==='kz';globalThis.VKR_CAR=current.cls==='car';const Q=new URLSearchParams(location.search),app=document.getElementById('view');
@@ -21,7 +21,7 @@ let warming=false,hitch=false,began=false,fps=60,race,dir,hud,snd,world,karts,fx
 let V=valley; // the venue: sky, light, ground, trees and surroundings of the circuit that is loaded (js/venues, see CONTRACT.md)
 const venue=async t=>{if(t==='valley')return valley;try{return(await import(`./venues/${t}.js`)).default}catch(e){console.warn('venue '+t+' is not usable, showing the valley instead:',e.message);return valley}};
 const sunDir=new THREE.Vector3();
-async function weather(w,first){S.weather=w;const c=V.weather[w];sky[c.sky]??=await new HDRLoader().loadAsync('a/'+c.sky).then(t=>{t.mapping=THREE.EquirectangularReflectionMapping;return t});scene.background=scene.environment=sky[c.sky];scene.environmentIntensity=c.env;scene.backgroundIntensity=1;
+async function weather(w,first){S.weather=w;const c=V.weather[w];sky[c.sky]??=await loadSky('a/'+c.sky);scene.background=scene.environment=sky[c.sky];scene.environmentIntensity=c.env;scene.backgroundIntensity=1;
   const a=(c.u-.5)*2*Math.PI,e=c.el*Math.PI/180;sunDir.set(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));sun.color.set(c.c);sun.intensity=c.I;renderer.toneMappingExposure=c.exp;U.wet.value=c.wet;U.sun.value.copy(sunDir);U.hazeCol.value.setRGB(...c.haze);U.haze.value=c.hd;world?.shade?.(sunDir);world?.setWeather?.(w);if(fx)fx.light.value.setRGB(...c.fx);post?.u.warm.value.setRGB(...c.warm);if(!first)restart()}
 // opt says who races and what kind of session it is; without it the last one is run again
 // another circuit: all tables are worked out when the page loads, so remember where we go and load again; the career itself is saved

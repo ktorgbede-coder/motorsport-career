@@ -4,9 +4,9 @@ export default {id:'valley',
   // u: turns the sky so that its sun stands where the light comes from (0..1), el: height of the sun in degrees, I and c: its strength and colour, exp: exposure, env: light from the sky,
   // haze and hd: colour and density of the haze, wet: 0..1, warm: grade over the whole picture, fx: light on dust and spray, lamp: how brightly electric lamps glow, wind: sway of flags and leaves
   weather:{
-    day:{sky:'day.hdr',u:.595,el:46,I:7.6,c:0xfff1dc,exp:.64,env:.9,haze:[.46,.54,.68],hd:.0006,wet:0,warm:[1.01,1,.985],fx:[1.35,1.3,1.22],lamp:0,wind:1},
-    gold:{sky:'gold.hdr',u:.613,el:11,I:9,c:0xffbe82,exp:.78,env:.62,haze:[.98,.82,.65],hd:.0008,wet:0,warm:[1.04,1,.93],fx:[1.25,.98,.72],lamp:.55,wind:.6},
-    rain:{sky:'rain.hdr',u:.582,el:42,I:.45,c:0xdfe8f2,exp:.84,env:.86,haze:[.64,.69,.76],hd:.0022,wet:1,warm:[.965,1,1.03],fx:[.8,.84,.9],lamp:.8,wind:1.5}},
+    day:{sky:'day_sky.png',u:.595,el:46,I:7.6,c:0xfff1dc,exp:.64,env:.9,haze:[.46,.54,.68],hd:.0006,wet:0,warm:[1.01,1,.985],fx:[1.35,1.3,1.22],lamp:0,wind:1},
+    gold:{sky:'gold_sky.png',u:.613,el:11,I:9,c:0xffbe82,exp:.78,env:.62,haze:[.98,.82,.65],hd:.0008,wet:0,warm:[1.04,1,.93],fx:[1.25,.98,.72],lamp:.55,wind:.6},
+    rain:{sky:'rain_sky.png',u:.582,el:42,I:.45,c:0xdfe8f2,exp:.84,env:.86,haze:[.64,.69,.76],hd:.0022,wet:1,warm:[.965,1,1.03],fx:[.8,.84,.9],lamp:.8,wind:1.5}},
   odds:{day:.55,gold:.2,rain:.25},
   // [name in A, file in a/, is it a colour picture, does it repeat]
   textures:[['gr_c','gr_c.jpg',1,1],['gr_n','gr_n.jpg',0,1],['gr2_c','gr2_c.jpg',1,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1]],

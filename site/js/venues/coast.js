@@ -50,9 +50,9 @@ const plain=(H,p,wet)=>{const{A,nz}=H,q=turn(p),d=G(H,'dry',p.div(2.05)),d2=lum(
   const bare=smoothstep(1.02,.38,a.add(n.y.mul(.16)).add(b.mul(.1)).add(d2.sub(1).mul(.35)).add(lum(d).div(.217).sub(1).mul(-.22)));return mix(c,vec3(.27,.195,.115).mul(d2),bare.mul(.62)).mul(b.mul(.30).add(.70))};
 export default {id:'coast',
   weather:{
-    day:{sky:'coast_day.hdr',u:.9058,el:29.1,I:10.6,c:0xfff0d8,exp:.66,env:1.0,haze:[.58,.78,.98],hd:.00010,wet:0,warm:[1.01,1,.985],fx:[1.45,1.38,1.25],lamp:0,wind:1.5},
-    gold:{sky:'coast_gold.hdr',u:.8565,el:9.9,I:6.6,c:0xffbe84,exp:.86,env:1.1,haze:[.62,.53,.43],hd:.00013,wet:0,warm:[1.03,1,.95],fx:[1.3,.98,.70],lamp:.6,wind:.8},
-    rain:{sky:'coast_rain.hdr',u:.6512,el:34.7,I:.4,c:0xdbe6ee,exp:.90,env:.95,haze:[.44,.47,.49],hd:.0008,wet:1,warm:[.97,1,1.025],fx:[.78,.84,.92],lamp:.85,wind:2.3}},
+    day:{sky:'coast_day_sky.png',u:.9058,el:29.1,I:10.6,c:0xfff0d8,exp:.66,env:1.0,haze:[.58,.78,.98],hd:.00010,wet:0,warm:[1.01,1,.985],fx:[1.45,1.38,1.25],lamp:0,wind:1.5},
+    gold:{sky:'coast_gold_sky.png',u:.8565,el:9.9,I:6.6,c:0xffbe84,exp:.86,env:1.1,haze:[.62,.53,.43],hd:.00013,wet:0,warm:[1.03,1,.95],fx:[1.3,.98,.70],lamp:.6,wind:.8},
+    rain:{sky:'coast_rain_sky.png',u:.6512,el:34.7,I:.4,c:0xdbe6ee,exp:.90,env:.95,haze:[.44,.47,.49],hd:.0008,wet:1,warm:[.97,1,1.025],fx:[.78,.84,.92],lamp:.85,wind:2.3}},
   odds:{day:.55,gold:.2,rain:.25},
   textures:[['gr_n','coast_gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['dry','coast_dry_c.jpg',1,1],['lawn','coast_lawn_c.jpg',1,1],['scrub','coast_scrub_c.jpg',1,1],['hill','coast_hill_c.jpg',1,1],['sand','coast_sand_c.jpg',1,1],['beach','coast_beach_c.jpg',1,1],['ripple','coast_ripple_c.jpg',1,1],['rock','coast_rock_c.jpg',1,1],['rock_n','coast_rock_n.jpg',0,1],['roof','coast_roof_c.jpg',1,1],['plas','coast_plas_c.jpg',1,1],['wall','coast_wall_c.jpg',1,1],['front','coast_front_c.webp',1,0],['boul_c','coast_boul_c.jpg',1,1],['boul_n','coast_boul_n.jpg',0,1],['ledge_c','coast_ledge_c.jpg',1,1],['ledge_n','coast_ledge_n.jpg',0,1],['wat','coast_wat.jpg',0,1],['foam','coast_foam.jpg',0,1]],
   models:[['boul','coast_boul.glb'],['ledge','coast_ledge.glb']],

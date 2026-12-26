@@ -29,9 +29,9 @@ function ways({A,nz},p,g){
   c=mix(c,vec3(.52,.36,.05),smoothstep(.10,.06,abs(r.sub(.16))).mul(.8));return mix(c,vec3(.5,.49,.45),smoothstep(.10,.05,abs(r.sub(3.2))).mul(.7))}
 export default {id:'desert',
   weather:{
-    day:{sky:'desert_day.hdr',u:.6,el:50,I:8.2,c:0xfff2df,exp:.60,env:.95,haze:[.66,.68,.74],hd:.00010,wet:0,warm:[1.02,1,.97],fx:[1.45,1.12,.86],lamp:0,wind:1.2},
-    gold:{sky:'desert_gold.hdr',u:.6,el:7,I:9.5,c:0xffae72,exp:.80,env:1.0,haze:[.60,.36,.29],hd:.00010,wet:0,warm:[1.03,.99,.96],fx:[1.35,.82,.52],lamp:.7,wind:.7},
-    rain:{sky:'desert_rain.hdr',u:.6,el:40,I:.35,c:0xe6e6ee,exp:1.0,env:1.0,haze:[.27,.27,.285],hd:.00034,wet:1,warm:[1.0,.995,.99],fx:[.82,.80,.80],lamp:.9,wind:2.2}},
+    day:{sky:'desert_day_sky.png',u:.6,el:50,I:8.2,c:0xfff2df,exp:.60,env:.95,haze:[.66,.68,.74],hd:.00010,wet:0,warm:[1.02,1,.97],fx:[1.45,1.12,.86],lamp:0,wind:1.2},
+    gold:{sky:'desert_gold_sky.png',u:.6,el:7,I:9.5,c:0xffae72,exp:.80,env:1.0,haze:[.60,.36,.29],hd:.00010,wet:0,warm:[1.03,.99,.96],fx:[1.35,.82,.52],lamp:.7,wind:.7},
+    rain:{sky:'desert_rain_sky.png',u:.6,el:40,I:.35,c:0xe6e6ee,exp:1.0,env:1.0,haze:[.27,.27,.285],hd:.00034,wet:1,warm:[1.0,.995,.99],fx:[.82,.80,.80],lamp:.9,wind:2.2}},
   odds:{day:.64,gold:.28,rain:.08},
   textures:[['gr_c','desert_gr_c.jpg',1,1],['gr_n','desert_gr_n.jpg',0,1],['gr2_c','desert_crk_c.jpg',1,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],
     ['rk_c','desert_rk_c.jpg',1,1],['aer_c','desert_aer_c.jpg',1,1],['clf_c','desert_clf_c.jpg',1,1],['rfc_c','desert_rfc_c.jpg',1,1],['rocks_c','desert_rocks_c.jpg',1,0],['rocks_n','desert_rocks_n.jpg',0,0],['shr','desert_shr.webp',1,0],['mesa_c','desert_mesa_c.webp',1,0],['mesa_n','desert_mesa_n.webp',0,0],['mesa_s','desert_mesa_s.jpg',0,0]],
