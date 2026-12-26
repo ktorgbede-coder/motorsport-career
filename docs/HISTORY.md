@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 26 December 2026
+- 00:29 Live: the game opens at Auerwald again
+  - With no session of the career left at Auerwald, the game lined up 34 cars for 28 garages and searched for a free garage for ever, until the browser closed the page. The default field for cars is now 28 and the search always ends
+  - After two failed loads of the same circuit the game opens at Valdoro. The browser remembers where loading stopped (`vkr.load`)
+  - The first field is painted in small steps during loading
+  - Measured on the owner's Mac at Auerwald: about 50 frames per second at high quality
+
 ## 25 December 2026
 - 23:40 Live: National car cameras
   - Helmet camera, onboard and rear-facing camera sat 1.4 m too far back (they were measured from the wrong point of the car). The helmet camera is now at the driver's eye, with halo, wheel, gloves and the edge of the visor in view

@@ -13,7 +13,7 @@ export function raise(D){const n={};for(const d of D){const hard=d.code==='jump'
 export const pitRace={
   // which garage: teams side by side, two cars each, in the order of the entry list
   garages(){const t=[...new Set(this.karts.map(k=>k.drv.team?.name||k.drv.team||''))],n={};for(const k of this.karts){const g=k.drv.team?.name||k.drv.team||'',i=t.indexOf(g);k.bay=cl(i*2+((n[g]=(n[g]||0)+1)-1)%2,0,PIT.bays-1)}
-    const used=new Set();for(const k of this.karts){while(used.has(k.bay))k.bay=(k.bay+1)%PIT.bays;used.add(k.bay)}this.garage=t},
+    const used=new Set();for(const k of this.karts){for(let i=0;i<PIT.bays&&used.has(k.bay);i++)k.bay=(k.bay+1)%PIT.bays;used.add(k.bay)}this.garage=t},
   // qualifying starts inside the garage: nose to the lane, rear axle at the back wall
   inGarage(k,laneOf){const g=PIT.garOut(k.bay);k.path=laneOf(g.A,g.l0);k.join0=g.join;k.l=g.l0;k.lat=0;k.away=false},
   // coming back: after qualifying to the own garage, after a race the first three under the podium, everybody else in two files further on
