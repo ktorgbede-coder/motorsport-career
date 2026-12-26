@@ -248,6 +248,7 @@ export class Director{
     if(old&&!K.includes(old))this.focus=null; // race restarted
     if(this.followId!=null){const k=K.find(k=>k.id===this.followId);if(k){const O=race.order,i=O.indexOf(k),g=this.gapAhead(race,k),b=O[i+1]?this.gapAhead(race,O[i+1]):99;pick(k,g<1&&g<=b?O[i-1]:b<1?O[i+1]:null,'follow',0);return old!==k}}
     if(this.alert&&this.now-this.alert.t>.18&&this.mode==='tv'){const a=this.alert;this.alert=null;if(this.now-a.t<2.5&&!(this.story==='last lap'&&race.order[0]!==a.k)&&this.story!=='finish'){this.last.inc=this.now;pick(a.k,a.other,'incident',4.6);return old!==a.k}}
+    if(race.lap0===2&&race.clock-race.formAt>4){const n=Math.floor((race.clock-race.formAt)/16),O=race.order,m=O.length,i=[0,3,m>>1,1,m-1,6,m>>2,2][n%8]%m;pick(O[i],null,'grid',0);return old!==this.focus}
     if(race.state==='grid'||!race.order.length){pick(race.order[0]||K[0],null,'grid',0);return old!==this.focus}
     n=this.best(race);if(!n)return false;
     if(race.state==='done'){const c=Math.floor(this.wrapT/5.2)%5;pick(race.order[Math.min(c,2,race.order.length-1)],null,c===3?'field':c===4?'paddock':'wrap',0);if(c!==this.wrapN){this.wrapN=c;return true}return false}
@@ -291,7 +292,8 @@ export class Director{
     const st=race.state,cur=this.shot,special=(kind,o={})=>({kind,name:LABEL[kind],type:kind,...o});
     if(st==='grid'&&race.rolling){const d=num(race.karts[0].dist);if(d>14-CORR0){if(cur&&cur.kind==='files')return null;return special('files')}} // the field behind the pole kart, then a long lens down the straight as the two files come at us
     else if(cur&&cur.kind==='files'){if(num(race.t)<2.5||num(race.karts[0].dist)<26&&num(race.t)<4)return null;return this.choose(race)}
-    else if(st==='grid'){const c=num(race.clock);if(cur&&cur.kind==='grid'&&this.age<.25&&this.held>0)return this.pad(); // the paddock first, then the walk along the grid
+    else if(race.lap0===2){if(!cur||this.force||['grid','lights','pad'].includes(cur.kind)&&num(race.clock)-race.formAt>(cur.kind==='pad'?0:5))return this.choose(race);if(cur.kind==='grid')return null}
+    else if(st==='grid'){const c=race.lap0===1?num(race.clock):race.lap0===3?0:num(race.clock)-num(race.l0);if(race.lap0===3&&cur&&!['grid','lights'].includes(cur.kind))return special('grid');if(cur&&cur.kind==='grid'&&this.age<.25&&this.held>0)return this.pad(); // the paddock first, then the walk along the grid
       if(cur&&this.held>.6&&c<1.4&&(cur.kind==='grid'||cur.kind==='pad')){if(this.age<(cur.kind==='pad'?4.3:5))return null;return cur.kind==='pad'?special('grid'):this.pad()}if(cur&&cur.kind==='pad'&&this.held<.6&&this.age<1.2)return null;if(!cur||!['grid','lights'].includes(cur.kind))return special(c<1.6?'grid':'lights');if(cur.kind==='grid'&&(num(race.lightsOn)>=1||c>2.8)&&this.age>=MIN_SHOT)return special('lights');return null}
     if(cur&&cur.kind==='lights'){if(num(race.t)>1&&this.age>=MIN_SHOT||num(race.t)>2.5){const c=this.cams.find(c=>c.name==='Main straight');return c&&num(this.focus.dist)<45&&this.remain(c.q,this.focus)[0]>=MIN_SHOT?c:this.choose(race)}return null}
     if(cur&&cur.kind==='grid')return this.choose(race);

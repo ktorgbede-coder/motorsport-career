@@ -171,7 +171,7 @@ class Kart{
 }
 // ---- the National car: four wheels on wishbones, springs and dampers, wings, a differential, six gears by paddle -----------
 class Car extends Kart{
-  constructor(){super();this.wr=[0,0];this.we=1800/RPM;this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.wash=0;this.wing=1;this.lock=false;this.te=[0,0,0,0];this.tg=[1,1,1,1]}  // te: heat made by each contact patch since the last look, tg: what tyres.js makes of it
+  constructor(){super();this.wr=[0,0];this.we=1800/RPM;this.pedal=0;this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.wash=0;this.wing=1;this.lock=false;this.te=[0,0,0,0];this.tg=[1,1,1,1]}  // te: heat made by each contact patch since the last look, tg: what tyres.js makes of it
   step(wet){
     const sy=Math.sin(this.yaw),cy=Math.cos(this.yaw),sp=Math.hypot(this.vx,this.vz);
     {const e=cl((this.steerC-this.steer)*22,-1.5,1.5);this.sr+=cl(e-this.sr,-40*H,40*H);this.steer+=this.sr*H}this.thr+=cl(this.thrC-this.thr,-16*H,7*H);this.brk+=cl(this.brkC-this.brk,-10*H,10*H);
@@ -185,7 +185,7 @@ class Car extends Kart{
       else if(this.lock||g>0){if(g<NG&&this.thr>.25&&road*GEARS[g]>UP){this.next=g+1;this.shift=SHIFT;this.lock=false}
         else if(g>0&&road*GEARS[g-1]<(this.brk>.12?DOWN:DOWN-900)&&(this.brk>.12||road*GEARS[g]<4300)){this.next=g-1;this.shift=SHIFT*1.3;this.lock=false}}}
     const RT=GEARS[this.gear],wa=this.wa*RT,rpm=this.we*RPM,mot=5+rpm*.0042;let te=this.thr*torque(rpm)*this.power*this.mk-(1-this.thr)*mot;if(rpm<1900)te=Math.max(te,(1900-rpm)*.12);
-    let axT=0,Iw=IRW;const off=this.shift>0||this.brk>.3&&vf<4;if(this.shift>0)te=-mot;
+    let axT=0,Iw=IRW;const off=this.shift>0||this.brk>.3&&vf<4||this.pedal>0;if(this.shift>0)te=-mot;
     if(this.lock){Iw+=IENG*RT*RT*.5;axT=te*RT*.92;if(this.gear===0&&wa*RPM<2300||off)this.lock=false}
     else{const cap=off?0:cl((rpm-2100)/1500,0,1)*300,tc=cap*cl((this.we-wa)/25,-1,1);this.we+=(te-tc)/IENG*H;if(this.we<1700/RPM)this.we=1700/RPM;axT=tc*RT*.92;if(!off&&wa*RPM>2600&&Math.abs(this.we-wa)<12)this.lock=true}
     let Fx=0,Fz=0,Mz=0,Fv=0,Mp=0,Mr=0;const wr=this.wr,dw=wr[0]-wr[1],lim=45+.32*Math.abs(axT),tl=cl(dw*60,-lim,lim)*.5; // differential: both sides get the same, plus what its plates hold back

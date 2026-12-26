@@ -2,7 +2,7 @@
 // Each driver only has a steering wheel and two pedals; nothing here moves a kart directly, and nobody gets catch-up help:
 // packs form because a kart in the tow has less drag and because following the kart ahead costs nothing in the corners.
 import {track as T,HALF} from './track.js';
-import {KERBS,PIT,POSTS,BIG,RUN} from './surface.js';import {carBrain,LEN as CLEN} from './carbrain.js';
+import {KERBS,PIT,POSTS,BIG,RUN} from './surface.js';import {carBrain,LEN as CLEN} from './carbrain.js';import {formUp} from './formup.js';
 import {pitRace} from './pitstop.js';import {fit} from './tyres.js';
 import {decide,classify} from './stewards.js';import {styleOf} from './style.js';
 import {banked,Body,collide,HIT,LINES,WALLD,groundOff,profile,muRoad,H,M,G,CGZ,WB,AP,BRK,GEARS,KZ,CAR,RF,RR} from './physics.js';
@@ -207,7 +207,7 @@ export class Race{
       // the habits of the driver: they move time from one part of the corner to another
       const y=k.sty=a.style||styleOf(a),Q=k.q;Q.late+=.85*y.line;Q.mid-=.0062*y.line;Q.thr=cl(Q.thr-.10*y.line-.03*y.rear,0,.6);
       Q.warm=Math.max(.0004,Q.warm*(1-.30*y.hands-.12*y.rear));Q.fade+=.0011*y.hands+.0009*y.rear;Q.nz*=1+.25*Math.max(0,y.hands);Q.mid+=.0014*y.rear;Q.err*=1+.10*y.rear+.06*y.hands;Q.f+=.0018*y.hands+.0008*Math.abs(y.hands)-.0017*y.rear+.0008*Math.abs(y.rear)-.0009*y.line+.0005*Math.abs(y.line)+(.0022*y.rear+.0010*y.hands)*wet;Q.catch=1-.30*y.rear;Q.busy=.0020+.0042*Math.max(0,.35+y.hands)+.0012*Math.max(0,y.rear);Q.turn=1+.10*y.line;k.hn=0;k.hv=0;k.sld=1;
-      k.dv=b.d-at(E1,b.dist);k.slow=0;if(CAR){Q.care=cl(.5+.45*x('tyres'),.05,1);fit(k,{wet,care:cl(x('tyres'),-1,1)-.35*y.hands-.25*y.rear-.2*Q.ag,warm:live?0:34})}return k});
+      k.dv=b.d-at(E1,b.dist);k.slow=0;if(CAR){Q.care=cl(.5+.45*x('tyres'),.05,1);fit(k,{wet,care:cl(x('tyres'),-1,1)-.35*y.hands-.25*y.rear-.2*Q.ag,warm:live||o0.form!==false?0:34})}return k});
     if(live){this.out=4+this.r()*1.5;this.gap0=this.seat?9:Math.max(1.3,Math.min(3.2,50/n));if(CAR)this.garages();this.karts.forEach((k,i)=>{const s=k.drv.stats,x=(s.awareness+s.overtaking)/2+ (this.r()-.5)*40;k.rail='out';if(CAR)this.inGarage(k,laneOf);else{k.l=PIT.slots(i,n);k.lat=PIT.lat(i,n)}k.qg=x>84?.7+this.r()*.5:Math.min(1.5+this.r()*3,.82*W.wetT/n);k.peak=this.r()<.55?2:3;this.railPose(k)})}
     this.order=this.karts.slice();this.ahead=new Int8Array(n*n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)this.ahead[i*n+j]=i<j?1:0; // indexed by grid slot
     this.road=this.karts.slice();this.hitT=new Float32Array(n*n).fill(-99);this.hitF=new Float32Array(n*n);this.outs=0;this.inn=[];this.secB=[0,0,0];this.pit=live?{green:false}:null;this.pw=0;this.look=0;this.told={};this.edge=[];this.E1=E1;this.files=0;if(CAR){for(const k of this.karts){k.calls=[];k.call=k.stop=null;k.fixing=0}this.garages()}this.haz=[];this.zones=[];this.recs=[];this.posts=POSTS.map(()=>null);this.R3=rng(seed*4513+29);this.result=null;this.provisional=null;this.stewards=null;this.R2=rng(seed*6007+5);
@@ -217,7 +217,7 @@ export class Race{
     for(const k of this.karts){const q=k.q,p=this.R2(),x=(live?0:.036)*Math.exp(.8*q.ag-.45*(k.drv.stats.consistency-78)/20-.45*q.exp),b=k.b;k.lane0=b.d;k.laneX=0;k.wideP=Math.min(HALF===4.5&&!PRECISE?9:.3,.17*Math.exp(1.7*Math.min(q.ag,.8)-.35*(k.drv.stats.consistency-78)/20-.2*q.exp))*(live?.35:1)*(1-.3*wet);
       k.jump=p<x*.55?.12+.4*this.R2():0;k.cut=p>=x*.55&&p<x*1.3&&k.i>3?(p<x*.95?1.35:2.7):0}
     for(const k of this.karts)k.chainT=!live&&this.R2()<.0016*LP*(1+.6*wet)*(1-.25*k.q.exp)?this.R2()*this.RT*.95+15:1e9;
-    if(this.rolling)this.form8();this.pairT=new Float32Array(n*n).fill(-9);this.touch=0;this.moves=[];
+    if(this.rolling)this.form8();this.lap0=0;this.l0=0;if(CAR&&!live&&o0.form!==false){this.rng4=rng(seed*3571+17);this.lineUp()}this.pairT=new Float32Array(n*n).fill(-9);this.touch=0;this.moves=[];
     for(const k of this.karts){this.snap(k);this.publish(k,1)}}
   form(){const o={};for(const k of this.karts)o[k.id]={momentum:Math.round(cl(50+(k.momentum-50)*.75+(k.race.gridPos-k.pos)*1.1+(k.pos<4?5-k.pos:0),5,95))};return o}
   mood(k,x){k.momentum=cl(k.momentum+(x>0?x*(1-k.momentum/130):x*(.35+k.momentum/130)),0,100)}
@@ -227,7 +227,7 @@ export class Race{
     this.clock=this.tick*H+this.acc;const f=this.acc/H;for(const k of K)this.publish(k,f)}
   sub(){
     const K=this.karts,n=K.length,tk=this.tick++;this.clock=this.tick*H;
-    if(this.state==='grid'){if(this.rolling){const d=K[0].b.dist;this.lightsOn=d>-170?LAMPS:0;if(d>this.goAt)this.out=Math.min(this.out,this.clock)}else this.lightsOn=this.live?0:cl(Math.floor(this.clock),0,LAMPS);if(this.clock>=this.out){this.lightsOn=0;this.state='race';this.t=0;if(this.pit)this.pit.green=true;this.ev('start',this.order[0].id)}}else this.t+=H;
+    if(this.state==='grid'){if(this.rolling){const d=K[0].b.dist;this.lightsOn=d>-170?LAMPS:0;if(d>this.goAt)this.out=Math.min(this.out,this.clock)}else if(this.lap0)this.formTick();else this.lightsOn=this.live?0:cl(Math.floor(this.clock-this.l0),0,LAMPS);if(this.clock>=this.out){this.lightsOn=0;this.state='race';this.t=0;if(this.pit)this.pit.green=true;this.ev('start',this.order[0].id)}}else this.t+=H;
     for(let i=0;i<n;i++)if((tk+i)%STEP===0&&!K[i].park&&!K[i].rail)this.think(K[i]);
     for(let i=0;i<n;i++){const k=K[i],b=k.b;if(k.park)continue;if(k.rail){this.ride(k);continue}b.step(this.wet);k.rh=(k.rh||0)+(b.hv-(k.rh||0))*.35;k.rp=(k.rp||0)+(b.th-(k.rp||0))*.35;const ro=b.ph-.5*b.tw;k.rr=(k.rr||0)+(ro-(k.rr||0))*.35}
     this.sortRoad();const O=this.road;                                                                 // only karts next to each other on the road can touch
@@ -609,4 +609,4 @@ const R2x=r=>r.R2();
 const nPairs=k=>{for(let i=0;i<k.sd.length;i++)if(k.sd[i])return true;return false};
 const turnOf0=s=>{const i=((Math.round(s/DS)+20)%N+N)%N;return T.K[i]>=0?1:-1};
 const corner0=Math.abs,rn2=R=>(R()+R()+R()-1.5)*1.33,turnOf=(p,z,past,zn)=>zn<4||past>60?z.s:p.s;
-if(CAR)Object.assign(Race.prototype,carBrain({ADT,PIT}),pitRace,{wideFor:i=>{const q=wideAt[i];return q<0?null:WIDE[q]}});
+if(CAR)Object.assign(Race.prototype,carBrain({ADT,PIT}),formUp({ADT,GRID}),pitRace,{wideFor:i=>{const q=wideAt[i];return q<0?null:WIDE[q]}});

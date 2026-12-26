@@ -66,6 +66,9 @@ Comes after the last round, when every championship is settled. Order of the eve
 
 A kart can fail before a session: engine, clutch, fuel, brakes, ignition, or damage from the last race. Factory teams, junior programs and top teams have a second kart for each driver, middle teams share one, small teams and families have none. Then the mechanics repair it, the driver starts from the back, or misses the session. Nobody changes karts during a race.
 
+## Formation lap of National cars
+Before the start the field drives one lap in grid order. There are no tyre blankets, so this lap is where the heat comes from: drivers weave, drag the brakes and spin the rear wheels in a short burnout before their grid place. Experienced drivers who adapt well arrive with warmer tyres. When the last car stands still, the five lights begin. "Skip to the start" jumps to the lights. In the rain nobody does a burnout and the tyres stay cool.
+
 ## Tyres of National cars
 One dry compound, no tyre blankets. Every tyre has its own heat and wear, from sliding, locked brakes and wheelspin. Cold tyres grip less, worn ones too. Drivers push or save, and scouts see who looks after the tyres.
 
