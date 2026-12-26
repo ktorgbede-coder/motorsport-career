@@ -95,3 +95,7 @@ One dry compound, no tyre blankets. Every tyre has its own heat and wear, from s
 
 ## Single-seater day
 After rounds 4 and 9 a junior program invites six karters aged 13 to 16 to Auerwald. All drive the same car. The day: first laps against the program's own junior, one change asked for by the engineer, two laps on new tyres, ten laps on one set, a short race, plus simulator, fitness and interview. The verdict looks at how fast somebody learns: signed, invited back, watched or turned down, each with reasons.
+
+## Profiles of drivers in cars
+
+Pick a car category on the left and open Prospects, or click a name in a result, a news item or the search. The page shows the standings and, beside them, one driver: helmet, places in every round, driving style, twelve abilities against the average of the class, how well the change from karts went, three scouts in their own words, and the seasons before, karting included. Above National cars the figures compare drivers of the same class only.

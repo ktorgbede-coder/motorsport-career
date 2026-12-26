@@ -1,6 +1,6 @@
 // National car weekends that can be watched: which circuit a series visits, who is on the grid, and what a watched session leaves behind.
 // Pure logic, runs in node. Installed on Career by career.js. A watched result is used by Authority.run() instead of its own draw.
-import {STATS} from './race.js';import {programInfo} from './teams.js';import {nature,weights} from './style.js';import {TRACKS} from './tracks.js';import {CLASSES,natPlace} from './authority.js';import {artOf,facts} from './career.js';
+import {STATS} from './race.js';import {programInfo} from './teams.js';import {nature,weights} from './style.js';import {TRACKS} from './tracks.js';import {CLASSES,natPlace} from './authority.js';import {artOf,facts,LEAGUES} from './career.js';
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0},rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},cl=(x,a,b)=>x<a?a:x>b?b:x,r3=x=>Math.round(x*1000)/1000;
 const bell=R=>(R()+R()+R()+R()-2)*1.72;
 export const CARLAPS=9,QLAPS=3;
@@ -51,6 +51,8 @@ const M={
   clockLevel(id){const n=this.wc.S?.d[id]?.qx||0,s=carStats(id),v=(s.experience+s.awareness+s.qualifying)/3+n/6+(u(id+'/clock')-.5)*3;return v>3.2?0:v>.6?1:2},
   // what is said about it: only after a few sessions, and always the same until the driver has learned more. used: a set of sentences that stand on the same page already
   carCraft(id,used){const d=this.wc.S?.d[id],n=d?.qx||0;if(!d||n<4)return null;const A=CRAFT[this.clockLevel(id)],k=hash(id+'/say'+(n>>3));let x;for(let i=0;i<A.length;i++){x=A[(k+i)%A.length];if(!used?.has(x))break}used?.add(x);return x.replace('$',d.l)},
+  // one season in karts of a driver who races cars now
+  kartLine(p,id){const[l,pos,,,pod,wins]=p.all[id];return{league:LEAGUES[l].name,pos,wins:wins||0,champion:p.champs[LEAGUES[l].key]===id}},
   carResult(g){const e=this.carDay(g),row=(x,i,q)=>{const d=this.wc.S.d[x[0]];return d&&{uid:x[0],n:d.f[0]+'. '+d.l,last:d.l,pos:i+1,time:x[1],gap:q?0:x[2],out:x[1]==null}};return e?{q:e.q?.map((x,i)=>row(x,i,1)).filter(Boolean),res:e.res?.map((x,i)=>row(x,i)).filter(Boolean)}:{}},
 };
 export const install=P=>{for(const k in M)P[k]=M[k]};

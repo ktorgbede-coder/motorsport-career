@@ -1,6 +1,6 @@
 # Status
 
-Last updated 26 December 2026, 01:32 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 26 December 2026, 10:30 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
@@ -17,6 +17,7 @@ Last updated 26 December 2026, 01:32 New York time. `main` holds what is live, `
 | Drivers | Six driving styles, seven development paths, eyes and body that lead into corners |
 | Helmets | Designs by the drivers and by six studios, seen on track, on the podium and on every driver card; ordered in My drivers |
 | Money | Teams, junior programs, sponsors found by families, who pays what and why |
+| Driver pages | Karters under Prospects with grades, scouts and abilities; every driver in cars, from National cars to Grand Prix and the other series, with standings, results per round, abilities against the class, style, scouts and karting years (js/carsheet.js) |
 | Menu | Home, Watch, Prospects, My drivers, Teams, World |
 
 National rounds at circuits that are not drawn yet, and every class above National cars, are calculated by the computer.
@@ -28,6 +29,8 @@ National rounds at circuits that are not drawn yet, and every class above Nation
 | Kingsmere | The airfield circuit, 4.6 km and 15 m wide, for National cars. Layout tested in races, scenery in work |
 
 ## Planned
+
+- Scenes after National qualifying: drivers climb out in the garage and talk with the engineer, mechanics start the race setup
 
 0. Undecided: more realistic faces (MetaHuman) and walking from recorded motion (100STYLE). Asked about by the owner on 25 December, nothing changed yet
 1. Grand Prix qualifying in three knockout parts. The rules are ready in js/pitwall.js (`GRANDPRIX`), the class itself cannot be watched yet
