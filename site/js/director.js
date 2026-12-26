@@ -9,7 +9,8 @@ const cl=(x,a,b)=>x<a?a:x>b?b:x,mod=(a,n)=>((a%n)+n)%n,lerp=(a,b,t)=>a+(b-a)*t,w
 const GX=Math.max(200,Math.ceil(Math.max(...T.X.map(Math.abs))/2)*2+44),GZ=Math.max(150,Math.ceil(Math.max(...T.Z)/2)*2+44); // half size of the survey grid
 const LE=LINES?.[1]?.E||T.E,LK=LINES?.[1]?.K||T.RK; // the line the karts really take
 // places on the car for the cameras it carries: left, up, forward of its centre of mass
-export const EYE={hoop:[0,1.13,-.30],nose:[.30,.62,1.55],eye:[0,.80,.20]};
+// positions in the car's axes, measured from the road under the REAR AXLE (seat.eye of the model is 0, .785, 1.40)
+export const EYE={hoop:[0,1.10,.98],nose:[.34,.72,2.55],eye:[0,.785,1.40]};
 export const MIN_SHOT=2.5; // seconds: nothing but an incident, the start or the viewer cuts faster
 const WHEEL=.16; // line of sight is tested to wheel height: a crest that hides everything but helmets is no view
 const FAR=CAR?2.6:1,NEAR=CAR?2:1; // cars are longer, twice as fast and kept further away: how much longer the lenses reach, and how much wider two cars that fight may be apart
@@ -66,7 +67,8 @@ const VALDORO=[ // 1,379 m lap, corner numbers as on the boards at the track
 const{x:LX,z:LZ}=PIT.at(PIT.out,PIT.light,{});
 const OR=CAR?8.4:5.2,HR=CAR?44:20,HH=CAR?46:25;const NOQ=new Float32Array(NS),PITCAM={exit:CAR?{name:'Pit exit',x:LX+26,z:LZ+3,h:1.5,view:5.6,shake:1}:{name:'Pit exit',x:LX+14.6,z:LZ-2.1,h:.62,view:3.3,shake:1},entry:CAR?{name:'Pit entry',x:-250,z:LZ+2.6,h:2.5,view:7,shake:.8}:{name:'Pit entry',x:-41,z:-68.05,h:2.3,view:4.6,shake:.8}};
 const stage=k=>k.stage||(k.fin?'done':num(k.lap)<2?'out':'fly');
-const X0=CAR?-430:-84,X1=CAR?LX+40:34,XQ=CAR?LX-110:-26.5;const inLane=k=>num(k.z,99)<-64&&k.x>X0&&k.x<X1&&T.dist(k.x,k.z)>HALF+.9; // in the pit lane or the paddock behind it
+const X0=CAR?-430:-84,X1=CAR?LX+40:34,XQ=CAR?LX-110:-26.5;const indoors=(k,on)=>CAR&&num(k.z)<(on?-77:-81.5)&&k.x>X0&&k.x<X1; // inside its garage: behind it is the back wall and above it the roof, so chase and helicopter have no view
+const inLane=k=>num(k.z,99)<-64&&k.x>X0&&k.x<X1&&T.dist(k.x,k.z)>HALF+.9; // in the pit lane or the paddock behind it
 // the first four belong to the main straight, which is the same everywhere
 function planFor(){const P=[{...VALDORO[0],win:[L-83,L-7]},{...VALDORO[1],win:[L-57,L+23]},{...VALDORO[2]},{...VALDORO[3]}],C=CORNERS.filter(c=>c.no),R=Math.round,ds=T.ds,W2=HALF-4.5,add=(name,type,win,at,d,h,view,o)=>P.push({name,type,win:win.map(R),at:at.map(R),d:d.map(v=>v+Math.sign(v)*W2),h,view,shake:type==='tower'?.5:type==='crane'?.35:type==='kerb'?1.1:1,...o});
   C.forEach((c,k)=>{const a=c.a*ds,b=c.b*ds,n='Turn '+c.no,run=Math.min(c.run,95),o=-c.s,len=b-a;
@@ -94,7 +96,7 @@ function planCars(){const O=HALF+RUN,R=Math.round,ds=T.ds,P=[],add=(name,type,wi
   return P}
 const PLAN=CAR?planCars():T.info&&T.info.id!=='valdoro'?planFor():VALDORO;
 const TREE={jac:[11.6,10.2,1.6,19.8,.42],isl:[2.6,2.6,.62,5.1,.09],sml:[2.2,2.2,1.3,4.8,.09],fir:[4.2,4.2,1.5,20,.3]}; // crown radii, bottom, top, trunk radius per unit scale
-const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',files:'Rolling start',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock'};
+const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',files:'Rolling start',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock',bay:'Garage'};
 // slow shots through the paddock (js/paddock.js): from, to, what the lens looks at from there and at the end, field of view
 const PADS=[{p:[-31,1.75,-100.2],q:[-22,1.70,-101.2],a:[-14,1.7,-109],b:[-5,1.6,-109.5],f:42},{p:[84.6,1.8,-88.4],q:[74,1.65,-88.1],a:[60,1.5,-88.0],b:[48,1.4,-88.4],f:36},{p:[-46,6.4,-98.6],q:[-41,3.4,-101.6],a:[-66,1.2,-100],b:[-66,1.5,-104],f:46},{p:[13,2.0,-99.2],q:[24,1.7,-100.6],a:[22,1.8,-109],b:[35,1.7,-109.5],f:42}];
 // centre line with corners softened, for flying cameras
@@ -201,7 +203,7 @@ export class Director{
     const f=old&&K.includes(old)?old:null;
     if(f&&this.story==='leaving'&&stage(f)!=='in'&&(inLane(f)||mod(num(f.dist),L)<PIT.join.s+14))return false;
     if(go&&(this.left<3||this.now-num(this.last.go,-99)>22&&!K.some(k=>stage(k)==='fly'))&&go.x<LX+9*NEAR&&(this.story!=='flying'||this.hold<=0)){this.left++;this.last.go=this.now;return pick(go,'leaving',2)}
-    if(!run&&!go){if(head)return pick(head,'queue',0)&&this.story!=='queue';if(back)return f===back?false:f&&stage(f)==='in'&&num(f.v)>2&&this.hold>0?false:pick(back,'back',6);return f?false:pick(race.order[0]||K[0],'wrap',0)}
+    if(!run&&!go){if(head)return pick(head,'queue',0)&&this.story!=='queue';if(back)return f===back?false:f&&stage(f)==='in'&&num(f.v)>2&&this.hold>0?false:pick(back,'back',6);if(CAR&&race.state!=='done'){if(f&&this.story==='garage'&&this.hold>0)return false;const G=K.filter(k=>k!==f&&indoors(k));if(G.length)return pick(G[Math.floor(this.rnd()*G.length)],'garage',6)}return f?false:pick(race.order[0]||K[0],'wrap',0)}
     if(!b){if(f)return false;return pick(go||head||race.order[0],'on track',2)}
     if(f&&this.story==='line'){if(this.now-num(this.laps[f.id]&&this.laps[f.id].done,-99)<1.7)return false}
     const fs=f?stage(f):'',why=stage(b)==='fly'?'flying':'on track';if(!f||this.story==='queue'||this.story==='leaving'||fs!=='fly'&&fs!=='out')return pick(b,why,5);
@@ -211,13 +213,14 @@ export class Director{
     const near=(L-mod(num(b.dist),L))/Math.max(10,num(b.v)),x=this.laps[b.id],hot=stage(b)==='fly'&&near<14&&near>4&&x&&x.up>.5;
     if(bw>this.worth(race,f)+(this.story==='line'?-9:hot?.12:this.hold>0?.6:.1)&&!(this.story==='incident'&&this.hold>0))return pick(b,why,8+this.rnd()*5);return false}
   qualiShot(race){const cur=this.shot,k=this.focus,why=this.story,min=this.age>=MIN_SHOT,sp=(kind,o)=>({kind,name:LABEL[kind],type:kind,...o});
+    if(CAR&&race.state!=='done'&&indoors(k,cur?.kind==='bay')){if(!cur||cur.kind!=='bay'||this.changed||this.force)return sp('bay');return null} // still in the garage
     if(why==='wrap'||race.state==='done')return undefined;
     if(why==='queue'||why==='follow'&&stage(k)==='pit'&&k.x>XQ&&k.x<LX+1){const kd=cur&&cur.kind;if(kd==='queue')return this.age>6.5?sp('head'):null;if(kd==='head')return this.age>8?(race.pit&&race.pit.green||this.followId!=null?sp('queue'):this.pad()):null;if(kd==='pad')return this.age>6.4?sp('queue'):null;return sp('queue')}
     if(inLane(k)||why==='leaving'){const n=stage(k)==='in'||stage(k)==='done'||k.x<XQ&&stage(k)!=='out'?'entry':'exit',c=this.pit[n];
       if(cur&&cur.kind==='head'&&!this.force&&k.x<LX+6&&this.age<9)return null; // stay for the green light and the first metres
       if(n==='entry'&&(CAR?k.x>-190||k.x<-330:k.x<-86||k.z<-76||k.x>-30))return cur&&cur.kind==='chase'?null:sp('chase');
       if(cur===c){if(this.changed)this.op.whip=.9;return null}return min||!cur||this.force||cur.pit||cur.kind==='queue'||cur.kind==='head'?c:(this.changed?this.defer():0,null)}
-    if(cur&&(cur.pit||cur.kind==='queue'||cur.kind==='head'||cur.kind==='pad'))return this.choose(race);
+    if(cur&&(cur.pit||cur.kind==='queue'||cur.kind==='head'||cur.kind==='pad'||cur.kind==='bay'))return this.choose(race);
     if(!cur||this.force)return undefined;
     const st=stage(k);
     if(this.changed){if(st==='fly'&&why!=='incident'){const tl=(L-mod(num(k.dist),L))/Math.max(10,num(k.v)),c=this.cams.find(c=>c.name==='Finish line');if(c&&tl<5&&this.remain(c.q,k)[0]>1.2){this.story='line';if(cur===c){this.op.whip=.7;this.len=this.age+8;return null}return min?c:(this.defer(),null)}}return undefined}
@@ -318,8 +321,8 @@ export class Director{
     if(sdt>0){this.now+=sdt;this.age+=dt;this.simAge+=sdt;this.hold-=sdt}
     const was=this.was||(this.was={}),al=this.alert;was.focus=this.focus;was.rival=this.rival;was.story=this.story;was.alert=al;this.events(race);if(this.alert)was.alert=this.alert;this.changed=this.storyStep(race);if(!this.focus)this.focus=race.karts[0];const k=this.focus;
     if(this.changed==='pan'){this.op.whip=.5;this.changed=false}
-    let n=null;if(this.mode==='tv'){n=this.tv(race)}else{const want={chase:'chase',onboard:this.nose?'nose':'hoop',helmet:'helmet',heli:'heli'}[this.mode];if(this.changed&&!this.force&&this.shot&&this.shot.kind===want&&this.age<5){this.defer();this.changed=false}
-      if(this.force||this.changed||!this.shot||this.shot.kind!==want||want==='heli'&&this.lost>1&&this.age>MIN_SHOT)n={kind:want,name:LABEL[want],type:want,rigid:want!=='chase'&&want!=='heli'}}
+    let n=null;if(this.mode==='tv'){n=this.tv(race)}else{const want={chase:'chase',onboard:this.nose?'nose':'hoop',helmet:'helmet',heli:'heli'}[this.mode],bay=indoors(k,this.shot?.kind==='bay')&&(want==='chase'||want==='heli');if(bay){if(this.shot?.kind!=='bay'||this.changed||this.force)n={kind:'bay',name:LABEL.bay,type:'queue'}}else{if(this.changed&&!this.force&&this.shot&&this.shot.kind===want&&this.age<5){this.defer();this.changed=false}
+      if(this.force||this.changed||!this.shot||this.shot.kind!==want||want==='heli'&&this.lost>1&&this.age>MIN_SHOT)n={kind:want,name:LABEL[want],type:want,rigid:want!=='chase'&&want!=='heli'}}}
     if(n)this.begin(n,race);this.force=false;this.seen[this.focus.id]=this.now;
     this.film(sdt,race,this.focus)}
   // the cut has to wait: stay with the present subject and look at the story again on the next frame
@@ -345,7 +348,7 @@ export class Director{
     if(kd==='hoop'){e0=CAR?at(...EYE.hoop,1):at(0,1.16,-.62,1);dir=CAR?at(0,-.13,1,0):at(0,-.235,1,0);fov=CAR?56:58}
     else if(kd==='nose'){e0=CAR?at(...EYE.nose,1):at(.33,.50,1.62,1);dir=CAR?at(-.10,.03,-1,0):at(-.25,.07,-1,0);fov=CAR?46:54}
     else{ // the driver looks through the corner, and the head is held a little upright against the lean
-      const s=num(k.dist),s2=Number.isFinite(k.s)?k.s:s,q=T.pos(s2+cl(v*.62,5,CAR?40:17),T.at(s2+cl(v*.62,5,CAR?40:17),LE)*.8,this.pb),want=cl(wrap(Math.atan2(q.x-p.x,q.z-p.z)-M.a),-.62,.62);M.g+=(want-M.g)*(1-Math.exp(-dt*4.5));e0=CAR?at(...EYE.eye,1):at(num(k.leanX)*.05,.785,.23,1);dir=at(Math.sin(M.g),-.115,Math.cos(M.g),0);fov=62}
+      const s=num(k.dist),s2=Number.isFinite(k.s)?k.s:s,q=T.pos(s2+cl(v*.62,5,CAR?40:17),T.at(s2+cl(v*.62,5,CAR?40:17),LE)*.8,this.pb),want=cl(wrap(Math.atan2(q.x-p.x,q.z-p.z)-M.a),-.62,.62);M.g+=(want-M.g)*(1-Math.exp(-dt*4.5));e0=CAR?at(EYE.eye[0]+num(k.leanX)*.035,EYE.eye[1],EYE.eye[2],1):at(num(k.leanX)*.05,.785,.23,1);dir=at(Math.sin(M.g),-.115,Math.cos(M.g),0);fov=62}
     o.x=e0[0];o.y=e0[1]+j1*.6;o.z=e0[2];const hl=kd==='helmet'?.55:.25;this.up.set(u[0]*(1-hl),u[1]*(1-hl)+hl,u[2]*(1-hl));this.put(o.x+dir[0]+j2*ca,o.y+dir[1]+j1,o.z+dir[2]-j2*sa,fov,.04)}
   chase(dt,k,p,v){const o=this.o,C=this.ch||(this.ch={}),t=num(this.race.clock);if(this.cut||C.k!==k){C.k=k;C.a=p.yaw;C.y=p.y;C.d=CAR?7.4:3.9}
     const slow=sm(6,2,v);C.a+=wrap(p.yaw-C.a)*(1-Math.exp(-dt*(4.6-3.4*slow)));C.y+=(p.y-C.y)*(1-Math.exp(-dt*9));C.d+=((CAR?7:3.7)+.022*v-C.d)*(1-Math.exp(-dt*2.5));const s=Math.sin(C.a),q=Math.cos(C.a),j=.006*sm(3,28,v);
@@ -358,6 +361,7 @@ export class Director{
     else if(c.kind==='lights'){const q=T.pos(CAR?-46:-29,-HALF-1.3,this.q);o.x=q.x;o.z=q.z;o.y=q.y+1.55;const go=race.state!=='grid'?sm(0,1.4,num(race.t)):0,g=T.pos(1.2+go*12,-.6,this.pb);tx=g.x;ty=g.y+2.55-go*1.7;tz=g.z;fixedFov=17.5;shake=.8;r=null}
     else if(c.kind==='files'){const q=T.pos(47,-HALF-2.4,this.q);o.x=q.x;o.z=q.z;o.y=Math.max(q.y,this.h(q.x,q.z))+2.3;const s=num(k.dist),g=T.pos(Math.min(s-3.5,20),.1,this.pb);tx=g.x;ty=g.y+.5;tz=g.z;fixedFov=cl(2*Math.atan(2.7/Math.max(8,Math.hypot(tx-o.x,tz-o.z)))/DEG,2.4,34);shake=.45;stiff=8;r=null}
     else if(c.kind==='queue'){const x=CAR?LX-14-A*3:-1.5-A*1.7,z=LZ+(CAR?3.2:2.35);o.x=x;o.z=z;o.y=this.h(x,z)+1.95;tx=x-(CAR?9:4.6);tz=LZ;ty=this.h(tx,tz)+.55;fixedFov=36;shake=.6;r=null} // along the pit wall, down the file
+    else if(c.kind==='bay'){if(this.simAge<=dt||c.x==null)c.x=p.x;const x=c.x-3.7+.5*sm(0,12,A),z=-71.9;o.x=x;o.z=z;o.y=this.h(x,z)+1.5;ty=p.y+.75;fixedFov=25;shake=.7;r=null} // from the lane into the garage of the car, on the side it does not turn to
     else if(c.kind==='head'){const x=LX+(CAR?19:9.5)-A*.12,z=LZ+.95;o.x=x;o.z=z;o.y=this.h(x,z)+1.45;tx=LX-3;tz=LZ-.35;ty=this.h(tx,tz)+1.05;fixedFov=25;shake=.8;r=null}
     else if(c.kind==='pad'){const g=(this.W.pads||PADS)[c.n||0],u=sm(-1.5,8.5,A),m=(i)=>g.p[i]+(g.q[i]-g.p[i])*u,n=i=>g.a[i]+(g.b[i]-g.a[i])*u;o.x=m(0);o.z=m(2);o.y=this.h(o.x,o.z)+m(1);tx=n(0);tz=n(2);ty=this.h(tx,tz)+n(1);fixedFov=g.f;shake=.45;stiff=9;r=null;this.subject.set(tx,ty,tz)}
     else if(c.kind==='heli'){const H=this.heli;H.a+=.045*dt;const tg=num(k.dist);H.s=this.cut?tg:H.s+(tg-H.s)*(1-Math.exp(-dt*(CAR?3:1.6)));if(Math.abs(tg-H.s)>60*NEAR)H.s=tg;const q=path(H.s,this.q);H.h+=((this.lost>.05?HH*1.5:HH)-H.h)*(1-Math.exp(-dt*.8));o.x=q.x+Math.sin(H.a)*HR;o.z=q.z+Math.cos(H.a)*HR;o.y=q.y+H.h;view=CAR?21:11;shake=.35;stiff=3.6}
