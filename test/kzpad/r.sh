@@ -1,0 +1,3 @@
+#!/bin/bash
+# r.sh log track league w gl shots...
+L=$1; shift; (bash /home/user/game/test/render.sh timeout 1200 node /home/user/game/test/kzpad/t.cjs kzpad2 "$1" "$2" "$3" "$4" ${WH:-1600x900} "${@:5}" > /home/user/game/test/kzpad/out/$L.log 2>&1 &)

@@ -3,6 +3,7 @@
 Times are New York time.
 
 ## 25 December 2026
+- 20:58 Live: Port Halcyon, a night street circuit in the docks for KZ2 and KZ, with cranes, a container ship, tanks, a grandstand, a paddock and wet ground that mirrors the lamps
 - 20:07 Live: National cars can be watched at Auerwald, in the first season in rounds 2, 4 and 6
   - Qualifying from the own garages, race, pit stops for repairs and penalties, podium, a paddock with trucks, food and people
   - Ten National rounds at ten different circuits, no circuit twice in a season; each series has its own calendar. The Regional series no longer share a circuit on a weekend
