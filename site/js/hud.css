@@ -259,3 +259,5 @@
 .hud .to-grid{position:absolute;left:50%;bottom:calc(var(--edge) + 4.2em);transform:translateX(-50%);padding:.7em 1.2em;font-weight:700}.hud .to-grid:hover{background:#2b343f}.to-grid[hidden]{display:none}
 /* what a team does with the kart until the next session (js/afterrace.js) */
 .vis .vis-j{max-width:34em;margin-top:.15em}.vis .vis-j[hidden]{display:none}
+
+.names .c-team{font-size:max(12px,.92em);overflow:hidden;text-overflow:ellipsis}.p-who .p-team{display:block;color:var(--dim)}.p-deal .link{margin-top:.3em}

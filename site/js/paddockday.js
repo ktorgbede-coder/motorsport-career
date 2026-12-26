@@ -4,21 +4,21 @@ import * as THREE from 'three/webgpu';
 import {vec2,vec3,float,texture,attribute,positionWorld,positionLocal,mix,uv,step,fract,floor,smoothstep,time,sin,length,abs} from 'three/tsl';
 import {TEAMS} from './pitdata.js';import {paddockLife} from './paddocklife.js';import {clothKit} from './paddocktruck.js';
 export function paddockDay(H,Q){const{T,W,U,R,add,std,canvas,P3,h,FONT,brands:BR,box,strut,paintG,bx,cyl,group,flush,turnG,solid,nz,mergeGeometries,lod,scene}=H,{c3,LT,cast}=Q,V2=THREE.Vector2;
-  const AL=[.58,.59,.60],DK=[.035,.036,.04],WH=[.62,.62,.60],TY=[.028,.028,.030],GR=[.055,.20,.13],WOOD=[.26,.15,.075],RED=[.48,.03,.02],YEL=[.62,.40,.03];
+  const AL=[.58,.59,.60],DK=[.035,.036,.04],WH=[.62,.62,.60],TY=[.028,.028,.030],GR=H.V.look.trim?.[1]||[.055,.20,.13],WD=H.V.look.words||{},WOOD=[.26,.15,.075],RED=[.48,.03,.02],YEL=[.62,.40,.03];
   const CX=[-178,-100,-34,34,100,136],cells=[0,1,2,3,4,5,6].map(()=>({big:group(),small:group(),x:0,z:0,n:0})),cellOf=x=>cells[CX.filter(a=>x>=a).length],CK=clothKit(H),put=(l,x,z,r,small,y=h(x,z))=>{if(l.C)CK.take(l,x,y,z,r);const c=cellOf(x);c.x+=x;c.z+=z;c.n++;turnG(c[small?'small':'big'],l,x,y,z,r)},who=[];
   const at=(x,z,r,a,b)=>[x+Math.cos(r)*a+Math.sin(r)*b,z-Math.sin(r)*a+Math.cos(r)*b],man=(k,x,z,r,o)=>who.push([k,x,z,r,o||{}]);
   // ---- pictures
-  const M8=['BRATWURST','POMMES','KAFFEE','WAFFELN'],AT=canvas(2048,2048,c=>{const t=(s,x,y,z,w,col,f='900')=>{c.fillStyle=col;c.font=`${f} ${z}px ${FONT}`;c.fillText(s,x,y,w)};c.textBaseline='middle';c.textAlign='center';
+  const GC=WD.dark||'#12402b',M8=WD.food||['BRATWURST','POMMES','KAFFEE','WAFFELN'],AT=canvas(2048,2048,c=>{const t=(s,x,y,z,w,col,f='900')=>{c.fillStyle=col;c.font=`${f} ${z}px ${FONT}`;c.fillText(s,x,y,w)};c.textBaseline='middle';c.textAlign='center';
     // 0: entrance, 1: tyre service, 2: hospitality, each 2048 x 160
-    c.fillStyle='#12402b';c.fillRect(0,0,2048,160);t('PADDOCK',1024,86,132,1200,'#f3efe0');c.fillStyle='#c8102e';c.fillRect(80,66,420,28);c.fillRect(1548,66,420,28);
-    c.fillStyle='#111316';c.fillRect(0,170,2048,160);t('ADLER REIFEN',700,256,130,1200,'#ffd100','italic 900');t('TYRE SERVICE',1640,256,84,700,'#f4f4f0');
-    c.fillStyle='#e9e7e0';c.fillRect(0,340,2048,160);t('NATIONAL SERIES CLUB',1024,426,112,1800,'#12402b');
+    c.fillStyle=GC;c.fillRect(0,0,2048,160);t('PADDOCK',1024,86,132,1200,'#f3efe0');c.fillStyle='#c8102e';c.fillRect(80,66,420,28);c.fillRect(1548,66,420,28);
+    c.fillStyle='#111316';c.fillRect(0,170,2048,160);t(WD.tyres||'ADLER REIFEN',700,256,130,1200,'#ffd100','italic 900');t('TYRE SERVICE',1640,256,84,700,'#f4f4f0');
+    c.fillStyle='#e9e7e0';c.fillRect(0,340,2048,160);t('NATIONAL SERIES CLUB',1024,426,112,1800,GC);
     // food: four fronts, 1024 x 128 each
     M8.forEach((s,i)=>{const x=(i%2)*1024,y=510+(i>>1)*138;c.fillStyle=['#b3231c','#e0a21a','#3a2417','#d8c9a4'][i];c.fillRect(x,y,1014,128);t(s,x+507,y+70,108,900,i===3?'#7a2417':'#fff6e0')});
     // menu boards, 4 x 500 x 420
-    for(let i=0;i<4;i++){const x=i*512,y=800;c.fillStyle='#1c211e';c.fillRect(x,y,500,420);t(M8[i],x+250,y+46,54,440,'#f2c12e');c.textAlign='left';[['Klein','4,50'],['Gross','6,50'],['Mit Senf','5,00'],['Wasser','2,50'],['Kaffee','3,00'],['Tee','2,80']].forEach(([a,b],k)=>{t(a,x+36,y+116+k*48,38,260,'#f3efe0','600');c.textAlign='right';t(b,x+464,y+116+k*48,38,150,'#f3efe0','600');c.textAlign='left'});c.textAlign='center'}
+    for(let i=0;i<4;i++){const x=i*512,y=800;c.fillStyle='#1c211e';c.fillRect(x,y,500,420);t(M8[i],x+250,y+46,54,440,'#f2c12e');c.textAlign='left';(WD.menu||[['Klein','4,50'],['Gross','6,50'],['Mit Senf','5,00'],['Wasser','2,50'],['Kaffee','3,00'],['Tee','2,80']]).forEach(([a,b],k)=>{t(a,x+36,y+116+k*48,38,260,'#f3efe0','600');c.textAlign='right';t(b,x+464,y+116+k*48,38,150,'#f3efe0','600');c.textAlign='left'});c.textAlign='center'}
     // timetable 900 x 800 and map board
-    c.fillStyle='#f4f2ea';c.fillRect(0,1236,900,800);c.fillStyle='#12402b';c.fillRect(0,1236,900,120);t('TODAY',450,1300,92,800,'#fff');c.textAlign='left';[['08:30','Scrutineering'],['09:15','Drivers’ briefing'],['10:00','Practice'],['11:40','Qualifying'],['12:30','Pit walk'],['14:00','Race 1'],['16:10','Race 2'],['16:50','Podium']].forEach(([a,b],k)=>{if(k%2){c.fillStyle='#e4e1d5';c.fillRect(0,1366+k*82,900,82)}t(a,46,1408+k*82,58,200,'#c8102e');t(b,270,1408+k*82,58,600,'#1c211e','700')});c.textAlign='center';
+    c.fillStyle='#f4f2ea';c.fillRect(0,1236,900,800);c.fillStyle=GC;c.fillRect(0,1236,900,120);t('TODAY',450,1300,92,800,'#fff');c.textAlign='left';[['08:30','Scrutineering'],['09:15','Drivers’ briefing'],['10:00','Practice'],['11:40','Qualifying'],['12:30','Pit walk'],['14:00','Race 1'],['16:10','Race 2'],['16:50','Podium']].forEach(([a,b],k)=>{if(k%2){c.fillStyle='#e4e1d5';c.fillRect(0,1366+k*82,900,82)}t(a,46,1408+k*82,58,200,'#c8102e');t(b,270,1408+k*82,58,600,'#1c211e','700')});c.textAlign='center';
     // sponsor strip for barriers and flags: 8 pictures of 280 x 150
     BR.forEach((b,i)=>{const x=920+(i%4)*282,y=1236+(i>>2)*160;c.fillStyle=b[1];c.fillRect(x,y,276,152);c.save();t(b[0],x+138,y+80,60,250,b[2],'italic 900');c.restore()});
     // screen 1120 x 480: order of the race

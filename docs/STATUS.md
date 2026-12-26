@@ -1,13 +1,13 @@
 # Status
 
-Last updated 26 December 2026, 10:30 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 26 December 2026, 10:50 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
-| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars when a series visits Auerwald or Serra Alta, with a 12-minute qualifying run from the pit wall; test days of kart factory teams |
-| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Serra Alta (National cars) |
+| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars when a series visits Auerwald, Kingsmere or Serra Alta, with a 12-minute qualifying run from the pit wall; test days of kart factory teams |
+| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta (National cars) |
 | Spare karts | Faults before the start, spare karts by size of team, repairs, missed sessions; on the grid sheet, in the report and in the team offers (js/spares.js) |
 | Starts | Rolling start with formation lap for junior karts, four lights and standing start for KZ2 and KZ. National cars drive a formation lap with weaving and a burnout, take their places and start on five lights |
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
@@ -18,7 +18,7 @@ Last updated 26 December 2026, 10:30 New York time. `main` holds what is live, `
 | Helmets | Designs by the drivers and by six studios, seen on track, on the podium and on every driver card; ordered in My drivers |
 | Money | Teams, junior programs, sponsors found by families, who pays what and why |
 | Driver pages | Karters under Prospects with grades, scouts and abilities; every driver in cars, from National cars to Grand Prix and the other series, with standings, results per round, abilities against the class, style, scouts and karting years (js/carsheet.js) |
-| Menu | Home, Watch, Prospects, My drivers, Teams, World |
+| Menu | Home, Watch, Prospects, My drivers, Teams, World. During a session it stands beside the race, which goes on; "Full size" uses the whole picture and pauses |
 
 National rounds at circuits that are not drawn yet, and every class above National cars, are calculated by the computer.
 
@@ -26,7 +26,7 @@ National rounds at circuits that are not drawn yet, and every class above Nation
 
 | Item | State |
 |---|---|
-| Kingsmere | The airfield circuit, 4.6 km and 15 m wide, for National cars. Layout tested in races, scenery in work |
+| Lac Vernier | Layout chosen, scenery not started |
 
 ## Planned
 

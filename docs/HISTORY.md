@@ -3,6 +3,7 @@
 Times are New York time.
 
 ## 26 December 2026
+- 10:50: Kingsmere Aerodrome Circuit for National cars; the menu stands beside a running race instead of stopping it; team, junior program and championship place in the driver panel
 - 10:30: full profiles for every driver in cars
 - 09:59 Live: what happens after a race
   - Drivers walk to their tents and garages, mechanics or parents take the karts and cars back for repairs or a new setup (asked for by the owner). js/afterrace.js works out who goes where, js/afterfolk.js draws it, the race itself is not touched

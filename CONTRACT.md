@@ -191,3 +191,12 @@ main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loadi
 - `sheet(c,id)` is pure: abilities (`carRacer`), place of each ability in the class, scouts' words (`carTalk` in scouttalk.js), karting years (`kartLine` in carday.js). `grid(c,class,group)` keeps a whole field until the career changes; above National cars speed is shifted so that the class averages about 78.
 - `page(menu,M,paint)` draws Prospects when a car category is chosen; `menu.see(id)` opens it for any driver in cars.
 - Tests in test/cars: sheet.mjs `<save>`, sheetpic.cjs `<dir> <save> <out>`.
+
+## Menu beside the race (26 December)
+- `menu.side` true while a session runs and the window is at least 760 px wide; `menu.width` in pixels. `hud.covered` stays false then, so main.js keeps drawing and moves the picture left with `camera.setViewOffset`. `strip()` fills the line on top.
+- menu.css uses container queries on `.box` (name `menu`), not media queries, because the menu can be narrower than the window.
+- Test: test/cars/side.cjs `<dir> <track> <out>`.
+
+## Kingsmere (js/venues/kingsmere*.js, a/kings_*)
+- Level ground from track.js for theme kingsmere. Optional hooks for a venue: `GR.hard`, `GR.tuft`, `GR.bare` (carworld.js), `look.trim`, `look.words` (pit road, garages, paddock), `near:'wide'` (crowd.js).
+- Build scripts: build/kings_sky.py, kings_tex.py, kings_tree.py. Weekend test: test/cars/flowk.cjs.
