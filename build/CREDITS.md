@@ -123,3 +123,20 @@ Skies and ground pictures from Poly Haven, licence CC0 (`build/serra_sky.py`: dr
 
 ## Kingsmere Aerodrome Circuit (js/venues/kingsmere.js, kingsmere_land.js, kingsmere_fields.js, kingsmere_ground.js, kingsmere_site.js)
 Skies from Poly Haven, licence CC0 (`build/kings_sky.py`: kloofendal_48d_partly_cloudy_puresky day, table_mountain_1_puresky evening; each once as a small .hdr for the light and once as a sharp band `kings_sky_*.jpg` for the eye; the rain sky is that of Serra Alta). Ground and building pictures from Poly Haven, CC0 (`build/kings_tex.py`: dirty_concrete, cracked_concrete and grass_path_2 in the three layers of kings_con; red_bricks_04 brick; asbestos_sheet_02 corrugated sheet; roof_slates_03 slates). Oak, ash and hawthorn hedge are grown and drawn by our own script `build/kings_tree.py`. Grass, gravel, concrete, plaster, clay tiles, tall grass, poplar and beech pictures are those of the forest, dunes, coast and arena venues. Runways, fields, hangars, control tower, huts, water tower, church, village, farms, tents and caravans are built in code; all names are invented.
+
+## Sakurano Street Circuit (js/venues/sakurano*.js)
+Poly Haven (CC0): square_concrete_pavers, concrete_wall_008, concrete_layers_02, concrete_wall_006 (a/saku_pav_*, saku_wall_*, saku_conc_*, saku_stain)
+Made for the game: a/saku_blossom.webp, a/saku_tree.glb, a/saku_mark.png (build/saku_blossom.py, saku_tree.py, saku_tex.py)
+Skies, Poly Haven (CC0): industrial_sunset_02_puresky, qwantani_dusk_1_puresky, kloppenheim_07_puresky, regraded (a/saku_dusk_sky.png, saku_blue_sky.png, saku_rain_sky.png; build/saku_sky.py)
+Made for the game: a/saku_sign.webp (signs, lettering drawn with the free font IPAGothic, font not shipped), a/saku_shop.webp (rendered shop interiors), a/saku_lamp.webp (lanterns); build/saku_sign.py, saku_shop.py, saku_tex.py
+Party paddock of Sakurano (files a/sakp_*)
+- a/sakp_signs.webp, a/sakp_cloth.webp: drawn for this game by build/sakp_signs.py. Lettering set at build time with IPAGothic (IPA Font License v1.0); only the finished picture is shipped, never the font.
+- a/sakp_people.glb: bodies, clothes, far heads made for this game by build/sakp_people.py on the skeleton of the game's own crowd generator (build/crowd.py). Hands from a/people_body.glb, already in the game (MakeHuman community data, CC0).
+- Faces, eyes, skin and hair close to the camera: js/people.js with a/human.bin, already in the game (MakeHuman community data, CC0).
+- Boards and posts: a/evening_wood_c.jpg, already in the game and credited there.
+- Race cars on the turntable and under the awnings: the game's own National cars (js/natcar.js).
+- Music and crowd: composed for this game and synthesised in code (js/venues/sakurano_party_sound.js). No samples, no existing melody.
+- Nothing new was downloaded for the party. All names of teams, events and sponsors are invented.
+
+## Regional and GP Prospect cars
+Models, liveries, tyre lettering and engine sounds made for this game (regcar/, procar/, js/audio.js). Carbon, leather and rubber pictures (detail.webp, tread.webp) as for the National car. Facts about the real classes: cars2/SPEC.md. All names are invented.

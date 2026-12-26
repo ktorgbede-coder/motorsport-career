@@ -2,24 +2,27 @@
 // race.js makes a Ride for every such driver (k.rec.ride) and ticks it on the race's own clock; one scooter on each side of the track, the others wait their turn.
 //   st: wait (for the driver to be safe, for the scooter) call come board go done | off (nobody comes: he walks as before)
 //   path {x,z,h,k,l[],v[]}, l metres along it, v speed; at(l,o) gives {x,z,yaw,k}; t seconds in st; hand 1/-1: the driver gets on from the left / right of the scooter
-import {track as T,HALF} from './track.js';import {RUN,POSTS,BRIDGES} from './surface.js';
+import {track as T,HALF} from './track.js';import {RUN,POSTS,BRIDGES,STREET} from './surface.js';
 const L=T.L,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI)),near=g=>g-L*Math.round(g/L);
 export const FAR=350,ROAD=28.6,EDGE=HALF+RUN+2.95,GATE=235; // m: from here on he is fetched; middle of the service road; nearest a scooter may come to the centre line (barrier, fence and half its width); the paddock begins at |x| = GATE
 export const BOARD=6.4,WB=1.34,MOUNT=1.5;                     // s to get on; wheelbase; s until his leg goes over
 const FROM=420,V1=11.5,V2=9.5;                               // m it comes from at most; m/s alone and with a passenger
-const o={},pos=(s,d)=>{T.pos(s,d,o);return[o.x,o.z]},home=s=>{T.pos(s,0,o);return Math.abs(o.z-T.z0)<.6&&Math.abs(o.x)<GATE};
+// sakurano: the barrier stands close to the road, so the way behind it moves in with it. IN[side][node]: by how much, smoothed, never through the barrier
+const IN=STREET&&STREET.map(F=>{const N=T.N,B=HALF+RUN+.95,a=new Float32Array(N),r=new Float32Array(N);for(let i=0;i<N;i++){let v=0;for(let k=-14;k<=14;k++)v=Math.max(v,F[T.m(i+k)]);a[i]=v-B}for(let i=0;i<N;i++){let v=0;for(let k=-14;k<=14;k++)v+=a[T.m(i+k)];r[i]=v/29}return r}),inn=(s,g)=>IN?IN[g>0?0:1][T.m(Math.round(s/T.ds))]:0;
+const dist=(x,z)=>{const d=T.dist(x,z);if(!IN)return d;const i=T.nearest(x,z),b=(x-T.X[i])*T.TZ[i]-(z-T.Z[i])*T.TX[i]>0?0:1;return d-STREET[b][i]+HALF+RUN+.95};   // to the centre line, as if the barrier stood where it does elsewhere
+const o={},pos=(s,d)=>{T.pos(s,d+Math.sign(d)*inn(s,d),o);return[o.x,o.z]},home=s=>{T.pos(s,0,o);return Math.abs(o.z-T.z0)<.6&&Math.abs(o.x)<GATE};
 // cabins of the marshals and the stairs of the footbridges stand on the inner half of the road
 const stairs=(x,z)=>{if(!BRIDGES.length)return false;const i=T.nearest(x,z),e=BRIDGES.find(s=>{const q=near(i*T.ds-s);return q>-2&&q<9.5});return e!=null&&T.dist(x,z)<30};
-const cabin=(x,z)=>POSTS.some(([a,b,i,s])=>{if(Math.abs(x-a)+Math.abs(z-b)>16)return false;const u=(x-T.X[i])*T.TX[i]+(z-T.Z[i])*T.TZ[i],d=((x-T.X[i])*T.TZ[i]-(z-T.Z[i])*T.TX[i])*s;return Math.abs(u)<4.1&&d<30.2});
-export const free=(x,z)=>T.dist(x,z)>EDGE&&!cabin(x,z)&&!stairs(x,z);
+const cabin=(x,z)=>POSTS.some(([a,b,i,s])=>{if(Math.abs(x-a)+Math.abs(z-b)>16)return false;const u=(x-T.X[i])*T.TX[i]+(z-T.Z[i])*T.TZ[i],d=((x-T.X[i])*T.TZ[i]-(z-T.Z[i])*T.TX[i])*s-inn(i*T.ds,s);return Math.abs(u)<4.1&&d<30.2});
+export const free=(x,z)=>dist(x,z)>EDGE&&!cabin(x,z)&&!stairs(x,z);
 const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.7);for(let i=0;i<=n;i++)if(!free(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true};
 const even=(P,ds)=>{const l=[0];for(let i=1;i<P.length;i++)l.push(l[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const n=Math.max(1,Math.round(l.at(-1)/ds)),r=[];for(let i=0,j=0;i<=n;i++){const s=l.at(-1)*i/n;while(j<l.length-2&&l[j+1]<s)j++;const t=(s-l[j])/((l[j+1]-l[j])||1);r.push([P[j][0]+(P[j+1][0]-P[j][0])*t,P[j][1]+(P[j+1][1]-P[j][1])*t])}return r};
 const soft=(P,w)=>P.map((p,i)=>{const e=Math.min(w,i,P.length-1-i);let x=0,z=0;for(let k=-e;k<=e;k++){x+=P[i+k][0];z+=P[i+k][1]}return[x/(2*e+1),z/(2*e+1)]});
 /* along the service road from s0 in direction g until the paddock. It keeps 28.6 m from the nearest road, moves outwards round cabins and stranded cars (cars: their places along the lap),
    and squeezes up to the barrier where two legs are close. null if it is closed on the way: it never crosses the track */
 export function road(side,s0,g,cars=[]){const P=[],obs=[...POSTS.filter(p=>p[3]===side).map(p=>p[2]*T.ds),...BRIDGES.map(s=>s+3.7),...cars],np=obs.length-cars.length;
-  for(let q=0;q<L;q+=1.5){const s=s0+g*q;let w=0;obs.forEach((p,i)=>{const e=Math.abs(near(s-p));if(e<16)w=Math.max(w,(1-ss(6,16,e))*(i<np?2.3:3.8))});
-    const want=ROAD+w;for(const d of w>.1?[want]:[want,27.7,26.9]){const p=pos(s,side*d);if(T.dist(p[0],p[1])<d-.4)continue;const a=P.at(-1);if(a){const e=Math.hypot(p[0]-a[0],p[1]-a[1]);if(e>2.6&&(e>90||!clear(a,p)))return null}P.push(p);break}
+  for(let q=0;q<L;q+=1.5){const s=s0+g*q;let w=0;obs.forEach((p,i)=>{const e=Math.abs(near(s-p));if(e<16)w=Math.max(w,(1-ss(6,16,e))*(i<np?2.3:STREET?2.2:3.8))});
+    const want=ROAD+w;for(const d of w>.1?[want]:[want,27.7,26.9]){const p=pos(s,side*d);if(T.dist(p[0],p[1])<d+inn(s,side)-.6)continue;const a=P.at(-1);if(a){const e=Math.hypot(p[0]-a[0],p[1]-a[1]);if(e>2.6&&(e>90||!clear(a,p)))return null}P.push(p);break}
     if(home(s)&&P.length)return finish(P)}return null}
 const finish=P=>{if(P.length<6)return P;const r=soft(soft(even(P,1),4),4);return r.every(p=>free(p[0],p[1]))?r:null};
 // a line to ride: heading, bend and the speed that suits it, standing still at the end

@@ -1,5 +1,5 @@
 // Dust, tyre smoke, wet spray, dropped rubber and rain.
-import * as THREE from 'three/webgpu';
+import {CS} from './carclass.js';import * as THREE from 'three/webgpu';
 import {attribute,vec2,vec3,vec4,float,uv,varying,mix,smoothstep,length,positionGeometry,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,time,fract,uniform,mx_noise_float,normalize,cross,sin} from 'three/tsl';
 import {U} from './world.js';
 const CAR=!!globalThis.VKR_CAR;
@@ -15,7 +15,7 @@ export function buildFX(scene){
   rm.positionNode=w.add(side.mul(positionGeometry.x.mul(.0045).mul(float(3.2).div(cameraProjectionMatrix[1].y).min(1)))).add(vec3(0,1,-.14).mul(positionGeometry.y.mul(.32)));rm.colorNode=vec3(.72,.77,.84).mul(light);const near=varying(smoothstep(1,3.2,length(cameraPosition.sub(w)))),edge=varying(positionGeometry.xy);rm.opacityNode=float(.26).mul(U.wet).mul(near).mul(float(1).sub(edge.x.abs().mul(2).pow(2))).mul(smoothstep(0,.25,edge.y)).mul(smoothstep(1,.6,edge.y)); // a drop right at the lens would read as a white bar
   const rain=new THREE.Mesh(rg,rm);rain.frustumCulled=false;rain.renderOrder=6;scene.add(rain);
   return{light,reset(){for(const p of P)p.l=0},update(dt,race,cam,fwd,wet,still){rain.visible=wet>.05||still===true;centre.value.copy(cam).addScaledVector(fwd,7);
-    if(dt>0)for(const k of race.karts){if(Math.hypot(k.x-cam.x,k.z-cam.z)>130)continue;const sy=Math.sin(k.yaw),cy=Math.cos(k.yaw);(k.wheels||[]).forEach((wh,i)=>{const lx=(i%2?-1:1)*(CAR?i<2?.755:.73:i<2?.52:.61),lz=i<2?CAR?2.75:1.045:0,x=k.x+sy*lz+cy*lx,z=k.z+cy*lz-sy*lx;let rate=0,c,al,gr,life,sz,up=.3,carry=.45;
+    if(dt>0)for(const k of race.karts){if(Math.hypot(k.x-cam.x,k.z-cam.z)>130)continue;const sy=Math.sin(k.yaw),cy=Math.cos(k.yaw);(k.wheels||[]).forEach((wh,i)=>{const lx=(i%2?-1:1)*(CAR?i<2?CS.tf/2:CS.tr/2:i<2?.52:.61),lz=i<2?CAR?CS.wb:1.045:0,x=k.x+sy*lz+cy*lx,z=k.z+cy*lz-sy*lx;let rate=0,c,al,gr,life,sz,up=.3,carry=.45;
         if(wet>.05&&k.v>5){rate=k.v*(i>1?1.5:.7);c=[.60,.64,.69];al=.115;gr=2.3;life=.75;sz=.22;up=1.3+k.v*.035;carry=.58}
         else if(wh.grass&&k.v>3){rate=k.v*2.2;c=[.36,.30,.20];al=.30;gr=2.0;life=1.3;sz=.25;up=1.0}
         else if(i>1&&k.f0?.burning&&k.b.wr[i-2]*.283>k.v+2.5){rate=75;c=[.72,.72,.73];al=.24;gr=1.9;life=1.9;sz=.32;up=.5;carry=.12}   // burnout before the grid

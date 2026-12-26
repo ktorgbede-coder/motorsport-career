@@ -3,6 +3,15 @@
 Times are New York time.
 
 ## 26 December 2026
+- 16:40: Regional cars, GP Prospect cars and Sakurano
+  - The owner put the other tracks on hold at 14:27 and asked for the Regional and GP Prospect cars "with extreme detail" and "the proper physics and tyre model"
+  - Two new cars, built after public figures of the real classes: size, weight, power, gears, wings, tyres (cars2/SPEC.md names every source)
+  - Measured: Regional 0 to 100 km/h in 3.6 s and 240 km/h, GP Prospect 3.3 s and about 270 km/h; race laps 5.7 and 10 % quicker than the National cars, like at a real circuit that all three visit
+  - Tyres of each class heat, wear and fall off differently; GP Prospect has a hard, medium or soft compound per circuit
+  - GP Prospect opens the rear wing within a second of the car ahead, Regional cars have ten presses of an overtaking button
+  - Their weekends open from the menu, qualifying and results count in the season
+  - Sakurano, the street circuit of Tokyo along a canal with cherry trees, and a festival in the paddock (the owner asked for a party there at 11:09)
+  - Spectators: the finest form of each group is made only when the camera is near (js/crowd.js), at most 30 groups at a time. Sakurano's geometry went from 2.0 to 0.74 GB; every circuit profits. Measure with test/cars2/mem.cjs
 - 14:01: "What happens next" written for each driver (the owner found these texts too uniform)
   - js/ahead.js builds the outlook of a kart driver, the plans of junior programs and kart teams, and three lines for every driver in cars from facts: rivals in the table, team mate, best and worst circuit, weak points, sponsors, visits of the scouts, who would lose the seat
   - Measured over 1,182 drivers: next steps no longer repeat at all, the most common risk went from 43 to 12 %, the text of what they see ahead from 41 % the same to almost never

@@ -1,15 +1,16 @@
 # Status
 
-Last updated 26 December 2026, 14:01 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 26 December 2026, 16:40 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
-| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars when a series visits Auerwald, Kingsmere or Serra Alta, with a 12-minute qualifying run from the pit wall; test days of kart factory teams |
-| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta (National cars) |
+| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars, Regional cars and GP Prospect when a series visits Auerwald, Kingsmere, Serra Alta or Sakurano, with a 12-minute qualifying run from the pit wall; test days of kart factory teams |
+| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta, Sakurano (cars) |
 | Spare karts | Faults before the start, spare karts by size of team, repairs, missed sessions; on the grid sheet, in the report and in the team offers (js/spares.js) |
 | Starts | Rolling start with formation lap for junior karts, four lights and standing start for KZ2 and KZ. National cars drive a formation lap with weaving and a burnout, take their places and start on five lights |
+| Single-seaters | Three classes with their own car, physics, tyres and sound: National, Regional (turbo engine, overtaking button), GP Prospect (V6, rear wing that opens, three tyre compounds). js/carclass.js, facts in cars2/SPEC.md |
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |
 | After the race | Drivers climb out, take the helmet off and walk to their own tent or garage; mechanics, or the parents of independent drivers, push the karts and cars back and repair them or change the setup. "Watch the paddock" under the result goes back to it |
@@ -22,13 +23,13 @@ Last updated 26 December 2026, 14:01 New York time. `main` holds what is live, `
 | Sound | Volume slider beside the sound button and in the settings, keys + and −, M for off; remembered in the browser |
 | Menu | Home, Watch, Prospects, My drivers, Teams, World. During a session it stands beside the race, which goes on; "Full size" uses the whole picture and pauses |
 
-National rounds at circuits that are not drawn yet, and every class above National cars, are calculated by the computer.
+National rounds at circuits that are not drawn yet, and GP Challenger and Grand Prix, are calculated by the computer.
 
 ## Being built
 
 | Item | State |
 |---|---|
-| Lac Vernier | Layout chosen, scenery not started |
+| Lac Vernier and seven more car circuits | On hold since 26 December, 14:27, on the owner's wish: first the Regional and GP Prospect cars. Lac Vernier has a layout, the others not |
 
 ## Planned
 
@@ -43,6 +44,9 @@ National rounds at circuits that are not drawn yet, and every class above Nation
 Karts no longer queueing behind a wreck: stopped at the owner's request on 24 December. The unreleased code is in `held/wreck/`.
 
 ## Not checked
+
+- Regional and GP Prospect on the owner's Mac; their engine sounds are only measured, nobody has listened to them
+- Sakurano on the owner's Mac: many views need more than 400 draw calls
 
 - Frame rate of the scenes after a race on the owner's Mac; people still stand in front of the camera now and then in the KZ paddock
 - Frame rate of the 12-minute qualifying on the owner's Mac

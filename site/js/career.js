@@ -44,7 +44,8 @@ export const CIRCUIT={
  // National cars: watched only, results of the computer come from authority.js
  auerwald:{lap:77,rain:.2,pass:1,w:{racePace:.4,braking:.35,cornering:.25},suits:'Fast drivers who brake late into the chicanes and use the tow.'},
  serraalta:{lap:92,rain:.25,pass:.8,w:{cornering:.4,braking:.25,consistency:.2,racePace:.15},suits:'Drivers with a feel for blind corners and steady hands on the way down.'},
- kingsmere:{lap:94.8,rain:.32,pass:1.3,w:{racePace:.35,overtaking:.3,defending:.15,cornering:.2},suits:'Racers who hold a wide line side by side and save the tyres in the long bends.'}};
+ kingsmere:{lap:94.8,rain:.32,pass:1.3,w:{racePace:.35,overtaking:.3,defending:.15,cornering:.2},suits:'Racers who hold a wide line side by side and save the tyres in the long bends.'},
+ sakurano:{lap:112,rain:.28,pass:1.1,w:{braking:.35,composure:.25,overtaking:.25,traction:.15},suits:'Drivers who brake late beside a wall, and stay calm when there is no room for a mistake.'}};
 // four circuits before they were rebuilt: only for rounds that a saved season of version 5 had already driven there
 const WAS={karrvik:{lap:59.4,rain:.42,pass:.8,w:{cornering:.55,consistency:.3,wet:.15}},brisa:{lap:52.3,rain:.14,pass:1.25,w:{aggression:.45,racePace:.3,starts:.25}},sorrel:{lap:59,rain:.05,pass:1.15,w:{braking:.6,overtaking:.4}},akamori:{lap:50.6,rain:.22,pass:.92,w:{traction:.4,awareness:.35,composure:.25}}};
 const NAT3={PRT:'POR',CHE:'SUI',DEU:'GER',NLD:'NED',DNK:'DEN',ZAF:'RSA'},LAPS={cadet:1.15,junior:1,kz2:.89,kz:.87},HOME={ITA:'valdoro',SUI:'valdoro',FRA:'valdoro',GER:'valdoro',CZE:'valdoro',HUN:'valdoro',SWE:'karrvik',FIN:'karrvik',DEN:'karrvik',POL:'karrvik',NED:'karrvik',GBR:'karrvik',IRL:'karrvik',POR:'brisa',ESP:'brisa',BRA:'brisa',ARG:'brisa',MAR:'brisa',GHA:'brisa',SEN:'brisa',RSA:'brisa',USA:'sorrel',CAN:'sorrel',JPN:'akamori',KOR:'akamori',IND:'akamori',AUS:'akamori'};
@@ -408,7 +409,7 @@ export const artOf=uid=>{const n=+uid.match(/-(\d+)(?:-s\d+)?$/)[1];return uid.s
 
 // ---- the career ------------------------------------------------------------------------------------------------------
 const quiet=()=>{try{return globalThis.localStorage||null}catch{return null}};
-const letter=id=>id==='vaubrun'?'u':id==='auerwald'?'w':id==='serraalta'?'z':id==='kingsmere'?'g':id[0];   // key of a circuit in the drivers' own records
+const letter=id=>id==='vaubrun'?'u':id==='auerwald'?'w':id==='serraalta'?'z':id==='kingsmere'?'g':id==='sakurano'?'j':id[0];   // key of a circuit in the drivers' own records
 const asks=id=>{const{lap,rain,pass,w}=CIRCUIT[id];return{lap,rain,pass,w}},onNow=()=>Object.fromEntries(Object.keys(CIRCUIT).map(id=>[id,[stamp(id),asks(id)]]));
 // lay: for every circuit the layout its lap records were set on and what it asked of the drivers. When a layout changes its records go, the results stay,
 // and the rounds already driven there this season keep the old figures (old: {circuit: [[rounds, figures]]}), so they are written again exactly as they were

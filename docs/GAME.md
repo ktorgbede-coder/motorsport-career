@@ -118,3 +118,20 @@ National cars, 4.64 km, 15 m wide and level: a circuit on an old airfield with r
 ## What happens next
 
 Every outlook comes from the driver's own facts: who is just ahead and behind in the table, the team mate, the best and the worst circuit, weak abilities, the sponsor, when a scout visits next and which driver would lose the place. The rules behind them (season review, ages, progress points) are the ones the game really uses. Drivers in cars have the same section with their licence, team mate and next circuit.
+
+## Regional and GP Prospect
+Both classes race in the same way as the National cars: 12-minute qualifying on Saturday, formation lap, race on Sunday (10 laps Regional, 12 laps GP Prospect). They can be watched when their series visits a circuit that is drawn.
+
+| | National | Regional | GP Prospect |
+|---|---|---|---|
+| Weight with driver | 600 kg | 675 kg | 690 kg |
+| Engine | 1.4 litre turbo | 1.6 litre three-cylinder turbo, 272 hp | 3.4 litre V6, 380 hp |
+| 0 to 100 km/h | 5.5 s | 3.6 s | 3.3 s |
+| Top speed | 214 km/h | 240 km/h | about 270 km/h |
+| Help to overtake | none | button for more power, ten presses of up to 15 s | flap in the rear wing |
+| Tyres | one kind | one kind, wider | hard, medium or soft, chosen for each circuit |
+
+The flap opens on up to three marked straights, from the third lap on, on a dry road without yellow flags, for a driver less than a second behind the car ahead. In qualifying it is free. It closes when the driver brakes. The panel of the driver shows the compound, the state of the wing or the presses that are left.
+
+## Sakurano Street Circuit
+A street circuit between concrete barriers: down one bank of a canal under cherry trees, a hairpin over the bridge and back up the other bank. The paddock is a night festival with food stalls, a stage and a desk where drivers who are free give autographs.

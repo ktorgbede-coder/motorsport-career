@@ -3,8 +3,8 @@
 // of slow corners. Nothing about the heat is prescribed: js/tyres.js adds up what the contact patches do, so who works harder starts on warmer rubber.
 // race.lap0: 1 waiting for the green flag, 2 under way, 3 back on the grid, 0 over (the lights, or a session without this lap).
 import {track as T,HALF} from './track.js';
-import {LINES,muRoad,RR,H,G,CGZ,WB,AP,AERO} from './physics.js';
-import {live as wearOn} from './tyres.js';import {LEN} from './carbrain.js';
+import {LINES,muRoad,RR,H,G,CGZ,WB,AP,AERO,foot} from './physics.js';
+import {live as wearOn} from './tyres.js';import {CS} from './carclass.js';import {LEN} from './carbrain.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,N=T.N,L=T.L,DS=T.ds,wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI)),sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const at=(a,s)=>{const f=((s%L+L)%L)/DS,i=Math.floor(f)%N,t=f-Math.floor(f);return a[i]+(a[(i+1)%N]-a[i])*t};
 const E1=LINES[1].E,K1=LINES[1].K;
@@ -38,6 +38,7 @@ export function formUp({ADT,GRID}){return{
     const e=vt-v;let th=cl(.22+e*.30,0,.85),br=e<-.8?cl((-e-.6)*.13,0,.7):0;if(br)th=0;
     if(f.spinT>0){f.spinT-=ADT;if(v<9&&vt>4)th=Math.max(th,.55+.4*f.work)}                                       // wheelspin off the line
     else if(v<21&&e>2&&Math.abs(need)<.45&&left>300)th=Math.max(th,.6+.35*f.work);
+    if(CS.key!=='nat'&&v<45)th=Math.min(th,Math.max(.08,foot(b,mu,Math.min(.95,Math.abs(need)*1.05))*(f.spinT>0?1.12:.88)));
     f.drag-=ADT;if(f.drag<-(2.2+1.6*f.work))f.drag=3+R0(k)*2.5;if(f.drag<0&&f.wv>.3&&v>14&&!br&&left>200){br=.20+.16*f.work;th=cl(.62+e*.12,.3,.95)}                                        // left foot on the brake against the engine
     // the burnout: brakes hold the car, the engine turns the rear wheels faster than the road. The skin gets hot at once, the core only follows slowly
     f.burning=f.burn>0&&left<f.from&&left>13&&v<11&&(v>3.2||f.kick>0)&&Math.abs(beta)<.35&&(!p||p.b.dist-me-LEN>3);

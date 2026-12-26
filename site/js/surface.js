@@ -3,6 +3,7 @@
 // Tables are indexed [side][node], side 0 = driver's left, 1 = right.
 import {track as T,HALF,ground} from './track.js';
 import {current} from './tracks.js';import {atWall} from './venues/volcano_land.js';import {walls,blocks,limits} from './venues/harbour_land.js'; // volcano, harbour
+import {faces,havens,canalD} from './venues/sakurano_land.js'; // sakurano: city streets
 // cars leave the road at twice the speed: wider run-off, longer gravel, barriers further away. RUN: road edge to barrier, OUT0: where the graded strip meets the land
 const CARS=current.cls==='car';export const RUN=CARS?17:8.7,OUT0=CARS?HALF+RUN+7:15;
 const N=T.N,m=T.m,n=x=>Math.round(x/T.ds),ss=(x,a,b)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -52,6 +53,9 @@ for(const b of[0,1])for(let i=0;i<N;i++)if(GRAVEL[b][i]&&GRAVEL[b][i]<TARMAC[b][
 // harbour: a street circuit. Asphalt up to the concrete walls, no gravel; FACE[side][node] is where the wall stands (node 5 stays open: world.js wants the strip to begin somewhere)
 export const FACE=current.theme==='harbour'?walls(T,HALF,CORNERS,BIG):null,BLOCKS=FACE&&blocks(T,FACE);
 if(FACE)for(const b of[0,1])for(let i=0;i<N;i++){GRAVEL[b][i]=GRAVEL1[b][i]=0;TARMAC[b][i]=i===5?0:Math.min(FACE[b][i]-1.5,HALF+8.6)}
+// sakurano: city streets for cars. STREET[side][node] is the face of the barrier, HAVEN how far it is to the next place where a car can be left; asphalt up to the barrier, no gravel
+export const STREET=current.theme==='sakurano'?faces(T,HALF,CORNERS,BIG,HALF+RUN+.95):null,HAVEN=STREET&&havens(T,HALF,STREET);
+if(STREET)for(const b of[0,1])for(let i=0;i<N;i++){GRAVEL[b][i]=GRAVEL1[b][i]=0;TARMAC[b][i]=i===5?0:STREET[b][i]-.2}
 // ---- ground height: the lie of the land, graded level across the paddock and drawn up to the road beside the track. world.js builds from this.
 const step3=(x,a,b)=>ss(x,a,b),pad=CARS?(x,z)=>step3(x,-480,-400)*(1-step3(x,290,350))*step3(z,-250,-205)*(1-step3(z,-72,-66)):(x,z)=>step3(x,-112,-90)*(1-step3(x,92,112))*step3(z,-140,-119)*(1-step3(z,-70,-65));
 export const land=(x,z)=>{const p=pad(x,z);const y=p?ground(x,z)*(1-p)+ground(x,-66)*p:ground(x,z);return CROSS?y+CROSS.fix(x,z):y};
@@ -94,8 +98,9 @@ for(let i=0;i<N;i++){if(Math.abs(T.Z[i]-T.z0)>.3)continue;const x=T.X[i],lim=(a,
 for(const b of[0,1])for(let i=0;i<N;i++)WALLD[b][i]=Math.min(WALLD[b][i],LIMIT[b][i]);   // the walls of the crossing and the tyres in front of them
 if(current.theme==='volcano')for(const b of[0,1]){const g=b?-1:1,r=new Float32Array(N).fill(99);for(let i=0;i<N;i++)for(let d=HALF+3;d<HALF+8.8;d+=.1)if(atWall(T.X[i]+T.TZ[i]*d*g,T.Z[i]-T.TX[i]*d*g)){r[i]=d-.1;break}for(let i=0;i<N;i++)for(let k=-24;k<=24;k++)WALLD[b][i]=Math.min(WALLD[b][i],r[m(i+k)]+Math.max(0,Math.abs(k)*T.ds-3)*.35)} // volcano: karts stop at the terrace walls
 if(FACE)limits(T,HALF,BLOCKS,WALLD); // harbour: karts stop at the concrete
+if(STREET)for(const b of[0,1])for(let i=0;i<N;i++)WALLD[b][i]=Math.min(WALLD[b][i],STREET[b][i]-.95);
 // circuits for cars: footbridges over the track, metres along the lap; their stairs come down on the service road over the ten metres after that (pitroad.js builds them, scooter.js rides round them)
-export const BRIDGES=CARS?[842,3140]:[];
+export const BRIDGES=CARS&&!STREET?[842,3140]:[];
 // ---- marshal posts: [x, z, node, side(1 left, -1 right)], on the outside of the bends behind the run-off, 60 m or more apart. race.js sends the recovery crews from here.
-export const POSTS=[];{let last=-99;for(let i=20;i<N;i+=6){if(i-last<(CARS?140:63)/T.ds)continue;const s=T.K[i]>.02?-1:T.K[i]<-.02?1:(i%12?1:-1);for(const q of[s,-s]){const d=HALF+RUN-.1,x=T.X[i]+T.TZ[i]*d*q,z=T.Z[i]-T.TX[i]*d*q,b=q>0?0:1;
-  if(T.dist(x,z)<HALF+RUN-1.7||Math.max(TARMAC[b][i],GRAVEL1[b][i])>d-.8||z<T.z0+2&&x>(CARS?-440:-100)&&x<(CARS?300:100)||T.LEVEL[i]||POSTS.some(p=>Math.hypot(p[0]-x,p[1]-z)<30))continue;last=i;POSTS.push([x,z,i,q]);break}}}
+export const POSTS=[];{let last=-99;for(let i=20;i<N;i+=6){if(i-last<(CARS?140:63)/T.ds)continue;const s=T.K[i]>.02?-1:T.K[i]<-.02?1:(i%12?1:-1);for(const q of[s,-s]){const b=q>0?0:1,d=STREET?STREET[b][i]+1.7:HALF+RUN-.1,x=T.X[i]+T.TZ[i]*d*q,z=T.Z[i]-T.TX[i]*d*q;
+  if(STREET?T.dist(x,z)<d-.4||STREET[b][i]>HALF+4.5||[-26,-13,13,26].some(k=>Math.abs(STREET[b][m(i+k)]-STREET[b][i])>.7)||canalD(x,z)<24:T.dist(x,z)<HALF+RUN-1.7||Math.max(TARMAC[b][i],GRAVEL1[b][i])>d-.8||z<T.z0+2&&x>(CARS?-440:-100)&&x<(CARS?300:100)||T.LEVEL[i]||POSTS.some(p=>Math.hypot(p[0]-x,p[1]-z)<30))continue;last=i;POSTS.push([x,z,i,q]);break}}}

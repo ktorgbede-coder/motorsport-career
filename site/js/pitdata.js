@@ -1,7 +1,8 @@
 // Plain data of the pits of a circuit for cars (Auerwaldring), shared by the scenery (pitroad.js, pitgear.js, paddock.js) and by the race. Metres, world axes; headings as everywhere: 0 = +z, PI/2 = +x (the way the
 // cars run on the straight and in the pit lane). Lateral offsets are measured from the centre line of the pit lane, + = driver's left = towards the garages.
-import {height,PIT} from './surface.js';
+import {CS} from './carclass.js';import {height,PIT} from './surface.js';
 export const TEAMS=[['BRANDT MOTORSPORT','#1746a2','#ffffff'],['HALVORSEN RACING','#c8102e','#f4f4f0'],['TALBRUNN GP','#0f5a3c','#f2c12e'],['VEKTOR SPORT','#15171c','#19c3e6'],['REDFERN RACING','#e8450e','#14161c'],['MÜHLBACH','#f2c12e','#14161c'],['NORDHAL ACADEMY','#0d5c4a','#f0f0ea'],['AURELIS JUNIORS','#0b2f8a','#f2c12e'],['KESTREL RACING','#e9e9e6','#0b3c7d'],['DELTA NINE','#5a1fa8','#ffe14a'],['FORGE & FINCH','#2a2d33','#e8450e'],['RHEINWERK','#8a1f3a','#f4f4f0'],['OAKFIELD','#1e6b3a','#ffffff'],['LUMEN RACING','#0e8fb0','#ffffff']];
+const DW=CS.wb-2.75; // the longer classes: their front wheels stand further forward
 const PX=[101,94.6,88.2],LANE=-74.5,X0=-104,BAY=6.6,N=28,ZS=-79.2,E=Math.PI/2,y=(x,z)=>height(x,z)+.036;
 export const PITS={
   lane:{z:LANE,w:8,fast:[-75.9,-72.1],working:[-83.6,-75.9],heading:E,speed:60, // z ranges: fast lane beside the teams' stands on the pit wall, working lane before the garages; PIT.in runs along the lane to x=175, PIT.out from x=-110
@@ -9,8 +10,8 @@ export const PITS={
   limit:{in:{x:-330},out:{x:185}},light:{x:150}, // painted lines where the 60 limit starts and ends, stop line at the pit exit light
   // i = 0..27 from the entry end, two bays a team: team = TEAMS[i>>1]. x,z = centre of the painted stop box (5.4 x 3.2 m), stop = x where the nose tip should come to rest
   bays:Array.from({length:N},(_,i)=>{const x=X0+(i+.5)*BAY,p=i%2?1:-1;return{i,team:i>>1,x,z:ZS,y:y(x,ZS),heading:E,lat:LANE-ZS,box:[5.4,3.2],stop:x+2.45,
-    crew:[[x+1.95,ZS+1.45,Math.PI+.35],[x+1.95,ZS-1.45,-.35],[x-1.35,ZS+1.45,Math.PI-.2],[x-1.35,ZS-1.45,.2]], // four mechanics at the wheels: x, z, heading (front right, front left, rear right, rear left)
-    jack:[x+3.15,ZS,-E],nose:[x-p*2.2,-86.9,Math.PI],              // where the jack man stands ahead of the nose; where one stands to take a nose from the rack in the garage
+    crew:[[x+1.95+DW,ZS+1.45,Math.PI+.35],[x+1.95+DW,ZS-1.45,-.35],[x-1.35,ZS+1.45,Math.PI-.2],[x-1.35,ZS-1.45,.2]], // four mechanics at the wheels: x, z, heading (front right, front left, rear right, rear left)
+    jack:[x+3.15+DW,ZS,-E],nose:[x-p*2.2,-86.9,Math.PI],              // where the jack man stands ahead of the nose; where one stands to take a nose from the rack in the garage
     garage:{x,z:-89.2,axle:-90.8,heading:0,door:-84,free:[3,6]}}}),                         // the car's place inside, nose to the lane; free = width and depth of floor that nothing stands on, open all the way to the door (5.8 m wide, 3.3 m high)
   penalty:{x:116,z:ZS,y:y(116,ZS),heading:E,lat:LANE-ZS,box:[7,3.2],stop:119,marshal:[[119.6,-83.7,-.6],[112.6,-83.7,.5]]},
   // deck in front of race control. steps: x, z, height of the top above the deck, for places 1, 2, 3. The crowd stands below, on the pit lane

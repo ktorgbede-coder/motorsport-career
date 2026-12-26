@@ -1,6 +1,6 @@
 // The mechanics of a race for cars: they come out of the garage when their car is called in, change a nose or mend a wheel, send the driver off,
 // and push the cars back into the garages after qualifying. race.js and pitstop.js decide when and where (k.stop, k.rail === 'push'); here they get bodies, the same people as the marshals.
-import * as THREE from 'three/webgpu';
+import {CS} from './carclass.js';import * as THREE from 'three/webgpu';
 import {Crew,loadBody,SK,hq,hold,POSE,hangq} from './ceremony.js';
 import {Man} from './marshals.js';import {strollers} from './paddocklife.js';import {PIT} from './surface.js';import {track as T} from './track.js';import {kartColours} from './livery.js';
 const V=THREE.Vector3,M4=THREE.Matrix4,Qt=THREE.Quaternion,PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>a-2*PI*Math.round(a/(2*PI)),v3=(x=0,y=0,z=0)=>new V(x,y,z),Y=v3(0,1,0),X=v3(1,0,0);
@@ -27,7 +27,7 @@ export async function buildPitCrew({scene,world:W,karts}){const root=new THREE.G
 
   // ---- a stop: nose or wheel
   function stop(J,k,dt){const c=J.c,F=J.F,s=k.stop,ph=s?s.phase:'out',t=s?.t||0,len=s?.len||1,p=ph==='in'?-1:ph==='work'?t/len:2,nose=J.part==='nose';J.dt+=dt;
-    const side=J.side,wz=J.rear?0:2.75,wx=J.rear?.70:.72,HELD=[];
+    const side=J.side,wz=J.rear?0:CS.wb,wx=J.rear?CS.tr/2-.03:CS.tf/2-.03,HELD=[];
     if(nose){ // where the nose is just now, and who holds it
       const had=J.old,u=p<0?(had?0:1):had?(p<.10?0:p<.38?ss(.10,.38,p):p<.46?1:p<.74?1-ss(.46,.74,p):0):p<.06?1:p<.5?1-ss(.06,.5,p):0;J.u=u;if(p>=(had?.42:-9))J.fresh=true;
       const M=nosePath(u);if(ph!=='out'&&(!had||p>=0)&&p<=1)karts.spare.set(k.id,{nose:M,whole:J.fresh||!had});else karts.spare.delete(k.id);

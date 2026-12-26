@@ -1,21 +1,23 @@
 // The National car: loader, materials and moving parts. No game code in here.
 //
 //   const kit = await loadNatCar({GLTFLoader, base:'natcar/a/', nz})          nz = the game's noise picture (a/nz.png, repeat wrapping)
+//        {name:'procar', paint} loads another car made the same way: procar0..2.glb, painted by that car's own paintLivery; kit.compound('red'|'white'|'yellow'|'#rrggbb') recolours the ring of the slicks
 //   const cars = new NatCars(kit, scene, {max:24, near:2, sheet:4096})         one field of cars. Draw calls: 2 for all middle cars, 2 for all far cars, 2 for each near car, 2 for the shadows
 //   cars.livery(i, {col:['#c9162b','#f3f2ee','#14161b'], num:7, last:'Moreau', team:'Kestrel Racing', sponsor:['NORDEN','PULSAR'], pat:0, badge:null, flake:.6})   same fields as `gear` of a kart driver (specOf(driver) makes it)
-//   cars.set(i, {x,y,z,yaw,pitch,roll, steer, wheels:[{ang,travel} x4], heat:[front,rear], rain, screen, wet, dirt, belts, lod, hide:false, damage:{nose,fwing,fwL,fwR,rwing}})
+//   cars.set(i, {x,y,z,yaw,pitch,roll, steer, wheels:[{ang,travel} x4], heat:[front,rear], rain, screen, wet, dirt, belts, drs, lod, hide:false, damage:{nose,fwing,fwL,fwR,rwing}})
 //        axes as for the karts: x = driver's left, y up, z forward; the point x,y,z is on the road under the rear axle. steer = angle of the front wheels in radians, + = left. wheels: front left, front right, rear left, rear right;
 //        ang = roll angle, travel = metres the wheel has moved up against the car. heat 0..1 brake glow. rain 0..1 rear light. wet 0|1 rain tyres; damp 0..1 water on the car.
+//        drs 0..1: rear flap shut .. open (only cars that have one).
 //        dirt 0..1: up to .08 clean, let it grow over the laps; stone chips are `wear` in the livery (default .02).
 //        damage: 0 in place, 1 gone, or a Matrix4 (in the car's axes) for a part that hangs or flies. nose takes the front wing with it, fwing takes its flaps.
 //   cars.update(camera)                                                       picks the level of detail and sends the tables; call once a frame after set()
 //   cars.point(i,'eye'|'cam_onboard'|part, vector)                             world position of the eye point, onboard camera or a part's turning point
 //   kit.seat                                                                   hip, recline, wheel centre and axis, grip points, ankles, eye: what a seated driver needs (see driver.js)
-import * as THREE from 'three/webgpu';
+import {CS} from './carclass.js';import * as THREE from 'three/webgpu';
 import {attribute,texture,textureLoad,float,vec2,vec3,vec4,int,ivec2,mix,step,smoothstep,positionGeometry,normalGeometry,positionLocal,normalLocal,positionPrevious,normalMap,normalView,varying,sqrt,dot,max,min,abs,Fn,floor,fract,sin,cos,normalize,transformNormalToView,fwidth,uniform,mx_noise_float,positionView,cameraViewMatrix,normalWorld,length} from 'three/tsl';
 import {paintLivery} from './natlivery.js';export {specOf} from './natlivery.js';
 const V=THREE.Vector3,M4=THREE.Matrix4,Q4=THREE.Quaternion;
-export const BONES=['chassis','nose','fwing','fwL','fwR','rwing','steer','belts','F_whL','F_whR','R_whL','R_whR',...['F','R'].flatMap(e=>['up','ua','la','pr','tr'].flatMap(p=>[e+'_'+p+'L',e+'_'+p+'R'])),'R_dsL','R_dsR'];
+export const BONES=['chassis','nose','fwing','fwL','fwR','rwing','steer','belts','F_whL','F_whR','R_whL','R_whR',...['F','R'].flatMap(e=>['up','ua','la','pr','tr'].flatMap(p=>[e+'_'+p+'L',e+'_'+p+'R'])),'R_dsL','R_dsR','drs'];
 const BI=Object.fromEntries(BONES.map((b,i)=>[b,i])),NB=BONES.length,TW=NB*3+2;
 const boneOf=g=>g.startsWith('belts')?'belts':g;
 function decode(gl){const paint=[],hard=[],joints={};gl.scene.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes,u=o.userData,n=a.position.count,s=o.scale.x,t=o.position,[r,g,b,me,ro,co,ly]=u.mat,k=u.uv||1;if(u.joint)joints[u.group]=u.joint;
@@ -29,9 +31,9 @@ function decode(gl){const paint=[],hard=[],joints={};gl.scene.traverse(o=>{if(!o
 async function pic(url){const b=await(await fetch(url)).blob();return createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})}
 function tiles(im,cols,rows,flip){const w=im.width/cols,h=im.height/rows,n=cols*rows,c=document.createElement('canvas');c.width=w;c.height=h*n;const x=c.getContext('2d',{willReadFrequently:true});for(let i=0;i<n;i++)x.drawImage(im,(i%cols)*w,Math.floor(i/cols)*h,w,h,0,i*h,w,h);
   const t=new THREE.DataArrayTexture(new Uint8Array(x.getImageData(0,0,w,h*n).data.buffer),w,h,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
-export async function loadNatCar({GLTFLoader,base='a/',nz,lods=[0,1,2]}){const L=new GLTFLoader(),gl=await Promise.all(lods.map(i=>L.loadAsync(base+`natcar${i}.glb`))),[d,s,t]=await Promise.all(['detail','sheet','tread'].map(n=>pic(base+n+'.webp')));
-  const ex=gl[0].scene.userData,sheet=new THREE.Texture(s);sheet.flipY=false;sheet.colorSpace=THREE.SRGBColorSpace;sheet.anisotropy=8;sheet.wrapS=THREE.RepeatWrapping;sheet.needsUpdate=true;
-  const lod=gl.map(decode);return{lod,joints:lod[0].joints,seat:ex.seat,charts:ex.charts,scale:ex.chartScale,detail:tiles(d,1,ex.layers.length),sheet,tread:tiles(t,2,1),nz,layers:ex.layers}}
+export async function loadNatCar({GLTFLoader,base='a/',nz,lods=[0,1,2],name='natcar',sheet:sh='sheet',paint=paintLivery}){const L=new GLTFLoader(),gl=await Promise.all(lods.map(i=>L.loadAsync(base+`${name}${i}.glb`))),ex=gl[0].scene.userData,[d,s,t]=await Promise.all(['detail',ex.sheet||sh,'tread'].map(n=>pic(base+n+'.webp')));
+  const sheet=new THREE.Texture(s);sheet.flipY=false;sheet.colorSpace=THREE.SRGBColorSpace;sheet.anisotropy=8;sheet.wrapS=THREE.RepeatWrapping;sheet.needsUpdate=true;
+  const lod=gl.map(decode),ring=uniform(new THREE.Color('#ffce1e'));return{paint,disc:ex.disc||.139,ring,compound:c=>ring.value.set({red:'#e8141c',white:'#f1f1ee',yellow:'#ffce1e'}[c]||c),lod,joints:lod[0].joints,seat:ex.seat,charts:ex.charts,scale:ex.chartScale,detail:tiles(d,1,ex.layers.length),sheet,tread:tiles(t,2,1),nz,layers:ex.layers}}
 
 const hash=p=>fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)))).mul(43758.5453));
 // water beads: two sizes of drops in a grid that is shaken about; returns slope x,y and cover
@@ -53,10 +55,10 @@ export class NatCars{
   // the display on the steering wheel: drawn anew for the car whose driver we look through, so gear, speed and lights are the real ones
   dashTex(){if(this.dash)return this.dash;const c=document.createElement('canvas');c.width=640;c.height=400;this.dash=new THREE.CanvasTexture(c);this.dash.flipY=false;this.dash.colorSpace=THREE.SRGBColorSpace;this.dash.anisotropy=4;this.display({gear:1,v:0,rpm:1800,lap:0,pos:0,time:0,last:0});return this.dash}
   display(d){const key=[d.gear,Math.round(d.v*3.6),d.rpm/150|0,d.lap,d.pos,d.time*10|0].join();if(key===this.dashKey)return;this.dashKey=key;const g=this.dash.image.getContext('2d'),T=(s,x,y,h,c,al='left',w=700)=>{g.font=`${w} ${h}px "Saira Semi Condensed","Saira",Arial,sans-serif`;g.textAlign=al;g.fillStyle=c;g.fillText(s,x,y)},tm=t=>t>0?`${t/60|0}:${(t%60).toFixed(3).padStart(6,'0')}`:'-:--.---';
-    g.fillStyle='#04060a';g.fillRect(0,0,640,400);const n=Math.max(0,Math.min(12,Math.round((d.rpm-3800)/2900*12)));for(let i=0;i<12;i++){g.beginPath();g.arc(80+i*43.6,30,14,0,7);g.fillStyle=i<n?(i<4?'#1cf04a':i<8?'#ff3014':'#4a7cff'):'#171c33';g.fill()}
+    g.fillStyle='#04060a';g.fillRect(0,0,640,400);const n=Math.max(0,Math.min(12,Math.round((d.rpm-CS.up*.565)/(CS.up*.43)*12)));for(let i=0;i<12;i++){g.beginPath();g.arc(80+i*43.6,30,14,0,7);g.fillStyle=i<n?(i<4?'#1cf04a':i<8?'#ff3014':'#4a7cff'):'#171c33';g.fill()}
     g.strokeStyle='#2c333f';g.lineWidth=3;g.strokeRect(232,66,176,212);T(d.gear>0?d.gear:'N',320,250,196,'#fff','center',800);
     const L=(y,a,b,c)=>{T(a,30,y-6,21,'#8d929c');T(b,212,y,40,c,'right')},R=(y,a,b,c)=>{T(a,428,y-6,21,'#8d929c');T(b,614,y,40,c,'right')};L(106,'SPEED',Math.round(d.v*3.6),'#fff');L(178,'LAP',d.lap||'-','#ffd52e');L(250,'WATER',84,'#5fd0ff');R(106,'POS',d.pos||'-','#35e35b');R(178,'OIL','4.2','#fff');R(250,'BIAS','57.0','#ff8a35');
-    g.strokeRect(22,301,596,36);const u=Math.max(0,Math.min(1,d.rpm/7000))*588;g.fillStyle='#1fc846';g.fillRect(26,305,Math.min(u,430),28);if(u>430){g.fillStyle='#fbbb22';g.fillRect(456,305,u-430,28)}T(tm(d.time),30,382,38,'#fff');T(tm(d.last),614,382,38,'#8d929c','right');this.dash.needsUpdate=true}
+    g.strokeRect(22,301,596,36);const u=Math.max(0,Math.min(1,d.rpm/(CS.up*1.04)))*588;g.fillStyle='#1fc846';g.fillRect(26,305,Math.min(u,430),28);if(u>430){g.fillStyle='#fbbb22';g.fillRect(456,305,u-430,28)}T(tm(d.time),30,382,38,'#fff');T(tm(d.last),614,382,38,'#8d929c','right');this.dash.needsUpdate=true}
   par(k){return varying(textureLoad(this.tab,ivec2(int(NB*3+k),int(attribute('cid','float').add(.5)))))}
   shadowMaterial(){const m=new THREE.MeshBasicNodeMaterial();m.positionNode=this.place();m.side=THREE.DoubleSide;return m}
   paintMaterial(tex,many,fine){const K=this.kit,m=new THREE.MeshPhysicalNodeMaterial(),ub=attribute('ub','vec4'),uv=ub.xy,ao=ub.w,A=this.par(0),B=this.par(1);m.positionNode=this.place();
@@ -70,7 +72,7 @@ export class NatCars{
     m.clearcoatRoughnessNode=ccr;return m}
   hardMaterial(){const K=this.kit,m=new THREE.MeshPhysicalNodeMaterial(),ub=attribute('ub','vec4'),pc=attribute('pc','vec4'),pr=attribute('pr','vec4'),A=this.par(0),B=this.par(1),pg=positionGeometry;m.side=THREE.DoubleSide;m.positionNode=this.place();   // thin sheets (floor, seat, disc bells) show both faces
     const ly=varying(pr.w).add(100.5).floor().sub(100),is=k=>step(abs(ly.sub(k)),.5),IX=n=>K.layers.indexOf(n),ao=pr.y,uv=ub.xy,sticker=is(-1).max(is(22)),tread=is(-2),glow=step(19.5,ly),tyre=tread.max(is(-1).mul(step(uv.y,.196)));
-    const wetT=step(.5,B.x),suv=vec2(uv.x,uv.y.add(step(uv.y,.1954).mul(step(-1.5,ly)).mul(step(ly,-.5)).mul(wetT).mul(400/2048))),sheet_=texture(K.sheet,suv),st=mix(sheet_,texture(this.dashTex(),uv.sub(vec2(.00098,.39161)).div(vec2(.31055,.19335))),is(22).mul(step(.3,uv.y))).toVar();
+    const wetT=step(.5,B.x),suv=vec2(uv.x,uv.y.add(step(uv.y,.1954).mul(step(-1.5,ly)).mul(step(ly,-.5)).mul(wetT).mul(400/2048))),sheet0=texture(K.sheet,suv).toVar(),sheet_=mix(sheet0,vec4(K.ring,1),smoothstep(.06,.5,sheet0.r.sub(sheet0.b)).mul(step(uv.y,.1954)).mul(is(-1))),st=mix(sheet_,texture(this.dashTex(),uv.sub(vec2(.00098,.39161)).div(vec2(.31055,.19335))),is(22).mul(step(.3,uv.y))).toVar();
     const d=texture(K.detail,uv).depth(int(ly.clamp(0,K.layers.length-1))).toVar(),tr=texture(K.tread,uv).depth(int(wetT)).toVar(),plain=sticker.max(tread).max(glow),dn=mix(mix(d.rg,tr.rg,tread),vec2(.5),sticker.max(glow)),v=mix(mix(d.b,tr.b,tread).mul(2),1,sticker.max(glow));
     const nxy=dn.mul(2).sub(1),pw=mix(mix(float(1),float(.35),is(0)),float(.45),is(IX('carbon'))).mul(mix(float(1),1.1,tread));m.normalNode=normalMap(vec3(dn,sqrt(max(float(.05),float(1).sub(dot(nxy,nxy)))).mul(.5).add(.5)),vec2(pw,pw));
     const nz=s=>texture(K.nz,vec2(pg.x.add(pg.y.mul(.37)),pg.z.add(pg.y.mul(.71))).mul(s)).rgb,g=nz(1.7).x.sub(.5),carbon=is(IX('carbon')),bare=pc.w;
@@ -82,15 +84,16 @@ export class NatCars{
     m.metalnessNode=bare.mul(dust.oneMinus());const damp=A.w;m.roughnessNode=mix(mix(pr.x.add(v.sub(1).mul(mix(.18,.08,bare)).mul(tread.oneMinus())).add(g.mul(.12)).sub(wear.mul(.10)),.85,dust),pr.x.mul(.45),damp.mul(.8)).clamp(.07,1);m.aoNode=ao;
     m.clearcoatNode=max(pr.z.mul(dust.oneMinus()),damp.mul(tyre.mul(.7).add(.3)).mul(mix(float(1),smoothstep(.22,.46,tr.b),tread.mul(wetT))));m.clearcoatRoughnessNode=mix(float(.08).add(g.abs().mul(.08)),.03,damp);m.clearcoatNormalNode=normalView;
     // glows: brake discs from dark red to orange, rain light made of small lamps, dash display
-    const front=step(pg.x.abs(),1),heat=B.zw,h=varying(mix(heat.x,heat.y,step(BI.R_whL-.5,ub.z).mul(step(ub.z,BI.R_whR+.5)))),rr=length(pg.yz),band=smoothstep(.085,.112,rr).mul(smoothstep(.141,.128,rr)),hh=h.mul(band.mul(.72).add(.28)),fire=vec3(hh.pow(2.2).mul(7),hh.pow(4).mul(2.6),hh.pow(7).mul(.5));
+    const front=step(pg.x.abs(),1),heat=B.zw,h=varying(mix(heat.x,heat.y,step(BI.R_whL-.5,ub.z).mul(step(ub.z,BI.R_whR+.5)))),rr=length(pg.yz).mul(.139/K.disc),band=smoothstep(.085,.112,rr).mul(smoothstep(.141,.128,rr)),hh=h.mul(band.mul(.72).add(.28)),fire=vec3(hh.pow(2.2).mul(7),hh.pow(4).mul(2.6),hh.pow(7).mul(.5));
     const lamp=smoothstep(.46,.12,length(fract(uv.mul(1)).sub(.5))),led=vec3(1,.012,.008).mul(lamp.mul(A.z).mul(26).add(A.z.mul(1.6)));m.emissiveNode=fire.mul(is(21)).add(led.mul(is(20))).add(st.rgb.mul(is(22)).mul(1.15).mul(A.y));return m}
 
-  livery(i,spec){const c=this.cars[i];if(!c)return;spec=spec?.col?.length>=3?spec:{...PLAIN,...spec,col:PLAIN.col};c.spec=spec;if(this.many){const p=this.pad??=(()=>{const c=document.createElement('canvas');c.width=c.height=this.cell;return c.getContext('2d')})();paintLivery(p,this.cell,this.kit,spec);const g=this.many.image.getContext('2d'),x=(i%this.GC)*this.cell,y=Math.floor(i/this.GC)*this.cell;g.clearRect(x,y,this.cell,this.cell);g.drawImage(p.canvas,x,y);this.many.needsUpdate=true}
+  livery(i,spec){const c=this.cars[i];if(!c)return;spec=spec?.col?.length>=3?spec:{...PLAIN,...spec,col:PLAIN.col};c.spec=spec;if(this.many){const p=this.pad??=(()=>{const c=document.createElement('canvas');c.width=c.height=this.cell;return c.getContext('2d')})();this.kit.paint(p,this.cell,this.kit,spec);const g=this.many.image.getContext('2d'),x=(i%this.GC)*this.cell,y=Math.floor(i/this.GC)*this.cell;g.clearRect(x,y,this.cell,this.cell);g.drawImage(p.canvas,x,y);this.many.needsUpdate=true}
     if(c.slot>=0)this.dress(c.slot,i)}
-  dress(s,i){const S=this.slots[s],sp=this.cars[i].spec||PLAIN;S.car=i;this.cars[i].slot=s;if(S.shown!==sp){S.shown=sp;paintLivery(S.tex.image.getContext('2d'),this.sheetSize,this.kit,S.shown);S.tex.needsUpdate=true}}
+  dress(s,i){const S=this.slots[s],sp=this.cars[i].spec||PLAIN;S.car=i;this.cars[i].slot=s;if(S.shown!==sp){S.shown=sp;this.kit.paint(S.tex.image.getContext('2d'),this.sheetSize,this.kit,S.shown);S.tex.needsUpdate=true}}
   set(i,s){const c=this.cars[i];c.on=true;c.s=s;const J=this.kit.joints,T=this.tmp,W=this.pos,E=new THREE.Euler(-(s.pitch||0),s.yaw||0,s.roll||0,'YXZ'),q=new Q4().setFromEuler(E),v=new V(),one=new V(1,1,1),I=new M4();W.compose(new V(s.x||0,s.y||0,s.z||0),q,one);c.W=W.clone();
     for(const m of T)m.identity();const gone=new M4().makeScale(0,0,0),dm=s.damage||{},off=k=>dm[k]?(dm[k]===1?gone:dm[k]):null;const N=off('nose'),F=off('fwing');for(const k of['nose','fwing','fwL','fwR','rwing']){let m=off(k);if((k==='fwL'||k==='fwR')&&!m)m=F;if(k!=='rwing'&&k!=='nose'&&!m)m=N;if(m)T[BI[k]].copy(m)}
     if(s.belts===false)T[BI.belts].copy(gone);
+    if(J.drs){const m=off('rwing'),j=J.drs,p=new V(...j.c),q=new Q4().setFromAxisAngle(new V(...j.axis),j.open*Math.max(0,Math.min(1,s.drs||0)));T[BI.drs].makeRotationFromQuaternion(q).setPosition(v.copy(p).applyQuaternion(q).negate().add(p));if(m)T[BI.drs].premultiply(m)}
     const about=(o,p,qq)=>o.makeRotationFromQuaternion(qq).setPosition(v.copy(p).applyQuaternion(qq).negate().add(p)),st=s.steer||0,A=a=>new V(...a);
     if(J.steer)about(T[BI.steer],A(J.steer.c),new Q4().setFromAxisAngle(A(J.steer.axis),Math.max(-2.2,Math.min(2.2,st*(s.ratio||11)))));
     ['F','R'].forEach((e,r)=>['L','R'].forEach((d,k)=>{const w=s.wheels?.[r*2+k]||{},dy=w.travel||0,U=J[e+'_up'+d],uo=A(U.uo),lo=A(U.lo),C=A(U.c);

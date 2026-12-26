@@ -210,3 +210,13 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 ## What happens next (js/ahead.js)
 - `truth(c,e)` collects the facts of a kart driver; `outlookWords` writes the outlook used by `teams.outlook`; `programNext`, `programOwn` and `teamNext` are used by js/scouting.js, `outside` by js/scoutui.js for drivers under 12 or over 17, `carNext(c,id,d,table,card,placeOf)` by js/carsheet.js.
 - Texts must be chosen by fixed hashes, never by chance at the moment of drawing. Every line needs a fact of that driver; look for repeats over all leagues when adding one.
+
+## Classes of single-seaters (js/carclass.js, 26 December)
+- `CK` ('nat', 'reg', 'pro') and `CS` (all numbers of that class) are fixed for one page load: `?class=`, localStorage `vkr.class` (written by `travel(id,class)` in main.js) or `globalThis.VKR_CLASS` in tests. physics, tyres, carbrain, formup, pit crew, fx, director and audio read `CS`; nothing about a class may be written elsewhere.
+- Series keys: `nat0..2`, `reg0`, `reg1`, `pro0`; inside carday.js a series is a number (National) or a key like 'reg0', split with `kg(g)`. `isCar(key)`, `classOf(key)`.
+- js/carpush.js: `ZONES`, flap (`b.drs`, `k.drs`) and button (`b.boost`, `k.pushes`), events 'flap' and 'boost'. js/tyres.js: `CMP`, `compoundFor(place)`, `TODAY`.
+- Models: a/regcar0..2.glb, a/procar0..2.glb with a/regcar_sheet.webp, a/procar_sheet.webp, painted by js/reglivery.js and js/prolivery.js, loaded by `loadNatCar({name,sheet,paint})`. Build folders regcar/ and procar/ (NOTES.md in each).
+- Tests in test/cars2: lap.mjs `<track> <class>`, run1.mjs `<class> [drs]`, one.mjs, ff.mjs `<track> <class> <seed> <laps> [wet]`, wt3.mjs `<class>` (a season with a watched race), uipro.cjs (menu and race screen).
+
+## Sakurano (js/venues/sakurano*.js, a/saku_*, a/sakp_*)
+- City, canal and track: test/saku_city/NOTES.md. Festival in the paddock: test/saku_party/NOTES.md. New optional hooks: `V.barrier`, `V.wetGlow`, `V.tar`, `V.strew`, `V.sink`, `V.stands`, species with `own:true`.

@@ -20,6 +20,8 @@ const PLACES=['Montefiore','Auerwald','Kingsmere','Port Selene','Lac Vernier','S
 // The National cars: ten rounds at ten circuits. NAT[series] is one season as indices of PLACES; the four circuits that are or will be drawn (1, 2, 4, 6) are spread so that every weekend has one of them. Every season starts somewhere else
 const NAT=[[5,1,9,8,2,10,11,4,3,6],[6,7,11,1,0,5,2,3,8,4],[0,8,4,9,10,1,3,6,2,7]];
 export const natPlace=(g,r,s=1)=>NAT[g][((r+(s-1)*3)%10+10)%10];
+// Regional and GP Prospect: ten rounds at ten of the twelve circuits, another order every season
+export const formPlace=(seed,k,g,r,s)=>(hash(`${seed}/${s}/${k}`)%12+r*5+(k==='reg'?g*3:0))%12;
 export const placeOf=t=>PLACES[+t.slice(1)]||t;
 export const COUNCIL=[0,3,6,9]; // the council meets before these rounds (0-based)
 export const WEIGHT={results:40,test:20,clean:20,mature:20};
@@ -51,7 +53,7 @@ export class Authority{
   car(d){return(d.pr!=null&&d.k!=='gp'?.25:0)+(d.k==='gp'?mod(hash(`${this.c.S.seed}/car/${d.t}/${Math.floor((this.S.s+d.t)/3)}`),1000)/1000:mod(hash(`${this.S.s}/${d.k}/${d.f}${d.l}/car`),1000)/1000)}
   // one race weekend for every class
   round(){const W=this.S;if(!W||W.r>=RACES)return;this.run(ALL,W.r);this.stand();W.r++}
-  run(K,r){const W=this.S;for(const k of K)k.groups.forEach((_,g)=>{if(k.key==='nat')for(const[,d]of this.field('nat',g))if((d.qx||0)<30)d.qx=(d.qx||0)+1;const seen=k.key==='nat'&&W.ev?.[g];if(seen?.res&&seen.s===W.s&&seen.r===r){const at=new Map(seen.res.map((x,i)=>[x[0],i+1]));let n=seen.res.length;for(const[id,d]of this.field(k.key,g))d.p.push(at.get(id)??++n);return}const R=rng(hash(`${this.c.S.seed}/${W.s}/${r}/${k.key}${g}`)),F=this.field(k.key,g),x=F.map(([id,d])=>[id,d,d.sk+(this.car(d)-.5)*(k.key==='gp'?9:4)+bell(R)*(k.luck||3.3)-(R()<.05?25:0)+this.own(id)-this.lost(id,d,r)]);if(k.pair){const T={};for(const q of x)(T[q[1].t]||(T[q[1].t]=[])).push(q);const C=Object.values(T).map(q=>[q,mean(q.map(z=>z[2]))]).sort((a,b)=>b[1]-a[1]);C.forEach(([q],i)=>q.forEach(z=>z[1].p.push(i+1)))}else x.sort((a,b)=>b[2]-a[2]).forEach(([,d],i)=>d.p.push(i+1))})}
+  run(K,r){const W=this.S;for(const k of K)k.groups.forEach((_,g)=>{const F3=k.key==='nat'||k.key==='reg'||k.key==='pro';if(F3)for(const[,d]of this.field(k.key,g))if((d.qx||0)<30)d.qx=(d.qx||0)+1;const seen=F3&&W.ev?.[k.key==='nat'?g:k.key+g];if(seen?.res&&seen.s===W.s&&seen.r===r){const at=new Map(seen.res.map((x,i)=>[x[0],i+1]));let n=seen.res.length;for(const[id,d]of this.field(k.key,g))d.p.push(at.get(id)??++n);return}const R=rng(hash(`${this.c.S.seed}/${W.s}/${r}/${k.key}${g}`)),F=this.field(k.key,g),x=F.map(([id,d])=>[id,d,d.sk+(this.car(d)-.5)*(k.key==='gp'?9:4)+bell(R)*(k.luck||3.3)-(R()<.05?25:0)+this.own(id)-this.lost(id,d,r)]);if(k.pair){const T={};for(const q of x)(T[q[1].t]||(T[q[1].t]=[])).push(q);const C=Object.values(T).map(q=>[q,mean(q.map(z=>z[2]))]).sort((a,b)=>b[1]-a[1]);C.forEach(([q],i)=>q.forEach(z=>z[1].p.push(i+1)))}else x.sort((a,b)=>b[2]-a[2]).forEach(([,d],i)=>d.p.push(i+1))})}
   // a driver who is new in a class: d.nw=[season, step]. A car driver has one figure for speed, so half of what a kart driver loses in single stats
   lost(id,d,r){const w=d.nw;return w?missing(adapts(d.o||id,d.ad),w[1],(this.S.s-w[0])*RACES+r)*.42:0}
   adapting(id){const d=this.S?.d[id],w=d?.nw;if(!w)return null;const n=(this.S.s-w[0])*RACES+this.S.r;return{...reading(d.o||id,d.ad,w[1],n),step:w[1],n}}
@@ -147,7 +149,7 @@ export class Authority{
   want(uid,d){const F=this.field(d.k,d.g).map(x=>x[1].sk).sort((a,b)=>b-a);return F.filter(x=>x>d.sk).length+1}
   size(uid){const k=BY[this.S.d[uid].k];return k.pair?k.size/2:k.size}
   level(uid){return BY[this.S.d[uid].k].sk}
-  track(uid,r){const d=this.S.d[uid];if(d.k==='nat')return'c'+natPlace(d.g,r,this.S.s);return'c'+(hash(`${this.c.S.seed}/${this.S.s}/${d.k}`)%12+r*5+(d.k==='reg'?d.g*3:0))%12}
+  track(uid,r){const d=this.S.d[uid];if(d.k==='nat')return'c'+natPlace(d.g,r,this.S.s);return'c'+formPlace(this.c.S.seed,d.k,d.g,r,this.S.s)}
   // what the screens show about a driver's licence
   card(uid){const d=this.S?.d[uid];if(!d)return null;const L=this.licence(d),n=CLASSES[AT[d.k]+1];return{cls:BY[d.k].name,group:BY[d.k].groups[d.g],top:L.top?.name,points:L.points,next:n?{name:n.name,age:n.age,need:n.need,cars:n.cars,okAge:d.a+1>=n.age,okPts:L.points>=n.need,okCars:d.cs+1>=n.cars}:null,rank:d.p.length?this.rank(uid):null,h:d.h.slice().reverse().map(([s,k,q])=>({season:s,cls:BY[k].name,pos:q}))}}
   rulings(n=20){return(this.S?.rule||[]).slice(-n).reverse().map(x=>({...x,what:WHAT[x.kind],out:OUT[x.res],program:this.c.programs[x.p].name,mine:!!this.c.ag?.has(x.id)}))}
