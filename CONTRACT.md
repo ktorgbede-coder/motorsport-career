@@ -131,3 +131,7 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 
 ## Spare karts
 - `js/spares.js`: `spareOf(c,e)` says what a team has (own kart per driver, one shared, none), `karts(o)` decides faults before each session from the seed, `tell(name,k)` writes the line. `career.js` applies them from `S.sk` = [season, round] on; `meeting().karts(id)` lists who changed karts, `rows` ends with DNS rows. Tests: `test/lead/spares.mjs`, `test/lead/spsave.mjs`.
+
+## Starts (js/race.js)
+- `ROLL` (junior karts): `race.rolling`, state 'grid' is the formation lap from 430 m before the line (`form8`, `rollUp`), about 35 to 45 s; `race.out` is set when the pole kart passes `goAt`. `skipRoll()` steps to the last bends, called by the button on the grid sheet. `CORR0` length of the corridors, `YELLOW` 25 m, `LAMPS` 4 (cars 5).
+- How hard drivers fight: constants X1 to X8 at the top of race.js. Measure with `test/starts/start.mjs <dir> <seed> <n>` (VKR_TRACK), which prints touches, passes, lead changes and the share of karts side by side at the start, in the first lap and later.

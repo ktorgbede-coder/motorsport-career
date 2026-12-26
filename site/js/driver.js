@@ -45,7 +45,7 @@ export class Rig{
     let kerb=0,grass=0;for(const q of w){kerb+=q.kerb?.25:0;grass+=q.grass?.25:0}const live=cl(v/9,0,1),rough=(kerb*.55+grass*1.25)*live;d.bump=Math.max(rough,d.bump-dt*2.5);
     if(d.bump>.02){const p=Math.sqrt(dt)*d.bump,r=()=>Math.random()*2-1;d.up.v+=r()*3.6*p;d.pitch.v+=r()*9*p;d.roll.v+=r()*11*p;d.hp.v+=r()*21*p;d.hr.v+=r()*17*p;d.wh.v+=r()*22*p*(.35+grass);d.knee.v+=r()*10*p}
     else{const r=()=>Math.random()*2-1,p=Math.sqrt(dt)*live;d.up.v+=r()*.35*p;d.hp.v+=r()*2*p;d.hr.v+=r()*1.4*p}
-    const off=grass>.6&&v>2,spin=k.incident==='spin',racing=race.state!=='grid',atk=(k.atk||k.ph)?1:0,def=k.def>0?1:0,g=ay/9.81;
+    const off=grass>.6&&v>2,spin=k.incident==='spin',racing=race.state!=='grid'||!!race.rolling,atk=(k.atk||k.ph)?1:0,def=k.def>0?1:0,g=ay/9.81;
     // steering wheel: about 90 degrees in a hairpin
     const wa=d.wheel=cl(d.wh.to(1.75*Math.tanh((k.steer||0)*GAIN/1.75),dt),-2.05,2.05),turn=cl(Math.abs(wa)/1.2,0,1);
     // where the eyes go: the point the kart reaches in about a second. A racing driver's head turns that long before the car does (Land and Tatler, 2001), and up to 45 degrees in a hairpin
@@ -90,7 +90,7 @@ export class Rig{
 // a driver in a car: strapped in, so only the head, the arms and a little of the shoulders move. The helmet is pushed outwards and forward by the load, the eyes stay on the point a second ahead
 export class CarRig extends Rig{
   constructor(n,st,seat,sk){super(n,st);this.seat=seat;this.sk=sk}
-  pose(d,k,dt,race){d.posed=true;const v=k.v||0,ay=(k.ay||0)/9.81,ax=(k.ax||0)/9.81,w=k.wheels||[],racing=race.state!=='grid'&&!k.rail,spin=k.incident==='spin';let kerb=0,grass=0;for(const q of w){kerb+=q.kerb?.25:0;grass+=q.grass?.25:0}
+  pose(d,k,dt,race){d.posed=true;const v=k.v||0,ay=(k.ay||0)/9.81,ax=(k.ax||0)/9.81,w=k.wheels||[],racing=(race.state!=='grid'||!!race.rolling)&&!k.rail,spin=k.incident==='spin';let kerb=0,grass=0;for(const q of w){kerb+=q.kerb?.25:0;grass+=q.grass?.25:0}
     // the car is stiff: the helmet trembles with speed, more over kerbs and grass
     const p=Math.sqrt(dt)*cl(v/60,0,1),r=()=>Math.random()*2-1,b=.5+kerb*2.2+grass*4;d.hp.v+=r()*3.2*p*b;d.hr.v+=r()*2.6*p*b;d.up.v+=r()*.5*p*b;d.wh.v+=r()*3*p*(kerb+grass*2);
     const wa=d.wheel=cl(d.wh.to(cl((k.steer||0)*CARGAIN,-2.2,2.2),dt),-2.3,2.3);

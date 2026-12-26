@@ -2,7 +2,7 @@
 import * as THREE from 'three/webgpu';
 import {Fn,vec2,vec3,vec4,float,uniform,texture,attribute,positionWorld,positionLocal,positionGeometry,cameraPosition,cameraViewMatrix,mix,smoothstep,step,sin,abs,fract,floor,max,min,uv,varying,time,atan,normalMap,dot,normalize,transformNormalToView,normalLocal,length,fwidth,faceDirection,specularColor,specularF90,specularColorBlended,positionViewDirection} from 'three/tsl';
 import {track as T,HALF,ground} from './track.js';
-import {rng,GRID} from './race.js';
+import {rng,GRID,ROLL,CORR0,YELLOW} from './race.js';
 import {LINES} from './physics.js';
 import {KERBS,TARMAC,GRAVEL,GRAVEL1,CORNERS,BIG,PIT,CROSS,POSTS,land,height} from './surface.js';
 import {paddock,inView} from './paddock.js';import {under,lamps as underLamps,inWall,bridge,guards} from './bridge.js';
@@ -153,6 +153,7 @@ export function buildWorld(A,scene,V=valley){
   {const pos=[],idx=[],c=[];const quad=(s,d,l,w,k)=>{const C=Array.isArray(k)?k:[k*.56,k*.56,k*.56];const b=pos.length/3;for(const[a,e]of[[0,-.5],[0,.5],[1,-.5],[1,.5]]){const o=T.pos(s+a*l,d+e*w,{});pos.push(o.x,o.y+.008,o.z);c.push(...C)}idx.push(b,b+2,b+1,b+1,b+2,b+3)};
    for(let a=0;a<3;a++)for(let b=0,B=Math.round((2*HALF-.2)/.4);b<B;b++)quad(.1+a*.4,(b-(B-1)/2)*.4,.4,.4,(a+b)%2?1:.03);
    for(let p=0;p<36;p++){const s=GRID(p)+2.05,d=p%2?-1.9:1.9;quad(s,d,.1,1.7,1);quad(s-.75,d-.85,.75,.09,1);quad(s-.75,d+.85,.75,.09,1)}
+   if(ROLL){for(const e of[-2.9,-.9,.9,2.9])for(let a=1.6;a<CORR0;a+=1)quad(-a-1,e,1.01,.07,.92);for(const e of[-1.9,1.9])quad(-YELLOW,e,.12,2.0,[.72,.46,.02])}   // rolling start: two corridors, and the line before which nobody may accelerate
    // figures made of bars, for grid places and the pit limit; `f` maps figure space (u right, v up) to the ground
    const tri=(q,C)=>{const[u,v,w]=q;if((v[2]-u[2])*(w[0]-u[0])-(v[0]-u[0])*(w[2]-u[2])<0)q=q.slice().reverse();const b=pos.length/3;for(const[x,y,z]of q){pos.push(x,y,z);c.push(...C)}idx.push(b,b+1,b+2);if(q.length>3)idx.push(b,b+2,b+3)},WH=[.56,.56,.54],SEG=[119,36,93,109,46,107,123,37,127,111];
    const num=(t,f,H,C=WH)=>{const w=H*.55,b=H*.15;[...t].forEach((ch,k)=>{const x0=(k-(t.length-1)/2)*(w+b*1.6)-w/2,g=SEG[+ch];[[0,H-b,w,b],[0,H/2,b,H/2],[w-b,H/2,b,H/2],[0,H/2-b/2,w,b],[0,0,b,H/2],[w-b,0,b,H/2],[0,0,w,b]].forEach(([x,y,a,h],q)=>{if(g>>q&1)tri([[x,y],[x+a,y],[x+a,y+h],[x,y+h]].map(([u,v])=>f(x0+u,v)),C)})})};
@@ -329,7 +330,7 @@ export function buildWorld(A,scene,V=valley){
    for(const[a,b]of[[-.3,4.9],[.3,4.9],[-.3,5.5],[.3,5.5]])strut(g,P3(s.x+a,y+b,z+GL-.3),P3(s.x+a,y+b,z+GR+.3),.04);for(let k=0;k<GN;k++){const a=z+GL-.25+k*.6;strut(g,P3(s.x-.3,y+4.9,a),P3(s.x+.3,y+4.9,a+.6),.016,5);strut(g,P3(s.x+.3,y+5.5,a),P3(s.x-.3,y+5.5,a+.6),.016,5)}
    const gt=canvas(2048,192,(c,w,hh)=>{c.fillStyle='#c8102e';c.fillRect(0,0,w,hh);c.fillStyle='#fff';c.font=`italic 900 140px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(LK.title||'VELTRO  JUNIOR  CUP'/* dunes */,w/2,104,1500);for(let i=0;i<6;i++)for(let j=0;j<6;j++){c.fillStyle=(i+j)%2?'#fff':'#111';c.fillRect(i*32,j*32,32,32);c.fillRect(w-(i+1)*32,j*32,32,32)}});gt.anisotropy=16;
    const gm=shine(std({map:gt,roughness:.6}),texture(gt).rgb,1.6);for(const f of[-1,1]){const p=add(new THREE.PlaneGeometry(11.8+2*DW,1.1),gm,true);p.position.set(s.x+f*.42,y+5.2,z);p.rotation.y=f*Math.PI/2}
-   W.lights=[];box(g,.18,.56,2.7,s.x-.55,y+4.3,z,0x101113,.5);for(let k=0;k<5;k++){const c=new THREE.CylinderGeometry(.18,.18,.16,16,1,true,0,Math.PI);c.rotateZ(Math.PI/2);c.translate(s.x-.72,y+4.3,z-1+k*.5);g.B.push(paintG(c,0x101113,.5));const l=new THREE.Mesh(new THREE.CircleGeometry(.15,20),new THREE.MeshStandardNodeMaterial({color:0x2a0505,emissive:0xff1505,emissiveIntensity:0,roughness:.3}));l.position.set(s.x-.65,y+4.3,z-1+k*.5);l.rotation.y=-Math.PI/2;scene.add(l);W.lights.push(l)}
+   W.lights=[];box(g,.18,.56,2.2,s.x-.55,y+4.3,z-.25,0x101113,.5);for(let k=0;k<4;k++){const c=new THREE.CylinderGeometry(.18,.18,.16,16,1,true,0,Math.PI);c.rotateZ(Math.PI/2);c.translate(s.x-.72,y+4.3,z-1+k*.5);g.B.push(paintG(c,0x101113,.5));const l=new THREE.Mesh(new THREE.CircleGeometry(.15,20),new THREE.MeshStandardNodeMaterial({color:0x2a0505,emissive:0xff1505,emissiveIntensity:0,roughness:.3}));l.position.set(s.x-.65,y+4.3,z-1+k*.5);l.rotation.y=-Math.PI/2;scene.add(l);W.lights.push(l)}
    // camera and speakers on the truss, cable drop
    box(g,.3,.25,.25,s.x-.4,y+5.75,z+2.4,0x1a1b1d);box(g,.3,.4,.3,s.x-.4,y+4.7,z-5.6,0x1a1b1d);box(g,.3,.4,.3,s.x-.4,y+4.7,z+5.6,0x1a1b1d);flush(g);
    // timing hut and lap board on the infield side
