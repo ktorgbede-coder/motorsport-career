@@ -2,7 +2,7 @@
 // Everything is worked out from the career (career.js): results, stats, status and the driver's own story. Nothing here is stored.
 // Money is in euros for a season of ten rounds. Sizes come from published prices: about 150 a day for a place under an awning, 240 a day for a mechanic,
 // 200 to 270 for a set of tyres, 300 a day for a race engine, 30,000 to 40,000 as the least for a national season.
-import {fileOn,bond} from './scoutbook.js';
+import {fileOn,bond} from './scoutbook.js';import {outlookWords} from './ahead.js';
 import {STATS} from './race.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,fin=Number.isFinite,sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:0,r1=x=>Math.round(x*10)/10;
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0},u01=s=>hash(s)/4294967296;
@@ -98,26 +98,21 @@ export function reasons(c,uid){const e=c.E[uid];if(!e||e.status==='i')return nul
 // The targets are the same rules career.js uses when it reviews teams, factory seats and programs
 export function outlook(c,uid){const e=c.E[uid];if(!e)return null;const L=c.L[e.league],n=L.size,rank=rankOf(c,e),q=(rank-1)/(n-1),G=e.grades.filter(fin),g=G.length?mean(G):null,row=c.row(e),pr=e.program,st=e.status,age=e.driver.age,at=hired(c,e),started=G.length>0,steps=[],P=x=>'P'+Math.max(1,Math.floor(x*(n-1))+1);
   const trend=G.length>=4?mean(G.slice(-3))-mean(G.slice(0,-3)):0;
-  let role,target,ok=null,risk=null;
+  let target,ok=null,risk=null;
   if(pr!=null){const first=!at||at.season>=c.S.season;target=`${P(.35)} or better in the league, or an average grade of 5.9`;ok=!started?null:rank<=1+.35*(n-1)||g>=5.9&&q<=.62;risk=first&&at?'Safe for the first season. The first real review comes at the end of the next one.':`Dropped at the end of the season below ${P(.62)}, or below ${P(.35)} with a grade under 5.9.`}
   else if(st==='f'){target=`${P(.4)} or better at the end of the season`;ok=!started?null:q<=.4;risk=`Loses the works seat below ${P(.4)}.`}
   else if(st==='t'){target=`${P(.62)} or better, or an average grade of 6`;ok=!started?null:q<=.62||g>=6;risk=`The seat can go to somebody else below ${P(.62)} with a grade under 6.`}
   else{target=`${P(.3)} and an average grade of 6.2 to get an offer from a kart team`;ok=!started?null:q<=.3&&g>=6.2;risk='Nobody has promised anything. Teams look at the tables after round 5 and at the end of the season.'}
-  const skill=mean(SKILLS.map(k=>e.driver.stats[k]??70))-L.level;
-  role=started&&q<.05?'Title contender':started&&q<.15?'Podium candidate':started&&q<1/3||!started&&skill>3?'Regular in the finals':age<=(L.rung==='cadet'?10:L.rung==='junior'?13:L.rung==='kz2'?17:20)?'Long-term project':funded(c,uid)?'Paying driver':'Has to prove a point';
-  const T=L.rung==='kz'?null:row;if(T&&T.next){steps.push(row.ready?`${row.next} next season${row.wait?`, once old enough at ${row.wait}`:''}: enough progress points already`:`${row.next} when ${Math.max(0,row.need-row.progress)} more progress points are in${row.wait?`, from age ${row.wait}`:''}`)}else steps.push('Already on the last step of karting. The next step is National cars, up to the age of 17');
+  const T=L.rung==='kz'?null:row;if(T&&T.next){steps.push(row.ready?`${row.next} next season${row.wait?`, once old enough at ${row.wait}`:''}: enough progress points already`:`${row.next} when ${Math.max(0,row.need-row.progress)} more progress points are in${row.wait?`, from age ${row.wait}`:''}`)}else steps.push(e.driver.age>17?'Already on the last step of karting':'Already on the last step of karting. The next one is National cars, up to the age of 17');
   if(pr!=null)steps.push(age>=17?'Too old for the program at 18, so this is the last season to earn a drive elsewhere':age>=15?'Moves to National cars after this season':'Stays in karts until about 15, then National cars');
   else if(st==='t')steps.push(q<=.33&&started?'In range of a factory seat if one comes free':`A factory seat needs a place in the top third`);
   if(st!=='f'&&pr==null&&age>=12&&age<=14&&L.rung!=='cadet')steps.push('At the right age for a junior program. Scouts want results in a strong league and few penalties');
   const pool=(pr!=null?PROG[pr].like:SKILLS).filter(k=>e.driver.stats[k]!=null),weak=SKILLS.filter(k=>e.driver.stats[k]!=null&&k!=='experience').map(k=>[k,statRank(c,e,k)]).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(x=>x[1]>n*.4),pens=e.pens.length,work=weak.map(([k,r])=>`${LABEL[k]}: ${e.driver.stats[k]}, ${ordn(r)} of ${n} in the league`);if(pens>=3&&pens>=c.round*.4)work.push(`Penalties: ${pens} in ${c.round} rounds`);
   const verdict=ok==null?'Season not started':ok?q<.1||trend>.6?'Ahead of plan':'On plan':g>=5.5||trend>.5?'Behind plan':'Seat at risk';
-  const view=pr!=null?VIEW.p:st==='f'?VIEW.f:st==='t'?VIEW.t:VIEW.i,mood=ok==null?3:ok?q<.1||trend>.6?0:1:2;
-  return{role,verdict,tone:ok==null?'plain':ok?'good':'bad',view:view[mood],target,now:started?`P${rank}, average grade ${(Math.floor(g*10+1e-9)/10).toFixed(1)}`:'No round driven yet',steps,work,risk,review:c.over?'Decision comes now, before the next season':c.S.round<5?'Next look after round 5':'Next look at the end of the season'}}
+  const mood=ok==null?3:ok?q<.1||trend>.6?0:1:2;
+  const line=Math.max(1,Math.floor((pr!=null?.35:st==='f'?.4:st==='t'?.62:.3)*(n-1))+1),A=outlookWords(c,e,{mood,line});
+  return{role:A.role,verdict,tone:ok==null?'plain':ok?'good':'bad',view:A.view,target,now:A.now,steps:[...A.steps,...steps.slice(0,1)],work,risk:A.risk,rule:risk,review:A.review}}
 const funded=(c,u)=>c.background(u).key==='funded';
-const VIEW={p:['They see a future car driver and want to move up as soon as age and points allow.','They are content. Another season like this keeps the place and the budget.','They have doubts. Results have to come before the end of the season.','They want to see the first rounds before they say more.'],
- f:['The maker builds its season around this driver.','The maker gets the results it pays for.','The maker has started to look at other names for the seat.','The seat is safe for now. The maker waits for the first results.'],
- t:['The team would like to keep this driver for years and lowers the bill to do it.','The team is satisfied and plans to go on together.','The team thinks about giving the seat to somebody else.','The team waits for the first rounds.'],
- i:['Good enough for a team. The phone should ring soon.','Going well enough to be noticed.','Racing for fun and experience at the moment. Money is the limit.','No team yet. The first rounds are the chance to be seen.']};
 
 // ---- lists for the screen -------------------------------------------------------------------------------------------
 const drv=(c,e)=>({uid:e.uid,first:e.driver.first,last:e.driver.last,num:e.num,age:e.driver.age,rank:rankOf(c,e),league:e.league,leagueName:c.L[e.league].name});
