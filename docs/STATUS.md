@@ -1,6 +1,6 @@
 # Status
 
-Last updated 26 December 2026, 11:20 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 26 December 2026, 12:45 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
@@ -13,6 +13,7 @@ Last updated 26 December 2026, 11:20 New York time. `main` holds what is live, `
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |
 | After the race | Drivers climb out, take the helmet off and walk to their own tent or garage; mechanics, or the parents of independent drivers, push the karts and cars back and repair them or change the setup. "Watch the paddock" under the result goes back to it |
+| Signing and trust | Drivers or their parents ask four questions before they sign, other agencies compete for them; promises are written down and checked; trust and confidence go up and down with a reason for every change (js/bond.js) |
 | Your agency | Up to three drivers, day planner, evaluation days, scouts who remember, build relationships and speak up for drivers |
 | Drivers | Six driving styles, seven development paths, eyes and body that lead into corners |
 | Helmets | Designs by the drivers and by six studios, seen on track, on the podium and on every driver card; ordered in My drivers |

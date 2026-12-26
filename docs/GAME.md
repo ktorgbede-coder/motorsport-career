@@ -107,3 +107,10 @@ The cup button opens the menu on the right, about two thirds of the picture. The
 ## Kingsmere Aerodrome Circuit
 
 National cars, 4.64 km, 15 m wide and level: a circuit on an old airfield with runways, hangars, a control tower and hedged fields around it. The width makes it the best place of the three for racing side by side.
+
+## Signing, trust and confidence
+- **Signing talk.** The driver, or a parent up to age 15, asks what you can do for them, where you see them in three years, why you and not another agency (or who comes first among your drivers), and what you think of the last race. Interest starts lower for the best drivers and when your name is bad. 56 or more signs; 44 to 55 asks for one more promise; below that they think it over, say no or sign with another agency.
+- **Wishes.** Two of: your time, days on the track, help with the money, a place in a team, a junior program, school, straight answers. They are checked every round.
+- **Promises.** A meeting every round, enough rest, test days, a sponsor, school, a team place, a junior program. Kept promises raise trust and your name, broken ones cost 8 to 14 trust.
+- **Rival agencies.** Kestrel Row, Tarn & Holloway, Polewards, Casa Vianello, Northmark Talent. They call when trust is low, now and then also for a star. A meeting before the next round can keep the driver; otherwise they pay you 40% of the contract.
+- **On track.** Confidence gives momentum from -13 to +13. Above 78 it costs awareness and consistency, below 32 overtaking and starts. Trust decides how well training works.

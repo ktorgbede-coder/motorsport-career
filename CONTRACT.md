@@ -203,3 +203,6 @@ main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loadi
 
 ## Volume
 `hud.volume` 0..1 (localStorage `vkr.vol`), `setVolume(v)`, callback `volume(v)`; `Sound.setVolume(v)` drives the last gain with v squared. Zero means sound off, and turning it on again then starts at 0.3 or more. Test: test/cars/vol.cjs.
+
+## Trust, confidence and signing (js/bond.js)
+Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag.move(uid,'mo'|'tr',v,text,id)`, which keeps the reason in `m.why`. Signing on screen: `ag.negotiate(uid)`, `ag.asking` (line and options), `ag.reply(i)`, `ag.walk()`; state in `S.ag.neg`. `ag.sign(uid)` still signs at once (tests). Talk options carry `t`, the kind of answer; `judge` turns it into effects. `S.rep` is the name of the agency. Tests: test/bond/sim.mjs (balance), saves.mjs (old saves), ui.cjs (pictures).
