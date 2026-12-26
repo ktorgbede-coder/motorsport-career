@@ -206,3 +206,7 @@ main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loadi
 
 ## Trust, confidence and signing (js/bond.js)
 Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag.move(uid,'mo'|'tr',v,text,id)`, which keeps the reason in `m.why`. Signing on screen: `ag.negotiate(uid)`, `ag.asking` (line and options), `ag.reply(i)`, `ag.walk()`; state in `S.ag.neg`. `ag.sign(uid)` still signs at once (tests). Talk options carry `t`, the kind of answer; `judge` turns it into effects. `S.rep` is the name of the agency. Tests: test/bond/sim.mjs (balance), saves.mjs (old saves), ui.cjs (pictures).
+
+## What happens next (js/ahead.js)
+- `truth(c,e)` collects the facts of a kart driver; `outlookWords` writes the outlook used by `teams.outlook`; `programNext`, `programOwn` and `teamNext` are used by js/scouting.js, `outside` by js/scoutui.js for drivers under 12 or over 17, `carNext(c,id,d,table,card,placeOf)` by js/carsheet.js.
+- Texts must be chosen by fixed hashes, never by chance at the moment of drawing. Every line needs a fact of that driver; look for repeats over all leagues when adding one.

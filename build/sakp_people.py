@@ -16,9 +16,9 @@ def drape(p,kind):
     if kind=='up':
         arm=np.abs(x)>.205;s=np.sign(x);a=(p*np.stack([s,s*0+1,s*0+1],-1)-JS['sh'])@DA;an=np.arctan2(z+.01,(p*np.stack([s,s*0+1,s*0+1],-1)-JS['sh'])@nrm(np.cross(DA,V(0,0,1))))
         q1=p@rot((0,0,1),38);q2=p@rot((0,0,1),-34)
-        t=crease(noise(q1*V(1,.20,.8),19,152),.20)*.0060+crease(noise(q2*V(1,.22,.8),23,153),.18)*.0048+noise(p*V(1,.5,1),11,154)*.0050
-        t=t+np.sin(np.arctan2(x,z)*8+noise(p*V(1,.2,1),12,155)*3)*.0062*sst(1.12,.88,y)+crease(noise(p*V(.35,1,.35),30,156),.22)*.0050*sst(1.10,.96,y)*sst(.88,.93,y)
-        e=np.exp(-((a-.262)/.075)**2);r=crease(np.sin(a*74+an*1.3+noise(p,14,157)*1.8),.42)*.0062*(.25+e*1.0)+noise(p,24,158)*.0032
+        t=crease(noise(q1*V(1,.13,.8),15,152),.26)*.0036+crease(noise(q2*V(1,.14,.8),18,153),.24)*.0028+noise(p*V(1,.12,1),9,154)*.0026
+        t=t+np.sin(np.arctan2(x,z)*8+noise(p*V(1,.2,1),12,155)*2)*.0050*sst(1.15,.90,y)+crease(noise(p*V(.35,1,.35),24,156),.26)*.0018*sst(1.10,.96,y)*sst(.88,.93,y)
+        e=np.exp(-((a-.262)/.075)**2);r=crease(np.sin(a*74+an*1.3+noise(p,14,157)*1.8),.42)*.0062*(.15+e*1.0)+noise(p*V(1,.5,1),14,158)*.0014
         sh=sst(1.40,1.30,y);d=np.where(arm,r*.75,t*.72*sh)
     if kind=='lo':
         s=np.where(x>=0,1.,-1.);kn=np.exp(-((y-.50)/.085)**2);an=sst(.30,.13,y);cr_=sst(.70,.88,y)
@@ -64,7 +64,7 @@ def legs(o):return cloth({**o,'hem':.90})[1]
 def skirt(o):return lambda p:tube(p,o.get('y0',.52),1.02,(.245,.215),(.158,.118),.010)-fold(p,.6)
 def apron(p):
     y=p[...,1];x=np.abs(p[...,0]);b=np.minimum(torso(p,.020),tube(p,.50,1.05,(.185,.16),(.166,.130)));d=smax(b,np.where(y>1.04,x-.115-.02*sst(1.25,1.06,y),x-.185),.004);return smax(smax(smax(d,.02-p[...,2],.004),.52-y,.004),y-1.32,.004)
-STRAIGHT={'tee':((.176,.130),(.160,.110),.865),'teeb':((.190,.150),(.168,.118),.86),'girl':((.150,.112),(.138,.098),.885),'hood':((.178,.138),(.165,.116),.875),'jacket':((.182,.138),(.166,.116),.865),'cook':((.176,.130),(.160,.110),.875)}
+STRAIGHT={'tee':((.164,.122),(.158,.110),.865),'teeb':((.178,.142),(.168,.118),.86),'girl':((.143,.107),(.138,.098),.885),'hood':((.168,.128),(.165,.116),.875),'jacket':((.170,.128),(.166,.116),.865),'cook':((.176,.130),(.160,.110),.875)}
 B_={'tee':dict(tee=.175),'teeb':dict(tee=.19,belly=.02,wide=1,hem=.86,flare=.02),'girl':dict(tee=.14,bust=.012,flare=.010,shorts=1),'hood':dict(hood=1,flare=.022,hem=.86),'jacket':dict(flare=.016,hem=.87,bust=.008),
   'dress':dict(tee=.15,bust=.012,flare=.004,skirt=1),'happi':dict(happi=1),'yuk':dict(yuk=1,f=1),'yukm':dict(yuk=1),'cook':dict(tee=.19,apron=1)}
 def wrobe(v,W0,y0): # the lower part of a robe or skirt hangs between both legs
@@ -92,7 +92,12 @@ def body4(name,o,lod):
     if name in STRAIGHT: # shirts and jackets hang from the chest, they do not hug the waist
         (r0,z0),(r1,z1),hm=STRAIGHT[name];u1=up;up=lambda p:np.where(np.abs(p[...,0])<.235,smin(u1(p),tube(p,hm,1.28,(r0,z0),(r1,z1)),.045),u1(p))
     if lod<2:
-        kl='robe' if o.get('yuk') or o.get('skirt') else 'lo';u0,l0=up,lo;up=lambda p:u0(p)-drape(p,'up');lo=lambda p:l0(p)-drape(p,kl)
+        kl='robe' if o.get('yuk') or o.get('skirt') else 'lo';u0,l0=up,lo;
+        def soft(g,k): # folds everywhere but at the hems: those are cut straight
+            def f(p):
+                d=g(p);b=(g(p-V(0,.010,0))-d)/.010;return d-drape(p,k)*(1-sst(.25,.80,b))
+            return f
+        up=soft(u0,'up');lo=soft(l0,kl)
     amb=lambda p:MIN(up(p),lo(p),skin(p),*[hand(p,s) for s in(1,-1)],*[boot(p,s) for s in(1,-1)])
     P('up',up,(-.56,.72,-.36),(.56,1.52,.24),.0056 if lod==0 else .0068,'top',amb,uv='up');n0=len(out)
     P('lo',lo,(-.30,.06,-.26),(.30,1.12,.26),.0058 if lod==0 else .0072,'leg',amb,uv='lo')
@@ -149,6 +154,18 @@ def head4(name,o,lod):
             return np.minimum(np.minimum(d,ell(p,V(.082,1.690,-.045),V(.005,.006,.006))),cap(p,V(.075,1.68,-.045),V(.082,1.62,-.040),.0022,.0030)[0])
         P('x',pn,(.04,1.59,-.09),(.11,1.73,.0),.0026,'cap',SKN,bone=3)
     v,n,f,w,c,u=pack4(out);v=v-V(0,1.475,-.008);print('head',name,lod,len(v),len(f),flush=True);return v,n,f,None,c,u
+def armpit(o): # where sleeve and side of the chest meet the weights run into each other: otherwise raised arms pull thorns out of the shirt
+    v,n,f,w,c,u=o;cl=np.round(c[:,0]).astype(int);top=(cl==CLS['top'])|(cl==CLS['white']);x=np.abs(v[:,0]);y=v[:,1];g=np.where(top,sst(.285,.235,x)*sst(.84,.92,y),0.)
+    k=np.round(v*2e4).astype(int);_,iv=np.unique(k,axis=0,return_inverse=True);iv=iv.ravel();m=iv.max()+1;W=np.zeros((m,NB));cnt=np.bincount(iv,minlength=m);np.add.at(W,iv,w);W/=cnt[:,None];G=np.zeros(m);np.maximum.at(G,iv,g);P=np.zeros((m,3));P[iv]=v
+    # nothing of the flank below the armpit belongs to the arm
+    ax=np.abs(P[:,0]);fl=sst(.215,.185,ax)*sst(1.33,1.24,P[:,1])*(G>0)
+    for a in(5,6,7,12,13,14):W[:,2]+=W[:,a]*fl;W[:,a]*=1-fl
+    e=iv[np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]])];e=e[G[e].max(1)>0];l=np.linalg.norm(P[e[:,0]]-P[e[:,1]],axis=1);it=int(np.clip((.060/max(.004,np.median(l)))**2*1.2,2,90))
+    for _ in range(it):
+        A=W.copy();q=np.ones(m)
+        for a,b in((0,1),(1,0)):np.add.at(A,e[:,a],W[e[:,b]]);np.add.at(q,e[:,a],1)
+        W=W+(A/q[:,None]-W)*G[:,None]
+    return v,n,f,W[iv]/W[iv].sum(1,keepdims=True),c,u
 if __name__=='__main__':
     import pickle,os,time;PK='/tmp/sakp_people.pkl';only=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1]!='all' else None;O=pickle.load(open(PK,'rb')) if os.path.exists(PK) and only else {}
     for lod in(0,1,2,3):
@@ -157,6 +174,12 @@ if __name__=='__main__':
         for k in B_:
             if not only or 'B_'+k in only:t=time.time();O[f'B_{k}{lod}']=pack4(body4(k,B_[k],lod));print('body',k,lod,len(O[f'B_{k}{lod}'][0]),len(O[f'B_{k}{lod}'][2]),'%.1f s'%(time.time()-t),flush=True)
     pickle.dump(O,open(PK,'wb'))
+    for k in list(O):
+        if k[0]=='B' and k[-1] in '012':O[k]=armpit(O[k])
+        if k[0]=='B' and k[-1]=='2': # hands of the second level also serve the third one: fewer triangles would make claws
+            v,n,f,w,c,u=O[k];h=np.round(c[:,0]).astype(int)==CLS['hand'];v1,n1,f1,w1,c1,u1=O[k[:-1]+'1'];h1=np.round(c1[:,0]).astype(int)==CLS['hand'];r=np.cumsum(~h)-1;r1=np.cumsum(h1)-1+int((~h).sum())
+            O[k]=tuple(np.concatenate([a[~h],b[h1]]) for a,b in((v,v1),(n,n1)))+(np.concatenate([r[f[~h[f[:,0]]]],r1[f1[h1[f1[:,0]]]]]),)+tuple(np.concatenate([a[~h],b[h1]]) for a,b in((w,w1),(c,c1),(u,u1)))
+    if os.environ.get('OUT'):pickle.dump(O,open(os.environ['OUT'],'wb'))
     blob=b'';bv=[];ac=[];ms=[];nd=[]
     def view(a,ct,ty,norm,tgt,**x):
         global blob

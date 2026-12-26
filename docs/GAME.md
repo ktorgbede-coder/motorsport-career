@@ -114,3 +114,7 @@ National cars, 4.64 km, 15 m wide and level: a circuit on an old airfield with r
 - **Promises.** A meeting every round, enough rest, test days, a sponsor, school, a team place, a junior program. Kept promises raise trust and your name, broken ones cost 8 to 14 trust.
 - **Rival agencies.** Kestrel Row, Tarn & Holloway, Polewards, Casa Vianello, Northmark Talent. They call when trust is low, now and then also for a star. A meeting before the next round can keep the driver; otherwise they pay you 40% of the contract.
 - **On track.** Confidence gives momentum from -13 to +13. Above 78 it costs awareness and consistency, below 32 overtaking and starts. Trust decides how well training works.
+
+## What happens next
+
+Every outlook comes from the driver's own facts: who is just ahead and behind in the table, the team mate, the best and the worst circuit, weak abilities, the sponsor, when a scout visits next and which driver would lose the place. The rules behind them (season review, ages, progress points) are the ones the game really uses. Drivers in cars have the same section with their licence, team mate and next circuit.

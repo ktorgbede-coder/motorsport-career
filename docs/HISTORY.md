@@ -3,6 +3,9 @@
 Times are New York time.
 
 ## 26 December 2026
+- 14:01: "What happens next" written for each driver (the owner found these texts too uniform)
+  - js/ahead.js builds the outlook of a kart driver, the plans of junior programs and kart teams, and three lines for every driver in cars from facts: rivals in the table, team mate, best and worst circuit, weak points, sponsors, visits of the scouts, who would lose the seat
+  - Measured over 1,182 drivers: next steps no longer repeat at all, the most common risk went from 43 to 12 %, the text of what they see ahead from 41 % the same to almost never
 - 12:14: signing talks, promises, rival agencies, trust and confidence that move both ways (the owner had noticed that almost every answer only raised the meters)
   - Four questions before a driver signs; the answer can be yes, a condition, time to think, no, or a contract with another agency
   - Every driver has two main wishes and likes or dislikes each kind of answer; the same words please one and annoy another, repeating them stops working

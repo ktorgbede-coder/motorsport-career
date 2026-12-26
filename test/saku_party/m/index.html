@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Valdoro kart race</title>
+<meta name="claude:search" content="A 3D kart race that runs in the browser. Watch fourteen fictional junior drivers race at a realistic circuit through TV-style cameras, follow one driver to scout them, and switch between dry, sunset and rain. Motorsport career mode, karting simulator, racing manager.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com">
+<style>html,body{margin:0;height:100%;background:#0b0d10;overflow:hidden}#view,#view canvas{position:fixed;inset:0;display:block;width:100%;height:100%}#hud{position:fixed;inset:0}
+/* the first picture: there before any of the game's code has arrived, and it moves while the page is busy */
+#hud .first{position:absolute;inset:0;display:grid;place-content:center;background:#0b0d10;color:#c9ced6;font:600 16px system-ui,sans-serif;text-align:center}#hud .first i{display:block;width:220px;height:4px;margin:14px auto 0;background:#252a32;overflow:hidden}#hud .first i::after{content:"";display:block;width:40%;height:100%;background:#f6cf46;animation:run 1.3s ease-in-out infinite alternate}@keyframes run{from{transform:translateX(0)}to{transform:translateX(150%)}}@media(prefers-reduced-motion:reduce){#hud .first i::after{animation:none}}</style>
+<script type="importmap">{"imports":{"three/webgpu":"./lib/three.webgpu.js","three/tsl":"./lib/three.tsl.js","three":"./lib/three.webgpu.js"}}</script></head>
+<body><div id="view"></div><div id="hud"><div class="first" role="status">Opening the circuit<i></i></div></div><script type="module">
+// draw the first picture, then fetch the game: a frame that has drawn nothing yet shows up as a grey area
+const css=h=>new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;l.onload=l.onerror=r;document.head.append(l)}),pause=t=>new Promise(r=>setTimeout(r,t));
+await Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),pause(400)]);
+css('https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,700;1,900&display=swap');
+await Promise.race([css('js/hud.css'),pause(5000)]);await import('./js/main.js');
+</script></body></html>
