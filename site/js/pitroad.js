@@ -3,7 +3,7 @@
 import * as THREE from 'three/webgpu';
 import {uniformArray,int,select,vec2,vec3,vec4,float,texture,attribute,positionWorld,positionLocal,mix,smoothstep,step,abs,fract,floor,sin,max,time,uv,normalMap,length} from 'three/tsl';
 import {paddock} from './paddock.js';
-import {CORNERS,BIG} from './surface.js';
+import {CORNERS,BIG,BRIDGES} from './surface.js';
 import {rng} from './race.js';
 import {TEAMS} from './pitdata.js';
 import {gear} from './pitgear.js';
@@ -137,7 +137,7 @@ export function facilities(H){
      const e=[W2(-len/2,.1),W2(len/2,.1)];for(let k=0;k<4;k++){const a=W2(-len/2+k*len/4+.1,.1),b=W2(-len/2+(k+1)*len/4-.1,.1);H.board(i*3+k*2,k%2,[a[0],y,a[1]],[b[0],y,b[1]],-.75,.28,n,c)}
      turnG(G,l,x,y,z,ry);for(let k=0;k<7;k++){const[a,b]=W2(-len/2+(k+.5)*len/7,zb/2);solid(a-3.2,a+3.2,b-3.2,b+3.2,5)}const[cx,cz]=W2(0,zb/2);if(Math.abs(Math.sin(2*ry))<.4){const hw=Math.abs(c)>.7?len/2:rows*D/2,hd=Math.abs(c)>.7?rows*D/2:len/2;cast(cx-hw,cx+hw,cz-hd,cz+hd,y,y+3)}else for(let k=0;k<7;k++){const[a,b]=W2(-len/2+(k+.5)*len/7,zb/2);cast(a-2.4,a+2.4,b-2.4,b+2.4,y,y+3)}});
   // ---------------------------------------------------------------- a footbridge and tower over the forest straight
-  for(const[s0,e]of[[842,3],[3140,0]]){const o=T.pos(s0,0,{}),l=group(),w=BAR+2.6,yy=6.3,C=c3(BR[e][1]).map(v=>v*.8+.01);for(const E of[-1,1]){const x=E*w;box(l,1.5,1.2,2.6,x,-.3,0,[.5,.49,.47],.9);for(const a of[-.95,.95]){strut(l,P3(x,-.2,a),P3(x,yy+.2,a),.16,10,0xc9ccca);}for(let k=0;k<4;k++){strut(l,P3(x,k*1.55,k%2?.95:-.95),P3(x,(k+1)*1.55,k%2?-.95:.95),.05,6,0xc9ccca)}
+  for(const[s0,e]of BRIDGES.map((s,i)=>[s,[3,0][i]])){const o=T.pos(s0,0,{}),l=group(),w=BAR+2.6,yy=6.3,C=c3(BR[e][1]).map(v=>v*.8+.01);for(const E of[-1,1]){const x=E*w;box(l,1.5,1.2,2.6,x,-.3,0,[.5,.49,.47],.9);for(const a of[-.95,.95]){strut(l,P3(x,-.2,a),P3(x,yy+.2,a),.16,10,0xc9ccca);}for(let k=0;k<4;k++){strut(l,P3(x,k*1.55,k%2?.95:-.95),P3(x,(k+1)*1.55,k%2?-.95:.95),.05,6,0xc9ccca)}
       // stairs down along the fence
       for(let k=0;k<22;k++)box(l,1.3,.05,.3,x+E*1.4,yy-.05-k*.285,1.6+k*.3,[.35,.36,.37],.5);for(const a of[.72,2.08])strut(l,P3(x+E*a,yy+1,1.4),P3(x+E*a,.9,8.2),.03),strut(l,P3(x+E*a,yy-.1,1.4),P3(x+E*a,-.3,8.2),.07);box(l,1.8,.1,2.4,x+E*1.2,yy,.4,[.35,.36,.37],.5)}
      for(const a of[-1,1]){for(const q of[yy,yy+1.9])strut(l,P3(-w,q,a),P3(w,q,a),.08,8,0xc9ccca);const n=26;for(let k=0;k<n;k++){const p=-w+2*w*k/n,q=-w+2*w*(k+1)/n;strut(l,P3(p,yy+(k%2?1.9:0),a),P3(q,yy+(k%2?0:1.9),a),.035,5,0xc9ccca)}}box(l,2*w+1,.12,2.0,0,yy-.02,0,[.34,.35,.36],.7);

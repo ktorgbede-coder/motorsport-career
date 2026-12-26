@@ -152,3 +152,18 @@ main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loadi
 - js/seatday.js (rules, runs in node), js/seatpage.js (menu page 'seat'), js/newcar.js (what a karter lacks in a car, telemetry `k.tel`). State `S.sd`, old days `S.sh`. Sessions `sd-A` to `sd-D`. Checks: test/cars/seat.mjs, seatui.cjs.
 - js/whereabouts.js knows where each driver is: `who.update/mark/free/kart/guests/finish/stow`. `teams.paddock(c,key,uids,sid)` lists teams and spare karts. js/kzpaddock.js, kzpen.js, kzart.js, kzfolk.js draw the KZ2/KZ paddock: `dress/stand/spot/views/join/settle`. Checks: test/kzpad.
 - `badge` of a driver's gear always has colours a and b.
+
+## Serra Alta (js/venues/serra.js, serra_town.js, serra_land.js)
+- `serra_land.js`: `sierra(x,z)` is the height of the ground inside the box of the circuit (track.js uses it as `land0`). `out(x,z)` in serra.js is the distance outside that box; there `far()` turns it into the measured Dolomites (`dem`, `a/serra_dem.bin`) over 560 m. Beyond stands `a/serra_hills.bin`. Both come from build/serra_hills.py, which has to run again when the box or the turn changes; its hole must stay smaller than `hillsOut`.
+- serra_town.js: `LANES` (also drawn by the land shader), `KEEP` (places without woods), `serraVillage(H,{den,dem,out})`, `H.lift(dt)` moves the cabins, called by the venue's `update(H,dt)`.
+- The credit line for the heights in the settings panel (hud.js) is a licence condition. Do not remove it.
+
+## Marshal on a scooter (js/scooter.js, scooter3d.js)
+- Logic on the race clock in `k.rec.ride` {st:'wait'|'call'|'come'|'board'|'go'|'done'|'off'}, no random numbers. Uses the service road 26.9 to 28.6 m from the centre line, `BRIDGES` in surface.js.
+- Tests: test/cars/scooter.mjs `<track> <seed>`, pictures scooterpic.cjs, scenery in the way: scooterway.js.
+
+## Factory team days (js/factoryday.js, factorytalk.js, factorypage.js)
+- State `S.fy`, made when first needed. Sessions `fk-…`, handled by carday.js. Caps in `factoryKarts` and `factoryCars`. Tests: test/cars/factory.mjs, factorysave.mjs, factoryui.cjs.
+
+## Drawing less (js/chop.js)
+- `chop(scene,names,{size,min,pad})` cuts big still meshes into squares of ground so that those behind the camera are skipped; natcar.js lists only cars in the picture (`cars.all=true` switches that off).

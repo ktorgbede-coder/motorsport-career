@@ -96,7 +96,7 @@ function planCars(){const O=HALF+RUN,R=Math.round,ds=T.ds,P=[],add=(name,type,wi
   return P}
 const PLAN=CAR?planCars():T.info&&T.info.id!=='valdoro'?planFor():VALDORO;
 const TREE={jac:[11.6,10.2,1.6,19.8,.42],isl:[2.6,2.6,.62,5.1,.09],sml:[2.2,2.2,1.3,4.8,.09],fir:[4.2,4.2,1.5,20,.3]}; // crown radii, bottom, top, trunk radius per unit scale
-const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',files:'Rolling start',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock',bay:'Garage'};
+const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',files:'Rolling start',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock',bay:'Garage',aside:'Recovery'};
 // slow shots through the paddock (js/paddock.js): from, to, what the lens looks at from there and at the end, field of view
 const PADS=[{p:[-31,1.75,-100.2],q:[-22,1.70,-101.2],a:[-14,1.7,-109],b:[-5,1.6,-109.5],f:42},{p:[84.6,1.8,-88.4],q:[74,1.65,-88.1],a:[60,1.5,-88.0],b:[48,1.4,-88.4],f:36},{p:[-46,6.4,-98.6],q:[-41,3.4,-101.6],a:[-66,1.2,-100],b:[-66,1.5,-104],f:46},{p:[13,2.0,-99.2],q:[24,1.7,-100.6],a:[22,1.8,-109],b:[35,1.7,-109.5],f:42}];
 // centre line with corners softened, for flying cameras
@@ -313,7 +313,7 @@ export class Director{
     if(cur.kind==='drone'||cur.kind==='lead'){const[t]=this.remain(this.q3[cur.kind],k,2);if(t<.4)return this.choose(race)}
     if(this.lost>.7||this.age>this.len||(cur.rigid||cur.kind==='chase')&&(num(k.v)<5||k.incident))return this.choose(race);return null}
   // ------------------------------------------------------------ per frame
-  update(dt,race){dt=cl(num(dt),0,1);this.cut=false;if(this.guest)return this.stay(dt,race);if(!race||!race.karts||!race.karts.length)return;
+  update(dt,race){dt=cl(num(dt),0,1);this.cut=false;if(this.guest)return this.stay(dt,race);if(!race||!race.karts||!race.karts.length)return;if(CAR&&this.aside(dt,race))return;
     let sdt=dt;if(Number.isFinite(race.clock)){if(this.clock!=null&&race.clock>=this.clock)sdt=race.clock-this.clock;else if(this.clock!=null)this.reset();this.clock=race.clock}
     this.held=sdt>0&&sdt<dt*.3?num(this.held)+dt:0; // the graphics introduce the grid and let the clock creep
     if(race!==this.race){if(this.race)this.reset();this.race=race}
@@ -327,9 +327,16 @@ export class Director{
       if(this.force||this.changed||!this.shot||this.shot.kind!==want||want==='heli'&&this.lost>1&&this.age>MIN_SHOT)n={kind:want,name:LABEL[want],type:want,rigid:want!=='chase'&&want!=='heli'}}}
     if(n)this.begin(n,race);this.force=false;this.seen[this.focus.id]=this.now;
     this.film(sdt,race,this.focus)}
+  // a marshal takes a stranded driver on to his scooter (scooter.js): shown for a few seconds if nothing else is going on, once for each ride, and dropped as soon as something happens
+  aside(dt,race){const a=this.away;if(!a){if(this.mode!=='tv'||this.followId!=null||race.state!=='race'||race!==this.race||!this.shot||this.alert||this.age<MIN_SHOT||/^(incident|last lap|finish)$/.test(this.story)&&this.hold>0||race.order[0]?.lap>=race.laps||this.now-num(this.last.inc,-99)<6||this.now-num(this.last.aside,-99)<45)return false;
+      const k=(race.recs||[]).find(k=>k.rec.ride?.st==='board'&&k.rec.ride.t>.3&&k.rec.ride.t<2.4&&!k.rec.ride.shown);if(!k)return false;const q=k.rec.ride,s=Math.sin(q.yaw),c=Math.cos(q.yaw),e=-(q.hand||1);let b=null; // from the side away from the track, a little ahead of them
+      for(const[f,l]of[[7.5,3.6],[8.5,2.6],[5.5,4.2],[9.5,.8]]){const x=q.x+s*f+c*l*e,z=q.z+c*f-s*l*e,y=this.h(x,z)+1.65;if(T.dist(x,z)>HALF+20&&this.los(x,y,z,q.x,this.h(q.x,q.z)+1.1,q.z)){b={x,y,z};break}}if(!b)return false;q.shown=true;this.away={...b,q,t:0,ph:this.now};this.last.aside=this.now;this.cut=true;return this.aside(dt,race)}
+    const q=a.q,first=!a.t;this.events(race);const sdt=race.clock>=this.clock?race.clock-this.clock:0;this.clock=race.clock;this.now+=sdt;a.t+=dt;if(this.alert||this.mode!=='tv'||this.followId!=null||race!==this.race||race.state!=='race'||q.over||q.st==='go'&&q.t>3.2||a.t>12){this.away=null;this.force=true;return false}
+    const o=this.o,ty=this.h(q.x,q.z)+.95,e=first?1:1-Math.exp(-dt*3.5);a.x1=first?q.x:a.x1+(q.x-a.x1)*e;a.z1=first?q.z:a.z1+(q.z-a.z1)*e;o.x=a.x;o.y=a.y+this.shake(a.ph+a.t,.7)*.008;o.z=a.z;this.up.set(0,1,0);const D=Math.hypot(a.x1-o.x,a.z1-o.z);this.put(a.x1+this.shake(a.ph+a.t+9,.6)*.012,ty,a.z1,cl(2*Math.atan(1.45/D)/DEG,14,34),.1);
+    this.cut=first;this.shotName=LABEL.aside;this.hideHelmet=false;this.sees=true;this.lost=0;this.subject.set(q.x,ty-.4,q.z);this.focusDist=D;return true}
   // the cut has to wait: stay with the present subject and look at the story again on the next frame
   defer(){const w=this.was;if(this.story==='incident'&&w.alert){this.alert=w.alert;this.last.inc=-99}if(w.focus){this.focus=w.focus;this.rival=w.rival;this.story=w.story;this.hold=0;this.wrapN=-1}return false}
-  reset(){this.shot=null;this.clock=null;this.force=true;this.focus=null;this.rival=null;this.ev=0;this.alert=null;this.hold=0;this.last={};this.seen={};this.now=0;this.wrapN=-1;this.wrapT=0;this.prev=null;this.laps={};this.left=0;this.split=-99}
+  reset(){this.away=null;this.shot=null;this.clock=null;this.force=true;this.focus=null;this.rival=null;this.ev=0;this.alert=null;this.hold=0;this.last={};this.seen={};this.now=0;this.wrapN=-1;this.wrapT=0;this.prev=null;this.laps={};this.left=0;this.split=-99}
   shake(t,f){return Math.sin(t*2.1*f+1)*.5+Math.sin(t*4.7*f+4)*.3+Math.sin(t*9.7*f+2)*.2+Math.sin(t*17.3*f)*.08}
   film(dt,race,k){const c=this.shot,cam=this.cam,p=this.pose(k,this.p),op=this.op,o=this.o,v=num(k.v),fx=Math.sin(p.yaw),fz=Math.cos(p.yaw);
     if(!Number.isFinite(p.x+p.y+p.z+p.yaw))return;

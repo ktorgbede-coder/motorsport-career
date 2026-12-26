@@ -3,7 +3,7 @@
 import * as THREE from 'three/webgpu';
 import {Fn,attribute,positionPrevious,normalLocal,positionLocal,vec3,mix} from 'three/tsl';
 import {Crew,loadBody,SK,NB,hq,hold,hangq,POSE} from './ceremony.js';
-import {SW,SA} from './driver.js';import {CGZ} from './physics.js';import {POSTS} from './surface.js';import {track as T,HALF} from './track.js';import {U} from './world.js';
+import {SW,SA} from './driver.js';import {CGZ} from './physics.js';import {POSTS} from './surface.js';import {current} from './tracks.js';import {BOARD,MOUNT} from './scooter.js';import {track as T,HALF} from './track.js';import {U} from './world.js';
 const V=THREE.Vector3,Qt=THREE.Quaternion,PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>a-2*PI*Math.round(a/(2*PI)),v3=(x=0,y=0,z=0)=>new V(x,y,z),Y=v3(0,1,0);
 const Eu=new THREE.Euler(0,0,0,'YXZ'),qe=(x,y,z)=>new Qt().setFromEuler(Eu.set(x,y,z,'YXZ'));
 // smooth curve through keys [t, ...values]: flat where two neighbours are equal, never beyond them
@@ -22,7 +22,7 @@ const POLE=.92,NX=10,NYF=8,FW=.72,FH=.56,NF=3; // the flag: pole, cloth cells, c
 
 export class Man{ // one person on the scene: follows a point given by the race, with a body that cannot walk through tyres
   constructor(S,a){this.S=S;this.a=a;a.ground=S.h;this.free()}
-  free(){this.a.on=false;this.hide=this.carry=false;this.used=null;this.over=null;this.seat=null;this.v=0}
+  free(){this.a.on=false;this.hide=this.carry=false;this.used=null;this.over=null;this.seat=null;this.v=0;this.a.sc=null}
   // appear here
   put(x,z,yaw){const a=this.a;this.x=x;this.z=z;this.yaw=this.dir=yaw;this.v=0;this.over=null;a.ext=null;a.free=null;a.place(x,z,yaw);a.hipY=0;a.ext={x,z,yaw,dir:yaw,v:0,rem:0};a.fresh=1;a.phase=0;a.hop=null;for(const k of['lean','twist','crouch','arch','bow','smile','nod','side','shove','jump'])a[k]=0;a.arm.forEach(q=>{q.q0=0;q.init=false;q.b=0});return this}
   // go after the target; rate says how tightly
@@ -85,7 +85,7 @@ export class Man{ // one person on the scene: follows a point given by the race,
   out(a,k){const t=this.seat.t,s=this.seat.s,p=CL.pel(t),r=CL.rot(t),near=s>0?0:1,K=(x,y,z)=>this.toK(k,v3(x*s,y,z),a),an=[],fQ=[],ry=[];for(const i of[0,1]){const f=(i===near?CL.near:CL.far)(t),low=ss(.7,.85,f[0])*ss(.20,.085,f[1]);an[i]=K(f[0],f[1],f[2]);if(low>0){const w=a.toWorld(an[i]);an[i].y+=low*(this.S.h(w.x,w.z)+.085-w.y)}fQ[i]=qe(f[3],(i?-1:1)*.10,0);ry[i]=(i?-1:1)*lerp(.25,.7,ss(.05,.5,t))*(1-.8*ss(.7,1.5,t))}
     return{w:1-ss(2.62,2.98,t),pel:K(...p),qp:qe(r[0],0,-r[3]*s*.5),qb:qe(r[1],0,-r[3]*s*.8),qc:qe(r[2],0,-r[3]*s),an,fQ,ry,pu:2.2*(1-ss(.9,1.7,t))}}}
 
-export async function buildMarshals({scene,world:W,A,karts}){const root=new THREE.Group();scene.add(root);const B=await loadBody(),ND=8,NC=6,crew=new Crew(B,root,ND+NC),S={karts,h:(x,z)=>W.h(x,z),walls:[]};
+export async function buildMarshals({scene,world:W,A,karts}){const root=new THREE.Group();scene.add(root);const CAR=current.cls==='car',SC=CAR?await import('./scooter3d.js'):null,B=await loadBody(),ND=8,NC=6,NR=CAR?2:0,crew=new Crew(B,root,ND+NC+NR),S={karts,h:(x,z)=>W.h(x,z),walls:[]};
   // ---------------------------------------------------------------- what stands in the way: tyre walls and the higher foam blocks in front of some
   {const t=W.tyres||[];let m=t.length;while(m>1&&Math.hypot(t[m-1][0]-t[m-2][0],t[m-1][1]-t[m-2][1])>1.35)m--;if(m<t.length)m--;S.walls=t.map((p,i)=>{const n=T.nearest(p[0],p[1]);return{x:p[0],z:p[1],f:i>=m,tx:T.TX[n],tz:T.TZ[n],l:.8}});
     // foam blocks are as long as the gap between them and stand along their own line
@@ -102,7 +102,7 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
   const KM=new Map();let tick=0;S.kart=k=>{const c=KM.get(k.id);if(c&&c.t===tick)return c.m;const m=c?.m||new THREE.Matrix4(),q=new Qt().setFromEuler(Eu.set(-(k.pitch||0),k.yaw||0,k.roll||0,'YXZ'));m.compose(v3(k.x,k.y+(karts.K[k.id].up||0),k.z),q,v3(1,1,1));KM.set(k.id,{m,t:tick});return m};
   // ---------------------------------------------------------------- helmets
   const inst=(src,n)=>{const g=new THREE.BufferGeometry();for(const a in src.geometry.attributes)if(!src.geometry.attributes[a].isInstancedBufferAttribute)g.setAttribute(a,src.geometry.attributes[a]);g.setIndex(src.geometry.index);const o=new THREE.InstancedMesh(g,src.material,n);o.frustumCulled=false;o.receiveShadow=o.castShadow=true;o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);o.visible=false;root.add(o);return o};
-  const hel=inst(karts.S[0].helmet,ND),vis=inst(karts.S[0].head,ND),kid=new THREE.InstancedBufferAttribute(new Float32Array(ND),1);hel.geometry.setAttribute('kid',kid);vis.geometry.setAttribute('kid',kid);hel.count=vis.count=0;
+  const hel=inst(karts.S[0].helmet,ND),vis=inst(karts.S[0].head,ND+NR),kid=new THREE.InstancedBufferAttribute(new Float32Array(ND+NR),1);hel.geometry.setAttribute('kid',kid);vis.geometry.setAttribute('kid',kid);hel.count=vis.count=0;
   // ---------------------------------------------------------------- flags: a small cloth each, hung on a pole that a hand moves
   const CW=NX+1,CH=NYF+1,NP=CW*CH,PS=7,PR=[0,.02,.55,1],PN=PS*PR.length,VN=NF*(NP+PN),fp=new Float32Array(VN*3),fo=new Float32Array(VN*3),fn=new Float32Array(VN*3),fc=new Float32Array(VN),fi=[];
   for(let f=0;f<NF;f++){const o=f*(NP+PN);for(let j=0;j<NYF;j++)for(let i=0;i<NX;i++){const a=o+j*CW+i;fi.push(a,a+1,a+CW,a+1,a+CW+1,a+CW)}const p=o+NP;for(let i=0;i<PN;i++)fc[p+i]=1;for(let r=0;r<PR.length-1;r++)for(let i=0;i<PS;i++){const a=p+r*PS+i,b=p+r*PS+(i+1)%PS;fi.push(a,b,a+PS,b,b+PS,a+PS)}}
@@ -135,8 +135,11 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
   const fold=(f,away)=>{if(!f||f.away===away)return;f.away=away;for(const{p,I,keep}of f.L){I.forEach((i,n)=>away?p.setXYZ(i,keep[0][0],keep[0][1]-6,keep[0][2]):p.setXYZ(i,...keep[n]));p.needsUpdate=true}},post=i=>fixed.find(f=>Math.hypot(f.x-POSTS[i][0],f.z-POSTS[i][1])<1.5);
 
   // ================================================================ who does what
-  const men=[];for(let i=0;i<ND+NC;i++)men.push(new Man(S,crew.add({seed:i*13+5,cap:true,scale:1})));const Dv=men.slice(0,ND),Mr=men.slice(ND);
+  const men=[];for(let i=0;i<ND+NC+NR;i++)men.push(new Man(S,crew.add({seed:i*13+5,cap:true,scale:1})));const Dv=men.slice(0,ND),Mr=men.slice(ND,ND+NC);
   const NAT=['ITA','IND','POL','SEN','ESP','GHA'];Mr.forEach((m,i)=>{m.a.scale=[1.0,.965,1.03,.98,1.015,.95][i];m.a.hs=1/m.a.scale;crew.dress(m.a,{seed:i*17+3,top:'#ff5a08',leg:'#ff5a08',accent:'#1b1c20',badge:'MARSHAL',bands:1,gloves:1,cap:true,capA:i%2?'#f2f2ee':'#ff5a08',capB:'#1b1c20',nation:NAT[i],hairStyle:i===3?1:0})});
+  // one scooter for each side of the track, each with its marshal (js/scooter.js, js/scooter3d.js): the same overalls, and a plain riding helmet
+  const scoot=[],VIS=35;/* a row of the helmet table no car uses: a smoked visor */for(let i=0;i<NR;i++){const m=men[ND+NC+i],u=new SC.Scooter(root,S.h),src=karts.S[0].helmet.geometry,g=new THREE.BufferGeometry();for(const a of['position','normal'])g.setAttribute(a,src.attributes[a]);g.setIndex(src.index);m.a.scale=[1.01,.975][i];m.a.hs=1/m.a.scale;crew.dress(m.a,{seed:i*31+71,top:'#ff5a08',leg:'#ff5a08',accent:'#1b1c20',badge:'MARSHAL',bands:1,gloves:1,cap:false,helmet:true,nation:NAT[i*2]});
+    const h=new THREE.Mesh(g,SC.helmet());h.matrixAutoUpdate=false;h.frustumCulled=false;h.castShadow=h.receiveShadow=true;h.visible=false;root.add(h);scoot.push({m,u,h,k:null})}
   const P2={// arms that ceremony.js does not have. f: where the fingers point, p: which way the palm looks
     cross:(a,s,t)=>({p:v3(-s*.075,1.135+(s>0?.035:-.01),.225+(s>0?.035:0)),q:hangq(SK[s>0?0:1],[-s,.18,-.10],[0,-.05,-1]),curl:.35,thumb:.3,el:.55,fq:1.5}),
     head:(a,s)=>{const j=SK[s>0?0:1],q=hq(j,v3(-s*.35,.85,-.25),v3(-s,-.15,.0)),h=a.headLocal||v3(0,1.6,0);return{q,p:hold(j,q,h.clone().add(v3(s*.150,.055,-.02))),curl:.35,thumb:.2,el:.9,abs:1,fq:2.2}},
@@ -146,9 +149,10 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
   const kp=(k,x,y,z)=>v3(x,y,z).applyMatrix4(S.kart(k)),grab=(k,x,y,z,f,p,o={})=>(a,s)=>{const j=SK[s>0?0:1],yw=wrap(k.yaw-a.yaw),q=hq(j,v3(...f).applyAxisAngle(Y,yw),v3(...p).applyAxisAngle(Y,yw));return{q,p:hold(j,q,a.toLocal(kp(k,x,y,z))),curl:.7,thumb:.5,el:.35,lock:1,abs:1,...o}};
   const set=(a,q,name,f)=>{const c=a.mode[q];if(c?.name===name)return;if(!f)delete a.mode[q];else a.mode[q]={name,f,t0:a.t};a.arm[q].b=Math.min(a.arm[q].b,.0+(c?.lock?0:0))},both=(a,n,f)=>{set(a,0,n,f);set(a,1,n,f)};
   let last=null,recs=new Map(),eye=v3(),fr=new THREE.Frustum(),PM=new THREE.Matrix4(),sph=new THREE.Sphere(v3(),2.6),busy=false;const IM=new THREE.Matrix4();
-  const reset=()=>{for(const m of men)m.free();for(const f of flags)f.on=false;for(const f of fixed)fold(f,false);for(const o of karts.K){o.empty=false;o.up=0}recs.clear();hel.visible=vis.visible=flagM.visible=false;for(const p of[...crew.parts,...crew.heads.parts])p.m.visible=false;busy=false};
+  const reset=()=>{for(const m of men)m.free();for(const f of flags)f.on=false;for(const f of fixed)fold(f,false);for(const o of karts.K){o.empty=false;o.up=0}recs.clear();hel.visible=vis.visible=flagM.visible=false;for(const p of[...crew.parts,...crew.heads.parts])p.m.visible=false;place();busy=false};
   const nextKart=(race,x,z)=>{let b=null,bd=3600;for(const k of race.karts){if(k.park||k.v<4)continue;const d=(k.x-x)**2+(k.z-z)**2;if(d<bd){bd=d;b=k}}return b};
 
+  const vis_=(x,z)=>{sph.center.set(x,S.h(x,z)+.8,z);return fr.intersectsSphere(sph)&&eye.distanceTo(sph.center)<330};
   // ---- from the barrier to his team: js/whereabouts.js keeps the time. He walks along behind the barrier until nobody sees him, and turns up at his team's place when he can have got there: one body, so never two of him
   const inView=m=>{sph.center.set(m.x,S.h(m.x,m.z)+.9,m.z);return fr.intersectsSphere(sph)&&eye.distanceTo(sph.center)<190},stop=(x,z)=>T.dist(x,z)<HALF+2.6||(W.solids||[]).some(b=>x>b.x0-.6&&x<b.x1+.6&&z>b.z0-.6&&z<b.z1+.6);
   const bare=(o,k)=>{const a=o.m.a;o.m.hide=true;a.on=false;o.m.over=null;a.free=null;a.mode={};a.look=null;a.nod=0;crew.dress(a,{seed:k.id+40,drv:k.drv,helmet:false,cap:false,gloves:false});o.m.carry=true};
@@ -164,7 +168,8 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
   function driver(o,k,race,dt){const r=k.rec,D=r.driver;if(r.phase==='sit')return;karts.K[k.id].empty=true;
     if(!o.m){let m=Dv.find(m=>!m.used);if(!m){const q=[...recs.values()].filter(e=>e.m&&e.k.rec.phase==='safe').sort((a,b)=>eye.distanceTo(b.m.a.pos)-eye.distanceTo(a.m.a.pos))[0];if(!q||eye.distanceTo(q.m.a.pos)<60&&r.phase==='safe')return;m=q.m;q.m=null;m.free()}
       m.used=k;o.m=m;crew.dress(m.a,{seed:k.id+40,drv:k.drv,helmet:true,cap:false,gloves:true});m.a.scale=.985;m.a.hs=1/.985;const st=k.drv.stats||{};o.hot=cl(((st.aggression??60)-50)/45,0,1);m.a.busy=true;m.a.nod=0;m.a.look=null;m.a.mode={};m.seat=null;if(r.phase!=='climb')m.put(D.x,D.z,D.yaw)}
-    const m=o.m,a=m.a;if(r.back&&r.back.state!=='barrier'){homeward(o,k,r.back,race,dt);return}
+    const m=o.m,a=m.a;if(o.seated&&!m.hide&&!o.off||r.ride?.on)if(lift(o,k,dt))return;if(o.off&&o.seated){m.hide=true;if(!r.back||r.back.state==='barrier')return}
+    if(r.back&&r.back.state!=='barrier'){homeward(o,k,r.back,race,dt);return}
     if(r.phase==='climb'){m.leave(k,cl(r.t,0,3),o.side??=(r.hop?r.hop[0]*Math.cos(k.yaw)-r.hop[1]*Math.sin(k.yaw):r.side)>=0?1:-1);return}
     if(m.seat){m.seat=null;a.free=null;a.mode={};a.nod=0;a.t2=0;m.x=a.pos.x;m.z=a.pos.z;m.yaw=a.yaw;m.v=0}
     const away=Math.hypot(D.x-m.x,D.z-m.z);if(!m.over&&away>14)m.put(D.x,D.z,D.yaw);
@@ -173,6 +178,23 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
     const q=o.o||(o.o={});if(r.phase==='walk'){if(D.act==='look'||r.t<1.1){const w=Math.sin(r.t*3.1+(o.side||1));T.pos(k.b.dist+(w>-.2?-26:18),0,q);const lx=q.x,lz=q.z,ly=q.y+.6;a.look=()=>v3(lx,ly,lz);if(still&&r.t<.9&&o.hot>.55)both(a,'fling',P2.fling);else both(a,null)}else{both(a,null);const n=nextKart(race,m.x,m.z);a.look=n&&Math.hypot(n.x-m.x,n.z-m.z)<32?()=>v3(n.x,n.y+.6,n.z):null}}
     else{if(still){o.wait=(o.wait||0)+dt;const w=o.wait,hot=o.hot>.5;if(w>.4){if(hot&&w<3.4){both(a,'head',P2.head);a.nod=.10;a.busy=true}else if(hot&&w<4.6){both(a,'fling',P2.fling);a.nod=0}else{a.nod=.02;a.busy=false;const c=Math.floor((w+k.id*5)/19)%2;both(a,c?'cross':'hips',c?P2.cross:POSE.hips)}}}else if(!m.over)both(a,null);
       if((o.lt=(o.lt||0)-dt)<0){o.lt=.7+(k.id%5)*.12;const n=nextKart(race,m.x,m.z);o.see=n&&(o.wait||0)>3.2&&(k.id+Math.floor(race.t/9))%4?n:k}const n=o.see||k;a.look=()=>v3(n.x,n.y+.5,n.z)}}
+
+  // ---- the marshal who comes for the driver of car k with the scooter. The race knows how far along the way he is; here the machine glides there
+  const place=()=>{for(const s of scoot){s.m.free();s.m.a.sc=null;s.m.a.free=null;s.m.a.mode={};s.u.free();s.h.visible=false;s.k=null}};
+  function ride(o,k,race,dt){const r=k.rec,q=r.ride;if(!q||!q.path||o.off)return;const s=scoot[r.side>0?0:1];if(s.k!==k){if(q.st==='done'||s.k&&!s.end)return;karts.paints?.row(VIS,0,[.05,.055,.065,.30]);karts.paints?.row(VIS,1,[.03,.03,.035,.12]);s.k=k;s.end=0;s.u.free();s.m.free();s.m.used=k;s.m.a.sc=null;s.m.a.mode={};s.m.hide=true;s.wait=0;s.shown=false}
+    const u=s.u,m=s.m;if(q.path!==u.path||Math.abs(q.l-u.l)>4){u.path=q.path;u.l=q.l}else if(dt>0){u.l+=q.v*dt;u.l+=(q.l-u.l)*Math.min(1,dt*5)}
+    const pt=SC.at(q.path,u.l,s.p||(s.p={})),d=o.seated?o.m?.a:null;u.l_=u.l;
+    // comes into being where nobody looks, and goes the same way
+    const seen=vis_(pt.x,pt.z);if(!s.shown&&(!seen||q.path.len-q.l<70||q.st!=='come'))s.shown=true;
+    if(q.st==='done'){s.wait+=dt;if(!seen||s.wait>20)s.end=1}if(r.back?.state==='free'&&(!seen||q.st==='board'))s.end=1;if(s.end){o.off=1;s.k=null;s.m.free();s.u.free();if(o.m&&o.seated){bare(o,k);o.m.a.sc=null}return}
+    const stop=q.st==='board'||q.st==='done'||q.v<.6&&(q.st==='come'?q.path.len-q.l<.5:q.l<.35),tb=q.st==='board'?q.t:q.st==='come'?0:9,sg=q.hand||1;
+    u.set(pt,q.st==='board'?0:q.v,dt,stop?1:0,(q.st==='board'?ss(MOUNT+1.9,MOUNT+2.4,q.t):q.st==='come'?0:1),q.st==='board'?-sg*.055*ss(MOUNT+.7,MOUNT+1.5,q.t)*(1-ss(MOUNT+2.1,MOUNT+3,q.t)):0);m.hide=!s.shown;u.carry(m);u.rider(m);
+    const a=m.a,D=r.driver;if(q.st==='come'&&q.path.len-q.l<28)a.look=()=>v3(D.x,S.h(D.x,D.z)+1.35,D.z);else if(q.st==='board'&&q.t<BOARD-1.4)a.look=()=>v3(D.x,S.h(D.x,D.z)+(q.t<MOUNT+1?1.5:1.2),D.z);
+    else{const f=SC.at(q.path,Math.min(q.path.len,u.l+7+q.v*.9),s.f||(s.f={}));a.look=()=>v3(f.x,S.h(f.x,f.z)+.9,f.z)}a.nod=q.st==='board'&&q.t>BOARD-1.5&&q.t<BOARD-.9?.22*Math.sin((q.t-BOARD+1.5)/.6*PI):0}
+  // the driver: goes up to the seat, swings his leg over, holds on. false: he is still on his own feet
+  function lift(o,k,dt){const r=k.rec,q=r.ride,s=scoot[r.side>0?0:1];if(!q||!q.path||o.off||!o.m||s.k!==k||!(q.st==='board'||q.st==='go'||q.st==='done'))return false;const m=o.m,a=m.a,u=s.u,sg=q.hand||1;
+    if(q.st==='board'&&q.t<MOUNT){const p=v3(SC.STAND[0]*sg,0,SC.STAND[1]).applyMatrix4(u.R),d=Math.hypot(p.x-m.x,p.z-m.z);both(a,null);a.busy=true;m.follow(p.x,p.z,u.yaw,0,dt,1.3,4.5,false);a.look=()=>v3(u.x,u.y+1.2,u.z);return true}
+    if(!o.seated){o.seated=1;a.sc=null}u.carry(m);u.pillion(m,sg);u.pt=q.st==='board'?q.t-MOUNT:9;const t=u.pt;const f=SC.at(q.path,Math.min(q.path.len,u.l+9),o.f_||(o.f_={})),w=v3(f.x+Math.cos(u.yaw)*sg*2.2,S.h(f.x,f.z)+1.1,f.z-Math.sin(u.yaw)*sg*2.2);a.nod=0;a.look=t<1.9?()=>v3(.0,.85,-.42).applyMatrix4(u.R):()=>w;return true}
 
   // ---- the two marshals of kart k
   function crewOf(o,k,race,dt){const r=k.rec,C=r.crew;if(r.work!=='done')o.dt=0;const there=o.c&&o.c.every((m,j)=>!m.over&&Math.hypot(m.x-C[j].x,m.z-C[j].z)<.4);if(!C.length||r.work==='done'&&(there||(o.dt+=dt)>30||!o.c)){if(o.c){for(const m of o.c)m.free();o.c=null;if(o.flag){o.flag.on=false;o.flag=null}fold(o.post,false)}return}
@@ -212,12 +234,12 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
 
   return{root,men,crew,flags,S,recs,get tris(){return this.n||0},n:0,
     update(dt,race,camera){if(race!==last){if(busy||last===null)reset();last=race}if(!race||!race.recs||!race.recs.length){if(busy){reset();if(karts.paints)karts.paints.extra=[]}return}busy=true;tick++;crew.load();const n=Math.max(1,Math.ceil(dt/.034));eye.copy(camera.position);
-      for(const k of race.recs){if(!recs.has(k.id))recs.set(k.id,{k});const o=recs.get(k.id);o.k=k;driver(o,k,race,dt);crewOf(o,k,race,dt)}
+      for(const k of race.recs){if(!recs.has(k.id))recs.set(k.id,{k});const o=recs.get(k.id);o.k=k;if(NR)ride(o,k,race,dt);driver(o,k,race,dt);crewOf(o,k,race,dt)}
       PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);fr.setFromProjectionMatrix(PM,camera.coordinateSystem);const tan=Math.tan(camera.fov*PI/360);
       // nobody poses for a camera that does not see them; coming back into view they are put straight first
-      for(const m of men){const a=m.a;if(!m.used||m.hide){a.on=false;continue}sph.center.set(m.x,S.h(m.x,m.z)+.9,m.z);const see=fr.intersectsSphere(sph)&&eye.distanceTo(sph.center)*tan<34||m.seat||m.over;if(see&&!a.on){a.on=true;{const md=a.mode;a.place(m.x,m.z,m.yaw);a.mode=md;a.hipY=0;a.v=0}a.fresh=1;a.arm.forEach(q=>{q.q0=0;q.init=false});for(let i=0;i<3;i++)a.update(.02)}else if(!see){a.on=false}}
+      for(const m of men){const a=m.a;if(!m.used||m.hide){a.on=false;continue}sph.center.set(m.x,S.h(m.x,m.z)+.9,m.z);const see=fr.intersectsSphere(sph)&&eye.distanceTo(sph.center)*tan<(m.a.sc?60:34)||m.seat||m.over;if(see&&!a.on){a.on=true;{const md=a.mode;a.place(m.x,m.z,m.yaw);a.mode=md;a.hipY=0;a.v=0}a.fresh=1;a.arm.forEach(q=>{q.q0=0;q.init=false});for(let i=0;i<3;i++)a.update(.02)}else if(!see){a.on=false}}
       if(dt>0)crew.update(Math.min(dt,.1));for(const o of recs.values())if(o.flag){if(o.c[0].a.on)fixFlag(o,Math.min(dt,.1));else{o.flag.on=false;o.new=1}}
       let any=0;for(const f of flags){f.write();any|=f.on}flagM.visible=!!any;if(any)qa.needsUpdate=qb.needsUpdate=qc.needsUpdate=true;
-      this.n=crew.list(eye,tan,3);let c=0;const M=new THREE.Matrix4(),yq=new Qt(),one=v3(1,1,1);for(const m of Dv)if(m.used&&m.a.on&&(m.carry?m.a.cq:m.a.headLocal)){const a=m.a;yq.setFromAxisAngle(Y,a.yaw);if(m.carry)M.compose(a.toWorld(a.chest(v3(.290,1.10,.045))),a.cq.clone().multiply(qe(.12,.28,-.10)).premultiply(yq),one);else M.compose(a.toWorld(a.headLocal),a.headQ.clone().premultiply(yq),one);hel.setMatrixAt(c,M);vis.setMatrixAt(c,M);kid.setX(c,m.used.id+(m.carry?.25:0));c++}hel.count=vis.count=c;hel.visible=vis.visible=c>0;if(karts.paints)karts.paints.extra=c?Dv.filter(m=>m.used&&m.a.on&&(m.carry?m.a.cq:m.a.headLocal)).map(m=>m.used.id):[];if(c){kid.needsUpdate=hel.instanceMatrix.needsUpdate=vis.instanceMatrix.needsUpdate=true}},
+      this.n=crew.list(eye,tan,3);let c=0;const M=new THREE.Matrix4(),yq=new Qt(),one=v3(1,1,1);for(const m of Dv)if(m.used&&m.a.on&&(m.carry?m.a.cq:m.a.headLocal)){const a=m.a;yq.setFromAxisAngle(Y,a.yaw);if(m.carry)M.compose(a.toWorld(a.chest(v3(.290,1.10,.045))),a.cq.clone().multiply(qe(.12,.28,-.10)).premultiply(yq),one);else M.compose(a.toWorld(a.headLocal),a.headQ.clone().premultiply(yq),one);hel.setMatrixAt(c,M);vis.setMatrixAt(c,M);kid.setX(c,m.used.id+(m.carry?.25:0));c++}hel.count=c;hel.visible=c>0;for(const s of scoot){const a=s.m.a,on=!!s.k&&a.on&&!s.m.hide;s.u.view(on,on?eye.distanceTo(s.u.g.position.setFromMatrixPosition(s.u.R))*tan/.27:99);s.h.visible=on&&!!a.headLocal;if(s.h.visible){yq.setFromAxisAngle(Y,a.yaw);M.compose(a.toWorld(a.headLocal),a.headQ.clone().premultiply(yq),one);s.h.matrix.copy(M);s.h.matrixWorldNeedsUpdate=true;vis.setMatrixAt(c,M);kid.setX(c,VIS);c++}}vis.count=c;vis.visible=c>0;if(karts.paints)karts.paints.extra=c?Dv.filter(m=>m.used&&m.a.on&&(m.carry?m.a.cq:m.a.headLocal)).map(m=>m.used.id):[];if(c){kid.needsUpdate=hel.instanceMatrix.needsUpdate=vis.instanceMatrix.needsUpdate=true}},
     // round the warm-up frames of the loading screen
-    warm(on){for(const p of[...crew.parts,...crew.heads.parts]){p.m.visible=on;p.g.instanceCount=on?1:0}hel.visible=vis.visible=flagM.visible=on;hel.count=vis.count=on?1:0}}}
+    warm(on){for(const p of[...crew.parts,...crew.heads.parts]){p.m.visible=on;p.g.instanceCount=on?1:0}hel.visible=vis.visible=flagM.visible=on;hel.count=vis.count=on?1:0;for(const s of scoot){s.u.warm(on);s.h.visible=on}},scoot}}

@@ -65,6 +65,7 @@ export class Authority{
   role(id){const S=this.S?.staff;for(const t in S)for(const k in S[t])if(S[t][k]===id)return{t:+t,k,...ROLES[k]};return null}
   offers(id){const d=this.S?.d[id];if(!d)return[];const h=this.house(d),L=offers(d,k=>hash(`${id}/${k}/${this.S.s}`)%1000/1000);
     if(h!=null)for(const[k,i]of WORKS[h].slice().reverse()){const s=SER[k];if(suits(s,d,0)<0)continue;const j=L.findIndex(o=>o.key===k),o={key:k,name:`${s.groups[0].split(',')[0]}, with ${s.teams[i]}`,pay:s.pay,text:`${GP[h].name} keeps the contract and can call the driver back.`,works:h};if(j>=0)L.splice(j,1);L.unshift(o)}
+    const fo=this.c.factoryOffer?.(id);if(fo?.car&&fo.k!==d.k){const j=L.findIndex(o=>o.key===fo.k);if(j>=0)L.splice(j,1);L.unshift({key:fo.k,name:`${SER[fo.k].groups[0].split(',')[0]}, with ${fo.name}`,pay:SER[fo.k].pay,text:'The factory seat from the test. The contract is on the table until the new season begins.',works:fo.h})}
     return L.filter(o=>o.key!==d.k).slice(0,3)}
   // what the agency's work with a driver is worth on track
   own(id){const f=this.c.ag?.live(id),v=f?Object.values(f.s):[];return f?(v.length?sum(v)/10:0)+f.m*.07+f.k*2.5:0}
@@ -103,6 +104,8 @@ export class Authority{
     for(const id of pool)if(D[id]&&D[id].t==null)out(id);
     // the champion of the women's series gets a paid seat in Regional cars and a place in the program of the team that backed the car
     {const A=of('aur').filter(([,d])=>d.a<=24).sort((a,b)=>a[1].q-b[1].q)[0];if(A&&A[1].q===1){A[1].ok='reg';A[1].w=2;A[1].cs=Math.max(1,A[1].cs);if(A[1].pr==null&&A[1].b<8)A[1].pr=A[1].b}}
+    // who signed with a factory after its test goes first: the seat in that works car is theirs. A Grand Prix seat won meanwhile is worth more
+    for(const[id,h,k]of this.c.factorySeats?.()||[]){const d=D[id];if(!d||d.k==='gp'||d.new===W.s+1)continue;d.fa=h;d.fo=1;left.push([id,d,k]);delete D[id]}
     // drivers of the agency who were told to change
     for(const id in D){const to=this.c.ag?.S?.m[id]?.road;if(to&&SER[to]&&D[id].k!==to){left.push([id,D[id],to]);delete D[id]}}
     // below: up strictly one class at a time, unless the council said otherwise
@@ -128,11 +131,11 @@ export class Authority{
     const seats=[];for(const k of SERIES)k.groups.forEach((_,g)=>{const F=this.field(k.key,g),n=k.size,hold=[];for(const[id,d]of F){if(d.new===W.s+1)continue;if(k.women)d.w=(d.w||0)+1;const old=d.a>k.max||k.stay&&d.w>=k.stay,weak=d.q>n*.62&&R()<k.open*2||R()<k.open*.12;if(old||weak&&!own(id)){delete D[id];if(!old||k.women)left.push([id,d])}else{if(d.fa!=null&&d.q>n*.8&&!own(id))delete d.fa;hold.push(d)}}
       const cars=k.pair?n/2:k.teams.length,cnt=Array(cars).fill(0),per=k.pair?2:Math.ceil(n/cars);for(const d of hold)if(d.t!=null&&d.t<cars)cnt[d.t]++;let m=n-hold.length;for(let i=0;m>0;i=(i+1)%cars)if(cnt[i]<per||hold.length+seats.length>1e4){cnt[i]++;m--;seats.push({k,g,t:i})}});
     // the factories first: each places up to two of its own in its works teams. If a car there is full, a slower driver without a factory contract makes room
-    WORKS.forEach((L,h)=>{let n=0;const C=left.filter(([id,d,to])=>!D[id]&&this.house(d)===h&&(!to||L.some(w=>w[0]===to))).sort((a,b)=>own(b[0])-own(a[0])||b[1].sk-a[1].sk);
-      for(const[id,d,to]of C){if(n>1)break;const best=L.filter(([k])=>(!to||k===to)&&(k!==d.k||own(id))&&suits(SER[k],d,0)>=0).sort((a,b)=>suits(SER[b[0]],d,H(id,b[0]))-suits(SER[a[0]],d,H(id,a[0])));
-        for(const[k,i]of best){let s=seats.findIndex(s=>s.k.key===k&&s.g===0&&s.t===i);if(s<0){const o=this.field(k,0).filter(([q,x])=>x.t===i&&x.fa==null&&!own(q)&&x.new!==W.s+1&&x.sk<d.sk).sort((a,b)=>a[1].sk-b[1].sk)[0];if(!o)continue;delete D[o[0]];left.push(o);seats.push({k:SER[k],g:0,t:i});s=seats.length-1}
-          const q=seats.splice(s,1)[0],was={...d};sit(id,d,q.k,0,q.t);d.fa=h;delete d.lt;if(was.fa!==h||was.k!==k)this.move(id,was,h,k,q.t);if(own(id)&&was.k!==k)this.c.ag.write(id,`${GP[h].name} has a seat in ${SER[k].groups[0].split(',')[0]} with ${SER[k].teams[q.t]} and keeps the contract`,'good',null);n++;break}}});
-    for(const[,d]of left)if(d.fa!=null&&d.new!==W.s+1)delete d.fa;
+    WORKS.forEach((L,h)=>{let n=0;const C=left.filter(([id,d,to])=>!D[id]&&this.house(d)===h&&(!to||L.some(w=>w[0]===to))).sort((a,b)=>(b[1].fo||0)-(a[1].fo||0)||own(b[0])-own(a[0])||b[1].sk-a[1].sk);
+      for(const[id,d,to]of C){if(n>1&&!d.fo)break;const best=L.filter(([k])=>(!to||k===to)&&(k!==d.k||own(id)||d.fo)&&(d.fo||suits(SER[k],d,0)>=0)).sort((a,b)=>suits(SER[b[0]],d,H(id,b[0]))-suits(SER[a[0]],d,H(id,a[0])));
+        for(const[k,i]of best){let s=seats.findIndex(s=>s.k.key===k&&s.g===0&&s.t===i);if(s<0){const o=this.field(k,0).filter(([q,x])=>x.t===i&&(x.fa==null||d.fo)&&!own(q)&&x.new!==W.s+1&&(x.sk<d.sk||d.fo)).sort((a,b)=>a[1].sk-b[1].sk)[0];if(!o)continue;delete D[o[0]];left.push(o);seats.push({k:SER[k],g:0,t:i});s=seats.length-1}
+          const q=seats.splice(s,1)[0],was={...d};sit(id,d,q.k,0,q.t);d.fa=h;delete d.lt;delete d.fo;if(was.fa!==h||was.k!==k)this.move(id,was,h,k,q.t);if(own(id)&&was.k!==k)this.c.ag.write(id,`${GP[h].name} has a seat in ${SER[k].groups[0].split(',')[0]} with ${SER[k].teams[q.t]} and keeps the contract`,'good',null);n++;break}}});
+    for(const[,d]of left)delete d.fo;for(const[,d]of left)if(d.fa!=null&&d.new!==W.s+1)delete d.fa;
     // the agency's drivers and the fastest choose first
     left.sort((a,b)=>own(b[0])-own(a[0])||(b[1].k==='gp')-(a[1].k==='gp')||b[1].sk-a[1].sk);for(const[id,d,to]of left){if(D[id])continue;let b=-1,v=.45;seats.forEach((s,i)=>{const x=to?(s.k.key===to?9:0)+suits(s.k,d,0)*.01-(s.g?.5:0):suits(s.k,d,H(id,s.k.key))-(s.g?(d.sk>=82?.3:-.1):0);if(x>v&&(d.k!==s.k.key||own(id))){v=x;b=i}});if(b<0&&own(id)&&seats.length)b=seats.findIndex(s=>!s.k.women);if(b<0)continue;const s=seats.splice(b,1)[0];sit(id,d,s.k,s.g,s.t)}
     for(const s of seats){const d=this.spawn(s.k.key,s.g,true);d.t=s.t;d.new=W.s+1;if(s.k.key==='end'&&s.g)d.sk=r1(d.sk-3)}

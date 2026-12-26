@@ -26,7 +26,7 @@ export const note=(c,uid,p)=>c.S.bk?.b[uid]?.[p]||null;
 const may=(c,e)=>e.driver.age>=11&&e.driver.age<=17&&c.L[e.league].rung!=='cadet';
 const past=n=>n.w-n.r.length,know=n=>n.r.length+past(n)*.6;
 // what happened at the weekend with index i
-function moments(c,e,i){const g=e.grades[i],pos=e.pos[i],n=c.L[e.league].size,G=e.grades.slice(0,i).filter(fin),o=[];if(!fin(g))return o;
+export function moments(c,e,i){const g=e.grades[i],pos=e.pos[i],n=c.L[e.league].size,G=e.grades.slice(0,i).filter(fin),o=[];if(!fin(g))return o;
   if(pos===1)o.push('win');else if(pos<=3)o.push('pod');else if(g>=8&&pos>5)o.push('drive');
   if(G.length>=3&&g-mean(G.slice(-3))>1.7&&g>=6.8)o.push('step');if(G.length&&G.at(-1)<4.6&&g>=7.2)o.push('back');
   if(e.status==='i'&&pos<=Math.max(5,n*.07))o.push('family');if(e.driver.age<=13&&pos<=n*.1)o.push('young');
