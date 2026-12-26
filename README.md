@@ -38,7 +38,7 @@ Handy addresses:
 | `site/js/style.js` | Driving styles and development paths |
 | `site/js/career.js`, `days.js`, `authority.js`, `carday.js` | Seasons, growth, your agency, car classes, National car weekends |
 | `site/js/teams.js`, `families.js`, `tender.js`, `grandprix.js`, `series.js` | Teams, money, Grand Prix teams, other race series |
-| `site/js/stewards.js`, `scouting.js`, `adapt.js` | Penalties, scouts, adapting to a new class |
+| `site/js/stewards.js`, `scouting.js`, `scoutbook.js`, `scouttalk.js`, `adapt.js` | Penalties, scouts' reports, scouts' memory, talks with the directors and the words of the reports, adapting to a new class |
 | `site/js/menu.js`, `hud.js`, `report.js`, `ceremony.js` | Menu, race graphics, reports, podium and awards |
 | `site/js/driver.js`, `livery.js`, `people.js`, `crowd.js` | Drivers' bodies, paint and helmets, people |
 | `site/js/director.js`, `audio.js` | Television coverage, engine and contact sounds |

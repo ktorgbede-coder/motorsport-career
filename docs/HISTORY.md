@@ -3,6 +3,13 @@
 Times are New York time.
 
 ## 25 December 2026
+- 20:07 Live: National cars can be watched at Auerwald, in the first season in rounds 2, 4 and 6
+  - Qualifying from the own garages, race, pit stops for repairs and penalties, podium, a paddock with trucks, food and people
+  - Ten National rounds at ten different circuits, no circuit twice in a season; each series has its own calendar. The Regional series no longer share a circuit on a weekend
+  - Factory teams: every Grand Prix team places its drivers in its own works teams in endurance, open-wheel and electric racing, and calls some of them back
+  - Scouts remember drivers over seasons, recognise future champions, and take names to the racing director or the team principal
+  - Scouts' reports in nine voices, from real weekends of each driver. 54 reports compared, none the same
+  - Paint wear at Vaubrun follows the racing line again
 - 16:11 Live: a fresh career that starts with the KZ circuits in the KZ2 and KZ calendars (the old save stays in the browser as `vkr.career1`), automatic quality no longer drops when the page sits in the background, `#show-<circuit>` addresses
 - 15:48 Live: Circuit de Vaubrun for KZ2 and KZ, with a grandstand, a busy paddock (team tents, food stalls, spectators), sunflower hills and rain
 - 11:00 Live: helmets drawn by the drivers and by six studios, helmet page in My drivers, driving styles, development paths, natural movements
@@ -11,11 +18,6 @@ Times are New York time.
   - Drivers look about a second ahead into corners, lean gradually and catch slides with a human delay
 
 Built today, not switched on yet:
-- National cars: driving, engine sound, weekend with qualifying and race, pit stops for repairs and penalties
-- National car model with paint and seated driver
-- National cars seen on screen at Auerwald for the first time: own garages with team names, pit lane, grid, racing
-- Mechanics for repairs and for pushing cars back after qualifying, podium above the pit lane
-- A whole National weekend can be watched from the home page: qualifying, race, podium
 - List of prizes for the season gala
 
 ## 24 December 2026

@@ -1,4 +1,4 @@
-# Outside material of the Auerwaldring (js/venues/auerwald.js, js/carworld.js, js/pitroad.js, js/pitgear.js)
+# Outside material of the Auerwaldring (js/venues/auerwald.js, js/carworld.js, js/pitroad.js, js/pitgear.js, js/paddocklife.js, js/paddocktruck.js)
 
 Nothing new was downloaded for this circuit.
 

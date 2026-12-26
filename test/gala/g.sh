@@ -1,0 +1,1 @@
+cd /home/user/game; export NODE_PATH=$(npm root -g); : > test/gala/tmp/game.log; bash test/gala/wait.sh; bash test/render.sh timeout -s KILL 1100 node test/gala/game.cjs test/gala/tmp/s/g > test/gala/tmp/game.log 2>&1

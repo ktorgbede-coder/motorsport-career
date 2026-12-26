@@ -11,13 +11,13 @@ export default {id:'auerwald',models:[['fscan','forest_scan.glb']],
   textures:[['gr_c','forest_gr_c.jpg',1,1],['gr_n','gr_n.jpg',0,1],['grv_c','grv_c.jpg',1,1],['grv_n','grv_n.jpg',0,1],['lit_c','forest_lit_c.jpg',1,1],['mos_c','forest_mos_c.jpg',1,1],['und','forest_und.webp',1,0],['scan_c','forest_scan_c.jpg',1,0],['scan_n','forest_scan_n.jpg',0,0],['conc_c','dunes_conc_c.jpg',1,1]],
   // height: of the picture; tall: bare trunk, crown high up; wide: crown against height; foot: how dark it is at the ground
   species:{
-    auer_bee:{size:1,hue:[.98,1.0,.92],far:true,height:13,tall:1,wide:.40,foot:.62,crown:[5.6,5.6,9.5,25,.32]},
-    auer_bed:{size:1,hue:[.92,1.0,.90],far:true,height:10,wide:.50,foot:.60,crown:[5.6,5.6,2,19.6,.32]},
-    auer_oak:{size:1,hue:[.95,1.0,.92],far:true,height:11,wide:.55,foot:.60,crown:[6.6,6.6,5,21,.5]},
-    forest_spr:{size:1,hue:[.50,.56,.60],far:true,height:9.7,wide:.28,foot:.5,crown:[3,3,2.5,9.6,.24]},
-    forest_sp2:{size:1,hue:[.50,.56,.58],far:true,height:7.2,wide:.36,foot:.5,crown:[2.8,2.8,.5,7.1,.24]},
-    forest_pin:{size:1,hue:[.66,.90,.90],far:true,height:10.2,tall:1,wide:.30,foot:.6,crown:[3.6,3.6,3,10,.24]},
-    forest_bir:{size:1,hue:[.70,.74,.60],far:true,height:7.8,wide:.30,foot:.7,crown:[2.4,2.4,2,7.6,.12]}},
+    auer_bee:{size:1,lum:0.13,hue:[.60,.74,.62],far:true,height:13,tall:1,wide:.40,foot:.62,crown:[5.6,5.6,9.5,25,.32]},
+    auer_bed:{size:1,lum:0.115,hue:[.57,.72,.60],far:true,height:10,wide:.50,foot:.60,crown:[5.6,5.6,2,19.6,.32]},
+    auer_oak:{size:1,lum:0.088,hue:[.74,.84,.74],far:true,height:11,wide:.55,foot:.60,crown:[6.6,6.6,5,21,.5]},
+    forest_spr:{size:1,lum:0.17,fine:.6,hue:[.54,.63,.64],far:true,height:9.7,wide:.28,foot:.5,crown:[3,3,2.5,9.6,.24]},
+    forest_sp2:{size:1,lum:0.26,fine:.6,hue:[.33,.41,.38],far:true,height:7.2,wide:.36,foot:.5,crown:[2.8,2.8,.5,7.1,.24]},
+    forest_pin:{size:1,lum:0.105,fine:.6,hue:[.62,.86,.84],far:true,height:10.2,tall:1,wide:.30,foot:.6,crown:[3.6,3.6,3,10,.24]},
+    forest_bir:{size:1,lum:0.14,fine:.6,hue:[.60,.70,.54],far:true,height:7.8,wide:.30,foot:.7,crown:[2.4,2.4,2,7.6,.12]}},
   shadeLow:.30,shadowDeep:43,
   brands:[['WALDKRONE','#12402b','#f3efe0'],['RHENOL','#0b3c7d','#fff'],['KESTREL','#f4f4f0','#0b3c7d'],['ADLER REIFEN','#111316','#ffd100'],['PULSAR','#ff6a13','#111'],['TALBRUNN','#c8102e','#fff'],['HALDEN','#e9e9e9','#c8102e'],['EICHWERK','#15202b','#f2b90f']],
   look:{kerb:[[.44,.022,.018],[.62,.61,.58]],barrier:[[.44,.022,.02],[.60,.59,.56],[.035,.034,.034],[.035,.034,.034]],seats:[[.03,.085,.29],[.55,.54,.51]],roof:[.30,.32,.33],fascia:['#12402b'],wall:0xd9d8d0,tents:[0x12402b,0xe6e2d3,0x0b3c7d,0xe6e2d3,0x23282a,0xc8102e,0xd9a013],blue:[.030,.085,.30],green:[.045,.20,.09],
@@ -48,7 +48,7 @@ export default {id:'auerwald',models:[['fscan','forest_scan.glb']],
   scatter(H){const{R,T,put,box0:[x0,x1,z0,z1]}=H,big=(x,z)=>.55+.45*Math.sin(x*.017-z*.021+2);
     const plant=(a,b,d,st)=>{const n=Math.sin(a*.0105+b*.0135)+.55*Math.sin(a*.027-b*.019+1),q=R(),edge=d<40;   // stands: beech on most of it, spruce in blocks, oaks and pines between
       const sp=n>.72?.80:n>.45?.35:.08,oak=n<-.7?.50:.10;let k,s;
-      if(q<sp){k=R()<.6?'forest_spr':'forest_sp2';s=1.05+R()*.65}else if(q<sp+(1-sp)*oak){k='auer_oak';s=.80+R()*.36}else if(q<sp+(1-sp)*(oak+.05)){k='forest_pin';s=1.05+R()*.45}else if(edge&&R()<.10){k='forest_bir';s=.95+R()*.5}else{k=edge&&R()<.42?'auer_bed':'auer_bee';s=(.72+R()*R()*.42)*(.88+.22*big(a,b))}
+      if(q<sp){k=R()<(d<55?.88:.6)?'forest_spr':'forest_sp2';s=1.05+R()*.65}else if(q<sp+(1-sp)*oak){k='auer_oak';s=.80+R()*.36}else if(q<sp+(1-sp)*(oak+.05)){k='forest_pin';s=1.05+R()*.45}else if(edge&&R()<.10){k='forest_bir';s=.95+R()*.5}else{k=edge&&R()<.42?'auer_bed':'auer_bee';s=(.72+R()*R()*.42)*(.88+.22*big(a,b))}
       const p=put(k,a,b,s,2*(.95+R()*.12));p.t=Math.max(0,Math.min(1,.5+.22*n+(R()-.5)*.9));
       if(R()<(edge?.55:.16)){const y=put(R()<.55?'auer_bed':'forest_sp2',a+(R()-.5)*5,b+(R()-.5)*5,.16+R()*R()*.36,1.7+R()*.4);y.t=.3+R()*.7}};
     const grid=(st,f)=>{for(let x=x0-170;x<x1+170;x+=st)for(let z=z0-170;z<z1+170;z+=st){const a=x+(R()-.5)*st*.95,b=z+(R()-.5)*st*.95,d=T.dist(a,b);if(!f(d,a,b)||R()>den(a,b)*.97)continue;plant(a,b,d,st)}};
