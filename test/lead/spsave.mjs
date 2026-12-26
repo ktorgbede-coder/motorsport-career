@@ -1,0 +1,3 @@
+// node spsave.mjs <dir> <out.json> : a save just before a heat in which karts were changed or not ready
+globalThis.location??={search:'',hash:''};const{Career}=await import('/home/user/game/'+process.argv[2]+'/js/career.js');import fs from 'fs';const mem={},store={getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v)}};
+const c=new Career({store,seed:3});c.hold=true;for(let r=0;r<9;r++){const H=c.meeting().heats;c.runQuali();for(const h of H){const g=c.session(h.id).garage;if(g.length>=2&&g.some(x=>x.back||x.dns)){c.save();fs.writeFileSync(process.argv[3],mem['vkr.career2']);console.log(r+1,h.id,c.trackAt(c.on(),r),g.map(x=>x.text));process.exit()}c.simulateSession(h.id)}c.endWeekend();c.flush()}

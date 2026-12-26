@@ -1,13 +1,13 @@
 # Status
 
-Last updated 25 December 2026, 20:15 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 25 December 2026, 21:05 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
 | Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars when a series visits Auerwald |
-| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun (gearbox karts); Auerwald (National cars) |
+| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald (National cars) |
 | Racing | Damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |
 | Your agency | Up to three drivers, day planner, evaluation days, scouts who remember, build relationships and speak up for drivers |
@@ -23,14 +23,14 @@ National rounds at circuits that are not drawn yet, and every class above Nation
 | Item | State |
 |---|---|
 | Season gala | The list of 21 prizes and winners works (js/galaday.js); the hall and the stage are being built |
-| Port Halcyon (KZ) | Approved apart from detail; finer cranes, ship and ground in progress |
+| Spare karts | Rules and results work (js/spares.js), last checks on screen |
+| KZ2 and KZ paddocks | Real drivers; nobody stands there while racing, a retired driver walks over |
 
 ## Planned
 
 0. Undecided: more realistic faces (MetaHuman) and walking from recorded motion (100STYLE). Asked about by the owner on 25 December, nothing changed yet
-1. Richer KZ2 and KZ paddocks with the drivers in them
-2. Season gala with every award, ending with the Grand Prix World Champion
-3. The other car circuits: Kingsmere, Lac Vernier, Serra Alta, each with garages, paddock and podium. With all four there is a National race to watch every weekend
+1. Season gala with every award, ending with the Grand Prix World Champion
+2. The other car circuits: Kingsmere, Lac Vernier, Serra Alta, each with garages, paddock and podium. With all four there is a National race to watch every weekend
 
 ## On hold
 
@@ -40,4 +40,5 @@ Karts no longer queueing behind a wreck: stopped at the owner's request on 24 De
 
 - Frame rate on the owner's Mac in rain with a full field, and on a larger window. Measured on 25 December: 60 frames a second at high quality at Vaubrun, dry, 900x495 window
 - Auerwald on the owner's Mac: the heaviest scenery so far (at most 3.4 million triangles in the views measured), not measured yet
+- Port Halcyon on the owner's Mac, above all in rain
 - National car engine sound: only measured, nobody has listened to it
