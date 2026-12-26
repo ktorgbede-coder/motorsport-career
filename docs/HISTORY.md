@@ -3,6 +3,11 @@
 Times are New York time.
 
 ## 26 December 2026
+- 03:46 Live: 12-minute qualifying for National cars, run from the pit wall
+  - One shared session of 12 minutes instead of three timed laps each (the owner asked for 10, then 12, to prepare drivers for Grand Prix qualifying). js/pitwall.js
+  - Radio messages, a countdown and the state of every car on screen; the cameras prefer cars on a fast lap
+  - Measured with 28 cars: 3 to 4 fast laps per car, first to tenth 0.67 s at Auerwald and 0.92 s at Serra Alta, about one missed flag in five sessions
+  - Three knockout parts (18, 15 and 12 minutes, six cars out twice) are ready for Grand Prix
 - 03:12 Live: a loading picture from the first moment, natural rock at Serra Alta
   - The page used to show a grey area for about ten seconds, at every circuit, because nothing was drawn before all code had arrived and run. index.html now draws "Opening the circuit" first and fetches the game after that
   - The scree above the grandstand at Serra Alta no longer repeats like tiles when seen from far away

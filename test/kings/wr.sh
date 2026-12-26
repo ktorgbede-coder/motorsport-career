@@ -1,0 +1,1 @@
+for i in $(seq 110); do grep -q "ready\|FAIL\|rror" /tmp/claude-0/-home-user/a3d241c9-dfcb-580d-a80a-578c31aef3db/scratchpad/live/log 2>/dev/null && break; sleep 1; done; cut -c1-700 /tmp/claude-0/-home-user/a3d241c9-dfcb-580d-a80a-578c31aef3db/scratchpad/live/log

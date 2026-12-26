@@ -170,3 +170,11 @@ main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loadi
 
 ## Page start (26 December)
 - index.html draws `.first` inside #hud, waits for two frames, adds the fonts and hud.css, then imports js/main.js. HUD replaces the content of #hud. Do not put render-blocking stylesheets back into the head: the page then stays grey in claude.ai until all code has run.
+
+## Qualifying against the clock (js/pitwall.js, 26 December)
+- National cars only (CAR, live, no seat day; off with `wall:false`). `SECONDS` is the length. `race.qs` is a `Parts` object: a list of `{seconds, drop}` with `part`, `end`, `last`, `left(t)`, `close(order,t)`, `result(order)`. Default `NATIONAL`; `format.parts` takes another list (`GRANDPRIX` = 18/15/12 min, six out twice).
+- `k.wall = {phase:'garage'|'out'|'prep'|'push'|'cool'|'in', run, tries, plan, next, eta, slot, wq, craft, smart, missed, log}`. `k.stage`/`k.rail` keep their meaning; a push lap is `stage 'fly'`. `race.pit.left` and `race.pit.green` are the clock and the light. `race.state` is `'flag'` from 0 until the last counting lap is done, then `'done'`.
+- Events: `radio {id, other, code, text, from:'wall'|'driver'}`, `fly` (push lap begins), `part {n, out}`, `flag`, `finish`; `lap`, `lapDeleted`, `fastest`, `sector` as before (only push laps count).
+- `k.lapB` is in metres, not laps. A car in the garage gets its repairs in `qPark`.
+- Career: `d.qx` (0 to 30 sessions, absent in old saves) gives `drv.qx` 0..1; `career.carCraft(id)` gives a sentence or null. `QLAPS` stays for everything else.
+- Tests in test/cars: wall.mjs `<dir> <track> <seeds> [wet]` (numbers), wallsame.mjs (nothing else changed), wallparts.mjs (knockout), wallsave.mjs (old save), wallpic.cjs (pictures).

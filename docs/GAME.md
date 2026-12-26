@@ -7,7 +7,7 @@ Cadet karts, junior karts, KZ2 and KZ gearbox karts, then National cars, Regiona
 
 ## A race weekend
 - **Karts:** 100 to 126 drivers per series, qualifying from the pit lane, heats, finals with up to 36 karts.
-- **National cars:** three series of 28 cars, qualifying of three timed laps, a race of nine laps. Ten rounds at ten different circuits (`natPlace` in js/authority.js). Only circuits that are drawn can be watched, the computer runs the others. Every season starts at another circuit. The classes above also never visit a circuit twice in a season.
+- **National cars:** three series of 28 cars, a 12-minute qualifying against the clock, a race of nine laps. Ten rounds at ten different circuits (`natPlace` in js/authority.js). Only circuits that are drawn can be watched, the computer runs the others. Every season starts at another circuit. The classes above also never visit a circuit twice in a season.
 
 ## The start
 
@@ -24,7 +24,14 @@ In the first corners karts run side by side, because whoever is outside hangs on
 ## Pit stops
 A car with a broken nose or bent wheel comes in, stops in front of its team's garage for about 10 to 23 seconds and rejoins. The pit lane limit is 60 km/h. No refuelling. A drive-through costs about 43 seconds at Auerwald including the slow lane, a new nose about 57.
 
-In qualifying every car stands in its own garage, two per team, and leaves one by one when the light turns green. Afterwards drivers stop in front of their garage and two mechanics push the car back in. After a race the first three stop below the podium, everybody else lines up behind them in the pit lane. Up to four mechanics work on a car: two change the nose or the wheel, one holds or lifts the car, one waves it in and sends it off.
+### Qualifying of the National cars
+All 28 cars share one session of 12 minutes. A lap begun before the flag still counts, and the best lap sets the grid.
+- **Pit wall:** every team has one, some better than others. It waits for a gap in the pit lane and on the track, tells the driver over the radio about traffic, tyres and time, and calls the car in. Most cars do one or two fast laps early, wait a minute or so in the garage and go again near the end, when the road is up to 0.6 % faster.
+- **Driver:** warms the tyres by weaving and braking, takes a second slow lap if they are still cold, lets faster cars by and opens a gap before pushing.
+- **What goes wrong:** missed flags, traffic, cold tyres, laps deleted for track limits. Good walls and experienced drivers get it wrong less often.
+- **Growth:** every session adds a little experience, which helps in the next ones. After four sessions your own drivers' pages say how well they handle it.
+
+In qualifying every car stands in its own garage, two per team. Afterwards drivers stop in front of their garage and two mechanics push the car back in. After a race the first three stop below the podium, everybody else lines up behind them in the pit lane. Up to four mechanics work on a car: two change the nose or the wheel, one holds or lifts the car, one waves it in and sends it off.
 
 ## Picking up a stranded driver
 At the National circuits a driver who stops far from the pits (more than about 350 m along the service road) waits behind the barrier until a marshal in orange overalls comes on a scooter, climbs on behind and is taken to the paddock gate. Nearer to the pits the driver walks.

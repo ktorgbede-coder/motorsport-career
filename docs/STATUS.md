@@ -6,7 +6,7 @@ Last updated 26 December 2026, 01:32 New York time. `main` holds what is live, `
 
 | Area | What you can do |
 |---|---|
-| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars when a series visits Auerwald or Serra Alta; test days of kart factory teams |
+| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars when a series visits Auerwald or Serra Alta, with a 12-minute qualifying run from the pit wall; test days of kart factory teams |
 | Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Serra Alta (National cars) |
 | Spare karts | Faults before the start, spare karts by size of team, repairs, missed sessions; on the grid sheet, in the report and in the team offers (js/spares.js) |
 | Starts | Rolling start with formation lap for junior karts, four lights and standing start for KZ2 and KZ. National cars drive a formation lap with weaving and a burnout, take their places and start on five lights |
@@ -24,15 +24,14 @@ National rounds at circuits that are not drawn yet, and every class above Nation
 
 | Item | State |
 |---|---|
-| Auerwald frame rate | About 50 on the owner's Mac, aim is 60 |
-| National qualifying | 12 minutes, run from the pit wall: release, gaps, tyre warm-up, second run near the end |
+| Kingsmere | The airfield circuit, 4.6 km and 15 m wide, for National cars. Layout tested in races, scenery in work |
 | After the race | Drivers walk to their trailers, engineers or parents take the kart back for repairs and setup |
 
 ## Planned
 
 0. Undecided: more realistic faces (MetaHuman) and walking from recorded motion (100STYLE). Asked about by the owner on 25 December, nothing changed yet
-1. Grand Prix qualifying in three knockout parts on the system of the National one
-2. The other car circuits: Kingsmere and Lac Vernier, each with garages, paddock and podium. With both there is a National race to watch every weekend
+1. Grand Prix qualifying in three knockout parts. The rules are ready in js/pitwall.js (`GRANDPRIX`), the class itself cannot be watched yet
+2. After Kingsmere the last National circuit, Lac Vernier, with garages, paddock and podium. With both there is a National race to watch every weekend
 
 ## On hold
 
@@ -40,6 +39,7 @@ Karts no longer queueing behind a wreck: stopped at the owner's request on 24 De
 
 ## Not checked
 
+- Frame rate of the 12-minute qualifying on the owner's Mac
 - Frame rate on the owner's Mac in rain with a full field, and on a larger window. Measured on 25 December: 60 frames a second at high quality at Vaubrun, dry, 900x495 window
 - Auerwald on the owner's Mac in rain. Measured dry on 26 December: 59 to 60 frames a second while driving, 51 to 54 with the whole field on the grid
 - Serra Alta on the owner's Mac in rain and evening light. Measured dry on 26 December over a whole race: 60 frames a second at high quality, 900x495 window
