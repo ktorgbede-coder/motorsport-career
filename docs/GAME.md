@@ -124,6 +124,8 @@ Both classes race in the same way as the National cars: 12-minute qualifying on 
 
 National, Regional and GP Prospect each have fourteen teams with two cars. The driver panel names the team and the team mate; "Visit the team" goes to the garage, and to the truck of the eleven teams that have one in the paddock. The trucks are painted for the teams in the race.
 
+The Teams page has a button "Car teams" with every team of the four classes below Grand Prix. Nine are tied to a junior program: its juniors are placed there first, and its scout reports on the team's drivers. Five are independent and rely on their chief engineer. Each page shows people, background, drivers, reports, three names for next season, titles and former drivers.
+
 | | National | Regional | GP Prospect |
 |---|---|---|---|
 | Weight with driver | 600 kg | 675 kg | 690 kg |
