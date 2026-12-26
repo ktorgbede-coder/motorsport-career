@@ -19,7 +19,7 @@ In the first corners karts run side by side, because whoever is outside hangs on
 
 ## Penalties
 - **Karts:** seconds added after the flag for jump starts, contact, pushing, weaving, track limits and passing under yellow.
-- **Cars (in work):** 5 or 10 seconds for smaller matters. A jump start or putting somebody out costs a drive-through, a second case a ten second stop in the penalty box. Announced in the last five laps, they become 30 or 40 seconds added to the race time. The scale follows the [British F4 sporting regulations 2025](https://www.barc.net/wp-content/uploads/2025/04/2025-Published-British-F4-Sporting-Regulations.pdf); which offence costs what is the game's own choice.
+- **Cars:** 5 or 10 seconds for smaller matters. A jump start or putting somebody out costs a drive-through, a second case a ten second stop in the penalty box. Announced in the last five laps, they become 30 or 40 seconds added to the race time. The scale follows the [British F4 sporting regulations 2025](https://www.barc.net/wp-content/uploads/2025/04/2025-Published-British-F4-Sporting-Regulations.pdf); which offence costs what is the game's own choice.
 
 ## Pit stops
 A car with a broken nose or bent wheel comes in, stops in front of its team's garage for about 10 to 23 seconds and rejoins. The pit lane limit is 60 km/h. No refuelling. A drive-through costs about 43 seconds at Auerwald including the slow lane, a new nose about 57.
@@ -41,7 +41,7 @@ Each of the nine junior programs has a head scout who keeps a notebook (js/scout
 ## Drivers
 Fifteen abilities decide lap times, passing, starts, mistakes, tyre use and rain.
 
-**Style (in work)** stays for life:
+**Style** stays for life:
 
 | Style | How it looks |
 |---|---|
@@ -52,16 +52,22 @@ Fifteen abilities decide lap times, passing, starts, mistakes, tyre use and rain
 | Fighter | Always busy at the wheel, on the limit from the first lap |
 | All-rounder | No strong habit |
 
-**Development path (in work):** one-lap speed, late braking, racecraft, hard to pass, race management, feel for grip, cool head. In a three season test about half of everything a driver learned went into the best three abilities, before it was 29%. A change of path during a season counts from that round on; earlier work stays with the old path. Older saves keep every ability and result they had.
+**Development path:** one-lap speed, late braking, racecraft, hard to pass, race management, feel for grip, cool head. In a three season test about half of everything a driver learned went into the best three abilities, before it was 29%. A change of path during a season counts from that round on; earlier work stays with the old path. Older saves keep every ability and result they had.
 
-**Movements (in work):** the head turns toward the point the driver reaches about a second later, as measured with a Formula 3 driver by [Land and Tatler](https://discovery.dundee.ac.uk/en/publications/steering-with-the-head-the-visual-strategy-of-a-racing-driver/). The body leans outwards gradually and sits back under braking.
+**Movements:** the head turns toward the point the driver reaches about a second later, as measured with a Formula 3 driver by [Land and Tatler](https://discovery.dundee.ac.uk/en/publications/steering-with-the-head-the-visual-strategy-of-a-racing-driver/). The body leans outwards gradually and sits back under braking.
 
 ## Helmets
 A driver keeps two colours and one motif for life. Children draw their own helmet; six studios offer designs as a driver rises, from €380 to several thousand. For your own drivers you order in My drivers, the agency pays at once and the new helmet is worn from the next session on.
 
-## Season gala (in work)
+## Season gala
 Comes after the last round, when every championship is settled. Order of the evening: kart champions, prizes (most improved kart driver, rookie of the year, young driver of the year), National and Regional cars, endurance, open-wheel, electric and Aurora, GP Prospect and GP Challenger, the best Grand Prix team, and last the Grand Prix World Champion.
 
 ## Spare karts
 
 A kart can fail before a session: engine, clutch, fuel, brakes, ignition, or damage from the last race. Factory teams, junior programs and top teams have a second kart for each driver, middle teams share one, small teams and families have none. Then the mechanics repair it, the driver starts from the back, or misses the session. Nobody changes karts during a race.
+
+## Tyres of National cars
+One dry compound, no tyre blankets. Every tyre has its own heat and wear, from sliding, locked brakes and wheelspin. Cold tyres grip less, worn ones too. Drivers push or save, and scouts see who looks after the tyres.
+
+## Single-seater day
+After rounds 4 and 9 a junior program invites six karters aged 13 to 16 to Auerwald. All drive the same car. The day: first laps against the program's own junior, one change asked for by the engineer, two laps on new tyres, ten laps on one set, a short race, plus simulator, fitness and interview. The verdict looks at how fast somebody learns: signed, invited back, watched or turned down, each with reasons.

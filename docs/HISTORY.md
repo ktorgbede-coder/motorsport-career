@@ -3,6 +3,12 @@
 Times are New York time.
 
 ## 26 December 2026
+- 00:40 Live: tyres for National cars, the single-seater day, KZ2 and KZ paddocks, season gala
+  - Tyres: heat and wear for each tyre from sliding, locking and wheelspin; cold tyres in the first laps, drivers push or save. The driver panel shows what is left of each tyre
+  - Single-seater day, twice a season (after rounds 4 and 9): a junior program invites six karters aged 13 to 16 to Auerwald. First laps against the program's own junior, an engineer's task, new tyres, a ten-lap long run, a short race. Four runs that can be watched or skipped, then a verdict: sign, invited back, watched, turned down
+  - KZ2 and KZ paddocks: team tents with workshops, spare karts, tyre service, scrutineering. Who drives is never in the paddock; a retired driver walks back to the own team
+  - Gala at the end of the season with prizes in every category and the Grand Prix World Champion last. Opens from the menu when the season is over
+  - On the owner's Mac: Port Halcyon 60, Auerwald about 50 frames per second at high quality
 - 00:29 Live: the game opens at Auerwald again
   - With no session of the career left at Auerwald, the game lined up 34 cars for 28 garages and searched for a free garage for ever, until the browser closed the page. The default field for cars is now 28 and the search always ends
   - After two failed loads of the same circuit the game opens at Valdoro. The browser remembers where loading stopped (`vkr.load`)
@@ -34,7 +40,7 @@ Times are New York time.
   - Seven development paths. Growth goes mainly into three abilities; the owner chooses for the agency's drivers
   - Drivers look about a second ahead into corners, lean gradually and catch slides with a human delay
 
-Built today, not switched on yet:
+Built that day, live later:
 - List of prizes for the season gala
 
 ## 24 December 2026
