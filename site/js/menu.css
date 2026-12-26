@@ -84,3 +84,7 @@ svg .e{fill:none;stroke:#0000;}svg .r{fill:none;stroke:currentColor;stroke-linej
 .more .sr{display:none}.jr{align-content:start}.jr.seat{text-align:left}
 
 .hats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 18px;margin:10px 0 18px}.hatc{display:flex;flex-direction:column;gap:4px;min-width:0}.hatc small{color:var(--soft);line-height:1.35;flex:1}.hatc .btn,.hatc .go{margin-top:6px}.hat{width:100%;height:auto;display:block;background:var(--sheet)}.hatc.now .hat{box-shadow:inset 0 -5px 0 var(--plate)}
+.btalk{border-top:1px solid #c9cdd0;padding:8px 0 0;margin:10px 0 0}
+.btalk p{margin:0 0 7px}
+.btalk p:last-child{margin:0}
+.said{margin:6px 0 4px;line-height:1.45}

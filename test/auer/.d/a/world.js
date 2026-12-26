@@ -43,6 +43,8 @@ export function buildWorld(A,scene,V=valley){
   const R=rng(42),W={solids:[],venue:V,clear:[]},L=T.L,add=(g,m,cast,recv=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=!!cast;o.receiveShadow=recv;scene.add(o);return o};
   // tiling noise from one small texture, about -1..1 in three independent channels
   const nz=(p,s)=>texture(A.nz,p.div(s)).rgb.mul(2.45).sub(1.225);
+  // wear of paint: two turned scales and a broad patch, so that no chip comes back every metre
+  const wearOf=(p,s)=>nz(vec2(p.x.mul(.83).add(p.y.mul(.557)),p.y.mul(.83).sub(p.x.mul(.557))),s*1.73).x.mul(.66).add(nz(p,s).x.mul(.60)).add(nz(p.yx,s*11.3).y.mul(.62));
   const H={THREE,A,R,rng,T,HALF,U,W,scene,site,EXTENT,V,nz,add,std,matte,geo,canvas,mergeGeometries,ss,P3,FONT,brands:BR};
   const MW=EXTENT.w,MH=EXTENT.h,mapUV=p=>p.add(vec2(MW/2,MH/2)).div(vec2(MW,MH));
   // ---- static shade map: long soft shadows of trees and buildings for everything outside the live shadow
@@ -94,7 +96,7 @@ export function buildWorld(A,scene,V=valley){
   {const segs=KERBS;
   const gs=segs.map(([i0,n,s,kind])=>ribbon(i0,n,q=>{const f=Math.min(1,q/5,(n-q)/5)*(kind==='exit'?.4:1),h=.055*f*(T.info.kerbH||1)/* dunes */,c=[[HALF-.03,-.02],[HALF,.010],[HALF+.10,.012+h*.35],[HALF+.55,.012+h],[HALF+.93,.008+h*.75],[HALF+.965,h*.6-.004],[HALF+.98,-.14]];return s>0?c.map(e=>e).reverse():c.map(([a,b])=>[-a,b])},{trk:{n:2,f:(q,i,d)=>[Math.abs(d)-HALF,(i0+q)*T.ds]}}));
   W.kerbs=segs;const m=matte({}),k=attribute('trk','vec2'),p=positionWorld.xz,n=nz(p,1.1),n2=nz(p,4.7),per=k.y.div(2.2),b=step(.5,fract(per)),joint=smoothstep(.028,.012,abs(fract(per.mul(2)).sub(.5)).oneMinus().sub(.5).abs());
-  const pal=mix(C3(LK.kerb[0]),C3(LK.kerb[1]),b).mul(n.z.mul(.06).add(1)),chip=smoothstep(.75,1.15,n.x.add(n.z.mul(.6)).add(n2.x.mul(.35))),scuff=smoothstep(.62,.05,k.x).mul(n2.y.mul(.35).add(.62)).add(smoothstep(-.2,1.3,n2.z.add(n.y.mul(.4))).mul(.35)).clamp(0,1);
+  const pal=mix(C3(LK.kerb[0]),C3(LK.kerb[1]),b).mul(n.z.mul(.06).add(1)),chip=smoothstep(.80,1.2,wearOf(p,1.1).add(n2.x.mul(.3))),scuff=smoothstep(.62,.05,k.x).mul(n2.y.mul(.35).add(.62)).add(smoothstep(-.2,1.3,n2.z.add(n.y.mul(.4))).mul(.35)).clamp(0,1);
   let c=mix(pal,vec3(.23,.22,.20).mul(n.z.mul(.2).add(1)),chip.mul(.85));c=mix(c,vec3(.035,.034,.033),scuff.mul(LK.kerbWear||.62))/* dunes */;c=mix(c,vec3(.03),joint.mul(.8));c=mix(c,vec3(.10,.085,.05),smoothstep(.86,.96,k.x).mul(.8));if(V.kerb)c=V.kerb(H,p,k,c); // dunes
  
   m.colorNode=c.mul(mix(1,.50,U.wet)).mul(shadeOf(p));m.sunGloss=mix(float(.4),LK.wetSun??1,U.wet);m.gloss=mix(float(.6),treeMirror(p).mul(.75),U.wet);m.roughnessNode=mix(float(.58).add(chip.mul(.25)),chip.mul(.15).add(.12),U.wet);add(mergeGeometries(gs),m,true)}
@@ -170,7 +172,7 @@ export function buildWorld(A,scene,V=valley){
      const e=Q.at(-1);for(let x=e[0]+.75;x<T.pos(PIT.blend.s1,0,{}).x;x+=.75)Q.push([x,e[1]]);
      const n=Q.map((_,i)=>{const a=Q[Math.max(0,i-1)],b=Q[Math.min(Q.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[-(b[1]-a[1])/l*.07,(b[0]-a[0])/l*.07]}),v=(i,f)=>{const x=Q[i][0]+n[i][0]*f,z=Q[i][1]+n[i][1]*f;return[x,T.pos(x-T.X[0],0,{}).y+.009,z]};
      for(let i=0;i<Q.length-1;i++)tri([v(i,-1),v(i,1),v(i+1,1),v(i+1,-1)],YEL)}}
-   const m=matte({polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,transparent:true,depthWrite:false}),p=positionWorld.xz,n=nz(p,1.35),k=attribute('k','vec3');m.gloss=mix(float(.6),treeMirror(p).mul(.55),U.wet);m.colorNode=k.mul(n.z.mul(.08).add(.95)).mul(mix(1,.55,U.wet)).mul(shadeOf(p));m.opacityNode=smoothstep(-1.6,-.5,n.x.add(n.z.mul(.7))).mul(.9);m.roughnessNode=mix(.7,.34,U.wet);
+   const m=matte({polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,transparent:true,depthWrite:false}),p=positionWorld.xz,n=nz(p,1.35),k=attribute('k','vec3');m.gloss=mix(float(.6),treeMirror(p).mul(.55),U.wet);m.colorNode=k.mul(n.z.mul(.08).add(.95)).mul(mix(1,.55,U.wet)).mul(shadeOf(p));m.opacityNode=smoothstep(-1.5,-.45,wearOf(p,1.35)).mul(.9);m.roughnessNode=mix(.7,.34,U.wet);
    const g=geo(pos,idx,{k:[c,3]}),n0=g.attributes.normal;for(let i=0;i<n0.count;i++)n0.setXYZ(i,0,1,0);add(g,m)}
   // ================================================================ grass blades near the camera and near the action
   {const tuft=(B,wide,seg,seed)=>{const pos=[],nor=[],idx=[],tip=[],r=rng(seed);for(let i=0;i<B;i++){const x=(r()-.5)*1.7,z=(r()-.5)*1.7,a=r()*6.28,hh=.03+r()*r()*.07,w=(.0024+r()*.0022)*wide,lx=(r()-.5)*.07,lz=(r()-.5)*.07,b=pos.length/3,rv=r();

@@ -2,6 +2,7 @@
 // Everything is worked out from the career (career.js): results, stats, status and the driver's own story. Nothing here is stored.
 // Money is in euros for a season of ten rounds. Sizes come from published prices: about 150 a day for a place under an awning, 240 a day for a mechanic,
 // 200 to 270 for a set of tyres, 300 a day for a race engine, 30,000 to 40,000 as the least for a national season.
+import {fileOn,bond} from './scoutbook.js';
 import {STATS} from './race.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,fin=Number.isFinite,sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:0,r1=x=>Math.round(x*10)/10;
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0},u01=s=>hash(s)/4294967296;
@@ -87,6 +88,7 @@ export function reasons(c,uid){const e=c.E[uid];if(!e||e.status==='i')return nul
   if(x){const q=x.place/x.size;add(`${ordn(x.place)} of ${x.size} in the ${x.league} ${x.when}`,q<.4?'good':'plain');if(x.wins)add(`${Cap(w(x.wins))} ${x.wins>1?'wins':'win'} in the finals of that season`);else if(x.podiums)add(`${Cap(w(x.podiums))} ${x.podiums>1?'podiums':'podium'} in that season`);if(x.grade>=6.8)add(`Average grade ${x.grade.toFixed(1)}: finished higher than the grid places promised`);if(x.pens===0&&at.round>=5)add('Not one time penalty up to that point')}
   const like=pr!=null?PROG[pr].like:SKILLS,top=like.map(k=>[k,statRank(c,e,k)]).filter(q=>e.driver.stats[q[0]]!=null).sort((a,b)=>a[1]-b[1]).slice(0,pr!=null?2:x?1:2),n=c.L[e.league].size;
   let said=pr==null;for(const[k,r]of top)if(r<=n*.33){add(`${LABEL[k]} ${e.driver.stats[k]}, ${r===1?'the best':ordn(r)+' best'} of ${n} drivers in the league${said?'':', and the program looks at that first'}`);said=true}
+  if(pr!=null){const f=fileOn(c,uid,pr),b=bond(c,e,pr);if(f&&!/wait|no/.test(f.a))out.unshift({text:`${f.scout} took the name to ${f.boss}, the ${f.role}: "${f.ask}"`,kind:'good'});else if(b&&b.lv>2)add(`The scout had followed the driver for ${b.weekends} weekends`)}
   const age=at?e.driver.age-(c.S.season-at.season):null;if(pr!=null&&age>=12&&age<=14)add(`Signed at ${age}, early enough to be taught for years`);
   if(bg.key==='funded'&&pr==null&&e.status==='t')add('The family can pay for every round, so the seat is safe for the team','plain');if(bg.key==='racing')add(`A known name in the paddock: ${bg.text[0].toLowerCase()+bg.text.slice(1).replace(/\.$/,'')}`,'plain');
   if(!out.length)add('A free seat, a clean enough record and a family that paid its share','plain');

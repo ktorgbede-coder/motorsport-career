@@ -96,7 +96,7 @@ def trousers(p):
     for i,(c0,am) in enumerate([(.095,1.),(.135,.8),(.175,.4),(.46,.45),(.50,.6),(.54,.45),(.86,.5),(.89,.5)]):d=d-am*.0035*ridge(y-c0-.012*np.sin(q[...,0]*50+i*2+np.sign(x))-.25*(z-cz)*(1 if i%2 else -.6),.010)
     d=np.maximum(d,np.where(y<.798,.0035-q[...,0],-9)) ;return np.maximum(d,.038-.02*(z<-.02)-y)
 # ================================================================ women
-GB=[(.80,.170,.105,-.120),(.90,.172,.108,-.122),(.97,.160,.112,-.106),(1.03,.140,.110,-.084),(1.08,.130,.108,-.074),(1.14,.134,.114,-.074),(1.20,.143,.126,-.080),(1.26,.148,.128,-.086),(1.31,.148,.112,-.092),(1.355,.146,.086,-.092),(1.385,.118,.066,-.086),(1.41,.078,.052,-.074),(1.43,.058,.045,-.063),(1.45,.0515,.0415,-.0585),(1.48,.0465,.038,-.053)]
+GB=[(.80,.170,.105,-.120),(.90,.172,.108,-.122),(.97,.160,.112,-.106),(1.03,.140,.110,-.084),(1.08,.130,.108,-.074),(1.14,.134,.114,-.074),(1.20,.143,.126,-.080),(1.26,.148,.128,-.086),(1.31,.148,.112,-.092),(1.355,.146,.086,-.092),(1.385,.118,.066,-.086),(1.41,.078,.052,-.074),(1.43,.0555,.037,-.062),(1.45,.0490,.030,-.0580),(1.463,.0462,.0268,-.0545),(1.49,.041,.020,-.047)]
 def gown(p): # body from the hips up with slim arms
     q=sx(p);d=torso(p,GB,2.15);b=np.linalg.norm((q-A([.062,1.232,.080]))/A([1.0,1.06,1.0]),axis=-1)-.0555;d=smin(d,b,.030)
     s=cap(q,A([.030,1.432,-.026]),A([.160,1.384,-.014]),.024,.034);d=smin(d,s,.040)
@@ -116,6 +116,7 @@ def weights(v,skirt=False):
     W[:,0]=body*pel;W[:,1]=body*np.clip(sp,0,1);W[:,2]=body*ch
     for k in(0,1):
         m=s==k;o=4+7*k;W[m,o]+=cl[m];W[m,o+1]+=(arm*(1-fore))[m];W[m,o+2]+=(arm*fore*(1-hand))[m];W[m,o+3]+=(arm*fore*hand)[m]
+    if skirt:h=sst(1.455,1.515,y)*W[:,2];W[:,3]+=h;W[:,2]-=h   # the neck of the gown turns with the head like the neck of the head does
     return W
 def trouser_w(v):
     n=len(v);W=np.zeros((n,26));x,y,z=v.T;hipk=1-sst(.80,.985,y+.10*(np.abs(x)-.09)-.25*np.clip(z,-.1,.1)*0);L=sst(-.030,.030,x)
@@ -133,7 +134,7 @@ def skirt():
     from scipy.interpolate import PchipInterpolator as P
     G=A(GB)[:5];r=np.random.default_rng(3);fk=np.cumsum(r.uniform(.75,1.3,17));fk=fk/fk[-1]*2*np.pi;ph=np.interp(th,np.r_[0,fk],np.arange(18)*2*np.pi)
     for y in Y:
-        yy=max(y,.80);f=lambda c:float(P(GB_[:,0],GB_[:,c])(np.clip(yy,.80,1.05)));a,zf,zb=f(1)+.004,f(2)+.004,f(3)-.004;zc=(zf+zb)/2;b=(zf-zb)/2;t=np.clip((.86-y)/.86,0,1);g=t**1.12
+        yy=max(y,.80);f=lambda c:float(P(GB_[:,0],GB_[:,c])(np.clip(yy,.80,1.05)));o_=.0005+.0040*float(sst(1.045,.985,y));a,zf,zb=f(1)+o_,f(2)+o_,f(3)-o_;zc=(zf+zb)/2;b=(zf-zb)/2;t=np.clip((.86-y)/.86,0,1);g=t**1.12
         a=a+(.345-.172)*g;bf=b+(.330-.11)*g;am=.085*t**1.25*(1-.0*t);w=1+am*np.cos(ph+.5*np.sin(ph*.5)+1.1*t)+am*.35*np.cos(2*ph+2.0*t)*t
         c,s=np.sin(th),np.cos(th);n=2.15;q=(np.abs(c)**n+np.abs(s)**n)**(-1/n);V.append(np.stack([c*q*a*w,np.full(NT,y)+(.006*np.cos(ph)*t),zc*(1-t)+(-.012)*t+s*q*bf*w],-1))
     V=A(V);F=[];
@@ -144,7 +145,7 @@ def skirt():
     return v,F,N
 GB_=A(GB)
 def skirt_w(v):
-    n=len(v);W=np.zeros((n,26));x,y,z=v.T;hipk=1-sst(.80,1.0,y);L=np.clip(.5+x/.24,0,1);L=L*L*(3-2*L);kn=1-sst(.40,.60,y);sp=sst(1.0,1.1,y);W[:,0]=(1-hipk)*(1-sp);W[:,1]=(1-hipk)*sp
+    n=len(v);W=np.zeros((n,26));x,y,z=v.T;hipk=1-sst(.80,.96,y);L=np.clip(.5+x/.24,0,1);L=L*L*(3-2*L);kn=1-sst(.40,.60,y);sp=sst(.93,1.06,y);W[:,0]=(1-hipk)*(1-sp);W[:,1]=(1-hipk)*sp
     for k,l in((18,L),(21,1-L)):W[:,k]=hipk*l*(1-kn);W[:,k+1]=hipk*l*kn
     return W
 def deci(v,t,N,W,ratio,col=None):
@@ -181,6 +182,6 @@ if __name__=='__main__':
             for p in P:v,t,n,w,k=p[l];V.append(v);F.append(t+o);N.append(n);W.append(w);K.append(k);o+=len(v)
             V,F,N,W,K=map(np.concatenate,(V,F,N,W,K));np.savez(T+f'garm_m{l}.npz',v=V,f=F,n=N,w=W,k=K,ao=occ(V,N,F));print('m',l,len(V),len(F),flush=True)
     if 'f' in which:
-        up=part(lambda p:np.maximum(gown(p),np.maximum(.93-p[...,1],np.where(np.abs(p[...,0])>.3,(sx(p)-WR)@D2-.022,-9))),(-.62,.92,-.16),(.62,1.485,.20),.0045,8,weights,(9000,1500,560));sv,sf,sn=skirt();sw=skirt_w(sv)
+        up=part(lambda p:np.maximum(gown(p),np.maximum(.93-p[...,1],np.where(np.abs(p[...,0])>.3,(sx(p)-WR)@D2-.022,-9))),(-.62,.92,-.16),(.62,1.485,.20),.0045,8,lambda v:weights(v,True),(9000,1500,560));sv,sf,sn=skirt();sw=skirt_w(sv)
         for l in(0,1,2):
             v,t,n,w,k=up[l];S=deci(sv,sf,sn,sw,(1,.085,.03)[l]);V=np.r_[v,S[0]];F=np.r_[t,S[1]+len(v)];N=np.r_[n,S[2]];W=np.r_[w,S[3]];K=np.r_[k,np.full(len(S[0]),9)];np.savez(T+f'garm_f{l}.npz',v=V,f=F,n=N,w=W,k=K,ao=occ(V,N,F));print('f',l,len(V),len(F),flush=True)

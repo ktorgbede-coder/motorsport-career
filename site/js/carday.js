@@ -1,11 +1,11 @@
 // National car weekends that can be watched: which circuit a series visits, who is on the grid, and what a watched session leaves behind.
 // Pure logic, runs in node. Installed on Career by career.js. A watched result is used by Authority.run() instead of its own draw.
-import {STATS} from './race.js';import {nature,weights} from './style.js';import {TRACKS} from './tracks.js';import {CLASSES} from './authority.js';import {artOf,facts} from './career.js';
+import {STATS} from './race.js';import {nature,weights} from './style.js';import {TRACKS} from './tracks.js';import {CLASSES,natPlace} from './authority.js';import {artOf,facts} from './career.js';
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0},rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},cl=(x,a,b)=>x<a?a:x>b?b:x,r3=x=>Math.round(x*1000)/1000;
 const bell=R=>(R()+R()+R()+R()-2)*1.72;
 export const CARLAPS=9,QLAPS=3;
-// the circuits of the National cars, in the order they are visited. Each of the three series starts one further on
-export const CARTOUR=['auerwald','kingsmere','vernier','serraalta'];
+// the National circuits that are or will be drawn, by their number in PLACES of authority.js. The calendar itself (ten rounds, ten circuits) is natPlace there
+export const CARTOUR={1:'auerwald',2:'kingsmere',4:'vernier',6:'serraalta'};
 const COL={'Ardenne Motorsport':['#0b3d2e','#d9b44a','#f4f1e6'],'Prima Linea':['#d7d9dc','#c4122f','#15171b'],'Hexagon Racing':['#f2a900','#14161a','#f5f5f2'],'Van Marle':['#f26a1b','#12305c','#f3f2ee'],'Carrera Norte':['#8e1b2f','#f0ede4','#e0a526'],'Kestrel Grand Prix':['#14284b','#e8452c','#f2f2ef'],Tricolore:['#f1f0ec','#1d4ea1','#d0202e'],Blackfen:['#15171a','#c9f03c','#8d939a'],'Rhine Engineering':['#9aa3ab','#0f6fb8','#14161a'],Silverline:['#c5cacf','#1a1c20','#e0342c'],'Ostara Racing':['#5b2a86','#f3c13a','#f4f2ee'],'Campo Verde':['#1d8a4c','#f4f2ec','#f2c230'],Aldergate:['#b9d7ea','#12233f','#e4572e'],'Fjord Racing':['#0d6e78','#f5f3ee','#e6492f']};
 const FIRMS=['NORDEN','PULSAR','VALMET','ORBIS','TERRANOVA','KESTRA','LUMEN','HARTWELL','COBALT','MERIDA','AXIOM','STRADA'];
 const u=k=>hash(k)/4294967296;
@@ -17,9 +17,11 @@ const M={
   carPath(id){const d=this.wc.S.d[id],p=this.S.sp.p[id]?.at(-1)?.[1];return p||nature({uid:id,last:d?.l||'',stats:carStats(id)},KEYS)[0]},
   // key of a series: nat0, nat1, nat2
   carGroup(key){const m=/^nat([0-2])$/.exec(key||'');return m?+m[1]:-1},
-  carTrack(g,r=this.S.round){return CARTOUR[(r+g)%CARTOUR.length]},
+  carTrack(g,r=this.S.round){return CARTOUR[natPlace(g,r,this.S.season)]},
+  // the circuit of a round if it is built, else null
+  carDrawn(g,r){const id=this.carTrack(g,r),t=TRACKS[id];return t&&!t.soon?id:null},
   // can it be watched: the circuit is built and the season still has this round
-  carOpen(g){const t=TRACKS[this.carTrack(g)];return g>=0&&!this.over&&!!this.S.wc&&this.wc.S.r===this.S.round&&!!t&&!t.soon},
+  carOpen(g){if(!(g>=0))return false;const t=TRACKS[this.carTrack(g)];return !this.over&&!!this.S.wc&&this.wc.S.r===this.S.round&&!!t&&!t.soon},
   carDay(g,make){const W=this.S.wc,a=W.ev||(W.ev={}),o=a[g];if(o&&o.s===W.s&&o.r===W.r)return o;return make?a[g]={s:W.s,r:W.r}:null},
   carWet(g){return u(`${this.S.seed}/${this.S.season}/${this.S.round}/nat${g}/sky`)<.2?1:0},
   // a driver of the car world in the shape the race wants. Speed there is one figure; it is spread over the single abilities, always the same way for the same driver

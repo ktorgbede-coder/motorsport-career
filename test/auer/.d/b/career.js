@@ -15,7 +15,7 @@ import * as ST from './style.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,fin=Number.isFinite,sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:0,r1=x=>Math.round(x*10)/10,r3=x=>Math.round(x*1000)/1000;
 const median=a=>{const b=a.filter(fin).sort((x,y)=>x-y),m=b.length>>1;return b.length?b.length%2?b[m]:(b[m-1]+b[m])/2:0};
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
-export const KEY='vkr.career1',ROUNDS=10,WINDOW=10,GROUP=18,FINAL=36,HEATLAPS=Math.max(3,(RC.LAPS||8)-2),FINALLAPS=RC.LAPS||8; // progress counts the last WINDOW rounds
+export const KEY='vkr.career2',ROUNDS=10,WINDOW=10,GROUP=18,FINAL=36,HEATLAPS=Math.max(3,(RC.LAPS||8)-2),FINALLAPS=RC.LAPS||8; // progress counts the last WINDOW rounds
 
 // ---- ladder ---------------------------------------------------------------------------------------------------------
 // ref: the league level that is worth exactly 1x progress on this rung. need: progress points for the next rung.

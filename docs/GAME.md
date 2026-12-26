@@ -7,16 +7,28 @@ Cadet karts, junior karts, KZ2 and KZ gearbox karts, then National cars, Regiona
 
 ## A race weekend
 - **Karts:** 100 to 126 drivers per series, qualifying from the pit lane, heats, finals with up to 36 karts.
-- **National cars (in work):** 28 cars, qualifying of three timed laps, a race of nine laps at Auerwald.
+- **National cars:** three series of 28 cars, qualifying of three timed laps, a race of nine laps. Ten rounds at ten different circuits (`natPlace` in js/authority.js). Only circuits that are drawn can be watched, the computer runs the others. Every season starts at another circuit. The classes above also never visit a circuit twice in a season.
 
 ## Penalties
 - **Karts:** seconds added after the flag for jump starts, contact, pushing, weaving, track limits and passing under yellow.
 - **Cars (in work):** 5 or 10 seconds for smaller matters. A jump start or putting somebody out costs a drive-through, a second case a ten second stop in the penalty box. Announced in the last five laps, they become 30 or 40 seconds added to the race time. The scale follows the [British F4 sporting regulations 2025](https://www.barc.net/wp-content/uploads/2025/04/2025-Published-British-F4-Sporting-Regulations.pdf); which offence costs what is the game's own choice.
 
-## Pit stops (in work)
+## Pit stops
 A car with a broken nose or bent wheel comes in, stops in front of its team's garage for about 10 to 23 seconds and rejoins. The pit lane limit is 60 km/h. No refuelling. A drive-through costs about 43 seconds at Auerwald including the slow lane, a new nose about 57.
 
 In qualifying every car stands in its own garage, two per team, and leaves one by one when the light turns green. Afterwards drivers stop in front of their garage and two mechanics push the car back in. After a race the first three stop below the podium, everybody else lines up behind them in the pit lane. Up to four mechanics work on a car: two change the nose or the wheel, one holds or lifts the car, one waves it in and sends it off.
+
+## Factory teams
+Grand Prix teams run works or partner teams beside Grand Prix: Aurelio Corse (endurance), Norvane, Highmoor and Solenti (open-wheel), Kronberg and Castellane (electric, endurance), Meridian (electric, open-wheel), Tessara (electric), Akagane (electric, endurance). At the end of a season each factory places up to two of its own drivers there: juniors for whom no seat came free, or its former Grand Prix drivers. They stay under contract, count first as reserve drivers, and can be called back while they are 29 or younger, finish near the top and hold 40 licence points. Data: `WORKS` in js/series.js, rules: `turn` and `others` in js/authority.js.
+
+## Scouts
+Each of the nine junior programs has a head scout who keeps a notebook (js/scoutbook.js, saved as `bk`):
+- **Memory:** wins, podiums, strong drives in a weak kart, steps forward, recoveries after a bad weekend and penalties raise or lower the impression. Each scout values some of these more than others. It goes on over the seasons and fades a little in winter.
+- **Relationship:** from "Knows the name" to "A close relationship", which needs about eight weekends over at least two seasons. A scout who likes a driver comes back more often.
+- **Future champion:** a scout can be sure to have found one, up to the age of 14. About two a season in the whole world of 1,000 junior drivers, and some of them are not.
+- **To the top:** from the fourth round on a scout takes at most two names a season to the racing director, and strong cases of future champions to the team principal. Answers: sign, next free place, evaluation day, come back later, no. A team principal can make one extra place for one driver, which is very rare.
+- **Own voice:** nine scouts write in nine ways (js/scouttalk.js) and look for different things. A report names real weekends, team mates and circuits of that driver, and two reports on one driver do not repeat each other.
+- **Effect:** the answer counts when places are given out after round 5 and at the end of the season. The number of signings per season stays the same (six). A scout can also save a driver from being dropped, once.
 
 ## Drivers
 Fifteen abilities decide lap times, passing, starts, mistakes, tyre use and rain.
