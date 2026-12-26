@@ -17,8 +17,8 @@ const cl=(x,a,b)=>x<a?a:x>b?b:x, mix=(a,b,t)=>a+(b-a)*t, sm=x=>{x=cl(x,0,1);retu
 const mkr=s=>{let a=s>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 
 // ------------------------------------------------------------------ bank rendering
-const CARS=kz==='car';if(CARS)kz=false;
-const RPM0=CARS?355:3000,STEP=CARS?.12:.066,NB=26,I0=13,REVS=CARS?96:192; // banks I0..NB-1 cover 7100 rpm and up
+const CARS=/^car/.test(kz),ENG=kz==='car-reg'?1:kz==='car-pro'?2:0;if(CARS)kz=false;   // ENG: which single-seater, 0 turbo four, 1 turbo three, 2 V6
+const RPM0=CARS?ENG===2?445:355:3000,STEP=CARS?.12:.066,NB=26,I0=13,REVS=CARS?96:192; // banks I0..NB-1 cover 7100 rpm and up
 const sprOf=i=>Math.round(60*FS/(RPM0*Math.exp(STEP*i)));
 
 // pipe radius (m) along the tuned pipe: header, diffuser, belly, baffle cone, stinger
@@ -107,12 +107,33 @@ function* four(spr,load,revs,seed){
     for(const z of eq){const q=z[0]*y+z[5];z[5]=z[1]*y-z[3]*q+z[6];z[6]=z[2]*y-z[4]*q;y=q}
     if(n>=skip&&(n&1)===0)out[o++]=y}
   return out}
+// The two bigger engines. 1: a turbocharged three-cylinder, a firing every 240 degrees, so three in two turns: a hollow, uneven beat below the note of the four, hardly any edge on top.
+// 2: a 95 degree V6 without turbo, 8000 rpm. Each bank of three has its own pipe; the banks answer each other after 95 and 145 degrees, which makes the snarl. No turbine in the way: crisp pulses, open top end.
+function* multi(spr,load,revs,seed,V6){
+  const os=2,fs=FS*os,S=spr*os,R=mkr(seed),rpm=60*FS/spr,total=(revs+2+8)*S,skip=8*S,out=new Float32Array(Math.ceil((revs+1)*S/os)),top=V6?8300:7000,hf=cl((rpm-1500)/(top-1500),0,1);
+  const EV=V6?[0,95,240,335,480,575].map((a,i)=>[a/360*S,i&1,[1,.95,.93,1.04,1.05,.97][i],[0,.25,.5,.18,.4,.62][i]]):[0,240,480].map((a,i)=>[a/360*S,0,[1,.88,1.08][i],[0,.75,.35][i]]);
+  const PI=V6?[[1.05,.40],[1.13,.43]]:[[1.62,.55]],D=PI.map(q=>q.map(m=>Math.round(2*m/CP*fs))),LN=PI.map(()=>new Float64Array(8192)),l1=[0,0],l2=[0,0],tb=[0,0],y0=[0,0];
+  const pk=(f,Q,dB)=>{const w=TAU*f/fs,A=10**(dB/40),al=Math.sin(w)/2/Q,a=1+al/A;return[(1+al*A)/a,-2*Math.cos(w)/a,(1-al*A)/a,-2*Math.cos(w)/a,(1-al/A)/a,0,0]},lp=(f,Q)=>{const w=TAU*f/fs,q=Math.sin(w)/2/Q,a=1+q,c=Math.cos(w);return[(1-c)/2/a,(1-c)/a,(1-c)/2/a,-2*c/a,(1-q)/a,0,0]};
+  const eq=V6?[pk(150,.9,2),pk(420,1,4.5),pk(980,1,5),pk(2100,1,6.5),pk(3900,1,load?6:-1),lp(load?12500:6200,.7),lp(16500,.6)]:[pk(95,.9,4),pk(260,1.1,5.5),pk(620,.9,5),pk(1400,1.1,3.5),pk(2800,1,load?2:-3),lp(load?7800:4300,.7),lp(14000,.6)];
+  const ev=[];let o=0,nz=0,n2=0,hp=0,nx=0,tu=0;const T0=2*S,L0=fs*(V6?.00078:.00125)*(1.5-.55*hf),rise=fs*(V6?.00010:.00019)*(1.6-.6*hf);
+  for(let n=0;n<total;n++){
+    for(;;){const e=EV[nx],at=tu*T0+e[0];if(at>n)break;let a=load?(.93+(R()-.5)*(V6?.13:.18))*e[2]:(.19+R()*.07)*e[2];if(!load&&rpm>3200&&R()<(V6?.03:.018))a=.8+R()*.9;ev.push([at+e[3]*.34/CP*fs+(R()-.5)*S*.005,a,e[1]]);if(ev.length>10)ev.shift();if(++nx===EV.length){nx=0;tu++}}
+    if((n&65535)===65535)yield;
+    const p=[0,0];for(const e of ev){const t=n-e[0];if(t>0&&t<L0*9)p[e[2]]+=e[1]*((1-Math.exp(-t/rise))*Math.exp(-t/L0)-.20*Math.exp(-Math.pow((t-L0*3.4)/(L0*1.3),2)))}
+    nz+=((R()-.5)-nz)*.5;n2+=(nz-n2)*.05;let y=0;
+    for(let k=0;k<LN.length;k++){tb[k]+=(p[k]-tb[k])*(V6?load?.72:.25:load?.24:.10);const x=tb[k]+(nz-n2)*(.08+tb[k]*(V6?.7:.95))*(load?.55:.35),ln=LN[k],b=ln[(n-D[k][0])&8191],b2=ln[(n-D[k][1])&8191];l1[k]+=(b-l1[k])*(V6?.42:.28);l2[k]+=(b2-l2[k])*.4;const v=x-(V6?.52:.44)*l1[k]-.22*l2[k];ln[n&8191]=v;y+=((v-y0[k])*(V6?11:8)+v*(V6?.12:.20))*(k?.82:1);y0[k]=v}
+    y=y/(1+.5*Math.abs(y));hp+=(y-hp)*.0016;y-=hp;
+    for(const z of eq){const q=z[0]*y+z[5];z[5]=z[1]*y-z[3]*q+z[6];z[6]=z[2]*y-z[4]*q;y=q}
+    if(n>=skip&&(n&1)===0&&o<out.length)out[o++]=y}
+  return out}
+function* three(a,b,c,d){return yield* multi(a,b,c,d,false)}
+function* six(a,b,c,d){return yield* multi(a,b,c,d,true)}
 // what is heard at the car: induction rush, the whistle of the turbo, valve gear and the whine of straight-cut gears
 function* bay(spr,revs,seed){
   const R=mkr(seed),rpm=60*FS/spr,n=(revs+1+4)*spr,skip=4*spr,out=new Float32Array((revs+1)*spr),h=cl((rpm-1600)/5000,0,1);let a=0,b=0,c=0,d=0,w=0,j=1;
   for(let i=0;i<n;i++){const ph=(i%spr)/spr;if(i%spr===0){j=1+(R()-.5)*.1;if((i/spr&15)===0)yield}
-    const fl=Math.pow(Math.abs(Math.sin(TAU*ph)),1.6)*j;a+=((R()-.5)-a)*.42;b+=(a-b)*.10;c+=(fl-c)*.12;d+=(c-d)*.004;w+=((R()-.5)-w)*.02;
-    const tu=TAU*(i%(spr*revs))/spr,out_=(c-d)*.75+(a-b)*(.35+fl*.9)*(.5+h)+(Math.sin(tu*87)*.030+Math.sin(tu*88)*.018)*h*(1+w*4)+Math.sin(tu*19)*.05*(.4+h)+Math.sin(tu*38+.6)*.016+(Math.abs(ph*4%1-.1)<1.2/spr*4?(R()-.5)*1.4:0);if(i>=skip)out[i-skip]=out_}
+    const fl=Math.pow(Math.abs(Math.sin(TAU*(ENG===0?ph:(ENG===1?.75:1.5)*((i/spr)%2)))),ENG===2?1.2:1.6)*j*[1,.95,1.5][ENG];a+=((R()-.5)-a)*.42;b+=(a-b)*.10;c+=(fl-c)*.12;d+=(c-d)*.004;w+=((R()-.5)-w)*.02;
+    const tu=TAU*(i%(spr*revs))/spr,out_=(c-d)*.75+(a-b)*(.35+fl*.9)*(.5+h)+(Math.sin(tu*87)*.030+Math.sin(tu*88)*.018)*h*[1,1.35,0][ENG]*(1+w*4)+Math.sin(tu*19)*.05*(.4+h)+Math.sin(tu*38+.6)*.016+(Math.abs(ph*4%1-.1)<1.2/spr*4?(R()-.5)*1.4:0);if(i>=skip)out[i-skip]=out_}
   return out}
 // Intake roar through the airbox plus chain, piston and clutch clatter: what the driver hears most.
 function* intake(spr,revs,seed){
@@ -171,7 +192,7 @@ function* build(emit){
   const lvl=(rpm,on)=>CARS?on?mix(.42,.95,sm((rpm-1600)/4800)):mix(.16,.34,sm((rpm-1600)/4800)):on?mix(.40,1,sm((rpm-3000)/9500)):mix(.20,.42,sm((rpm-3000)/10000));
   let refOn=null,refOff=null,refIn=null;
   for(let i=0;i<3;i++)emit('g',i,yield* firings(i));
-  for(let i=I0;i<NB;i++){const spr=sprOf(i),rpm=60*FS/spr,rv=rpm<(CARS?3300:7600)?REVS/2:REVS,ex=CARS?four:exhaust,b={spr,on:null,off:null,inn:null,revs:rv};
+  for(let i=I0;i<NB;i++){const spr=sprOf(i),rpm=60*FS/spr,rv=rpm<(CARS?3300:7600)?REVS/2:REVS,ex=CARS?[four,three,six][ENG]:exhaust,b={spr,on:null,off:null,inn:null,revs:rv};
     const len=spr*rv;const fin=(x,L,rev,ref,target)=>{const o=seam(x,L,spr),a=align(o,spr,L,ref);guard(o,L);const g=target/(rmsOf(o,L)||1);for(let k=0;k<o.length;k++)o[k]*=g;return[o,a]};
     [b.on,refOn]=fin(yield* ex(spr,1,rv,1000+i),len,rv,refOn,.25*lvl(rpm,1));
     [b.off,refOff]=fin(yield* ex(spr,0,rv,2000+i),len,rv,null,.25*lvl(rpm,0));
@@ -536,10 +557,10 @@ function workletMain(make){
 function workerMain(D){self.onmessage=()=>{const t0=performance.now();postMessage({k:'hi'});const it=D.build((k,i,d)=>postMessage({k,i,d},Array.isArray(d)?d.map(q=>q.buffer):d.on?[d.on.buffer,d.off.buffer,d.inn.buffer]:[d.d.buffer]));while(!it.next().done);postMessage({k:'done',ms:performance.now()-t0})}}
 
 if(typeof AudioWorkletProcessor==='function'&&typeof registerProcessor==='function')workletMain(makeDSP);
-else if(typeof WorkerGlobalScope==='function'&&self instanceof WorkerGlobalScope&&/^kart-sound-bank/.test(self.name))workerMain(makeDSP(/car$/.test(self.name)?'car':/kz$/.test(self.name)));
+else if(typeof WorkerGlobalScope==='function'&&self instanceof WorkerGlobalScope&&/^kart-sound-bank/.test(self.name))workerMain(makeDSP((/car(-\w+)?$/.exec(self.name)||[])[0]||/kz$/.test(self.name)));
 
 // Banks are rendered once per page, starting as soon as the first Sound is created (or prepare() is called).
-let BANK=null;const kzPage=()=>globalThis.VKR_CAR?'car':!!globalThis.VKR_KZ;   // set by main.js: this file imports nothing
+let BANK=null;const kzPage=()=>globalThis.VKR_CAR?globalThis.VKR_CLASS&&globalThis.VKR_CLASS!=='nat'?'car-'+globalThis.VKR_CLASS:'car':!!globalThis.VKR_KZ;   // set by main.js: this file imports nothing
 function banks(){
   if(BANK)return BANK;const B=BANK={list:[],subs:new Set(),done:false,ms:0,via:'',mainMs:0};
   const got=m=>{if(m.k==='done'){B.done=true;B.ms=m.ms;return}B.list.push(m);B.subs.forEach(f=>f(m))};
@@ -551,7 +572,7 @@ function banks(){
     const to=setTimeout(fail,6000);w.onerror=e=>{e.preventDefault&&e.preventDefault();clearTimeout(to);fail()};
     w.onmessage=e=>{if(e.data.k==='hi'){if(ok)return w.terminate();ok=true;clearTimeout(to);B.via=name;return}got(e.data);if(e.data.k==='done')w.terminate()};w.postMessage(0)};
   const viaBlob=()=>{const u=URL.createObjectURL(new Blob([`(${workerMain})((${makeDSP})(${JSON.stringify(kzPage())}))`],{type:'text/javascript'}));const w=new Worker(u,{name:'kart-sound-bank'});setTimeout(()=>URL.revokeObjectURL(u),20000);return w};
-  const viaUrl=()=>new Worker(import.meta.url,{type:'module',name:'kart-sound-bank'+(kzPage()==='car'?'-car':kzPage()?'-kz':'')});
+  const viaUrl=()=>new Worker(import.meta.url,{type:'module',name:'kart-sound-bank'+(/^car/.test(kzPage())?'-'+kzPage():kzPage()?'-kz':'')});
   if(Sound.force.worker==='slices')slices();else if(Sound.force.worker==='url')tryW(viaUrl,slices,'module worker');else tryW(viaBlob,()=>tryW(viaUrl,slices,'module worker'),'blob worker');
   return B;
 }

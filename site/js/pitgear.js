@@ -1,5 +1,6 @@
 // What the crews of a circuit for cars work with: spare noses on racks, jacks, wheel guns with their hoses, wheels in warmers, booms over the stop boxes, speed boards, the penalty box and the podium.
 // Called by pitroad.js, all places come from pitdata.js.
+import {SIGN} from './carclass.js';
 import * as THREE from 'three/webgpu';
 import {float,vec3,texture,positionWorld,positionLocal,attribute,mix,uv,step,fract,smoothstep,time,sin} from 'three/tsl';
 import {PITS} from './pitdata.js';
@@ -33,13 +34,13 @@ export function gear(H,Q){const{T,W,U,R,add,std,matte,canvas,P3,h,FONT,brands:BR
   // ---------------------------------------------------------------- pictures for boards
   const AT=canvas(2048,1024,c=>{c.textBaseline='middle';c.textAlign='center';const T1=(t,x,y,s,w,f='900')=>{c.font=`${f} ${s}px ${FONT}`;c.fillText(t,x,y,w)};
     // backdrop of the podium, 1400 x 600
-    const g=c.createLinearGradient(0,0,1400,600);g.addColorStop(0,'#0c2b1e');g.addColorStop(1,'#12402b');c.fillStyle=g;c.fillRect(0,0,1400,600);c.save();c.beginPath();c.rect(0,0,1400,600);c.clip();c.fillStyle='rgba(255,255,255,.045)';for(let i=0;i<9;i++){c.beginPath();c.moveTo(i*190,600);c.lineTo(i*190+240,0);c.lineTo(i*190+330,0);c.lineTo(i*190+90,600);c.fill()}c.restore();c.fillStyle='#c8102e';c.fillRect(0,196,1400,10);c.fillStyle='#f3efe0';T1('NATIONAL SERIES',700,96,128,1240);c.fillStyle='#f2c12e';T1(T.info.name.toUpperCase()+' GRAND PRIX',700,170,42,900,'700');
+    const g=c.createLinearGradient(0,0,1400,600);g.addColorStop(0,'#0c2b1e');g.addColorStop(1,'#12402b');c.fillStyle=g;c.fillRect(0,0,1400,600);c.save();c.beginPath();c.rect(0,0,1400,600);c.clip();c.fillStyle='rgba(255,255,255,.045)';for(let i=0;i<9;i++){c.beginPath();c.moveTo(i*190,600);c.lineTo(i*190+240,0);c.lineTo(i*190+330,0);c.lineTo(i*190+90,600);c.fill()}c.restore();c.fillStyle='#c8102e';c.fillRect(0,196,1400,10);c.fillStyle='#f3efe0';T1(`${SIGN} SERIES`,700,96,128,1240);c.fillStyle='#f2c12e';T1(T.info.name.toUpperCase()+' GRAND PRIX',700,170,42,900,'700');
     for(let r=0;r<4;r++)for(let i=0;i<6;i++){const b=BR[(i+r*3)%BR.length],x=22+i*228,y=226+r*92;c.fillStyle=b[1];c.fillRect(x,y,212,76);c.fillStyle=b[2];T1(b[0],x+106,y+41,40,190,'italic 900')}
     // penalty board 600 x 340, round speed boards, numbers of the steps, edge of the deck
     c.fillStyle='#b80f1c';c.fillRect(1424,0,600,340);c.fillStyle='#fff';c.fillRect(1440,16,568,8);c.fillRect(1440,316,568,8);T1('PENALTY BOX',1724,96,92,540);T1('STOP & GO',1724,190,76,500);T1('SPEED LIMIT 60',1724,268,44,500,'700');
     for(const[x,e]of[[1424,0],[1724,1]]){c.fillStyle='#fff';c.fillRect(x,360,300,300);c.beginPath();c.arc(x+150,510,136,0,7);c.fillStyle=e?'#8b8f92':'#c8102e';c.fill();c.beginPath();c.arc(x+150,510,102,0,7);c.fillStyle='#fff';c.fill();c.fillStyle=e?'#8b8f92':'#111';T1('60',x+150,518,130,180);if(e){c.strokeStyle='#111';c.lineWidth=10;for(let i=-2;i<3;i++){c.beginPath();c.moveTo(x+60+i*14,600+i*14);c.lineTo(x+240+i*14,420+i*14);c.stroke()}}}
     ['1','2','3'].forEach((t,i)=>{c.fillStyle=['#e0b63a','#c9ccd0','#b9773c'][i];c.fillRect(i*300,620,290,150);c.fillStyle='#12281e';T1(t,i*300+145,702,140,200)});
-    c.fillStyle='#0f1b16';c.fillRect(0,800,2048,100);c.fillStyle='#c8102e';c.fillRect(0,888,2048,12);c.fillStyle='#f3efe0';for(let i=0;i<3;i++){T1(i===1?T.info.name.toUpperCase():'NATIONAL SERIES',340+i*684,848,64,560)}
+    c.fillStyle='#0f1b16';c.fillRect(0,800,2048,100);c.fillStyle='#c8102e';c.fillRect(0,888,2048,12);c.fillStyle='#f3efe0';for(let i=0;i<3;i++){T1(i===1?T.info.name.toUpperCase():`${SIGN} SERIES`,340+i*684,848,64,560)}
     c.fillStyle='#17191b';c.fillRect(920,620,460,150);c.fillStyle='#fff';T1('PIT LANE',1150,665,62,420);T1('KEEP CLEAR',1150,728,46,420,'700')});AT.anisotropy=16;
   const sg=[],sq=(u0,v0,u1,v1,w,hh,x,y,z,ry,rx=0)=>{const g=new THREE.PlaneGeometry(w,hh),t=g.attributes.uv;for(let i=0;i<4;i++)t.setXY(i,(u0+(u1-u0)*t.getX(i))/2048,1-(v1+(v0-v1)*t.getY(i))/1024);if(rx)g.rotateX(rx);g.rotateY(ry);g.translate(x,y,z);sg.push(g)};
   // ---------------------------------------------------------------- limits of speed: round boards on both sides, amber lamps on top

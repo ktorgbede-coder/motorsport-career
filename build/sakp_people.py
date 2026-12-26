@@ -165,6 +165,10 @@ def armpit(o): # where sleeve and side of the chest meet the weights run into ea
         A=W.copy();q=np.ones(m)
         for a,b in((0,1),(1,0)):np.add.at(A,e[:,a],W[e[:,b]]);np.add.at(q,e[:,a],1)
         W=W+(A/q[:,None]-W)*G[:,None]
+    # the coarser levels read only three or two bones: arm against trunk must not need more
+    for i in np.where(G>0)[0]:
+        q=W[i];b=[5,6] if P[i,0]>0 else [12,13];t=[0,1,2,4,11];A=q[b].sum();T=q[t].sum()
+        if A>.01 and T>.01:z=np.zeros(NB);z[b[int(q[b].argmax())]]=A;z[t[int(q[t].argmax())]]=T;W[i]=z
     return v,n,f,W[iv]/W[iv].sum(1,keepdims=True),c,u
 if __name__=='__main__':
     import pickle,os,time;PK='/tmp/sakp_people.pkl';only=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1]!='all' else None;O=pickle.load(open(PK,'rb')) if os.path.exists(PK) and only else {}

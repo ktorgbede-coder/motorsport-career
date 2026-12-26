@@ -2,20 +2,21 @@
 // 4.75 m long, wings that lose load in the air of the car ahead, slipstream on long straights, braking from 230 km/h, no room to lean on each other.
 // race.js calls carBrain() once and puts these methods on Race when the circuit belongs to cars. Sizes in metres, speeds in m/s.
 import {track as T,HALF} from './track.js';
-import {KERB} from './surface.js';
-import {live as wearOn} from './tyres.js';import {lacks,meter,NC} from './newcar.js';
-import {WALLD,LINES,muRoad,AERO,RR,H,G,CGZ,WB,AP,BRK} from './physics.js';
+import {KERB,STREET,HAVEN} from './surface.js';
+import {CS} from './carclass.js';import {live as wearOn} from './tyres.js';import {lacks,meter,NC} from './newcar.js';import {helps} from './carpush.js';
+import {WALLD,LINES,muRoad,AERO,RR,H,G,CGZ,WB,AP,BRK,foot} from './physics.js';
 const G_=[.58,.5,0]; // tow behind a car, load lost in its air, courage: measured with test/cars/passes.mjs, about 48 passes a race
-export const LEN=4.75,WID=1.74,SEP=2.45,EDGE=HALF-1.02;
+export const LEN=CS.len,WID=CS.wid,SEP=2.45,EDGE=HALF-1.02;
 const cl=(x,a,b)=>x<a?a:x>b?b:x,N=T.N,L=T.L,DS=T.ds,wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI)),near=x=>x-L*Math.round(x/L);
 const at=(a,s)=>{const f=((s%L+L)%L)/DS,i=Math.floor(f)%N,t=f-Math.floor(f);return a[i]+(a[(i+1)%N]-a[i])*t},mod=i=>(i%N+N)%N;
 const E0=LINES[0].E,E1=LINES[1].E,E2=LINES[2].E,K1=LINES[1].K,rn2=R=>(R()+R()+R()-1.5)*1.33;
-export function carBrain({ADT,PIT}){return{
+export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
   // out of the race: off the line, on to the grass at the nearer side, as far from the road as it rolls
-  pullOff(k,h,sp){const b=k.b;k.incT=.3;k.inc='off';if(!k.side0)k.side0=Math.abs(b.d)>.8?Math.sign(b.d):T.K[mod(b.fi+30)]>=0?-1:1;const sd=k.side0,a=b.d*sd,wl=WALLD[sd>0?0:1],far=Math.min(Math.min(wl[b.fi],wl[mod(b.fi+Math.round(20/DS))])-1.6,HALF+9);
+  pullOff(k,h,sp){const b=k.b;k.incT=.3;k.inc='off';if(STREET&&!k.side0&&Math.abs(b.d)<HALF)k.side0=HAVEN[1][b.fi]<=HAVEN[0][b.fi]?-1:1;if(!k.side0)k.side0=Math.abs(b.d)>.8?Math.sign(b.d):T.K[mod(b.fi+30)]>=0?-1:1;const sd=k.side0,a=b.d*sd,wl=WALLD[sd>0?0:1],hv=STREET?HAVEN[sd>0?0:1][b.fi]:0,far=hv>18&&hv<999?Math.min(wl[b.fi]-1.3,HALF+.6):Math.min(Math.min(wl[b.fi],wl[mod(b.fi+Math.round(20/DS))])-1.6,HALF+9);   // hv: between walls he rolls on, close to the wall, to the next bay (sakurano)
     if(sp<1.5&&(a>HALF+3||sp<.6||k.halt>2)){if((k.halt+=ADT)>.4){k.park=1;b.brkC=1;b.thrC=0;b.steerC=0;b.push=0;b.vx=b.vz=b.r=0;b.wa=b.wf[0]=b.wf[1]=b.wr[0]=b.wr[1]=0;k.incT=k.spin=0;k.solid=Math.abs(b.d)<HALF+1.6;this.recover(k)}}else if(sp<1.5)k.halt+=ADT;else k.halt=0;
     const o=T.pos(b.dist+9+sp*.45,sd*Math.min(far,Math.max(a+1+sp*.10,0)),k.tp),cr=sp>3?Math.atan2(b.vx,b.vz):b.yaw,dl=Math.hypot(o.x-b.x,o.z-b.z),eta=wrap(Math.atan2(o.x-b.x,o.z-b.z)-cr),kd=2*Math.sin(cl(eta,-1.2,1.2))/Math.max(6,dl);
-    b.steerC=cl(kd*WB+(kd*sp-b.r)*.10,-.32,.32);b.thrC=k.out==='chain'||k.out==='crash'?0:sp<9&&a<HALF+4?.35:0;const want=a>HALF+4?0:Math.max(9,Math.sqrt(9/Math.max(.002,Math.abs(kd))));b.brkC=b.vf<-.2?.7:sp>want+1?cl((sp-want)*.05,0,.4):0;if(b.vf<-.2)b.thrC=0;b.push=0},
+    b.steerC=cl(kd*WB+(kd*sp-b.r)*.10,-.32,.32);b.thrC=k.out==='chain'||k.out==='crash'?0:sp<9&&a<HALF+4?.35:0;const want=a>HALF+4?0:Math.max(9,Math.sqrt(9/Math.max(.002,Math.abs(kd))));b.brkC=b.vf<-.2?.7:sp>want+1?cl((sp-want)*.05,0,.4):0;if(b.vf<-.2)b.thrC=0;b.push=0;
+    if(hv>5&&hv<999&&k.halt<=2){const w=Math.sqrt(2*2.4*Math.max(0,hv-4))+1.5;b.brkC=sp>w?cl((sp-w)*.12,0,.6):0;if(sp<Math.min(w,11)&&k.out!=='chain'&&k.out!=='crash')b.thrC=.4}},
 
   think(k){
     const b=k.b,q=k.q,v=b.vf,sp=Math.hypot(b.vx,b.vz),R=this.r,wet=this.wet,W=this.W,K=this.karts,{TG,TF,TW}=this;
@@ -179,9 +180,10 @@ export function carBrain({ADT,PIT}){return{
     let br=cl((-ff-1.6)/BRK.dec*(e<1.6?1:0)+(-e-(held?.05:.25))*(held?.30:.24),0,bmax),th=br>.015?0:cl(.45+e*.5,0,1);if(br<.03)br=0;
     if(b.grass[2]+b.grass[3]&&v>12)br*=.45;if(corner>.45&&e>.3&&W.past[ix]<60)th*=1-q.thr*cl((corner-.45)*1.8,0,1);
     if(this.t<k.react+2.6&&v<14)th=Math.min(th,k.launch*(1-.35*wet));
+    if(CS.key!=='nat'&&br<.03&&v<62)th=Math.min(th,Math.max(.10,foot(b,mu*(b.grass[2]+b.grass[3]?.5:1),Math.min(.96,corner*1.02))*(.90+.05*q.catch)));
     const rs=(Math.max(b.wr[0],b.wr[1])*RR-v)/Math.max(4,v);if(rs>.08&&v<60)th*=cl(1-(rs-.08)*6,.12,1);                      // feel for wheelspin
     if(Math.abs(beta)>.07&&v>8){th*=cl(1.4-Math.abs(beta)*5.5,0,1);br*=cl(1-(Math.abs(beta)-.07)*8,0,1)}
-    const rl=(Math.min(b.wr[0],b.wr[1],b.wf[0]*RR/RR,b.wf[1])*.272-v)/Math.max(4,v);if(br>0&&rl<-.13&&er!==1&&er!==3)br*=.55;
+    const rl=(Math.min(b.wr[0],b.wr[1],b.wf[0]*RR/RR,b.wf[1])*(CS.key==='nat'?.272:CS.rf)-v)/Math.max(4,v);if(br>0&&rl<-.13&&er!==1&&er!==3)br*=.55;
     if(er===1&&br>.05)br=corner<.4?1:.5;if(er===3&&corner>.35&&k.errT>.6){th=1;br=0}                                     // full throttle with lock on: round it goes
     if(er===1&&k.errT<.6)k.err=0;
     if(b.grass[2]+b.grass[3]&&v<12)th=Math.min(th,.45);
@@ -189,8 +191,8 @@ export function carBrain({ADT,PIT}){return{
     if(qw&&k.stage==='out'&&qw.brk&&!br&&corner<.4){br=qw.brk;th=cl(.62+e*.12,.3,.95)}
     if(k.ph===1&&held&&e>-1&&zn>20){br=0;th=Math.max(th,.45)}
     if(nT&&!home&&W.past[ix]<110&&zn>25&&v>9)th=Math.min(th,cl(1-NC[4]*nT*cl(1-W.past[ix]/(45+60*nT),0,1),.25,1));
-    b.thrC=th;b.brkC=br;if(k.tel)meter(this,k,b,me,v,th,br);
-    const lk=br>.3&&v>12&&Math.min(b.wf[0],b.wf[1])*.266<v*.55;if(lk){if(k.lockT<=0){this.ev('lockup',k.id);k.stat.lock=(k.stat.lock||0)+1}k.lockT=1.5}else k.lockT-=ADT;
+    b.thrC=th;b.brkC=br;if(CS.drs)this.flap(k,A,ag,br,corner,yel);if(CS.boost)this.button(k,A,ag,B,bg,th,yel);if(k.tel)meter(this,k,b,me,v,th,br);
+    const lk=br>.3&&v>12&&Math.min(b.wf[0],b.wf[1])*CS.rf<v*.55;if(lk){if(k.lockT<=0){this.ev('lockup',k.id);k.stat.lock=(k.stat.lock||0)+1}k.lockT=1.5}else k.lockT-=ADT;
     const gw=b.grass[0]+b.grass[1]+b.grass[2]+b.grass[3];
     if(gw===4&&off>1){if(k.offT<=0){this.ev('off',k.id);k.stat.off=(k.stat.off||0)+1;this.slip(k,-6)}k.offT=2;k.incT=.6;k.inc='off'}else{k.offT-=ADT;if(gw>=2&&k.incT<.1){if(k.wideT<=0)k.stat.wide=(k.stat.wide||0)+1;k.wideT=1.5;k.incT=.5;k.inc='wide'}else k.wideT-=ADT}
     if(off>.95&&!k.spin&&!(k.pushed>this.t)&&k.errT<=0){if(!k.lim){k.lim=1;k.race.limits++;k.wideP*=.6;k.lapMiss=1;if(this.live&&k.stage==='fly')k.lapDel=1;this.ev('limits',k.id,null,{count:k.race.limits})}}else if(off<0)k.lim=0;

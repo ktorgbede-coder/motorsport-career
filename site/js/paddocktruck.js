@@ -1,5 +1,6 @@
 // Race trucks and printed cloth for the paddock of a circuit for cars. The cab is one curved surface S(height, way round the nose); windscreen, seams, lamps, grille and stripes lie on that surface.
 // clothKit(H): cloth(...) hangs a printed sheet with folds, tent(...) an awning of it, art cells per team, done() puts all sheets into one mesh. Metres, long side open towards +z, nose to +x.
+import {SIGN} from './carclass.js';
 import * as THREE from 'three/webgpu';
 import {texture,attribute,positionWorld,vec2,mix,uv,select,frontFacing} from 'three/tsl';
 import {TEAMS} from './pitdata.js';
@@ -12,7 +13,7 @@ export function clothKit(H){const{canvas,FONT,U,std,add,nz,mergeGeometries,paint
     const ink=a=>{const q=new THREE.Color(a);return q.r*.3+q.g*.6+q.b*.1>.35?'#14161a':'#ffffff'},apart=(a,b)=>{const p=new THREE.Color(a),q=new THREE.Color(b);return Math.abs(p.r-q.r)+Math.abs(p.g-q.g)+Math.abs(p.b-q.b)>.35?b:ink(a)};
     CREWS.forEach((t,k)=>{const[n,a,b0]=TEAMS[t],b=apart(a,b0),sp=[BR[k%8],BR[(k+3)%8],BR[(k+5)%8]];
       let[x,y,w,h]=cell.side(t);c.save();c.beginPath();c.rect(x,y,w+4,h+4);c.clip();c.fillStyle=a;c.fillRect(x,y,w+4,h+4);poly([[x+w*.62,y+h+4],[x+w*.80,y],[x+w*.86,y],[x+w*.68,y+h+4]],b);poly([[x+w*.70,y+h+4],[x+w*.88,y],[x+w+4,y],[x+w+4,y+h+4]],k%2?'#14161a':b);poly([[x,y+h*.80],[x+w*.66,y+h*.80],[x+w*.62,y+h+4],[x,y+h+4]],'#14161a');
-      word(n,x+34,y+h*.36,104,w*.62,b);word('NATIONAL SERIES',x+38,y+h*.64,32,300,ink(a),'left','700');sp.forEach((s,q)=>word(s[0],x+36+q*196,y+h*.905,34,176,'#ffffff'));word(String(11+k*7),x+w*.90,y+h*.52,170,190,k%2?b:apart(b,a),'center');
+      word(n,x+34,y+h*.36,104,w*.62,b);word(`${SIGN} SERIES`,x+38,y+h*.64,32,300,ink(a),'left','700');sp.forEach((s,q)=>word(s[0],x+36+q*196,y+h*.905,34,176,'#ffffff'));word(String(11+k*7),x+w*.90,y+h*.52,170,190,k%2?b:apart(b,a),'center');
       c.fillStyle='rgba(0,0,0,.30)';for(let q=1;q<10;q++)c.fillRect(x+q*w/10,y,1.5,h);c.fillStyle='rgba(255,255,255,.22)';for(let q=0;q<=10;q++)for(let r=0;r<16;r++)c.fillRect(x+q*w/10+4,y+6+r*16,2,2);const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.75,'rgba(40,34,26,.03)');g.addColorStop(1,'rgba(40,34,26,.30)');c.fillStyle=g;c.fillRect(x,y,w+4,h+4);c.restore();
       [x,y,w,h]=cell.strip(t);c.save();c.beginPath();c.rect(x,y,w+4,h+4);c.clip();c.fillStyle=a;c.fillRect(x,y,w+4,h+4);poly([[x+610,y],[x+660,y],[x+620,y+h+4],[x+570,y+h+4]],b);poly([[x+680,y],[x+w+4,y],[x+w+4,y+h+4],[x+640,y+h+4]],sp[0][1]);word(n,x+22,y+54,74,530,b);word(sp[0][0],x+845,y+54,62,310,sp[0][2],'center');c.restore();
       [x,y,w,h]=cell.wall(t);c.save();c.beginPath();c.rect(x,y,w+4,h+4);c.clip();c.fillStyle='#eceae4';c.fillRect(x,y,w+4,h+4);c.fillStyle=a;c.fillRect(x,y+h*.70,w+4,h);poly([[x,y+h*.70],[x+w*.5,y+h*.52],[x+w+4,y+h*.70]],a);c.fillStyle=b;c.fillRect(x,y+h*.74,w+4,9);word(n,x+w/2,y+h*.24,62,w*.88,apart('#eceae4',a),'center');word(sp[1][0],x+w*.27,y+h*.875,38,200,ink(a),'center');word(sp[2][0],x+w*.73,y+h*.875,38,200,ink(a),'center');c.restore()})});T.anisotropy=8;

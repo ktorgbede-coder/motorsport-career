@@ -2,7 +2,7 @@
 // Each driver only has a steering wheel and two pedals; nothing here moves a kart directly, and nobody gets catch-up help:
 // packs form because a kart in the tow has less drag and because following the kart ahead costs nothing in the corners.
 import {track as T,HALF} from './track.js';
-import {KERBS,PIT,POSTS,BIG,RUN} from './surface.js';import {carBrain,LEN as CLEN} from './carbrain.js';import {formUp} from './formup.js';import {Ride} from './scooter.js';
+import {KERBS,PIT,POSTS,BIG,RUN,STREET} from './surface.js';import {carBrain,LEN as CLEN} from './carbrain.js';import {formUp} from './formup.js';import {Ride} from './scooter.js';
 import {pitRace} from './pitstop.js';import {pitWalls,NATIONAL} from './pitwall.js';import {fit} from './tyres.js';
 import {decide,classify} from './stewards.js';import {styleOf} from './style.js';
 import {banked,Body,collide,HIT,LINES,WALLD,groundOff,profile,muRoad,H,M,G,CGZ,WB,AP,BRK,GEARS,KZ,CAR,RF,RR} from './physics.js';
@@ -110,7 +110,7 @@ class Recovery{
     if(CAR)this.ride=new Ride(R,this,()=>R.recs.filter(o=>o!==k&&o.rec&&o.rec.side===E.side).map(o=>o.rec.exit.s));   // too far to walk: a marshal fetches him with the scooter
     this.goal=this.spot(E,this.ride?.p?3.2*this.ride.g:3.2);this.path=E.path.slice();R.ev('yellow',null,null,{zone:this.zone={s0:mod2(b.s-(CAR?180:75)),s1:mod2(b.s+8),len:CAR?188:83},s0:mod2(b.s-(CAR?180:75)),s1:mod2(b.s+8),kart:k.id});R.zones.push(this.zone)}
   // where the kart leaves the circuit: over the barrier on the nearest side that has open ground behind it, never into the pit lane, along the edge first if there is a wall in the way
-  plan(b){let best=null,o={};for(let off=0;off<=110;off+=off<12?3:7)for(const g of off?[1,-1]:[1])for(const side of[1,-1]){const s=b.dist+off*g,i=mod2n(s),w=WALLD[side>0?0:1][i],d=Math.max(w+(CAR?3.6:1.9)+(foam(i,side)&&w>HALF+RUN-1.2?1.4:0),HALF+RUN-1.2);T.pos(s,side*d,o);const x=o.x,z=o.z,free=T.dist(x,z);if(z<T.z0-HALF&&(CAR?x>-450&&x<310:x>-90&&x<62))continue;if(T.LEVEL[i]||w<HALF+4)continue;
+  plan(b){let best=null,o={};for(let off=0;off<=110;off+=off<12?3:7)for(const g of off?[1,-1]:[1])for(const side of[1,-1]){const s=b.dist+off*g,i=mod2n(s),w=WALLD[side>0?0:1][i],d=Math.max(w+(CAR?3.6:1.9)+(foam(i,side)&&w>HALF+RUN-1.2?1.4:0),STREET?0:HALF+RUN-1.2);T.pos(s,side*d,o);const x=o.x,z=o.z,free=T.dist(x,z);if(STREET&&free<d-1.5)continue;if(z<T.z0-HALF&&(CAR?x>-450&&x<310:x>-90&&x<62))continue;if(T.LEVEL[i]||w<HALF+4)continue;
       const along=off>0,cross=b.d*side<-.8?18+7*Math.abs(b.d):0,c=(d-b.d*side)+off*1.35+cross+Math.max(0,Math.min(d,HALF+RUN-.1)-free)*9;if(!best||c<best.c)best={c,side,s,d,w,x,z,off:off*g}}
     if(!best){const side=b.d>0?1:-1;T.pos(b.dist,side*(HALF+3),o);best={c:0,side,s:b.dist,d:HALF+3,w:HALF+2,x:o.x,z:o.z,off:0}}
     const P=[],e=HALF+1.35;if(Math.abs(best.off)>13){const n=Math.ceil(Math.abs(best.off)/4),tight=j=>Math.min(e,WALLD[best.side>0?0:1][mod2n(j)]-.45);for(let q=0;q<=n;q++){const s=b.dist+best.off*q/n,d=Math.max(tight(s),0);if(q===0&&Math.abs(b.d)>d)continue;T.pos(s,best.side*d,o);P.push([o.x,o.z])}}
@@ -118,7 +118,7 @@ class Recovery{
   spot(E,along){const o={};for(const a of[along,-along,along*2,0]){T.pos(E.s+a,E.side*(E.d+1.1),o);if(T.dist(o.x,o.z)>HALF+4)return[o.x,o.z]}return[E.x,E.z]}
   // the way for the crew: straight there if no road lies between, else round the outside of the same side, else across the road (dear: they have to wait for a gap)
   route(p,x,z,s1){const d=Math.hypot(p[0]-x,p[1]-z);if(!crosses(p[0],p[1],x,z))return{c:d,w:[]};
-    if(p[3]===this.side){let g=s1-p[2]*DS;g-=L*Math.round(g/L);if(Math.abs(g)<170){const n=Math.max(1,Math.round(Math.abs(g)/6)),w=[],o={};let c=6,px=p[0],pz=p[1],ok=true;for(let q=0;q<=n&&ok;q++){const s=p[2]*DS+g*q/n;if(WALLD[p[3]>0?0:1][mod2n(s)]<HALF+3)ok=false;T.pos(s,p[3]*(HALF+4.2),o);if(T.dist(o.x,o.z)<HALF+2.4)ok=false;c+=Math.hypot(o.x-px,o.z-pz);px=o.x;pz=o.z;w.push([px,pz])}if(ok)return{c,w}}}
+    if(p[3]===this.side){let g=s1-p[2]*DS;g-=L*Math.round(g/L);if(Math.abs(g)<170){const n=Math.max(1,Math.round(Math.abs(g)/6)),w=[],o={};let c=6,px=p[0],pz=p[1],ok=true;for(let q=0;q<=n&&ok;q++){const s=p[2]*DS+g*q/n;if(!STREET&&WALLD[p[3]>0?0:1][mod2n(s)]<HALF+3)ok=false;T.pos(s,p[3]*(STREET?STREET[p[3]>0?0:1][mod2n(s)]+1.7:HALF+4.2),o);if(T.dist(o.x,o.z)<HALF+2.4)ok=false;c+=Math.hypot(o.x-px,o.z-pz);px=o.x;pz=o.z;w.push([px,pz])}if(ok)return{c,w}}}
     return{c:d+95,w:[]}}
   near(x,z,free,R){let b=-1,bd=1e9;POSTS.forEach((p,i)=>{if(free&&R.posts[i]||Math.hypot(p[0]-x,p[1]-z)>230)return;const e=this.route(p,x,z,this.k.b.dist);if(e.c<bd){bd=e.c;b=i;this.way=e.w}});return b}
   // would somebody standing here be too near a moving kart within the next seconds?
@@ -603,7 +603,7 @@ const gs=this.t-ta,hu=k.hunt&&k.zone===zi&&this.t>8,des=Math.max(k.ran+((hu?.140
     k.dist=m(3,b.dist)-CGZ*cr;k.s=(k.dist%L+L)%L;k.d=m(4,b.d)-CGZ*(s*b.tz-c*b.tx);
     k.pitch=Math.atan(gf)+th;k.roll=Math.atan(sl*sr+bk*cr)+m(7,k.rr||0);
     k.y=m(8,b.y0)-gf*CGZ+m(5,k.rh||0)-CGZ*th;
-    k.v=Math.hypot(b.vx,b.vz)*(b.vf<-.3?-1:1);k.slip=k.v>1.5?Math.atan2(b.vl,Math.abs(b.vf)):0;k.steer=m(10,b.steer);k.throttle=b.shift>0?0:b.thr;k.gear=KZ||CAR?b.gear+1:0;if(KZ)k.shift=(k.shift||0)+((b.shift>0?(b.next>b.gear?-.07:.07):0)-(k.shift||0))*.3;k.brake=b.brk;k.rpm=Math.max(CAR?1700:3300,m(11,b.we)*60/(2*Math.PI));
+    k.v=Math.hypot(b.vx,b.vz)*(b.vf<-.3?-1:1);k.slip=k.v>1.5?Math.atan2(b.vl,Math.abs(b.vf)):0;k.steer=m(10,b.steer);k.throttle=b.shift>0?0:b.thr;if(CAR)k.drs=b.drs;k.gear=KZ||CAR?b.gear+1:0;if(KZ)k.shift=(k.shift||0)+((b.shift>0?(b.next>b.gear?-.07:.07):0)-(k.shift||0))*.3;k.brake=b.brk;k.rpm=Math.max(CAR?1700:3300,m(11,b.we)*60/(2*Math.PI));
     k.ax=b.ax;k.ay=b.ay;k.leanX=cl(-b.ay/21,-1,1);
     for(let w=0;w<4;w++){const q=k.wheels[w],u=b.fz[w]/(w<2?FS:RS);k.ld[w]+=(u-k.ld[w])*.45;q.load=k.ld[w];q.slide=cl((b.sl[w]-.75)/1.5,0,1)*(b.fz[w]>15?1:0)*Math.min(1,Math.abs(k.v)/2);q.lift=b.lift[w];q.ang=b.ang[w]-(w<2?b.wf[w]:b.wa)*H*(1-f);q.kerb=b.kerb[w];q.grass=b.grass[w]}
     if(k.park&&k.rec)k.rec.wheels(k);k.incident=k.spin?'spin':k.hitT>0?'contact':k.incT>0?k.inc:null}

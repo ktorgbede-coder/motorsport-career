@@ -1,16 +1,17 @@
 // Television direction for a kart race nobody is driving: real camera positions around the lap, simulated camera
 // operators, and a story engine that decides what is worth showing. No rendering code here; runs in node.
-import {Vector3} from 'three/webgpu';
+import {CS} from './carclass.js';import {Vector3} from 'three/webgpu';
 import {CORR0} from './race.js';
 import {track as T,HALF} from './track.js';
 import {LINES,CAR} from './physics.js';
-import {PIT,CORNERS,CROSS,RUN} from './surface.js';
+import {PIT,CORNERS,CROSS,RUN,STREET} from './surface.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,mod=(a,n)=>((a%n)+n)%n,lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>{a=mod(a+Math.PI,2*Math.PI);return a-Math.PI},sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},DEG=Math.PI/180,L=T.L,num=(x,d=0)=>Number.isFinite(x)?x:d;
 const GX=Math.max(200,Math.ceil(Math.max(...T.X.map(Math.abs))/2)*2+44),GZ=Math.max(150,Math.ceil(Math.max(...T.Z)/2)*2+44); // half size of the survey grid
 const LE=LINES?.[1]?.E||T.E,LK=LINES?.[1]?.K||T.RK; // the line the karts really take
 // places on the car for the cameras it carries: left, up, forward of its centre of mass
 // positions in the car's axes, measured from the road under the REAR AXLE (seat.eye of the model is 0, .785, 1.40)
-export const EYE={hoop:[0,1.10,.98],nose:[.34,.72,2.55],eye:[0,.785,1.40]};
+const DZ=CS.dz;
+export const EYE={hoop:[0,DZ?1.14:1.10,.98+DZ],nose:[.34,.72,2.55+DZ],eye:[0,.785,1.40+DZ]};
 export const MIN_SHOT=2.5; // seconds: nothing but an incident, the start or the viewer cuts faster
 const WHEEL=.16; // line of sight is tested to wheel height: a crest that hides everything but helmets is no view
 const FAR=CAR?2.6:1,NEAR=CAR?2:1; // cars are longer, twice as fast and kept further away: how much longer the lenses reach, and how much wider two cars that fight may be apart
@@ -94,6 +95,8 @@ function planCars(){const O=HALF+RUN,R=Math.round,ds=T.ds,P=[],add=(name,type,wi
     if(c.next>80&&k<C.length-1)add(n+' exit','fence',[b-10,b+Math.min(c.next,190)],[b+Math.min(c.next,190)*.6,b+Math.min(c.next,220)],[...near(1),...near(-1),...out(1),...out(-1)],2.8,7.6,{far:260});
     if(c.next>330)for(let q=b+230;q<b+c.next-90;q+=260)add('Straight at '+R(q)+' m','long',[q-190,q+60],[q+70,q+110],[...out(1),...out(-1)],4.4,8.4,{far:380})});
   return P}
+// sakurano: between concrete walls every position moves in to just behind the barrier, those at the kerbs stay in front of it
+const inStreet=(s,d)=>{const a=Math.abs(d);if(!STREET||a<HALF+1)return d;const F=STREET[d>0?0:1][T.m(Math.round(s/T.ds))],O=HALF+RUN;return Math.sign(d)*(a>O-10?F+Math.max(1,1.2+(a-O)*.5):a>HALF+3.9?F+1.6:a===HALF+3.2?F+1:Math.min(a,F-1.3))};
 const PLAN=CAR?planCars():T.info&&T.info.id!=='valdoro'?planFor():VALDORO;
 const TREE={jac:[11.6,10.2,1.6,19.8,.42],isl:[2.6,2.6,.62,5.1,.09],sml:[2.2,2.2,1.3,4.8,.09],fir:[4.2,4.2,1.5,20,.3]}; // crown radii, bottom, top, trunk radius per unit scale
 const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',files:'Rolling start',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock',bay:'Garage',aside:'Recovery',after:'Paddock'};
@@ -157,7 +160,7 @@ export class Director{
         if(q>.02&&!this.los(x,y,z,p.x,p.y+WHEEL,p.z))q=0;if(q>.02&&step===1){const a=T.pos(s,cl(e+(e>0?-3.4:3.4),1.1-HALF,HALF-1.1),this.pb);if(!this.los(x,y,z,a.x,a.y+WHEEL,a.z))q*=.35}}
       if(out)out[mod(i,NS)]=q;sum+=q;n++}return n?sum/n:0}
   place(c){let best=0,bp=null;const a=Math.floor(c.win[0]/SD),b=Math.ceil(c.win[1]/SD),o={};
-    for(let s=c.at[0];s<=c.at[1];s+=CAR?9:4)for(const d of c.d)for(const up of c.type==='gantry'?[0]:c.type==='kerb'?[0,.25,.6]:[0,1.2,2.4,3.6]){T.pos(s,d,o);const y=(c.type==='gantry'?o.y:this.h(o.x,o.z))+c.h+up;if(!this.legal(o.x,y,o.z,c))continue;if(!CAR&&T.dist(o.x,o.z)>HALF+12&&c.h<4&&c.type!=='gantry'&&this.top[Math.round(o.z+this.oz)*this.gx+Math.round(o.x+this.ox)]>this.h(o.x,o.z)+1)continue;
+    for(let s=c.at[0];s<=c.at[1];s+=CAR?9:4)for(const d of c.d)for(const up of c.type==='gantry'?[0]:c.type==='kerb'?[0,.25,.6]:[0,1.2,2.4,3.6]){T.pos(s,inStreet(s,d),o);const y=(c.type==='gantry'?o.y:this.h(o.x,o.z))+c.h+up;if(!this.legal(o.x,y,o.z,c))continue;if(!CAR&&T.dist(o.x,o.z)>HALF+12&&c.h<4&&c.type!=='gantry'&&this.top[Math.round(o.z+this.oz)*this.gx+Math.round(o.x+this.ox)]>this.h(o.x,o.z)+1)continue;
       const q=this.grade(o.x,y,o.z,CAR?7:3,a,b,null,c.pan,c.far)-up*(c.type==='kerb'?.12:.018)-c.d.indexOf(d)*(CAR?.012:c.name.endsWith('head-on')&&Math.abs(d)<13?.09:.012);if(q>best){best=q;bp=[o.x,y,o.z,s,d]}}
     c.score=best;if(bp){[c.x,c.y,c.z,c.s,c.off]=bp;c.q=new Float32Array(NS);this.grade(c.x,c.y-(c.type==='crane'?1:0),c.z,1,0,NS,c.q,c.pan,c.far);for(let r=0;r<1;r++){const k=c.q.slice();for(let i=0;i<NS;i++)c.q[i]=Math.min(k[i],Math.max(k[mod(i-1,NS)],k[mod(i+1,NS)]))}}return c}
   // every metre of the lap needs a camera of its own: stretch the window of one that sees the gap, or put up another tower

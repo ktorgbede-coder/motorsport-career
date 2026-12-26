@@ -1,5 +1,6 @@
 // A race weekend in the paddock of a circuit for cars: tyre service, two-storey hospitality, food court, race screen, entrance arch, scooters, carts, flags, boards and the people between them.
 // Called by pitroad.js with the kit H of carworld.js. Large things are always there, small ones leave the picture beyond 110 m. Metres.
+import {SIGN} from './carclass.js';
 import * as THREE from 'three/webgpu';
 import {vec2,vec3,float,texture,attribute,positionWorld,positionLocal,mix,uv,step,fract,floor,smoothstep,time,sin,length,abs} from 'three/tsl';
 import {TEAMS} from './pitdata.js';import {paddockLife} from './paddocklife.js';import {clothKit} from './paddocktruck.js';
@@ -12,7 +13,7 @@ export function paddockDay(H,Q){const{T,W,U,R,add,std,canvas,P3,h,FONT,brands:BR
     // 0: entrance, 1: tyre service, 2: hospitality, each 2048 x 160
     c.fillStyle=GC;c.fillRect(0,0,2048,160);t('PADDOCK',1024,86,132,1200,'#f3efe0');c.fillStyle='#c8102e';c.fillRect(80,66,420,28);c.fillRect(1548,66,420,28);
     c.fillStyle='#111316';c.fillRect(0,170,2048,160);t(WD.tyres||'ADLER REIFEN',700,256,130,1200,'#ffd100','italic 900');t('TYRE SERVICE',1640,256,84,700,'#f4f4f0');
-    c.fillStyle='#e9e7e0';c.fillRect(0,340,2048,160);t('NATIONAL SERIES CLUB',1024,426,112,1800,GC);
+    c.fillStyle='#e9e7e0';c.fillRect(0,340,2048,160);t(`${SIGN} SERIES CLUB`,1024,426,112,1800,GC);
     // food: four fronts, 1024 x 128 each
     M8.forEach((s,i)=>{const x=(i%2)*1024,y=510+(i>>1)*138;c.fillStyle=['#b3231c','#e0a21a','#3a2417','#d8c9a4'][i];c.fillRect(x,y,1014,128);t(s,x+507,y+70,108,900,i===3?'#7a2417':'#fff6e0')});
     // menu boards, 4 x 500 x 420
