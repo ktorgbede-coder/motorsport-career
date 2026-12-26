@@ -19,7 +19,13 @@ def setting(M,a,hi):
     M.lathe([(0,.004),(.105,.004),(.150,.012),(.152,.010),(.10,.0)],'gold',seg,T=q);M.lathe([(0,.010),(.080,.010),(.128,.021),(.130,.019),(.09,.007)],'china',seg,T=q)
     if hi:
         # napkin folded to a fan, cutlery, place card
-        M.sheet([[[x*(.35+.65*t)*.9,.012+.085*t+.004*math.cos(i*pi),-.012+.03*t*(1 if i%2 else -.2)-.02] for i,x in enumerate(np.linspace(-.060,.060,13))] for t in(0,.5,1)],'linen',T=q,sharp=True)
+        # laid flat on the plate: a thick folded napkin in two layers, held by a gilt ring
+        for y0,hw,hl,th_,dz in((.021,.050,.088,.0085,0),(.034,.046,.080,.0075,.004)):
+            G=[]
+            for v in np.linspace(-1,1,11):
+                e=max(0,1-abs(v)**7)**.35;G.append([[hw*(.96+.04*e)*np.sign(np.cos(a_))*abs(np.cos(a_))**.35,y0+th_*e*np.sign(np.sin(a_))*abs(np.sin(a_))**.6+.0016*math.cos(v*3+a_),dz+hl*v] for a_ in np.linspace(0,2*pi,17)[:-1]])
+            M.sheet(G,'linen',close_j=True,T=q)
+        G=[[[.053*np.sign(np.cos(a_))*abs(np.cos(a_))**.45*k,.029+.0205*np.sign(np.sin(a_))*abs(np.sin(a_))**.6*k,z_] for a_ in np.linspace(0,2*pi,17)[:-1]] for z_,k in((-.010,1),(-.008,1.05),(.012,1.05),(.014,1))];M.sheet(G,'gold',close_j=True,T=q)
         for i,(x,l) in enumerate([(-.185,.19),(-.205,.18),(.18,.20),(.20,.19),(.22,.16)]):
             M.box((x,.004,.01),(.009,.003,l),'silver',9,T=q);M.ball((x,.005,-.10 if i<2 else -.095),.013,'silver',8,5,(1,.22,1.9),T=q)
         M.box((0,.030,-.17),(.085,.045,.002),'china',9,T=q)

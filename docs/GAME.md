@@ -53,3 +53,7 @@ A driver keeps two colours and one motif for life. Children draw their own helme
 
 ## Season gala (in work)
 Comes after the last round, when every championship is settled. Order of the evening: kart champions, prizes (most improved kart driver, rookie of the year, young driver of the year), National and Regional cars, endurance, open-wheel, electric and Aurora, GP Prospect and GP Challenger, the best Grand Prix team, and last the Grand Prix World Champion.
+
+## Spare karts
+
+A kart can fail before a session: engine, clutch, fuel, brakes, ignition, or damage from the last race. Factory teams, junior programs and top teams have a second kart for each driver, middle teams share one, small teams and families have none. Then the mechanics repair it, the driver starts from the back, or misses the session. Nobody changes karts during a race.

@@ -1,6 +1,6 @@
 # Status
 
-Last updated 25 December 2026, 21:05 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 25 December 2026, 21:20 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
@@ -8,6 +8,7 @@ Last updated 25 December 2026, 21:05 New York time. `main` holds what is live, `
 |---|---|
 | Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars when a series visits Auerwald |
 | Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald (National cars) |
+| Spare karts | Faults before the start, spare karts by size of team, repairs, missed sessions; on the grid sheet, in the report and in the team offers (js/spares.js) |
 | Racing | Damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |
 | Your agency | Up to three drivers, day planner, evaluation days, scouts who remember, build relationships and speak up for drivers |
@@ -23,7 +24,7 @@ National rounds at circuits that are not drawn yet, and every class above Nation
 | Item | State |
 |---|---|
 | Season gala | The list of 21 prizes and winners works (js/galaday.js); the hall and the stage are being built |
-| Spare karts | Rules and results work (js/spares.js), last checks on screen |
+| Kart starts | Rolling start for the junior karts, four lights for the gearbox karts, closer first laps (work copy, js/race.js) |
 | KZ2 and KZ paddocks | Real drivers; nobody stands there while racing, a retired driver walks over |
 
 ## Planned

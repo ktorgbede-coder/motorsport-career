@@ -128,3 +128,6 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 - js/helmets.js draws (designOf, offers, paint, portrait), js/helmetmap.js is the unfolded shell, js/paintshop.js is mixed into Career: helm(uid), helmets(uid), setHelm(uid,key); saved as S.hl[uid]=[key,season,round]. Test: test/lead/paint.mjs, page: test/cars/hats.cjs.
 - js/galaday.js: gala(career) gives {season,acts:[{act,title,top:[{uid,name,driver,team,nation,age,points,wins,mine}],text,...}]} between the last race and the new season, null otherwise. The last act has last:true. Test: test/lead/galaday.mjs.
 - National weekend: hud.showrace('nat<group>-Q|R','auerwald'), result in career.carResult(group), podium by hud.step()/show(). Test: test/cars/flow.cjs.
+
+## Spare karts
+- `js/spares.js`: `spareOf(c,e)` says what a team has (own kart per driver, one shared, none), `karts(o)` decides faults before each session from the seed, `tell(name,k)` writes the line. `career.js` applies them from `S.sk` = [season, round] on; `meeting().karts(id)` lists who changed karts, `rows` ends with DNS rows. Tests: `test/lead/spares.mjs`, `test/lead/spsave.mjs`.
