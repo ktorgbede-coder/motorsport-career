@@ -118,7 +118,7 @@ def weights(v,skirt=False):
     n=len(v);W=np.zeros((n,26));x,y,z=v.T;s=np.where(x>=0,0,1);q=np.abs(x);Q=np.stack([q,y,z],-1);R=np.arange(n)
     t1=(Q-SH)@D1;t2=(Q-EL)@D2;r=np.linalg.norm(Q-SH-t1[:,None].clip(0,.262)*D1,axis=1);r2=np.linalg.norm(Q-EL-t2[:,None].clip(0,.3)*D2,axis=1);far=np.minimum(r,r2)
     # arm: across the shoulder the line runs along the arm's own axis
-    arm=sst(-.030,.052,t1+.10*(1.36-y).clip(-.1,.03)*0)*(1-sst(.080,.115,far)*(q<.26));arm=np.where(q>.30,1,arm);arm=np.where((y<1.24)&(q<.215),0,arm)
+    arm=sst(*((-.062,.085) if skirt else (-.030,.052)),t1+.10*(1.36-y).clip(-.1,.03)*0)*(1-sst(.080,.115,far)*(q<.26));arm=np.where(q>.30,1,arm);arm=np.where((y<1.24)&(q<.215),0,arm)
     cl=sst(.055,.165,q)*sst(1.30,1.37,y)*(1-arm);
     fore=sst(-.042,.042,t2);hand=sst(.232,.262,t2)
     pel=1-sst(.93,1.06,y);ch=sst(1.08,1.24,y);sp=1-pel-ch;leg=np.zeros(n)
@@ -126,6 +126,7 @@ def weights(v,skirt=False):
     W[:,0]=body*pel;W[:,1]=body*np.clip(sp,0,1);W[:,2]=body*ch
     for k in(0,1):
         m=s==k;o=4+7*k;W[m,o]+=cl[m];W[m,o+1]+=(arm*(1-fore))[m];W[m,o+2]+=(arm*fore*(1-hand))[m];W[m,o+3]+=(arm*fore*hand)[m]
+    if skirt and 0:pass
     if skirt:h=sst(1.455,1.515,y)*W[:,2];W[:,3]+=h;W[:,2]-=h   # the neck of the gown turns with the head like the neck of the head does
     return W
 def trouser_w(v):
@@ -186,7 +187,7 @@ if __name__=='__main__':
     which=sys.argv[1:] or['m','f']
     if 'm' in which:
         P=[part(jacket,(-.62,.75,-.20),(.62,1.48,.24),.0045,0,jacket_w,(9000,2300,560)),part(trousers,(-.24,.0,-.16),(.24,1.12,.18),.006,3,trouser_w,(3600,700,240)),part(shirt,(-.11,1.0,.0),(.11,1.47,.17),.003,4,weights,(2600,120,40)),
-           part(collar,(-.10,1.40,-.10),(.10,1.51,.10),.0022,4,weights,(2200,600,60)),part(lapel,(-.14,1.08,-.10),(.14,1.49,.17),.0028,5,weights,(3600,620,90)),part(bow,(-.075,1.41,.02),(.075,1.48,.09),.0016,6,weights,(1400,220,24)),part(tie,(-.05,.98,.02),(.05,1.46,.17),.0025,7,weights,(1100,160,24)),part(cuffs,(-.62,.80,-.03),(.62,1.03,.13),.0026,4,weights,(900,100,36))]
+           part(collar,(-.10,1.40,-.10),(.10,1.51,.10),.0022,4,weights,(2400,2000,120)),part(lapel,(-.14,1.08,-.10),(.14,1.49,.17),.0028,5,weights,(3600,1700,120)),part(bow,(-.075,1.41,.02),(.075,1.48,.09),.0016,6,weights,(1400,220,24)),part(tie,(-.05,.98,.02),(.05,1.46,.17),.0025,7,weights,(1100,160,24)),part(cuffs,(-.62,.80,-.03),(.62,1.03,.13),.0026,4,weights,(900,100,36))]
         for l in(0,1,2):
             o=0;V,F,N,W,K=[],[],[],[],[]
             for p in P:v,t,n,w,k=p[l];V.append(v);F.append(t+o);N.append(n);W.append(w);K.append(k);o+=len(v)

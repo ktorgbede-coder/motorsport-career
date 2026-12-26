@@ -3,6 +3,10 @@
 Times are New York time.
 
 ## 25 December 2026
+- 22:20 Live: real kart starts and closer racing
+  - Junior karts roll to the start in two files behind the pole kart, with painted corridors, a yellow line and their own cameras; KZ2 and KZ stand and have four lights
+  - Fixed: the back half of every kart field braked almost to a stop on the start straight, because each kart copied the speed the one in front had at the same spot
+  - Karts beside each other in the first lap at Valdoro: 0.7 % of the time before, 7 % now; later laps 1.4 % before, 2.6 % now. Monte Sarra has more crashes than before (about two retirements a race in six test races)
 - 21:16 Live: spare karts. Factory teams and programs have one for each driver, middle teams share one, small teams and families repair or miss the session. The grid sheet says who changed karts
 - 20:58 Live: Port Halcyon, a night street circuit in the docks for KZ2 and KZ, with cranes, a container ship, tanks, a grandstand, a paddock and wet ground that mirrors the lamps
 - 20:07 Live: National cars can be watched at Auerwald, in the first season in rounds 2, 4 and 6

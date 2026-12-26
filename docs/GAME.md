@@ -9,6 +9,14 @@ Cadet karts, junior karts, KZ2 and KZ gearbox karts, then National cars, Regiona
 - **Karts:** 100 to 126 drivers per series, qualifying from the pit lane, heats, finals with up to 36 karts.
 - **National cars:** three series of 28 cars, qualifying of three timed laps, a race of nine laps. Ten rounds at ten different circuits (`natPlace` in js/authority.js). Only circuits that are drawn can be watched, the computer runs the others. Every season starts at another circuit. The classes above also never visit a circuit twice in a season.
 
+## The start
+
+Junior karts have no clutch to hold them on a grid, so they roll. The field follows the pole kart in two files, warms the tyres, closes up after the last corner and drives into two painted corridors at a steady pace. Nobody may accelerate before the yellow line, 25 m before the start line, or leave the corridor before the start line. The red lights go out when the first row is between the two lines. The grid sheet stays open during the formation lap; "Go to the start" jumps to the last bends.
+
+KZ2 and KZ stand on the grid: four red lights, one after the other, then up to two seconds of waiting. National cars have five.
+
+In the first corners karts run side by side, because whoever is outside hangs on. A driver whose inside is covered may try the outside, and a lost place is fought for at once.
+
 ## Penalties
 - **Karts:** seconds added after the flag for jump starts, contact, pushing, weaving, track limits and passing under yellow.
 - **Cars (in work):** 5 or 10 seconds for smaller matters. A jump start or putting somebody out costs a drive-through, a second case a ten second stop in the penalty box. Announced in the last five laps, they become 30 or 40 seconds added to the race time. The scale follows the [British F4 sporting regulations 2025](https://www.barc.net/wp-content/uploads/2025/04/2025-Published-British-F4-Sporting-Regulations.pdf); which offence costs what is the game's own choice.

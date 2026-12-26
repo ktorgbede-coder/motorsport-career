@@ -1,6 +1,7 @@
 // Television direction for a kart race nobody is driving: real camera positions around the lap, simulated camera
 // operators, and a story engine that decides what is worth showing. No rendering code here; runs in node.
 import {Vector3} from 'three/webgpu';
+import {CORR0} from './race.js';
 import {track as T,HALF} from './track.js';
 import {LINES,CAR} from './physics.js';
 import {PIT,CORNERS,CROSS,RUN} from './surface.js';
@@ -93,7 +94,7 @@ function planCars(){const O=HALF+RUN,R=Math.round,ds=T.ds,P=[],add=(name,type,wi
   return P}
 const PLAN=CAR?planCars():T.info&&T.info.id!=='valdoro'?planFor():VALDORO;
 const TREE={jac:[11.6,10.2,1.6,19.8,.42],isl:[2.6,2.6,.62,5.1,.09],sml:[2.2,2.2,1.3,4.8,.09],fir:[4.2,4.2,1.5,20,.3]}; // crown radii, bottom, top, trunk radius per unit scale
-const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock'};
+const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',files:'Rolling start',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock'};
 // slow shots through the paddock (js/paddock.js): from, to, what the lens looks at from there and at the end, field of view
 const PADS=[{p:[-31,1.75,-100.2],q:[-22,1.70,-101.2],a:[-14,1.7,-109],b:[-5,1.6,-109.5],f:42},{p:[84.6,1.8,-88.4],q:[74,1.65,-88.1],a:[60,1.5,-88.0],b:[48,1.4,-88.4],f:36},{p:[-46,6.4,-98.6],q:[-41,3.4,-101.6],a:[-66,1.2,-100],b:[-66,1.5,-104],f:46},{p:[13,2.0,-99.2],q:[24,1.7,-100.6],a:[22,1.8,-109],b:[35,1.7,-109.5],f:42}];
 // centre line with corners softened, for flying cameras
@@ -285,7 +286,9 @@ export class Director{
       w+=.8*Math.cos(wrap(a-(p.yaw+Math.PI)))-(this.shot&&Math.abs(this.shot.axis||0)>.3&&Math.sign(Math.sin(wrap(a-p.yaw)))*this.shot.axis>0?.0:0);if(w>best){best=w;ba=a}}this.heli={a:ba,h:HH,s:num(k.dist)}}
   tv(race){if(race.live&&race.state!=='done'&&(race.pit||race.state!=='grid')){const n=this.qualiShot(race),g=this.shot&&(this.shot.kind==='grid'||this.shot.kind==='lights');if(n)return n;if(n===null&&!g)return n;if(g||race.state==='grid')return{kind:'queue',name:LABEL.queue,type:'queue'}} // nobody stands on the grid while times are set
     const st=race.state,cur=this.shot,special=(kind,o={})=>({kind,name:LABEL[kind],type:kind,...o});
-    if(st==='grid'){const c=num(race.clock);if(cur&&cur.kind==='grid'&&this.age<.25&&this.held>0)return this.pad(); // the paddock first, then the walk along the grid
+    if(st==='grid'&&race.rolling){const d=num(race.karts[0].dist);if(d>14-CORR0){if(cur&&cur.kind==='files')return null;return special('files')}} // the field behind the pole kart, then a long lens down the straight as the two files come at us
+    else if(cur&&cur.kind==='files'){if(num(race.t)<2.5||num(race.karts[0].dist)<26&&num(race.t)<4)return null;return this.choose(race)}
+    else if(st==='grid'){const c=num(race.clock);if(cur&&cur.kind==='grid'&&this.age<.25&&this.held>0)return this.pad(); // the paddock first, then the walk along the grid
       if(cur&&this.held>.6&&c<1.4&&(cur.kind==='grid'||cur.kind==='pad')){if(this.age<(cur.kind==='pad'?4.3:5))return null;return cur.kind==='pad'?special('grid'):this.pad()}if(cur&&cur.kind==='pad'&&this.held<.6&&this.age<1.2)return null;if(!cur||!['grid','lights'].includes(cur.kind))return special(c<1.6?'grid':'lights');if(cur.kind==='grid'&&(num(race.lightsOn)>=1||c>2.8)&&this.age>=MIN_SHOT)return special('lights');return null}
     if(cur&&cur.kind==='lights'){if(num(race.t)>1&&this.age>=MIN_SHOT||num(race.t)>2.5){const c=this.cams.find(c=>c.name==='Main straight');return c&&num(this.focus.dist)<45&&this.remain(c.q,this.focus)[0]>=MIN_SHOT?c:this.choose(race)}return null}
     if(cur&&cur.kind==='grid')return this.choose(race);
@@ -329,7 +332,7 @@ export class Director{
     if(c.rigid)this.mounted(dt,c,k,p,v);else if(c.kind==='chase')this.chase(dt,k,p,v);else this.operate(dt,race,c,k,p,v,fx,fz);
     const D=Math.hypot(o.x-p.x,o.y-p.y-.5,o.z-p.z),fd=c.kind==='pad'?Math.hypot(o.x-this.tgt.x,o.y-this.tgt.y,o.z-this.tgt.z):c.kind==='helmet'||c.kind==='hoop'?14:D;this.focusDist=this.cut?fd:this.focusDist+(fd-this.focusDist)*(1-Math.exp(-dt*7));
     // is the picture still doing its job
-    const f=cam.fov*DEG/2,asp=cl(num(cam.aspect,1.78),.4,5);if(!c.rigid&&c.kind!=='grid'&&c.kind!=='lights'&&c.kind!=='queue'&&c.kind!=='head'&&c.kind!=='pad'){const tx=this.tgt.x-o.x,ty=this.tgt.y-o.y,tz=this.tgt.z-o.z,l=Math.hypot(tx,ty,tz)||1,hx=Math.hypot(tx,tz)||1,dx=p.x-o.x,dy=p.y+.5-o.y,dz=p.z-o.z,dep=(dx*tx+dy*ty+dz*tz)/l,rx=(dx*-tz+dz*tx)/hx,uy=(dy*hx*hx-ty*(dx*tx+dz*tz))/(hx*l);
+    const f=cam.fov*DEG/2,asp=cl(num(cam.aspect,1.78),.4,5);if(!c.rigid&&c.kind!=='grid'&&c.kind!=='lights'&&c.kind!=='files'&&c.kind!=='queue'&&c.kind!=='head'&&c.kind!=='pad'){const tx=this.tgt.x-o.x,ty=this.tgt.y-o.y,tz=this.tgt.z-o.z,l=Math.hypot(tx,ty,tz)||1,hx=Math.hypot(tx,tz)||1,dx=p.x-o.x,dy=p.y+.5-o.y,dz=p.z-o.z,dep=(dx*tx+dy*ty+dz*tz)/l,rx=(dx*-tz+dz*tx)/hx,uy=(dy*hx*hx-ty*(dx*tx+dz*tz))/(hx*l);
       this.nx=rx/dep/(Math.tan(f)*asp);this.ny=uy/dep/Math.tan(f);this.sees=this.los(o.x,o.y,o.z,p.x,p.y+.25,p.z);const bad=dep<.5||Math.abs(this.nx)>.92||Math.abs(this.ny)>.92||!this.sees;this.lost=bad?this.lost+dt:Math.max(0,this.lost-dt*2)}else{this.nx=this.ny=0;this.sees=true;this.lost=0}
     c.axis=c.rigid?0:this.axis(o.x,o.z,k)}
   put(tx,ty,tz,fov,near){const o=this.o,c=this.cam;if(!Number.isFinite(o.x+o.y+o.z+tx+ty+tz+fov))return;this.tgt.set(tx,ty,tz);c.position.set(o.x,o.y,o.z);c.up.copy(this.up);c.lookAt(tx,ty,tz);c.up.set(0,1,0);if(Math.abs(c.fov-fov)>1e-4||c.near!==near||c.far!==2600){c.fov=fov;c.near=near;c.far=2600;c.updateProjectionMatrix()}}
@@ -353,6 +356,7 @@ export class Director{
     if(c.kind==='fixed'){o.x=c.x;o.y=c.y;o.z=c.z;if(c.type==='crane')o.y+=1.1*Math.cos(Math.min(1,A/7)*Math.PI)}
     else if(c.kind==='grid'){const q=T.pos(CAR?6-A*5:1.5-A*2.6,CAR?-HALF+.2:-HALF-1,this.q);o.x=q.x;o.z=q.z;o.y=q.y+1.05+.05*A;const g=T.pos(CAR?-9-A*6:-7.5-A*3,.4,this.pb);tx=g.x;ty=g.y+.45;tz=g.z;fixedFov=33;shake=.7;r=null}
     else if(c.kind==='lights'){const q=T.pos(CAR?-46:-29,-HALF-1.3,this.q);o.x=q.x;o.z=q.z;o.y=q.y+1.55;const go=race.state!=='grid'?sm(0,1.4,num(race.t)):0,g=T.pos(1.2+go*12,-.6,this.pb);tx=g.x;ty=g.y+2.55-go*1.7;tz=g.z;fixedFov=17.5;shake=.8;r=null}
+    else if(c.kind==='files'){const q=T.pos(47,-HALF-2.4,this.q);o.x=q.x;o.z=q.z;o.y=Math.max(q.y,this.h(q.x,q.z))+2.3;const s=num(k.dist),g=T.pos(Math.min(s-3.5,20),.1,this.pb);tx=g.x;ty=g.y+.5;tz=g.z;fixedFov=cl(2*Math.atan(2.7/Math.max(8,Math.hypot(tx-o.x,tz-o.z)))/DEG,2.4,34);shake=.45;stiff=8;r=null}
     else if(c.kind==='queue'){const x=CAR?LX-14-A*3:-1.5-A*1.7,z=LZ+(CAR?3.2:2.35);o.x=x;o.z=z;o.y=this.h(x,z)+1.95;tx=x-(CAR?9:4.6);tz=LZ;ty=this.h(tx,tz)+.55;fixedFov=36;shake=.6;r=null} // along the pit wall, down the file
     else if(c.kind==='head'){const x=LX+(CAR?19:9.5)-A*.12,z=LZ+.95;o.x=x;o.z=z;o.y=this.h(x,z)+1.45;tx=LX-3;tz=LZ-.35;ty=this.h(tx,tz)+1.05;fixedFov=25;shake=.8;r=null}
     else if(c.kind==='pad'){const g=(this.W.pads||PADS)[c.n||0],u=sm(-1.5,8.5,A),m=(i)=>g.p[i]+(g.q[i]-g.p[i])*u,n=i=>g.a[i]+(g.b[i]-g.a[i])*u;o.x=m(0);o.z=m(2);o.y=this.h(o.x,o.z)+m(1);tx=n(0);tz=n(2);ty=this.h(tx,tz)+n(1);fixedFov=g.f;shake=.45;stiff=9;r=null;this.subject.set(tx,ty,tz)}
