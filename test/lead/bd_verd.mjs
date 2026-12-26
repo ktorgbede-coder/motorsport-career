@@ -1,0 +1,4 @@
+// node verd.mjs <dir> <seed>: how the answers are spread over drivers who can be invited
+const[,,dir,seed]=process.argv;globalThis.location={search:'',hash:''};const{Career}=await import(`../../${dir}/js/career.js`),{candidates,host}=await import(`../../${dir}/js/scouting.js`);const c=new Career({store:null,seed:+seed}),a=c.ag;a.sign(a.scouts()[0].uid);const K={},X={};let n=0,bad=0;
+for(const R of[4,9]){while(c.round<R)c.playRound();const m0=JSON.stringify(a.S.m[a.ids[0]]);for(const[e]of candidates(c)){a.S.m[e.uid]=a.S.m[e.uid]||JSON.parse(m0);const p=host(c,e.uid);if(p==null)continue;const v=a.verdict({uid:e.uid,p,ms:R*1e6,en:60,s:1,r:R});if(/undefined|NaN/.test(v.say+v.text+JSON.stringify(v.sheet)))bad++,console.log(v);K[v.k]=(K[v.k]||0)+1;X[v.k]=v.say;n++;delete a.S.m[e.uid]}}
+console.log(n,JSON.stringify(K),'bad',bad);for(const k in X)console.log(k,X[k])

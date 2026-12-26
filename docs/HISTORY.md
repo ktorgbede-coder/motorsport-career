@@ -3,6 +3,11 @@
 Times are New York time.
 
 ## 26 December 2026
+- 12:45: signing talks, promises, rival agencies, trust and confidence that move both ways (the owner had noticed that almost every answer only raised the meters)
+  - Four questions before a driver signs; the answer can be yes, a condition, time to think, no, or a contract with another agency
+  - Every driver has two main wishes and likes or dislikes each kind of answer; the same words please one and annoy another, repeating them stops working
+  - Confidence compares the result with what was expected; penalties, exhaustion and broken promises lower it; above 78 a driver takes too many risks
+  - Below 36 trust drivers skip training; other agencies call, and the driver leaves after the next round if nothing changes
 - 11:20: volume slider beside the sound button and in the settings, + and − keys, remembered in the browser
 - 11:00: sky pictures changed from .hdr to PNG (same pixels, half the size), because the old format can stop people outside the owner's account from opening the shared page
 - 10:50: Kingsmere Aerodrome Circuit for National cars; the menu stands beside a running race instead of stopping it; team, junior program and championship place in the driver panel
