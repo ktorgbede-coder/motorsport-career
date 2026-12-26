@@ -3,6 +3,12 @@
 Times are New York time.
 
 ## 26 December 2026
+- 17:31: Car teams on the Teams page
+  - The owner asked at 17:23 for the National, Regional, GP Prospect and GP Challenger teams on the Teams page: information, background, the teams they are tied to, and the scouting reports they get from them
+  - New button "Car teams": fourteen teams with place, people, background, drivers, titles and former drivers; eleven of them race in GP Challenger
+  - Nine teams are tied to a junior program and its Grand Prix team. Its juniors get a seat there first (39 of 40 in a test), and its scout reports on both drivers. The five independent teams hear from their own chief engineer
+  - From the third weekend on each team has three names for a seat next season
+  - A driver keeps the team for the whole season, often longer; from now on the save remembers which team a driver was in
 - 17:17: The teams of the car drivers can be visited
   - The owner asked at 16:50 whether the paddock of a Regional or GP Prospect driver can be seen from the side panel, like in the karts. The panel only named the team, in every car class
   - The panel now names the team mate and has "Visit the team": the garage in the pit lane and the truck with the awning in the paddock

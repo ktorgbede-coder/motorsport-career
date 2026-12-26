@@ -1,6 +1,6 @@
 # Status
 
-Last updated 26 December 2026, 17:17 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 26 December 2026, 17:31 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
@@ -11,7 +11,7 @@ Last updated 26 December 2026, 17:17 New York time. `main` holds what is live, `
 | Spare karts | Faults before the start, spare karts by size of team, repairs, missed sessions; on the grid sheet, in the report and in the team offers (js/spares.js) |
 | Starts | Rolling start with formation lap for junior karts, four lights and standing start for KZ2 and KZ. National cars drive a formation lap with weaving and a burnout, take their places and start on five lights |
 | Single-seaters | Three classes with their own car, physics, tyres and sound: National, Regional (turbo engine, overtaking button), GP Prospect (V6, rear wing that opens, three tyre compounds). js/carclass.js, facts in cars2/SPEC.md |
-| Teams in cars | Fourteen teams with two cars each per series; "Visit the team" in the driver panel shows the garage and the truck, painted for the teams in the race |
+| Teams in cars | Fourteen teams with two cars each per series, eleven in GP Challenger, on the Teams page with background, ties to Grand Prix teams, scouts' reports and names for next season (js/carteams.js); "Visit the team" in the driver panel shows the garage and the truck, painted for the teams in the race |
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |
 | After the race | Drivers climb out, take the helmet off and walk to their own tent or garage; mechanics, or the parents of independent drivers, push the karts and cars back and repair them or change the setup. "Watch the paddock" under the result goes back to it |
