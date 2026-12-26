@@ -22,7 +22,7 @@ const POLE=.92,NX=10,NYF=8,FW=.72,FH=.56,NF=3; // the flag: pole, cloth cells, c
 
 export class Man{ // one person on the scene: follows a point given by the race, with a body that cannot walk through tyres
   constructor(S,a){this.S=S;this.a=a;a.ground=S.h;this.free()}
-  free(){this.a.on=false;this.used=null;this.over=null;this.seat=null;this.v=0}
+  free(){this.a.on=false;this.hide=this.carry=false;this.used=null;this.over=null;this.seat=null;this.v=0}
   // appear here
   put(x,z,yaw){const a=this.a;this.x=x;this.z=z;this.yaw=this.dir=yaw;this.v=0;this.over=null;a.ext=null;a.free=null;a.place(x,z,yaw);a.hipY=0;a.ext={x,z,yaw,dir:yaw,v:0,rem:0};a.fresh=1;a.phase=0;a.hop=null;for(const k of['lean','twist','crouch','arch','bow','smile','nod','side','shove','jump'])a[k]=0;a.arm.forEach(q=>{q.q0=0;q.init=false;q.b=0});return this}
   // go after the target; rate says how tightly
@@ -149,11 +149,22 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
   const reset=()=>{for(const m of men)m.free();for(const f of flags)f.on=false;for(const f of fixed)fold(f,false);for(const o of karts.K){o.empty=false;o.up=0}recs.clear();hel.visible=vis.visible=flagM.visible=false;for(const p of[...crew.parts,...crew.heads.parts])p.m.visible=false;busy=false};
   const nextKart=(race,x,z)=>{let b=null,bd=3600;for(const k of race.karts){if(k.park||k.v<4)continue;const d=(k.x-x)**2+(k.z-z)**2;if(d<bd){bd=d;b=k}}return b};
 
+  // ---- from the barrier to his team: js/whereabouts.js keeps the time. He walks along behind the barrier until nobody sees him, and turns up at his team's place when he can have got there: one body, so never two of him
+  const inView=m=>{sph.center.set(m.x,S.h(m.x,m.z)+.9,m.z);return fr.intersectsSphere(sph)&&eye.distanceTo(sph.center)<190},stop=(x,z)=>T.dist(x,z)<HALF+2.6||(W.solids||[]).some(b=>x>b.x0-.6&&x<b.x1+.6&&z>b.z0-.6&&z<b.z1+.6);
+  const bare=(o,k)=>{const a=o.m.a;o.m.hide=true;a.on=false;o.m.over=null;a.free=null;a.mode={};a.look=null;a.nod=0;crew.dress(a,{seed:k.id+40,drv:k.drv,helmet:false,cap:false,gloves:false});o.m.carry=true};
+  function homeward(o,k,B,race,dt){const m=o.m,a=m.a;if(B.state==='free'){m.hide=true;return}
+    if(B.state==='walk'){if(m.hide)return;const w=o.way||(()=>{const i=T.nearest(m.x,m.z),s=i*T.ds,d=(m.x-T.X[i])*T.TZ[i]-(m.z-T.Z[i])*T.TX[i],to=B.to||{x:0,z:-100},at=g=>T.pos(s+g*9,d,{}),n=[1,-1].map(g=>{const q=at(g);return[Math.hypot(q.x-to.x,q.z-to.z)+(stop(q.x,q.z)?500:0),g]}).sort((a,b)=>a[0]-b[0]);return o.way={s,d,g:n[0][1],l:0,q:{}}})();
+      const q=T.pos(w.s+w.g*(w.l+1.2),w.d,{});if(!stop(q.x,q.z))w.l+=1.4*dt;T.pos(w.s+w.g*w.l,w.d,w.q);both(a,null);a.busy=false;const n=nextKart(race,m.x,m.z);a.look=n&&w.l%14>9?()=>v3(n.x,n.y+.5,n.z):null;const mv=Math.hypot(w.q.x-m.x,w.q.z-m.z);m.follow(w.q.x,w.q.z,mv>.1?Math.atan2(w.q.x-m.x,w.q.z-m.z):m.yaw,1.4,dt,1.9,5);
+      if(!m.over&&(B.t-B.t0>4&&!inView(m)||w.l>60))bare(o,k);return}
+    const P=B.to;if(!P){m.hide=true;return}if(!o.in){if(!m.hide)bare(o,k);o.in=1;m.hide=false;m.put(P.from[0],P.from[1],Math.atan2(P.x-P.from[0],P.z-P.from[1]));a.mode={0:{name:'helmet',f:POSE.helmet,t0:a.t}};a.busy=false;o.tx=P.from[0];o.tz=P.from[1]}
+    {const dx=P.x-o.tx,dz=P.z-o.tz,d=Math.hypot(dx,dz),st=Math.min(d,1.35*dt);if(d>1e-3){o.tx+=dx/d*st;o.tz+=dz/d*st}const mv=Math.hypot(o.tx-m.x,o.tz-m.z);m.follow(o.tx,o.tz,d>.3?Math.atan2(dx,dz):P.yaw,d>.05?1.35:0,dt,1.9,5,false);
+      if(d<.05&&mv<.2){o.wait2=(o.wait2||0)+dt;const c=Math.floor(o.wait2/11+k.id)%3;set(a,1,c===1?'hips':null,c===1?POSE.hips:null);const n=c===0?nextKart(race,m.x,m.z):null;a.look=n?()=>v3(n.x,n.y+.5,n.z):c===2?()=>v3(P.x+1.4,S.h(P.x,P.z)+1.5,P.z-.9):null}}}
+
   // ---- the driver of kart k
   function driver(o,k,race,dt){const r=k.rec,D=r.driver;if(r.phase==='sit')return;karts.K[k.id].empty=true;
     if(!o.m){let m=Dv.find(m=>!m.used);if(!m){const q=[...recs.values()].filter(e=>e.m&&e.k.rec.phase==='safe').sort((a,b)=>eye.distanceTo(b.m.a.pos)-eye.distanceTo(a.m.a.pos))[0];if(!q||eye.distanceTo(q.m.a.pos)<60&&r.phase==='safe')return;m=q.m;q.m=null;m.free()}
       m.used=k;o.m=m;crew.dress(m.a,{seed:k.id+40,drv:k.drv,helmet:true,cap:false,gloves:true});m.a.scale=.985;m.a.hs=1/.985;const st=k.drv.stats||{};o.hot=cl(((st.aggression??60)-50)/45,0,1);m.a.busy=true;m.a.nod=0;m.a.look=null;m.a.mode={};m.seat=null;if(r.phase!=='climb')m.put(D.x,D.z,D.yaw)}
-    const m=o.m,a=m.a;
+    const m=o.m,a=m.a;if(r.back&&r.back.state!=='barrier'){homeward(o,k,r.back,race,dt);return}
     if(r.phase==='climb'){m.leave(k,cl(r.t,0,3),o.side??=(r.hop?r.hop[0]*Math.cos(k.yaw)-r.hop[1]*Math.sin(k.yaw):r.side)>=0?1:-1);return}
     if(m.seat){m.seat=null;a.free=null;a.mode={};a.nod=0;a.t2=0;m.x=a.pos.x;m.z=a.pos.z;m.yaw=a.yaw;m.v=0}
     const away=Math.hypot(D.x-m.x,D.z-m.z);if(!m.over&&away>14)m.put(D.x,D.z,D.yaw);
@@ -200,13 +211,13 @@ export async function buildMarshals({scene,world:W,A,karts}){const root=new THRE
   const fixFlag=(o,dt)=>{const F=o.flag;if(!F||!o.c)return;const a=o.c[0].a;if(!a.root||!a.arm[1].palm)return;const j=SK[1],q=a.arm[1].qh,hd=j.zc.clone().applyQuaternion(q),hb=a.arm[1].palm.clone().addScaledVector(hd,-.14),e=ss(0,1,o.belt||0),bp=a.chest(v3(-.10,.99,-.150)),bd=v3(.30,1,-.06).applyQuaternion(a.cq).normalize();const b=a.toWorld(hb.lerp(bp,e)),d=hd.lerp(bd,e).normalize().applyAxisAngle(Y,a.yaw);if(!F.on||o.new){F.show(b,d);o.new=0}const w=U.wind?.value??.5;F.step(b,d,o.furl||0,dt,{x:1.2+w*1.6,z:.6+w*.8})};
 
   return{root,men,crew,flags,S,recs,get tris(){return this.n||0},n:0,
-    update(dt,race,camera){if(race!==last){if(busy||last===null)reset();last=race}if(!race||!race.recs||!race.recs.length){if(busy)reset();return}busy=true;tick++;crew.load();const n=Math.max(1,Math.ceil(dt/.034));eye.copy(camera.position);
+    update(dt,race,camera){if(race!==last){if(busy||last===null)reset();last=race}if(!race||!race.recs||!race.recs.length){if(busy){reset();if(karts.paints)karts.paints.extra=[]}return}busy=true;tick++;crew.load();const n=Math.max(1,Math.ceil(dt/.034));eye.copy(camera.position);
       for(const k of race.recs){if(!recs.has(k.id))recs.set(k.id,{k});const o=recs.get(k.id);o.k=k;driver(o,k,race,dt);crewOf(o,k,race,dt)}
       PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);fr.setFromProjectionMatrix(PM,camera.coordinateSystem);const tan=Math.tan(camera.fov*PI/360);
       // nobody poses for a camera that does not see them; coming back into view they are put straight first
-      for(const m of men){const a=m.a;if(!m.used){a.on=false;continue}sph.center.set(m.x,S.h(m.x,m.z)+.9,m.z);const see=fr.intersectsSphere(sph)&&eye.distanceTo(sph.center)*tan<34||m.seat||m.over;if(see&&!a.on){a.on=true;{const md=a.mode;a.place(m.x,m.z,m.yaw);a.mode=md;a.hipY=0;a.v=0}a.fresh=1;a.arm.forEach(q=>{q.q0=0;q.init=false});for(let i=0;i<3;i++)a.update(.02)}else if(!see){a.on=false}}
+      for(const m of men){const a=m.a;if(!m.used||m.hide){a.on=false;continue}sph.center.set(m.x,S.h(m.x,m.z)+.9,m.z);const see=fr.intersectsSphere(sph)&&eye.distanceTo(sph.center)*tan<34||m.seat||m.over;if(see&&!a.on){a.on=true;{const md=a.mode;a.place(m.x,m.z,m.yaw);a.mode=md;a.hipY=0;a.v=0}a.fresh=1;a.arm.forEach(q=>{q.q0=0;q.init=false});for(let i=0;i<3;i++)a.update(.02)}else if(!see){a.on=false}}
       if(dt>0)crew.update(Math.min(dt,.1));for(const o of recs.values())if(o.flag){if(o.c[0].a.on)fixFlag(o,Math.min(dt,.1));else{o.flag.on=false;o.new=1}}
       let any=0;for(const f of flags){f.write();any|=f.on}flagM.visible=!!any;if(any)qa.needsUpdate=qb.needsUpdate=qc.needsUpdate=true;
-      this.n=crew.list(eye,tan,3);let c=0;const M=new THREE.Matrix4(),yq=new Qt(),one=v3(1,1,1);for(const m of Dv)if(m.used&&m.a.on&&m.a.headLocal){const a=m.a;yq.setFromAxisAngle(Y,a.yaw);M.compose(a.toWorld(a.headLocal),a.headQ.clone().premultiply(yq),one);hel.setMatrixAt(c,M);vis.setMatrixAt(c,M);kid.setX(c,m.used.id);c++}hel.count=vis.count=c;hel.visible=vis.visible=c>0;if(c){kid.needsUpdate=hel.instanceMatrix.needsUpdate=vis.instanceMatrix.needsUpdate=true}},
+      this.n=crew.list(eye,tan,3);let c=0;const M=new THREE.Matrix4(),yq=new Qt(),one=v3(1,1,1);for(const m of Dv)if(m.used&&m.a.on&&(m.carry?m.a.cq:m.a.headLocal)){const a=m.a;yq.setFromAxisAngle(Y,a.yaw);if(m.carry)M.compose(a.toWorld(a.chest(v3(.290,1.10,.045))),a.cq.clone().multiply(qe(.12,.28,-.10)).premultiply(yq),one);else M.compose(a.toWorld(a.headLocal),a.headQ.clone().premultiply(yq),one);hel.setMatrixAt(c,M);vis.setMatrixAt(c,M);kid.setX(c,m.used.id+(m.carry?.25:0));c++}hel.count=vis.count=c;hel.visible=vis.visible=c>0;if(karts.paints)karts.paints.extra=c?Dv.filter(m=>m.used&&m.a.on&&(m.carry?m.a.cq:m.a.headLocal)).map(m=>m.used.id):[];if(c){kid.needsUpdate=hel.instanceMatrix.needsUpdate=vis.instanceMatrix.needsUpdate=true}},
     // round the warm-up frames of the loading screen
     warm(on){for(const p of[...crew.parts,...crew.heads.parts]){p.m.visible=on;p.g.instanceCount=on?1:0}hel.visible=vis.visible=flagM.visible=on;hel.count=vis.count=on?1:0}}}

@@ -144,3 +144,9 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 
 ## Loading
 main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loading and removes it 8 s after the start. Two tries without success: next visit opens Valdoro. A Race without entries has 34 karts or 28 cars (28 garages). Checks: test/load/nosession.mjs, test/load/fallback.cjs. Never give one material meshes whose vertex attributes differ in number format (float and half float): WebGPU draws the second one with wrong colours.
+
+## Tyres, single-seater day, whereabouts (26 December)
+- js/tyres.js: `k.ty` per car {w wear, S surface heat, C core heat, sh rain shift}; `grip(T,w,sh)`. Cars only.
+- js/seatday.js (rules, runs in node), js/seatpage.js (menu page 'seat'), js/newcar.js (what a karter lacks in a car, telemetry `k.tel`). State `S.sd`, old days `S.sh`. Sessions `sd-A` to `sd-D`. Checks: test/cars/seat.mjs, seatui.cjs.
+- js/whereabouts.js knows where each driver is: `who.update/mark/free/kart/guests/finish/stow`. `teams.paddock(c,key,uids,sid)` lists teams and spare karts. js/kzpaddock.js, kzpen.js, kzart.js, kzfolk.js draw the KZ2/KZ paddock: `dress/stand/spot/views/join/settle`. Checks: test/kzpad.
+- `badge` of a driver's gear always has colours a and b.

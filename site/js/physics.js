@@ -171,7 +171,7 @@ class Kart{
 }
 // ---- the National car: four wheels on wishbones, springs and dampers, wings, a differential, six gears by paddle -----------
 class Car extends Kart{
-  constructor(){super();this.wr=[0,0];this.we=1800/RPM;this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.wash=0;this.wing=1;this.lock=false}
+  constructor(){super();this.wr=[0,0];this.we=1800/RPM;this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.wash=0;this.wing=1;this.lock=false;this.te=[0,0,0,0];this.tg=[1,1,1,1]}  // te: heat made by each contact patch since the last look, tg: what tyres.js makes of it
   step(wet){
     const sy=Math.sin(this.yaw),cy=Math.cos(this.yaw),sp=Math.hypot(this.vx,this.vz);
     {const e=cl((this.steerC-this.steer)*22,-1.5,1.5);this.sr+=cl(e-this.sr,-40*H,40*H);this.steer+=this.sr*H}this.thr+=cl(this.thrC-this.thr,-16*H,7*H);this.brk+=cl(this.brkC-this.brk,-10*H,10*H);
@@ -200,8 +200,8 @@ class Car extends Kart{
       let t=cl(-vla/(den*AP),-9,9);this.sy[w]+=(t-this.sy[w])*Math.min(1,(sp+4)*H/.30);
       const a=this.sy[w],k=cl((om*rad-vlo)/(den*KP),-12,12),s=Math.sqrt(a*a+k*k)+1e-6;
       // the more load, the less grip per newton; the wide rear tyres stand more
-      const mu=mu0*(fr?this.gf:this.gr*1.045)*S.mu*cl(1.03-.075*(fz/st-1),.62,1.12),f=mu*fz*Math.sin(PC*Math.atan(PB*s))/s;
-      const fl=f*k,ft=f*a,rr=-(S.grass?S.rr*.9:.013)*fz*cl(vlo*2,-1,1);this.sl[w]=s;
+      const mu=mu0*this.tg[w]*(fr?this.gf:this.gr*1.045)*S.mu*cl(1.03-.075*(fz/st-1),.62,1.12),f=mu*fz*Math.sin(PC*Math.atan(PB*s))/s;
+      const fl=f*k,ft=f*a,rr=-(S.grass?S.rr*.9:.013)*fz*cl(vlo*2,-1,1);this.sl[w]=s;this.te[w]+=f*(a*a*AP+k*k*KP)*den*H*(S.grass?.3:1);
       const stiff=f*rad*rad/(den*KP)*H,I=fr?IFW:Iw,b=this.brk*(fr?FB:RB)*H/(I+stiff);let o=om+((fr?0:axT*.5+(left?-tl:tl))-fl*rad)*H/(I+stiff);o=Math.abs(o)<=b?0:o-Math.sign(o)*b;if(fr)this.wf[w]=o;else wr[w-2]=o;this.ang[w]+=o*H;
       const flo=fl+rr,ff=flo*cd2-ft*sd,fs=flo*sd+ft*cd2;Fz+=ff;Fx+=fs;Mz+=fs*zf-ff*xl}
     this.wa=(wr[0]+wr[1])/2;if(this.lock)this.we=Math.max(1700/RPM,this.wa*RT);

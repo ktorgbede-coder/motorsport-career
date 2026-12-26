@@ -24,13 +24,14 @@ National rounds at circuits that are not drawn yet, and every class above Nation
 
 | Item | State |
 |---|---|
-| Season gala | The list of 21 prizes and winners works (js/galaday.js); the hall and the stage are being built |
+| Formation lap for National cars | Asked for on 26 December, 00:44 |
+| Evaluation days of factory teams | Kart factories to watch, other series as results |
 | KZ2 and KZ paddocks | Real drivers; nobody stands there while racing, a retired driver walks over |
 
 ## Planned
 
 0. Undecided: more realistic faces (MetaHuman) and walking from recorded motion (100STYLE). Asked about by the owner on 25 December, nothing changed yet
-1. Season gala with every award, ending with the Grand Prix World Champion
+1. Formation lap for National cars so that drivers can warm their tyres
 2. The other car circuits: Kingsmere, Lac Vernier, Serra Alta, each with garages, paddock and podium. With all four there is a National race to watch every weekend
 
 ## On hold
