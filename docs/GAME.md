@@ -99,3 +99,11 @@ After rounds 4 and 9 a junior program invites six karters aged 13 to 16 to Auerw
 ## Profiles of drivers in cars
 
 Pick a car category on the left and open Prospects, or click a name in a result, a news item or the search. The page shows the standings and, beside them, one driver: helmet, places in every round, driving style, twelve abilities against the average of the class, how well the change from karts went, three scouts in their own words, and the seasons before, karting included. Above National cars the figures compare drivers of the same class only.
+
+## The menu during a race
+
+The cup button opens the menu on the right, about two thirds of the picture. The race goes on at the left, and a line on top shows the lap, the leaders and the driver on screen, with buttons for going back, pause and full size. In windows narrower than 760 pixels the menu covers everything and the race waits.
+
+## Kingsmere Aerodrome Circuit
+
+National cars, 4.64 km, 15 m wide and level: a circuit on an old airfield with runways, hangars, a control tower and hedged fields around it. The width makes it the best place of the three for racing side by side.

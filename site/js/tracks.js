@@ -24,6 +24,8 @@ vaubrun:{id:'vaubrun',name:'Circuit de Vaubrun',place:'Vaubrun',nation:'FRA',the
   points:[[420,-62,34],[455,-10,30],[560,20,60],[860,60,260],[1010,330,130],[860,430,60],[640,350,46],[610,430,46],[420,480,160],[150,330,55],[60,390,40],[-120,360,90],[-420,520,80],[-640,470,110],[-700,-62,150]]},
  serraalta:{id:'serraalta',name:'Autodromo Serra Alta',place:'Serra Alta',nation:'ITA',theme:'serra',cls:'car',width:11.5,kerbH:1,waves:0,flat:1400,relief:[],feature:'The mountain: 74 metres up one side, blind bends along the ridge, then a plunge through seven linked bends',
   points:[[430,-62,30],[392,250,130],[510,480,48],[424,640,44],[492,820,55],[352,930,42],[184,862,52],[60,960,46],[-96,896,40],[-50,762,36],[-176,686,34],[-116,580,34],[-240,496,34],[-176,392,36],[-330,296,64],[-560,-62,46]]},
+ kingsmere:{id:'kingsmere',name:'Kingsmere Aerodrome Circuit',place:'Kingsmere',nation:'GBR',theme:'kingsmere',cls:'car',width:15,kerbH:.8,waves:.55,flat:1500,relief:[],feature:'The airfield: three old runways joined by huge open bends, 15 metres wide, room to race side by side for the whole lap',
+  points:[[560,-62,75],[640,60,70],[520,170,100],[-250,300,48],[-230,390,40],[330,560,90],[420,760,85],[250,800,70],[-330,470,210],[-640,360,150],[-690,130,60],[-560,60,55],[-620,-62,42]]},
 };
 // Which one is loaded. Everything else derives its tables from the centre line at import time, so changing circuit means loading the page again.
 const pick=()=>{try{const h=/[#&?]track=(\w+)/.exec((globalThis.location?.hash||'')+(globalThis.location?.search||''))||/^#(?:show|meter)-(?!rain)(\w+)$/.exec(globalThis.location?.hash||'');return globalThis.VKR_TRACK||globalThis.process?.env?.VKR_TRACK||h?.[1]||globalThis.localStorage?.getItem('vkr.track')}catch{return null}};
