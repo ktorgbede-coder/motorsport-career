@@ -3,6 +3,10 @@
 Times are New York time.
 
 ## 26 December 2026
+- 09:59 Live: what happens after a race
+  - Drivers walk to their tents and garages, mechanics or parents take the karts and cars back for repairs or a new setup (asked for by the owner). js/afterrace.js works out who goes where, js/afterfolk.js draws it, the race itself is not touched
+  - The result waits about 13 seconds for it; "Watch the paddock" goes back to the scene
+  - Scouts of the junior programs say how well their National drivers handle qualifying
 - 03:46 Live: 12-minute qualifying for National cars, run from the pit wall
   - One shared session of 12 minutes instead of three timed laps each (the owner asked for 10, then 12, to prepare drivers for Grand Prix qualifying). js/pitwall.js
   - Radio messages, a countdown and the state of every car on screen; the cameras prefer cars on a fast lap

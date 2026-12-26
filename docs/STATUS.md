@@ -12,6 +12,7 @@ Last updated 26 December 2026, 01:32 New York time. `main` holds what is live, `
 | Starts | Rolling start with formation lap for junior karts, four lights and standing start for KZ2 and KZ. National cars drive a formation lap with weaving and a burnout, take their places and start on five lights |
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |
+| After the race | Drivers climb out, take the helmet off and walk to their own tent or garage; mechanics, or the parents of independent drivers, push the karts and cars back and repair them or change the setup. "Watch the paddock" under the result goes back to it |
 | Your agency | Up to three drivers, day planner, evaluation days, scouts who remember, build relationships and speak up for drivers |
 | Drivers | Six driving styles, seven development paths, eyes and body that lead into corners |
 | Helmets | Designs by the drivers and by six studios, seen on track, on the podium and on every driver card; ordered in My drivers |
@@ -25,7 +26,6 @@ National rounds at circuits that are not drawn yet, and every class above Nation
 | Item | State |
 |---|---|
 | Kingsmere | The airfield circuit, 4.6 km and 15 m wide, for National cars. Layout tested in races, scenery in work |
-| After the race | Drivers walk to their trailers, engineers or parents take the kart back for repairs and setup |
 
 ## Planned
 
@@ -39,6 +39,7 @@ Karts no longer queueing behind a wreck: stopped at the owner's request on 24 De
 
 ## Not checked
 
+- Frame rate of the scenes after a race on the owner's Mac; people still stand in front of the camera now and then in the KZ paddock
 - Frame rate of the 12-minute qualifying on the owner's Mac
 - Frame rate on the owner's Mac in rain with a full field, and on a larger window. Measured on 25 December: 60 frames a second at high quality at Vaubrun, dry, 900x495 window
 - Auerwald on the owner's Mac in rain. Measured dry on 26 December: 59 to 60 frames a second while driving, 51 to 54 with the whole field on the grid

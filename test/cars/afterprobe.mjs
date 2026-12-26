@@ -1,5 +1,0 @@
-globalThis.VKR_TRACK=process.argv[2]||'valdoro';const D=`/home/user/game/${process.env.DIR||'car8p'}/js/`;const {TRACKS}=await import(D+'tracks.js');const cls=TRACKS[globalThis.VKR_TRACK].cls;globalThis.VKR_CAR=cls==='car';globalThis.VKR_KZ=cls==='kz';
-const {Race,makeField}=await import(D+'race.js');const seed=+(process.argv[3]||1),n=cls==='car'?28:34;const F=makeField(n,seed);const r=new Race(seed,0,{entries:F,n,format:{laps:+(process.argv[4]||3),kind:'final'}});
-let t0=Date.now();while(r.state!=='done'&&r.clock<4000)r.step(1/30);const td=r.t;console.log(cls,'done',td.toFixed(1),'outs',r.outs,'parked',r.karts.filter(k=>k.stage==='parked').length,'wall',Date.now()-t0);
-let last=0;for(let i=0;i<30*240;i++){r.step(1/30);const p=r.karts.filter(k=>k.stage==='parked').length;if(p!==last){last=p;process.stdout.write(`${p}@${(r.t-td).toFixed(0)} `)}}console.log();
-for(const k of r.karts)console.log(k.id,k.drv.last,k.stage,k.rail,k.fin,k.out,'x',k.x.toFixed(1),'z',k.z.toFixed(1),'yaw',k.yaw.toFixed(2),'v',k.v.toFixed(2),JSON.stringify(k.dmg).replace(/"/g,''),k.wheels.map(w=>w.ang.toFixed(1)).join());

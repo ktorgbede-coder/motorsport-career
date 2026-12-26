@@ -178,3 +178,11 @@ main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loadi
 - `k.lapB` is in metres, not laps. A car in the garage gets its repairs in `qPark`.
 - Career: `d.qx` (0 to 30 sessions, absent in old saves) gives `drv.qx` 0..1; `career.carCraft(id)` gives a sentence or null. `QLAPS` stays for everything else.
 - Tests in test/cars: wall.mjs `<dir> <track> <seeds> [wet]` (numbers), wallsame.mjs (nothing else changed), wallparts.mjs (knockout), wallsave.mjs (old save), wallpic.cjs (pictures).
+
+## After the race (js/afterrace.js, js/afterfolk.js, 26 December)
+- `AfterRace(env)` is pure and deterministic: `begin(race,{podium})`, `plan(ms)` each frame until true, `go()`, `update(dt)`; `finish()` jumps to the end, `stop()` ends it. `kart(id,t)` and `man(m,t)` give place and activity. It never writes to the race.
+- `buildAfter({scene,world,karts})` draws it. `aft.view` is a stand-in race with the karts where the timetable has them; karts, fx and sound get it while `aft.on`. `aft.work(uid)` is the line about the work. `home()` in main.js starts it when `race.state==='done'`, not for National timed sessions (`race.live`). `restart` calls `aft.stop()`.
+- `who.hold` stops Whereabouts from sending people home meanwhile; `dir.scene=aft` lets the director film it (`afterwards`, `sceneOf`, `vantage`).
+- hud.js: `cb.scene()` is null without a scene, -1 before it starts, then its time. `showing()` holds back the result for 13 s; class `tents` hides map and driver card.
+- Paddocks offer `slot(uid)`, `used(n)`, `folk()`, `busy()`; `world.stood` lists standing spectators. New objects or people in the paddock lanes have to appear in `world.solids`, `folk()` or `world.stood`, or helpers walk through them.
+- Tests in test/cars: after.mjs `<track> <seed> <laps>` (DIR=), afterflow.cjs `<track> <out>` (what is on screen when), afterpic.cjs (pictures).
