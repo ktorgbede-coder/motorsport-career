@@ -3,6 +3,10 @@
 Times are New York time.
 
 ## 26 December 2026
+- 03:12 Live: a loading picture from the first moment, natural rock at Serra Alta
+  - The page used to show a grey area for about ten seconds, at every circuit, because nothing was drawn before all code had arrived and run. index.html now draws "Opening the circuit" first and fetches the game after that
+  - The scree above the grandstand at Serra Alta no longer repeats like tiles when seen from far away
+  - On the owner's Mac, high quality, 900x495: Serra Alta 60 frames per second over a whole race; Auerwald 59 to 60 while driving and 51 to 54 with the whole field standing on the grid (about 50 before)
 - 02:49 Live: Autodromo Serra Alta, factory team days, marshal on a scooter
   - Serra Alta: 3.7 km, 16 corners, 74 m up to the ridge and down again, 11 % at the steepest, laps of about 95 s, 28 to 41 passes in three test races. The first National circuit in the mountains, opener of the Corrada National Cars in season 1
   - The mountains are the real Dolomites: heights of the Geisler group from the Copernicus programme (the owner chose this over an invented wall). The notice its licence asks for stands in the settings panel

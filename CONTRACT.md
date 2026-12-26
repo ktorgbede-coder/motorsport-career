@@ -167,3 +167,6 @@ main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loadi
 
 ## Drawing less (js/chop.js)
 - `chop(scene,names,{size,min,pad})` cuts big still meshes into squares of ground so that those behind the camera are skipped; natcar.js lists only cars in the picture (`cars.all=true` switches that off).
+
+## Page start (26 December)
+- index.html draws `.first` inside #hud, waits for two frames, adds the fonts and hud.css, then imports js/main.js. HUD replaces the content of #hud. Do not put render-blocking stylesheets back into the head: the page then stays grey in claude.ai until all code has run.
