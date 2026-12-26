@@ -122,6 +122,8 @@ Every outlook comes from the driver's own facts: who is just ahead and behind in
 ## Regional and GP Prospect
 Both classes race in the same way as the National cars: 12-minute qualifying on Saturday, formation lap, race on Sunday (10 laps Regional, 12 laps GP Prospect). They can be watched when their series visits a circuit that is drawn.
 
+National, Regional and GP Prospect each have fourteen teams with two cars. The driver panel names the team and the team mate; "Visit the team" goes to the garage, and to the truck of the eleven teams that have one in the paddock. The trucks are painted for the teams in the race.
+
 | | National | Regional | GP Prospect |
 |---|---|---|---|
 | Weight with driver | 600 kg | 675 kg | 690 kg |

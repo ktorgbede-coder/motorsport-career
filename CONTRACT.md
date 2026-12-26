@@ -220,3 +220,8 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 
 ## Sakurano (js/venues/sakurano*.js, a/saku_*, a/sakp_*)
 - City, canal and track: test/saku_city/NOTES.md. Festival in the paddock: test/saku_party/NOTES.md. New optional hooks: `V.barrier`, `V.wetGlow`, `V.tar`, `V.strew`, `V.sink`, `V.stands`, species with `own:true`.
+
+## Teams of the cars
+- `wc.crewOf(d)` (js/authority.js) gives National, Regional and GP Prospect drivers their team: fourteen teams, two cars each; the same all season unless the field changes.
+- `H.tcol` is a table of 28 colours (two per garage) in js/carworld.js. In the hard material a colour `[-(1+n), brightness, 0]` means team colour n; never multiply such a colour. `W.dressGarages(list)` fills it, `H.trucksOf(list)` repaints trucks, awnings and parked cars.
+- Visits: `hud.visit('car/'+uid)`; `W.teamViews(bay)`, `W.teamSpot(bay,view)` in js/pitroad.js; places of the trucks in `H.trucks` (js/paddocklife.js).

@@ -3,6 +3,11 @@
 Times are New York time.
 
 ## 26 December 2026
+- 17:17: The teams of the car drivers can be visited
+  - The owner asked at 16:50 whether the paddock of a Regional or GP Prospect driver can be seen from the side panel, like in the karts. The panel only named the team, in every car class
+  - The panel now names the team mate and has "Visit the team": the garage in the pit lane and the truck with the awning in the paddock
+  - Trucks, awnings, parked cars and crews carry the names and colours of the teams in the race, before they showed invented ones
+  - Every team in these three classes has two cars and its own garage. Before, a team had one to five cars and some drivers stood in a garage with another team's name, so some drivers changed team in running careers
 - 16:40: Regional cars, GP Prospect cars and Sakurano
   - The owner put the other tracks on hold at 14:27 and asked for the Regional and GP Prospect cars "with extreme detail" and "the proper physics and tyre model"
   - Two new cars, built after public figures of the real classes: size, weight, power, gears, wings, tyres (cars2/SPEC.md names every source)
