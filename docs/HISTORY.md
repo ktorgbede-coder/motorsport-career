@@ -3,6 +3,7 @@
 Times are New York time.
 
 ## 26 December 2026
+- 10:30: full profiles for every driver in cars
 - 09:59 Live: what happens after a race
   - Drivers walk to their tents and garages, mechanics or parents take the karts and cars back for repairs or a new setup (asked for by the owner). js/afterrace.js works out who goes where, js/afterfolk.js draws it, the race itself is not touched
   - The result waits about 13 seconds for it; "Watch the paddock" goes back to the scene

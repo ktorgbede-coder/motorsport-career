@@ -186,3 +186,8 @@ main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loadi
 - hud.js: `cb.scene()` is null without a scene, -1 before it starts, then its time. `showing()` holds back the result for 13 s; class `tents` hides map and driver card.
 - Paddocks offer `slot(uid)`, `used(n)`, `folk()`, `busy()`; `world.stood` lists standing spectators. New objects or people in the paddock lanes have to appear in `world.solids`, `folk()` or `world.stood`, or helpers walk through them.
 - Tests in test/cars: after.mjs `<track> <seed> <laps>` (DIR=), afterflow.cjs `<track> <out>` (what is on screen when), afterpic.cjs (pictures).
+
+## Profiles of drivers in cars (js/carsheet.js, 26 December)
+- `sheet(c,id)` is pure: abilities (`carRacer`), place of each ability in the class, scouts' words (`carTalk` in scouttalk.js), karting years (`kartLine` in carday.js). `grid(c,class,group)` keeps a whole field until the career changes; above National cars speed is shifted so that the class averages about 78.
+- `page(menu,M,paint)` draws Prospects when a car category is chosen; `menu.see(id)` opens it for any driver in cars.
+- Tests in test/cars: sheet.mjs `<save>`, sheetpic.cjs `<dir> <save> <out>`.
