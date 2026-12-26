@@ -39,7 +39,7 @@ export class Menu{
   pad(v,f){f?.(this.p);this.p.open(v,true)}
   // a few times a second: redraw when the career has changed underneath, and run the other leagues in small steps
   tick(){const c=this.c;if(!this.on)return;this.strip();if(this.busy_){const t=performance.now();while(c.todo?.length&&performance.now()-t<22)c.work();const n=c.todo?.length||0;this.bar?.style.setProperty('--v',Math.round((1-n/this.todo0)*100)+'%');if(!n){this.busy_.remove();const f=this.after;this.busy_=this.after=null;f?.();this.go('home',{ses:null,pick:null})}return}if(c.V!==this.V&&!this.p.on)this.draw()}
-  key(e){if(!this.on||this.p.on)return false;const inp=/^(INPUT|SELECT)$/.test(this.sh.activeElement?.tagName||'');if(e.key==='Escape'&&this.racing){if(!inp)this.close();return true}if(inp)return true;if(e.key==='/'){e.preventDefault();this.find?.focus();return true}const t=TABS[+e.key-1];if(t){this.go(t[0]);return true}return true}
+  key(e){if(!this.on||this.p.on)return false;const inp=/^(INPUT|SELECT)$/.test(this.sh.activeElement?.tagName||'');if(e.key==='Escape'&&this.racing){if(!inp)this.close();return true}if(inp)return true;if(this.side&&/^[mM+=\-]$/.test(e.key)){const h=this.hud;e.key==='m'||e.key==='M'?h.setSound(!h.sound):h.louder(e.key);return true}if(e.key==='/'){e.preventDefault();this.find?.focus();return true}const t=TABS[+e.key-1];if(t){this.go(t[0]);return true}return true}
   // is there a race under the menu that has begun and can be gone back to
   get racing(){const r=this.hud.race;const h=this.hud;return h.started&&!!h.watching&&!!r&&!h.hidden_&&(!!h.live_||!!h.show_)&&!(r.state==='done'&&h.closed)}
   get star(){const c=this.c,S=c.S;return S.star=(S.star||[]).filter(u=>c.E[u])}

@@ -3,6 +3,7 @@
 Times are New York time.
 
 ## 26 December 2026
+- 11:20: volume slider beside the sound button and in the settings, + and − keys, remembered in the browser
 - 11:00: sky pictures changed from .hdr to PNG (same pixels, half the size), because the old format can stop people outside the owner's account from opening the shared page
 - 10:50: Kingsmere Aerodrome Circuit for National cars; the menu stands beside a running race instead of stopping it; team, junior program and championship place in the driver panel
 - 10:30: full profiles for every driver in cars

@@ -261,3 +261,11 @@
 .vis .vis-j{max-width:34em;margin-top:.15em}.vis .vis-j[hidden]{display:none}
 
 .names .c-team{font-size:max(12px,.92em);overflow:hidden;text-overflow:ellipsis}.p-who .p-team{display:block;color:var(--dim)}.p-deal .link{margin-top:.3em}
+
+/* volume */
+.vol-b{display:flex;align-items:center;padding:0 .8em 0 .1em}.vol{-webkit-appearance:none;appearance:none;width:6.2em;height:2.6em;margin:0;padding:0;background:none;cursor:pointer;touch-action:none}
+.vol::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--text) var(--v,100%),#ffffff40 var(--v,100%))}.vol::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--text) var(--v,100%),#ffffff40 var(--v,100%))}
+.vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--text)}.vol::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--text)}
+.vol:focus-visible{outline:2px solid var(--plate);outline-offset:-2px;border-radius:4px}
+.vol-l{display:flex;align-items:center;gap:.8em}.vol-l .vol{width:11em}.vol-n{min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:760px),(max-height:460px){.vol-b{display:none}}
