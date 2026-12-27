@@ -1,6 +1,6 @@
 // What stands on the old bomber station and round it: two big hangars with their doors pushed half open, a blister hangar, the control tower, Nissen and brick huts, water tower, windsock, blast walls,
 // the village with its church, two farms, camp site and meadows full of cars, people on the grass banks. Sizes in metres after the drawings of the time.
-import {vec2,vec3,vec4,float,texture,attribute,mix,smoothstep,step,uv,abs,fract,min,max,sin,time,positionWorld,positionLocal,positionGeometry,normalMap,dot,fwidth,uniform,varying,normalLocal,transformNormalToView,normalize,floor} from 'three/tsl';
+import {vec2,vec3,vec4,float,texture,attribute,mix,smoothstep,step,uv,abs,fract,min,max,sin,time,positionWorld,positionLocal,positionGeometry,normalMap,dot,fwidth,varying,normalLocal,transformNormalToView,normalize,floor} from 'three/tsl';import {uniform} from '../shared.js';
 import {AX,TOWER,VILLAGE,FARMS,LOTS,CAMP,HOLD,BANKS,FENCE,LANES,edgeD,laneD,hardD,runwayD} from './kingsmere_land.js';
 const PI=Math.PI;
 export function kingsmereSite(H){const{THREE,A,U,R,T,h,gy,nz,std,add,shadeOf,scene,solid,W,paintG,bx,cyl,canvas,FONT,mergeGeometries,lod}=H,V3=THREE.Vector3,P3=(x,y,z)=>new V3(x,y,z),at=(x,z)=>edgeD(FENCE,x,z)>0?h(x,z):gy(x,z);

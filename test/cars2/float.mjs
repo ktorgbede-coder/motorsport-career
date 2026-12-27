@@ -1,0 +1,8 @@
+// floating cars: wheels off the ground for long, or pushed along by nobody. node fl.mjs <dir> <class> <track> <wet> <seeds>
+globalThis.VKR_TRACK=process.argv[4];globalThis.VKR_CAR=true;globalThis.VKR_CLASS=process.argv[3];const D='/home/user/game/'+process.argv[2]+'/js/',{Race,makeField}=await import(D+'race.js');const {WALLD}=await import(D+'physics.js');
+for(const seed of process.argv[6].split(',').map(Number)){const F=makeField(28,seed).map((d,i)=>({...d,team:{name:'T'+((i*11+seed*5)%28>>1)}})),r=new Race(seed,+process.argv[5],{entries:F,n:28,laps:12,format:{kind:'final',laps:12}}),A={},out=[];const dt=1/30;
+const end=(k,n,S)=>{const s=S[n];if(!s)return;S[n]=null;if(s.T>(n==='push'?3:1.2))out.push(`${n} car${k.id} t${s.t.toFixed(0)}+${s.T.toFixed(1)}s s${s.s.toFixed(0)}>${k.b.dist.toFixed(0)} d${s.d.toFixed(1)}>${k.b.d.toFixed(1)} wall${s.w.toFixed(1)} vmax${s.v.toFixed(1)} hv${s.h.toFixed(2)} gap${s.g.toFixed(2)} still${s.st.toFixed(0)} ${s.f}`)};
+while(r.t<2400&&r.state!=='done'){r.step(dt);if(r.t<8)continue;for(const k of r.karts){const b=k.b,S=A[k.id]??={},on=k.on??1;if(k.rail||k.park||k.carry){end(k,'push',S);end(k,'air',S);continue}
+const v=Math.hypot(b.vx,b.vz),up=b.lift.filter(x=>x>.04).length;
+for(const[n,c]of[['push',b.push>0],['air',up>=2]]){if(c){const s=S[n]??={t:r.t,T:0,s:b.dist,d:b.d,w:WALLD[b.d>0?0:1][b.fi],v:0,h:-9,g:0,st:0,f:''};s.T+=dt;s.v=Math.max(s.v,v);s.h=Math.max(s.h,b.hv);s.g=Math.max(s.g,...b.lift);s.st=Math.max(s.st,k.still||0);s.f=(k.spin?'spin ':'')+(k.out||'')+' h'+[...b.gh].map(x=>x.toFixed(2)).join('/')}else end(k,n,S)}}}
+console.log('seed',seed,r.state,r.t.toFixed(0),'n',out.length);console.log(out.slice(0,14).join('\n'))}

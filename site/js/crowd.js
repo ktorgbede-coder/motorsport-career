@@ -1,7 +1,7 @@
 // Spectators, mechanics and marshals. a/people.glb (build/crowd.py) holds bodies in different poses and heads that go on any of them; here they are dressed, mixed and
 // baked into a few meshes with levels of detail. One picture, drawn once at load, holds the prints, seams, trousers and faces. Heads follow the karts.
 import * as THREE from 'three/webgpu';
-import {Fn,normalWorldGeometry,step,vec2,vec3,uniform,texture,attribute,positionLocal,positionWorld,normalLocal,modelWorldMatrix,mix,smoothstep,sin,cos,abs,max,atan,length,time,vec4,select,int} from 'three/tsl';
+import {Fn,normalWorldGeometry,step,vec2,vec3,texture,attribute,positionLocal,positionWorld,normalLocal,modelWorldMatrix,mix,smoothstep,sin,cos,abs,max,atan,length,time,vec4,select,int} from 'three/tsl';import {uniform} from './shared.js';
 const S=2048,CW=400,CH=250,CO=5,rad=Math.PI/180;
 const look=uniform(new THREE.Vector3(0,0,-60)),joy=uniform(.35);
 const C={leg:0,top:1,skin:2,hair:3,shoe:4,sole:5,cap:6,gear:7,white:8,hand:9,bag:10},RO=[.92,.90,.56,.64,.50,.75,.88,.38,.55,.56,.80];

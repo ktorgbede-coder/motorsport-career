@@ -3,6 +3,14 @@
 Times are New York time.
 
 ## 26 December 2026
+- 19:33: Floating cars fixed, longer qualifying with blocking reports, end-of-season tests, lighter scenery
+  - The owner reported at 18:53 a GP Prospect car that hit the wall at Auerwald and then floated along the track. The height of a car was limited to 12 cm below the road, while the ground beside a wall lies up to 0.85 m lower, so the wheels hung in the air without grip. The limit now follows the ground under the wheels (js/physics.js)
+  - The helper that frees a stuck car pushed it at walking pace for as long as it wanted. Now the car uses first gear and reverse, and turns only while it rolls; after 26 seconds it is out and the marshals fetch it (`free` in js/carbrain.js, reason `stuck`). Test: test/cars2/float.mjs
+  - Regional and GP Prospect qualifying lasts 15 minutes, National cars keep 12 (asked at 18:19: too many cars pushed on very cold tyres, had to box or got no lap). Causes: the warm-up was made for National tyres, and pushing cars hit slow ones that changed sides too late. Both fixed (js/pitwall.js, js/carbrain.js)
+  - A team that is held up in qualifying reports it, the stewards decide: nothing, a warning, 3 places on the grid, or 5 after a crash or a repeat, as in the real rules (asked at 18:28 as a time penalty; js/blocked.js)
+  - The panel showed "Medium tyres" in the rain although the cars were on wets; it now says "Wet tyres" (18:47)
+  - End-of-season tests: after the last round Regional teams try National drivers and GP Prospect teams try Regional drivers, in the real car, three runs to watch, a verdict from every team. The WCRA orders a test in the higher class before it decides whether a driver may skip one; skipping stays rare (js/stepday.js, js/steppage.js)
+  - Scenery that never changes is no longer checked for changes in every frame, and small pieces are joined (js/calm.js, js/join.js, js/shared.js, lib/three.webgpu.js). Same pictures at Sakurano in the dry and in the rain
 - 18:07: Fix: the menu could be missing
   - The owner lost the menu at 18:06. The game's files refer to each other; since 17:31 a new link between them made the career fail when one of its files arrived last. Then the page had a race but no menu
   - The career is now loaded first. Tested with every one of these files arriving late: 2 of 6 orders failed before, none now

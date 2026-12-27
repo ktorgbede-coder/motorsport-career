@@ -28,7 +28,9 @@ A car with a broken nose or bent wheel comes in, stops in front of its team's ga
 Drivers climb out, take the helmet off and walk to their own tent or garage. Two mechanics fetch each kart, for an independent driver it is the parents; three mechanics push a National car into its garage. Damaged karts and cars are repaired, the others get a new setup, and "Visit the paddock" says what is being done. The scene plays for about 13 seconds before the result appears ("Go to the results" skips it); "Watch the paddock" under the result goes back to it.
 
 ### Qualifying of the National cars
-All 28 cars share one session of 12 minutes. A lap begun before the flag still counts, and the best lap sets the grid.
+All 28 cars share one session of 12 minutes. A lap begun before the flag still counts, and the best lap sets the grid. Regional and GP Prospect have 15 minutes, because their tyres need more warm-up.
+
+A team whose car was held up on a fast lap reports it to the stewards. They look at the time lost and whether the slow car made room, and give nothing, a warning, or 3 places on the grid (5 after a crash or a repeat). The result page shows the penalties and the grid follows them.
 - **Pit wall:** every team has one, some better than others. It waits for a gap in the pit lane and on the track, tells the driver over the radio about traffic, tyres and time, and calls the car in. Most cars do one or two fast laps early, wait a minute or so in the garage and go again near the end, when the road is up to 0.6 % faster.
 - **Driver:** warms the tyres by weaving and braking, takes a second slow lap if they are still cold, lets faster cars by and opens a gap before pushing.
 - **What goes wrong:** missed flags, traffic, cold tyres, laps deleted for track limits. Good walls and experienced drivers get it wrong less often.
@@ -120,7 +122,7 @@ National cars, 4.64 km, 15 m wide and level: a circuit on an old airfield with r
 Every outlook comes from the driver's own facts: who is just ahead and behind in the table, the team mate, the best and the worst circuit, weak abilities, the sponsor, when a scout visits next and which driver would lose the place. The rules behind them (season review, ages, progress points) are the ones the game really uses. Drivers in cars have the same section with their licence, team mate and next circuit.
 
 ## Regional and GP Prospect
-Both classes race in the same way as the National cars: 12-minute qualifying on Saturday, formation lap, race on Sunday (10 laps Regional, 12 laps GP Prospect). They can be watched when their series visits a circuit that is drawn.
+Both classes race in the same way as the National cars: 15-minute qualifying on Saturday (National cars have 12), formation lap, race on Sunday (10 laps Regional, 12 laps GP Prospect). They can be watched when their series visits a circuit that is drawn.
 
 National, Regional and GP Prospect each have fourteen teams with two cars. The driver panel names the team and the team mate; "Visit the team" goes to the garage, and to the truck of the eleven teams that have one in the paddock. The trucks are painted for the teams in the race.
 
@@ -139,3 +141,9 @@ The flap opens on up to three marked straights, from the third lap on, on a dry 
 
 ## Sakurano Street Circuit
 A street circuit between concrete barriers: down one bank of a canal under cherry trees, a hairpin over the bridge and back up the other bank. The paddock is a night festival with food stalls, a stage and a desk where drivers who are free give autographs.
+
+## Test days in cars
+
+After the last round, Regional teams invite National drivers and GP Prospect teams invite Regional drivers. The day has three runs: first laps with one change asked by the engineer, new tyres, a long run. Regular drivers of the class set the times to aim for. Every team then says whether it offers a seat, stays in touch or not, and why. An offered seat is taken over the winter. Open it from Home; watch a run or only read the numbers.
+
+When a junior program asks the WCRA to let a driver skip a class, the driver is first tested in the higher class's car against its regulars. The report is worth up to 20 of the 100 points of the decision. This stays rare.

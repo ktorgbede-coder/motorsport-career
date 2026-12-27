@@ -1,6 +1,6 @@
 // The circuit and everything around it: asphalt, kerbs, grass, gravel, trees, fences, grandstand, paddock, people.
 import * as THREE from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,uniform,texture,attribute,positionWorld,positionLocal,positionGeometry,cameraPosition,cameraViewMatrix,mix,smoothstep,step,sin,abs,fract,floor,max,min,uv,varying,time,atan,normalMap,dot,normalize,transformNormalToView,normalLocal,length,fwidth,faceDirection,specularColor,specularF90,specularColorBlended,positionViewDirection} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,texture,attribute,positionWorld,positionLocal,positionGeometry,cameraPosition,cameraViewMatrix,mix,smoothstep,step,sin,abs,fract,floor,max,min,uv,varying,time,atan,normalMap,dot,normalize,transformNormalToView,normalLocal,length,fwidth,faceDirection,specularColor,specularF90,specularColorBlended,positionViewDirection} from 'three/tsl';import {uniform} from './shared.js';
 import {track as T,HALF,ground} from './track.js';
 import {rng,GRID,ROLL,CORR0,YELLOW} from './race.js';
 import {LINES} from './physics.js';

@@ -2,7 +2,7 @@
 // Interface in CONTRACT.md. Pictures and shapes come from build/desert_*.py. Mesas are lit here rather than by three.js, so that their own cast shadows (baked for the two sun heights) take away only the sunlight.
 import * as TH from 'three/webgpu';
 import {toCreasedNormals} from '../../lib/utils/BufferGeometryUtils.js';
-import {Fn,vec2,vec3,vec4,float,texture,attribute,uniform,floor,fract,sin,cos,abs,atan,mix,step,smoothstep,dot,normalize,length,varying,uv,normalMap,time,positionWorld,positionLocal,positionGeometry,cameraPosition,cameraViewMatrix,cameraWorldMatrix,cameraProjectionMatrix,viewportSharedTexture,screenUV} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,texture,attribute,floor,fract,sin,cos,abs,atan,mix,step,smoothstep,dot,normalize,length,varying,uv,normalMap,time,positionWorld,positionLocal,positionGeometry,cameraPosition,cameraViewMatrix,cameraWorldMatrix,cameraProjectionMatrix,viewportSharedTexture,screenUV} from 'three/tsl';import {uniform} from '../shared.js';
 const W0={day:{sun:[1,.95,.86],k:2.55,amb:[.40,.50,.74],bou:[.30,.15,.08]},gold:{sun:[1,.36,.11],k:2.9,amb:[.40,.27,.40],bou:[.26,.10,.05]},rain:{sun:[.8,.85,1],k:.10,amb:[.34,.34,.37],bou:[.10,.06,.04]}};
 const M={sun:uniform(new TH.Vector3()),amb:uniform(new TH.Vector3()),bou:uniform(new TH.Vector3())};
 // centre of the dry wash and of the county road, the same in the shape of the land and in its colour. The wash winds round the tip of the middle arm and comes in between the arms on both sides

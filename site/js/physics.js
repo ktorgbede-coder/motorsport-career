@@ -163,7 +163,8 @@ class Kart{
     this.vx+=(af*sy+as*cy)*H;this.vz+=(af*cy-as*sy)*H;this.r+=Mz/IZ*H;
     if(sp<.6){this.r*=.97}
     {const gs=M*G*this.slope,gb=M*G*this.bk;this.hd+=(Fv/M-G-cl(vf*vf*(this.vc-this.k*this.bk),-6,14))*H;this.pd+=(Mr+CGH*(Fx+gb*cosr-gs*sinr))/IX*H;this.td+=(Mp+CGH*(Fz+gs*cosr+gb*sinr))/IY*H} // the slope pulls at the centre of mass, the tyres push at the ground: uphill the rear carries more
-    this.hv=cl(this.hv+this.hd*H,-.12,.35);this.ph=cl(this.ph+this.pd*H,-.3,.3);this.th=cl(this.th+this.td*H,-.25,.25);
+    {const g=this.gh,lo=Math.min(g[0],g[1],g[2],g[3]),hi=Math.max(g[0],g[1],g[2],g[3]);this.hv=cl(this.hv+this.hd*H,Math.min(lo,0)-.12,Math.max(hi,0)+.35)}   // measured from the ground under the wheels: beside the road it can lie a metre lower
+    this.ph=cl(this.ph+this.pd*H,-.3,.3);this.th=cl(this.th+this.td*H,-.25,.25);
     // frame twist follows the difference between the moments at the two axles
     this.tw+=(cl((Mf-Mb)/(2*TWK),-.03,.03)-this.tw)*.25;
     this.x+=this.vx*H;this.z+=this.vz*H;this.yaw+=this.r*H;
@@ -208,11 +209,12 @@ class Car extends Kart{
       const flo=fl+rr,ff=flo*cd2-ft*sd,fs=flo*sd+ft*cd2;Fz+=ff;Fx+=fs;Mz+=fs*zf-ff*xl}
     this.wa=(wr[0]+wr[1])/2;if(this.lock)this.we=Math.max(IDLE/RPM,this.wa*RT);
     const drag=.5*RHO*CDA*this.air*(1-DRS*this.drs)*(1-this.draft)*vf*Math.abs(vf);Fz-=drag;Fz-=M*G*(this.slope*cosr+this.bk*sinr);Fx-=M*G*(this.bk*cosr-this.slope*sinr);
-    if(this.push){Fz+=cl((this.pushV-vf)*2500,-2500,3000);Mz+=cl((this.pushYaw-r)*20000,-20000,20000);Fx-=vl*1500}
+    if(this.push&&fzs[0]+fzs[1]+fzs[2]+fzs[3]>M*G*.4){const y=cl(this.pushYaw,-1,1)*Math.min(1,Math.abs(vf)/3+(this.pushV>0&&!(this.grass[2]+this.grass[3])?.35:0));Fz+=cl((this.pushV-vf)*2500,-2500,3000);Mz+=cl((y-r)*20000,-20000,20000);Fx-=vl*1500} // clutch and reverse gear: it turns only as it rolls, a little more on asphalt where the rear wheels can spin
     const af=(Fz+(1-this.mk)*drag)/M,as=Fx/M;this.ax+=(af-this.ax)*.12;this.ay+=(as-this.ay)*.12;
     this.vx+=(af*sy+as*cy)*H;this.vz+=(af*cy-as*sy)*H;this.r+=(Mz-350*r)/IZ*H;if(sp<.6)this.r*=.97;
     {const gs=M*G*this.slope,gb=M*G*this.bk;this.hd+=((Fv-dF-dR_)/M-G-cl(vf*vf*(this.vc-this.k*this.bk),-7,16))*H;this.pd+=(Mr+CGH*(Fx+gb*cosr-gs*sinr))/IX*H;this.td+=(Mp-dF*A+dR_*CGZ+CGH*(Fz+gs*cosr+gb*sinr))/IY*H}
-    this.hv=cl(this.hv+this.hd*H,-.12,.35);this.ph=cl(this.ph+this.pd*H,-.3,.3);this.th=cl(this.th+this.td*H,-.25,.25);
+    {const g=this.gh,lo=Math.min(g[0],g[1],g[2],g[3]),hi=Math.max(g[0],g[1],g[2],g[3]);this.hv=cl(this.hv+this.hd*H,Math.min(lo,0)-.12,Math.max(hi,0)+.35)}   // measured from the ground under the wheels: beside the road it can lie a metre lower
+    this.ph=cl(this.ph+this.pd*H,-.3,.3);this.th=cl(this.th+this.td*H,-.25,.25);
     this.x+=this.vx*H;this.z+=this.vz*H;this.yaw+=this.r*H;
     this.locate();const over=Math.abs(this.d)-WALLD[this.d>0?0:1][this.fi];if(over>0){const n=this.d>0?-1:1,nx=this.tz*n,nz=-this.tx*n,vn=this.vx*nx+this.vz*nz;this.x+=nx*over;this.z+=nz*over;if(vn<0){this.vx-=nx*vn*1.2;this.vz-=nz*vn*1.2;this.vx*=.8;this.vz*=.8;this.r*=.6;this.wall=Math.max(this.wall,-vn)}}
   }

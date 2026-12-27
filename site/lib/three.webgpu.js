@@ -114,6 +114,8 @@ const _geometryCache = new WeakMap();
  */
 const _textureCache = new WeakMap();
 
+const calmState = globalThis.__calm = { off: false, tick: 0, epoch: 0, count: [ 0, 0, 0 ], test: null };
+
 /**
  * This class is used by {@link WebGPURenderer} as management component.
  * It's primary purpose is to determine whether render objects require a
@@ -923,6 +925,56 @@ class NodeMaterialObserver {
 
 	}
 
+	calm( renderObject, nodeFrame ) {
+
+		const o = renderObject.object, m = o.matrixWorld.elements, g = renderObject.geometry, T = calmState;
+		let d = renderObject.__calmData, full = false;
+
+		if ( d === undefined ) {
+
+			d = renderObject.__calmData = { at: T.tick - ( renderObject.id & 15 ), epoch: T.epoch, g: null, v: - 1, l: [], m: new Float64Array( 16 ), mv: - 1 };
+			full = true;
+
+		}
+
+		if ( d.epoch !== T.epoch || T.tick - d.at > 15 || d.mv !== renderObject.material.version ) full = true;
+
+		if ( d.g !== g ) {
+
+			d.g = g; d.l.length = 0; full = true;
+			for ( const k in g.attributes ) { const a = g.attributes[ k ]; const b = a.isInterleavedBufferAttribute ? a.data : a; if ( d.l.indexOf( b ) < 0 ) d.l.push( b ); }
+			if ( g.index ) d.l.push( g.index );
+			if ( o.instanceMatrix ) d.l.push( o.instanceMatrix );
+			if ( o.instanceColor ) d.l.push( o.instanceColor );
+
+		}
+
+		let v = 0;
+		for ( let i = 0; i < d.l.length; i ++ ) v += d.l[ i ].version;
+		if ( v !== d.v ) { d.v = v; full = true; }
+
+		const e = d.m;
+		if ( e[ 12 ] !== m[ 12 ] || e[ 14 ] !== m[ 14 ] || e[ 13 ] !== m[ 13 ] || e[ 0 ] !== m[ 0 ] || e[ 5 ] !== m[ 5 ] || e[ 10 ] !== m[ 10 ] || e[ 1 ] !== m[ 1 ] || e[ 2 ] !== m[ 2 ] || e[ 6 ] !== m[ 6 ] ) {
+
+			for ( let i = 0; i < 16; i ++ ) e[ i ] = m[ i ];
+			full = true;
+			d.moved = true;
+
+		} else if ( d.moved === true ) { d.moved = false; full = true; } // once more, so that the smoothing filter knows it stands again
+
+		const type = this.renderId !== nodeFrame.renderId ? RenderObjectRefreshType.SHARED : RenderObjectRefreshType.NONE;
+		if ( full ) { d.at = T.tick; d.epoch = T.epoch; d.mv = renderObject.material.version; }
+		if ( full || type !== RenderObjectRefreshType.NONE ) this.renderId = nodeFrame.renderId;
+
+		T.count[ full ? 2 : type === RenderObjectRefreshType.NONE ? 0 : 1 ] ++;
+		if ( full ) return RenderObjectRefreshType.FULL;
+
+		if ( T.test !== null ) { T.test( renderObject, type ); return RenderObjectRefreshType.FULL; }
+
+		return type;
+
+	}
+
 	/**
 	 * Checks if the given render object requires a refresh.
 	 *
@@ -931,6 +983,9 @@ class NodeMaterialObserver {
 	 * @return {number} The refresh type, see {@link RenderObjectRefreshType}.
 	 */
 	needsRefresh( renderObject, nodeFrame ) {
+
+		// CHANGED for this game: objects marked calm (js/calm.js) stand still. They are worked through in full only every few pictures, or at once when they moved or their data changed.
+		if ( renderObject.object.__calm === true && calmState.off === false && this.hasAnimation === false ) return this.calm( renderObject, nodeFrame );
 
 		if ( this.hasNode || this.hasAnimation || this.hasDynamicInstancing( renderObject.object ) || this.firstInitialization( renderObject ) || this.needsVelocity( nodeFrame.renderer ) )
 			return RenderObjectRefreshType.FULL;
@@ -41728,7 +41783,7 @@ class VelocityNode extends TempNode {
 	 */
 	setup( /*builder*/ ) {
 
-		const projectionMatrix = ( this.projectionMatrix === null ) ? cameraProjectionMatrix : uniform( this.projectionMatrix );
+		const projectionMatrix = ( this.projectionMatrix === null ) ? cameraProjectionMatrix : uniform( this.projectionMatrix ).setGroup( renderGroup ); // CHANGED: shared by all objects, see NodeMaterialObserver.calm
 
 		const previousModelViewMatrix = this.previousCameraViewMatrix.mul( this.previousModelWorldMatrix );
 

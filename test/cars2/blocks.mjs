@@ -1,0 +1,6 @@
+// node blocks.mjs <dir> <class> <track> <seeds 1,2>: who reports whom for blocking in qualifying, and what the stewards make of it
+globalThis.VKR_TRACK=process.argv[4];globalThis.VKR_CAR=true;globalThis.VKR_CLASS=process.argv[3];const D='/home/user/game/'+process.argv[2]+'/js/',{Race,makeField}=await import(D+'race.js');let n=[0,0,0,0,0];
+for(const seed of process.argv[5].split(',').map(Number)){const F=makeField(28,seed).map((d,i)=>({...d,team:{name:'T'+((i*11+seed*5)%28>>1)}})),r=new Race(seed,0,{entries:F,n:28,format:{kind:'qualifying'}});while(r.t<1500&&r.state!=='done')r.step(1/30);
+ const nm=id=>r.karts.find(k=>k.id===id).drv.last;console.log('seed',seed,r.state);for(const b of r.blocks()){n[0]++;n[b.res==='grid'?3:b.res==='warn'?2:1]++;console.log('  ',b.t.toFixed(0),nm(b.id),'in the way of',nm(b.other),'lost',b.lost.toFixed(2),'moved',b.moved.toFixed(2),b.warned?'warned':'not warned','hit',b.hit.toFixed(0),b.edge?'edge':'',b.own?'seen':'reported','->',b.res,b.places)}
+ const g=r.gridAfter();if(new Set(g).size!==28)throw 1;console.log('  moved:',r.order.map((k,i)=>[k.drv.last,i+1,g.indexOf(k)+1]).filter(x=>x[1]!==x[2]).map(x=>x[0]+' P'+x[1]+'>P'+x[2]).join(', '))}
+console.log('cases, no action, warning, places:',n.slice(0,4).join(' '));

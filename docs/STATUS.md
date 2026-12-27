@@ -1,12 +1,12 @@
 # Status
 
-Last updated 26 December 2026, 18:07 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 26 December 2026, 19:33 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
-| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars, Regional cars and GP Prospect when a series visits Auerwald, Kingsmere, Serra Alta or Sakurano, with a 12-minute qualifying run from the pit wall; test days of kart factory teams |
+| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars, Regional cars and GP Prospect when a series visits Auerwald, Kingsmere, Serra Alta or Sakurano, with a qualifying run from the pit wall (12 minutes National, 15 minutes Regional and GP Prospect); test days of kart factory teams |
 | Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta, Sakurano (cars) |
 | Spare karts | Faults before the start, spare karts by size of team, repairs, missed sessions; on the grid sheet, in the report and in the team offers (js/spares.js) |
 | Starts | Rolling start with formation lap for junior karts, four lights and standing start for KZ2 and KZ. National cars drive a formation lap with weaving and a burnout, take their places and start on five lights |
@@ -14,6 +14,8 @@ Last updated 26 December 2026, 18:07 New York time. `main` holds what is live, `
 | Teams in cars | Fourteen teams with two cars each per series, eleven in GP Challenger, on the Teams page with background, ties to Grand Prix teams, scouts' reports and names for next season (js/carteams.js); "Visit the team" in the driver panel shows the garage and the truck, painted for the teams in the race |
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |
+| Blocking | In car qualifying teams report being held up; the stewards warn or take 3 or 5 grid places (js/blocked.js) |
+| Car test days | End-of-season tests for Regional and GP Prospect seats, tests ordered by the WCRA before a driver may skip a class; watch them or read the numbers (js/stepday.js) |
 | After the race | Drivers climb out, take the helmet off and walk to their own tent or garage; mechanics, or the parents of independent drivers, push the karts and cars back and repair them or change the setup. "Watch the paddock" under the result goes back to it |
 | Signing and trust | Drivers or their parents ask four questions before they sign, other agencies compete for them; promises are written down and checked; trust and confidence go up and down with a reason for every change (js/bond.js) |
 | Your agency | Up to three drivers, day planner, evaluation days, scouts who remember, build relationships and speak up for drivers |
@@ -50,7 +52,8 @@ Karts no longer queueing behind a wreck: stopped at the owner's request on 24 De
 - Sakurano on the owner's Mac: many views need more than 400 draw calls
 
 - Frame rate of the scenes after a race on the owner's Mac; people still stand in front of the camera now and then in the KZ paddock
-- Frame rate of the 12-minute qualifying on the owner's Mac
+- Frame rate of the 12 and 15-minute qualifying on the owner's Mac
+- The test ordered by the WCRA has been driven in node, not looked at in the browser during the run
 - Frame rate on the owner's Mac in rain with a full field, and on a larger window. Measured on 25 December: 60 frames a second at high quality at Vaubrun, dry, 900x495 window
 - Auerwald on the owner's Mac in rain. Measured dry on 26 December: 59 to 60 frames a second while driving, 51 to 54 with the whole field on the grid
 - Serra Alta on the owner's Mac in rain and evening light. Measured dry on 26 December over a whole race: 60 frames a second at high quality, 900x495 window

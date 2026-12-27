@@ -1,6 +1,6 @@
 // Circuit de Vaubrun: a gearbox-kart arena in the rolling farm country of the French south-west. A grass bank runs round the lap like an amphitheatre, a long curved stand under a white membrane follows the first sweeps, limestone steps lie in the bank opposite; sunflowers, stubble and red clay behind it, a village with a slate spire and a water tower on the ridge.
 // Pictures: build/vaubrun_sky.py, vaubrun_tex.py, vaubrun_plants.py (Poly Haven scans); round trees are those of the valley, house fronts and roof tiles those of the coast venue, whose house builder is used here as well.
-import {vec2,vec3,vec4,float,int,uniform,texture,attribute,positionWorld,positionGeometry,normalWorldGeometry,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,time,varying,fract,floor,mod,mix,smoothstep,step,dot,sin,cos,length,normalize,abs,min,max,uv,normalMap,faceDirection} from 'three/tsl';
+import {vec2,vec3,vec4,float,int,texture,attribute,positionWorld,positionGeometry,normalWorldGeometry,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,time,varying,fract,floor,mod,mix,smoothstep,step,dot,sin,cos,length,normalize,abs,min,max,uv,normalMap,faceDirection} from 'three/tsl';import {uniform} from '../shared.js';
 import {EXTENT} from '../sites.js';
 import {track as T,HALF,ground as hill} from '../track.js';
 import {TARMAC} from '../surface.js';

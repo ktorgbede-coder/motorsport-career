@@ -1,6 +1,6 @@
 // Sakurano: the canal. Stained concrete walls down to dark water, railings, rows of old cherry trees leaning over it from both banks, strings of paper lanterns, footbridges, petals in the air and on the water.
 import * as THREE from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,texture,attribute,uniform,varying,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,cameraWorldMatrix,smoothstep,mix,length,max,min,uv,floor,fract,sin,cos,abs,step,normalMap,dot,normalize,normalGeometry,time,exp,normalWorld,faceDirection} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,texture,attribute,varying,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,cameraWorldMatrix,smoothstep,mix,length,max,min,uv,floor,fract,sin,cos,abs,step,normalMap,dot,normalize,normalGeometry,time,exp,normalWorld,faceDirection} from 'three/tsl';import {uniform} from '../shared.js';
 import {STREET,POSTS} from '../surface.js';
 import {LINE,CH,WATER,BED,canalD} from './sakurano_land.js';
 import {IA,IB,turn,placed,copied,flock,pool,poolAt,mirror,petals,PETAL,hash,BOX} from './sakurano_kit.js';

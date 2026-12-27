@@ -226,3 +226,10 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - js/carteams.js: `crews`, `reports`, `names`, `gone`, `titles` (no DOM), `crewTeam` draws the page, `menu.crew(id)` opens it. Test: test/lead/crews.mjs `<save.json>`.
 - `H.tcol` is a table of 28 colours (two per garage) in js/carworld.js. In the hard material a colour `[-(1+n), brightness, 0]` means team colour n; never multiply such a colour. `W.dressGarages(list)` fills it, `H.trucksOf(list)` repaints trucks, awnings and parked cars.
 - Visits: `hud.visit('car/'+uid)`; `W.teamViews(bay)`, `W.teamSpot(bay,view)` in js/pitroad.js; places of the trucks in `H.trucks` (js/paddocklife.js).
+
+## Since rc47
+- js/blocked.js (mixed into Race): `qHeld` while a slow car is ahead of a pushing one, `qTouch` on contact, `qReport` at the end or abort of a lap, `blocks()` = the stewards' list, `gridAfter()` = grid with penalties as fixed places. Event `claim`. js/pitwall.js `SECONDS` is 900 for reg and pro, 720 for nat; all temperature thresholds are relative to `LOW` of the class.
+- js/stepday.js (career), js/steppage.js (menu page `test`): session keys `tr-<day>-<run>` and `tp-<day>-<run>`. `LAPK` sets the level of the worked-out laps; check with test/cars2/testday.mjs.
+- js/physics.js: `hv` (height of the body) is relative to the road plane, its limits follow `gh` (ground under each wheel). Never clamp it to the road alone: beside a wall the ground is up to a metre lower. Check with test/cars2/float.mjs.
+- Car `push` acts only with weight on the wheels and turns only while rolling. `free(k)` picks first gear or reverse, `k.dig` counts the seconds, above 26 the car retires with reason `stuck`.
+- js/calm.js: static scenery is marked calm after loading and skipped by the renderer's change check (`__calm`, patched lib/three.webgpu.js). Something that starts to change its material later must be left out of it. js/join.js merges static pieces, js/shared.js holds uniforms used by many materials. `&nocalm`, `&nojoin` switch them off for comparison.

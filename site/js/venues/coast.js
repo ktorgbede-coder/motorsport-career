@@ -1,5 +1,5 @@
 // Autodromo Porto Brisa: a fast circuit on a low shelf above the Atlantic. Beach and surf in the south, ochre cliffs, harbour and lighthouse in the east, a white town on the hill behind the paddock.
-import {Fn,vec2,vec3,vec4,float,uniform,texture,attribute,positionWorld,positionLocal,normalWorldGeometry,normalLocal,transformNormalToView,cameraPosition,time,varying,positionPrevious,fract,floor,mix,smoothstep,step,dot,sin,cos,pow,exp,length,normalize,max,min,abs,uv,atan,asin,normalMap} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,texture,attribute,positionWorld,positionLocal,normalWorldGeometry,normalLocal,transformNormalToView,cameraPosition,time,varying,positionPrevious,fract,floor,mix,smoothstep,step,dot,sin,cos,pow,exp,length,normalize,max,min,abs,uv,atan,asin,normalMap} from 'three/tsl';import {uniform} from '../shared.js';
 import {EXTENT} from '../sites.js';
 import {track as T} from '../track.js';
 const SEA=-4.5,ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;

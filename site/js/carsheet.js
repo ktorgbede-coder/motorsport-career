@@ -6,7 +6,7 @@ const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),W=['n
 const KEYS=STATS.filter(t=>t.kind==='skill').map(t=>t.key),of=k=>CLASSES.find(c=>c.key===k)||SER[k]||SERIES.find(c=>c.key===k);
 // what is shown, in the order of the page. These decide most in a car
 export const SHOWN=[['qualifying','Qualifying'],['racePace','Race pace'],['tyres','Tyre care'],['braking','Braking'],['cornering','Cornering'],['overtaking','Overtaking'],['defending','Defending'],['starts','Starts'],['consistency','Consistency'],['composure','Calm'],['wet','Rain'],['adaptability','Adapts']];
-const CLOCK=['Good at finding the right moment in the twelve minutes of qualifying.','Average at finding the right moment in the twelve minutes of qualifying.','Still wastes laps in the twelve minutes of qualifying.'];
+const CLOCK=['Good at finding the right moment in qualifying.','Average at finding the right moment in qualifying.','Still wastes laps in qualifying.'];
 // the whole field of a class with abilities, kept until the career changes. Above National cars nearly everything would read 99, so there the figures are measured against the class
 export function grid(c,k,g){const m=c._cs&&c._cs.v===c.V&&c._cs.r===c.S.round?c._cs:(c._cs={v:c.V,r:c.S.round,F:{}});return m.F[k+g]||(m.F[k+g]=(()=>{const n={n:new Set(),c:new Set()},A=c.wc.field(k,g).sort((a,b)=>a[0]<b[0]?-1:1),down=k==='nat'?0:Math.max(0,mean(A.map(x=>x[1].sk))-70),L=A.map(([id,d])=>c.carRacer(id,down?{...d,sk:d.sk-down}:d,n)),N={};for(const q of KEYS){const v=L.map(x=>x.stats[q]??70),a=mean(v);N[q]=[a,Math.sqrt(mean(v.map(x=>(x-a)**2)))||1]}return{L,N,T:c.wc.table(k,g)}})())}
 // things that happened this season, each with a weight and one or more sentences
