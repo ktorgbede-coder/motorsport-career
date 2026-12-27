@@ -2,6 +2,10 @@
 
 Times are New York time.
 
+## 27 December 2026 – 03:37: calmer weaving in the rain
+- Drivers weaved as wide on wet tyres as on dry ones, until the core was well inside the window, which rain tyres rarely reach (the owner asked at 03:30). `qWarm` in js/pitwall.js: 62 % less on a wet road, less still near the window, none from 16 degrees earlier on; js/formup.js: the same on the formation lap. In the dry nothing changed.
+- Sakurano, rain: 550 instead of 4,924 car-seconds of weaving in GP Prospect, 1,292 instead of 3,405 in GP Challenger, same lap times. National and Regional cars leave the pits close enough to temperature and do not weave in a wet qualifying.
+
 ## 27 December 2026 – 03:10: opens on the menu, 20-minute qualifying
 - The game opens on Home instead of a KZ race (asked at 02:25). `calm` in js/hud.js: nobody has picked a session yet, so none is prepared; `choose()` in js/menu.js draws the cards. Sound comes on with the first click unless it was muted.
 - Regional, GP Prospect and GP Challenger qualify for 20 minutes (the owner's idea, 01:53) and fit a new set for the second run in the dry (`qGo` in js/pitwall.js). In eight test sessions all but one of 206 cars did two runs.
