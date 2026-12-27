@@ -82,6 +82,8 @@ Fifteen abilities decide lap times, passing, starts, mistakes, tyre use and rain
 ## Helmets
 A driver keeps two colours and one motif for life. Children draw their own helmet; six studios offer designs as a driver rises, from €380 to several thousand. For your own drivers you order in My drivers, the agency pays at once and the new helmet is worn from the next session on.
 
+Helmets for one weekend: the race at home, the 50th or 100th start, the first race as champion, the last race of the year and Sakurano. They are rare in the lower classes and common in Grand Prix. Your own driver shows you the designs in My drivers; you order one or say no. It costs €950 in National up to €8,500 in Grand Prix.
+
 ## Season gala
 Comes after the last round, when every championship is settled. Order of the evening: kart champions, prizes (most improved kart driver, rookie of the year, young driver of the year), National and Regional cars, endurance, open-wheel, electric and Aurora, GP Prospect and GP Challenger, the best Grand Prix team, and last the Grand Prix World Champion.
 
