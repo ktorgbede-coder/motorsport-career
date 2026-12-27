@@ -18,7 +18,7 @@ const M={
   reason(uid,d,r=this.S.round){const id=CARTOUR[this.placeAt(d,r)],t=TRACKS[id],l=d.h.at(-1),starts=(d.cs||0)*ROUNDS+r+1,k=occasion({tier:d.k,nation:d.n,track:t?{id,nation:t.nation}:null,round:r,rounds:ROUNDS,starts,champion:!!l&&l[0]===this.S.season-1&&l[2]===1});
     return k?{k,n:k==='start'?starts:k==='gold'?d.h.filter(h=>h[2]===1).length:0,track:id,r}:null},
   // everything the painter needs to know
-  brief(d,w,v){const N=i=>placeOf('c'+this.placeAt(d,i)),o={k:w.k,v,n:w.n,track:w.track||''};if(w.track&&TRACKS[w.track]&&w.k==='home')o.map=mapOf(w.track);if(w.k==='start')o.places=Array.from({length:ROUNDS},(_,i)=>N(i));if(w.k==='finale')o.year=(d.p||[]).slice(0,ROUNDS).map((p,i)=>[N(i),p]);return o},
+  brief(d,w,v){const N=i=>placeOf('c'+this.placeAt(d,i)),o={k:w.k,v,n:w.n,track:w.track||''};if(w.k==='home')o.place=placeOf('c'+this.placeAt(d,w.r));if(w.track&&TRACKS[w.track]&&w.k==='home')o.map=mapOf(w.track);if(w.k==='start')o.places=Array.from({length:ROUNDS},(_,i)=>N(i));if(w.k==='finale')o.year=(d.p||[]).slice(0,ROUNDS).map((p,i)=>[N(i),p]);return o},
   // the others decide for themselves; a driver of the agency wears one only if it was ordered
   dressUp(uid,d,q){const w=SHARE[d.k]&&this.S.wc?.S!==null?this.reason(uid,d):null;if(!w)return q;const mine=this.ag?.has?.(uid);if(mine){const o=this.S.ho?.[uid]?.find(o=>o[0]===w.k&&o[2]===this.S.season&&o[3]===w.r);return o?{...q,one:this.brief(d,w,o[1])}:q}
     const h=hash(`${this.S.seed}/${uid}/${this.S.season}/${w.k}/one`);return h%1000/1000<(SHARE[d.k][w.k]||0)?{...q,one:this.brief(d,w,(h>>>12)%EVENTS[w.k].v)}:q},

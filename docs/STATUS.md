@@ -38,7 +38,7 @@ Rounds at circuits that are not drawn yet, and Grand Prix, are calculated by the
 
 ## Planned
 
-- More home race helmets, drawn next (asked 27 December 2026, 00:25)
+- More home race helmets are drawn (5 ideas, one with a pattern for each of 28 countries; on branch new-tracks), waiting for the owner's OK on the pictures
 - The electric series gets circuits of its own that no other series visits (the owner, 26 December, 23:34)
 
 - Scenes after National qualifying: drivers climb out in the garage and talk with the engineer, mechanics start the race setup
