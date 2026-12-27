@@ -142,6 +142,12 @@ The flap opens on up to three marked straights, from the third lap on, on a dry 
 ## Sakurano Street Circuit
 A street circuit between concrete barriers: down one bank of a canal under cherry trees, a hairpin over the bridge and back up the other bank. The paddock is a night festival with food stalls, a stage and a desk where drivers who are free give autographs.
 
+## Podiums
+Karts have the podium of the kart track. National and Regional cars use the deck of the circuit, with trophies of their own. GP Prospect gets a deck with a video wall that shows each driver, stage lights, confetti and a bigger crowd. GP Challenger has a stage above the garages: a cooldown room where the first three watch the race again, a wide video wall, and the crowd on the start straight below. Its car is not in the game yet; `#podium-challenger` shows the ceremony at a car circuit.
+
+## Autodromo di Castelnuovo
+A circuit from the old days in the Italian wine country. A long concrete curve, banked 24 degrees, wraps round a hill with a walled town and a castle. Everybody takes it flat out, side by side, and brakes hard behind it. National cars, Regional cars and GP Prospect race here.
+
 ## Test days in cars
 
 After the last round, Regional teams invite National drivers and GP Prospect teams invite Regional drivers. The day has three runs: first laps with one change asked by the engineer, new tyres, a long run. Regular drivers of the class set the times to aim for. Every team then says whether it offers a seat, stays in touch or not, and why. An offered seat is taken over the winter. Open it from Home; watch a run or only read the numbers.

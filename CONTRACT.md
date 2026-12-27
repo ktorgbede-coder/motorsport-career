@@ -121,6 +121,10 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 - `PIT.thru` (surface.js) is the lane straight through, `PIT.box(i)` a stop box, `PIT.hold` the penalty box. `rulings()` + `settle()` turn the stewards' decisions into what was served or added.
 - Qualifying: `garages()`, `inGarage()`, `whereTo()` (pitstop.js); `k.rail==='push'` is a car being pushed back into its garage, `k.stage==='parked'` the end. After a race the first three stop below `PITS.podium`.
 - `js/pitcrew.js`: `buildPitCrew({scene,world,karts})` -> `{update(dt,race,camera),warm(on)}`, 12 people, four per stop. `karts.spare` (Map id -> {nose:Matrix4, whole}) places a nose that is being carried.
+- Podiums by class (main.js): kart, nat, reg use `Ceremony` (ceremony.js), pro uses `PodiumPro` (podium2pro.js), GP Challenger `Podium2` (podium2.js with podium2kit, podium2show, podium2crowd; switched on by class `cha`, `VKR_PODIUM==='cha'` or `#podium-challenger`). Car trophies: podium2cups.js.
+- Never use `Float16BufferAttribute` for a vertex attribute: WebGPU reads it as whole numbers (the town came out pink).
+- crowd.js: 38 m groups with five levels; three or more groups in a 120 m block share one mesh from 170 m plus the block's radius. pitroad.js spectators: two postures from 130 m.
+- `figures(id)` in career.js takes corners and height of car circuits from `turns` and `climb` in CIRCUIT.
 - `js/ceremony.js` puts the stage on the permanent podium when the circuit is `cls:'car'`. `world.dressGarages(list)` paints 14 garages.
 - Tests: test/cars/pit.mjs `<seed> [force]`, test/cars/quali.mjs `<seed> [race]`, pictures with test/cars/look.cjs.
 
@@ -220,6 +224,12 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 
 ## Sakurano (js/venues/sakurano*.js, a/saku_*, a/sakp_*)
 - City, canal and track: test/saku_city/NOTES.md. Festival in the paddock: test/saku_party/NOTES.md. New optional hooks: `V.barrier`, `V.wetGlow`, `V.tar`, `V.strew`, `V.sink`, `V.stands`, species with `own:true`.
+
+## Castelnuovo (js/venues/castel*.js, a/castel_*)
+- castel_land.js: heights (`vigne`, town hill `hill`, `berm` = level bank behind the rail of the banking). castel_fields.js: `parcel(x,z)`, a pattern of fields that repeats every PX by PZ metres; `worked` says where crops may stand; `maps` turns both into pictures for the ground shader. The rows of vines (`vines` in castel.js) and the stripes in the shader use the same lines (parcel angle, ROW metres apart).
+- castel_site.js: steps and grandstand on the crest. castel_town.js: town, castle, farms; exports `LANES`, `laneD`, `KEEP`.
+- A long banked curve: `banking:{from,to,rise,ramp}` in js/tracks.js (corner numbers, height per metre, metres of transition). track.js raises the outer edge (`current.bankAt`: first and last NODE, not metres), surface.js puts the barrier on the upper edge (`RIM[side][node]`, null elsewhere), carbrain.js treats the curve like a straight (`BK`). The baked paint, kerbs and tyre walls leave it out.
+- `H.seats` (js/pitroad.js): push `[x,y,z,ry]` in `landmarks` to seat more spectators. `V.strew` may read `attribute('vb').x` = metres along the lap and `attribute('va').y` = width of the hard strip.
 
 ## Teams of the cars
 - `wc.crewOf(d)` (js/authority.js) gives drivers of nat, reg, pro and cha their team and stores it as `d.tm=[season, class+group, team]`, team = index in `CREWS` (js/carcrews.js; never change the order). `d.h` entries of these classes carry the team as fourth element, `W.champ[].c` the champion teams. `wc.crewTable(key,g)`: championship of the teams.

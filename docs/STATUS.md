@@ -1,18 +1,19 @@
 # Status
 
-Last updated 26 December 2026, 19:33 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 26 December 2026, 21:47 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
-| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars, Regional cars and GP Prospect when a series visits Auerwald, Kingsmere, Serra Alta or Sakurano, with a qualifying run from the pit wall (12 minutes National, 15 minutes Regional and GP Prospect); test days of kart factory teams |
-| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta, Sakurano (cars) |
+| Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars, Regional cars and GP Prospect when a series visits Auerwald, Kingsmere, Serra Alta, Sakurano or Castelnuovo, with a qualifying run from the pit wall (12 minutes National, 15 minutes Regional and GP Prospect); test days of kart factory teams |
+| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta, Sakurano, Castelnuovo (cars) |
 | Spare karts | Faults before the start, spare karts by size of team, repairs, missed sessions; on the grid sheet, in the report and in the team offers (js/spares.js) |
 | Starts | Rolling start with formation lap for junior karts, four lights and standing start for KZ2 and KZ. National cars drive a formation lap with weaving and a burnout, take their places and start on five lights |
 | Single-seaters | Three classes with their own car, physics, tyres and sound: National, Regional (turbo engine, overtaking button), GP Prospect (V6, rear wing that opens, three tyre compounds). js/carclass.js, facts in cars2/SPEC.md |
 | Teams in cars | Fourteen teams with two cars each per series, eleven in GP Challenger, on the Teams page with background, ties to Grand Prix teams, scouts' reports and names for next season (js/carteams.js); "Visit the team" in the driver panel shows the garage and the truck, painted for the teams in the race |
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
+| Podiums | Karts keep the kart podium. National and Regional cars have the deck of the circuit and their own trophies, GP Prospect a deck with video wall, stage lights and a bigger crowd. The GP Challenger stage is ready before its car (js/podium2*.js, preview `#podium-challenger`) |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |
 | Blocking | In car qualifying teams report being held up; the stewards warn or take 3 or 5 grid places (js/blocked.js) |
 | Car test days | End-of-season tests for Regional and GP Prospect seats, tests ordered by the WCRA before a driver may skip a class; watch them or read the numbers (js/stepday.js) |
@@ -32,7 +33,7 @@ National rounds at circuits that are not drawn yet, and GP Challenger and Grand 
 
 | Item | State |
 |---|---|
-| Lac Vernier and seven more car circuits | On hold since 26 December, 14:27, on the owner's wish: first the Regional and GP Prospect cars. Lac Vernier has a layout, the others not |
+| Lac Vernier and six more car circuits | On hold since 26 December, 14:27, on the owner's wish: first the Regional and GP Prospect cars, then Castelnuovo, then GP Challenger. Lac Vernier has a layout, the others not |
 
 ## Planned
 

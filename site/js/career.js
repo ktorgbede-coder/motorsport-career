@@ -42,10 +42,11 @@ export const CIRCUIT={
  halcyon:{lap:82,rain:.2,pass:.88,w:{awareness:.35,composure:.35,braking:.25},suits:'Precise drivers who leave a hand of space to the wall.'},
  akamori:{lap:45.2,rain:.22,pass:.95,w:{awareness:.4,consistency:.35,composure:.25},suits:'Calm drivers with an even rhythm and a good eye for the others.'},
  // National cars: watched only, results of the computer come from authority.js
- auerwald:{lap:77,rain:.2,pass:1,w:{racePace:.4,braking:.35,cornering:.25},suits:'Fast drivers who brake late into the chicanes and use the tow.'},
- serraalta:{lap:92,rain:.25,pass:.8,w:{cornering:.4,braking:.25,consistency:.2,racePace:.15},suits:'Drivers with a feel for blind corners and steady hands on the way down.'},
- kingsmere:{lap:94.8,rain:.32,pass:1.3,w:{racePace:.35,overtaking:.3,defending:.15,cornering:.2},suits:'Racers who hold a wide line side by side and save the tyres in the long bends.'},
- sakurano:{lap:112,rain:.28,pass:1.1,w:{braking:.35,composure:.25,overtaking:.25,traction:.15},suits:'Drivers who brake late beside a wall, and stay calm when there is no room for a mistake.'}};
+ auerwald:{turns:14,climb:12,lap:77,rain:.2,pass:1,w:{racePace:.4,braking:.35,cornering:.25},suits:'Fast drivers who brake late into the chicanes and use the tow.'},
+ serraalta:{turns:16,climb:78,lap:92,rain:.25,pass:.8,w:{cornering:.4,braking:.25,consistency:.2,racePace:.15},suits:'Drivers with a feel for blind corners and steady hands on the way down.'},
+ castelnuovo:{turns:17,climb:25,lap:85.5,rain:.24,pass:1.5,w:{overtaking:.35,braking:.3,racePace:.2,defending:.15},suits:'Brave racers who run side by side round the banking and win the braking zone behind it.'},
+ kingsmere:{turns:12,climb:4,lap:94.8,rain:.32,pass:1.3,w:{racePace:.35,overtaking:.3,defending:.15,cornering:.2},suits:'Racers who hold a wide line side by side and save the tyres in the long bends.'},
+ sakurano:{turns:15,climb:0,lap:112,rain:.28,pass:1.1,w:{braking:.35,composure:.25,overtaking:.25,traction:.15},suits:'Drivers who brake late beside a wall, and stay calm when there is no room for a mistake.'}};
 // four circuits before they were rebuilt: only for rounds that a saved season of version 5 had already driven there
 const WAS={karrvik:{lap:59.4,rain:.42,pass:.8,w:{cornering:.55,consistency:.3,wet:.15}},brisa:{lap:52.3,rain:.14,pass:1.25,w:{aggression:.45,racePace:.3,starts:.25}},sorrel:{lap:59,rain:.05,pass:1.15,w:{braking:.6,overtaking:.4}},akamori:{lap:50.6,rain:.22,pass:.92,w:{traction:.4,awareness:.35,composure:.25}}};
 const NAT3={PRT:'POR',CHE:'SUI',DEU:'GER',NLD:'NED',DNK:'DEN',ZAF:'RSA'},LAPS={cadet:1.15,junior:1,kz2:.89,kz:.87},HOME={ITA:'valdoro',SUI:'valdoro',FRA:'valdoro',GER:'valdoro',CZE:'valdoro',HUN:'valdoro',SWE:'karrvik',FIN:'karrvik',DEN:'karrvik',POL:'karrvik',NED:'karrvik',GBR:'karrvik',IRL:'karrvik',POR:'brisa',ESP:'brisa',BRA:'brisa',ARG:'brisa',MAR:'brisa',GHA:'brisa',SEN:'brisa',RSA:'brisa',USA:'sorrel',CAN:'sorrel',JPN:'akamori',KOR:'akamori',IND:'akamori',AUS:'akamori'};
@@ -71,11 +72,12 @@ const FIG={};export function figures(id){if(FIG[id])return FIG[id];const t=TRACK
   const K=i=>{const a=D[m(i-4)],b=D[m(i+4)];return(b[0]*a[1]-b[1]*a[0])/(8*ds)};
   for(let i=0;i<N;i++){const k=K(i);if(Math.abs(k)>.012){if(!c||c.s!==Math.sign(k)){if(c&&c.k>1/60)corners++;c={s:Math.sign(k),k:0}}c.k=Math.max(c.k,Math.abs(k))}else{if(c&&c.k>1/60)corners++;c=null}}if(c&&c.k>1/60)corners++;
   for(let i=0;i<2*N&&run<N;i++){run=Math.abs(K(m(i)))<.005?run+1:0;straight=Math.max(straight,run)}
-  return FIG[id]={length:Math.round(L),corners,width:t.width||9,height:Math.round(y1-y0),straight:Math.round(straight*ds),bank:Math.round(Math.atan(Math.max(0,...(t.bank||[]).map(b=>b[1])))*180/Math.PI)}}
+  const q=CIRCUIT[id]||{};   // the circuits for cars have hills and long bends of their own (js/track.js, js/surface.js): counted there
+  return FIG[id]={length:Math.round(L),corners:q.turns??corners,width:t.width||9,height:q.climb??Math.round(y1-y0),straight:Math.round(straight*ds),bank:Math.round(Math.atan(Math.max(0,...(t.bank||[]).map(b=>b[1])))*180/Math.PI),oval:t.banking?Math.round(Math.atan(t.banking.rise)*180/Math.PI):0}}
 // says which layout a lap record was set on
 export const stamp=id=>{const f=figures(id);return`${id} ${f.length} ${f.width}`};
 // what makes the track race differently, in a few words
-export const character=id=>{const f=figures(id);return[`${f.width} m wide`,`climbs ${f.height} m`,`longest straight ${f.straight} m`,...(f.bank?[`hairpins banked ${f.bank}°`]:[])]};
+export const character=id=>{const f=figures(id);return[`${f.width} m wide`,f.height?`climbs ${f.height} m`:"flat",`longest straight ${f.straight} m`,...(f.bank?[`hairpins banked ${f.bank}°`]:[]),...(f.oval?[`long curve banked ${f.oval}°`]:[])]};
 // outline for a small drawing: straights and arcs from the corner points. {d, box, gap: cuts the lower road at a crossing, w: width against the usual 9 m}
 const drawn={};export function outline(id){if(drawn[id])return drawn[id];const P=cps(TRACKS[id]),w=(TRACKS[id].width||9)/9,n=P.length,f=x=>x.toFixed(1);let d='',x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;P.forEach(([x,z,q],i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n],la=Math.hypot(a[0]-x,a[1]-z),lb=Math.hypot(b[0]-x,b[1]-z),u=[(a[0]-x)/la,(a[1]-z)/la],v=[(b[0]-x)/lb,(b[1]-z)/lb],th=Math.acos(cl(u[0]*v[0]+u[1]*v[1],-1,1)),t=Math.min(q/Math.tan(th/2),la,lb),p1=[x+u[0]*t,z+u[1]*t],p2=[x+v[0]*t,z+v[1]*t];
     for(const c of[p1,p2]){x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);z0=Math.min(z0,c[1]);z1=Math.max(z1,c[1])}d+=`${i?'L':'M'}${f(p1[0])} ${f(p1[1])}A${f(q)} ${f(q)} 0 0 ${u[0]*v[1]-u[1]*v[0]<0?1:0} ${f(p2[0])} ${f(p2[1])}`});const X=TRACKS[id].cross&&crossing(P);return drawn[id]={w,gap:X?gapLines(X,3.5*w+1.4):'',d:d+'Z',box:[x0-9,z0-9,x1-x0+18,z1-z0+18].map(v=>v.toFixed(0)).join(' ')}}
@@ -409,7 +411,7 @@ export const artOf=uid=>{const n=+uid.match(/-(\d+)(?:-s\d+)?$/)[1];return uid.s
 
 // ---- the career ------------------------------------------------------------------------------------------------------
 const quiet=()=>{try{return globalThis.localStorage||null}catch{return null}};
-const letter=id=>id==='vaubrun'?'u':id==='auerwald'?'w':id==='serraalta'?'z':id==='kingsmere'?'g':id==='sakurano'?'j':id[0];   // key of a circuit in the drivers' own records
+const letter=id=>id==='vaubrun'?'u':id==='auerwald'?'w':id==='serraalta'?'z':id==='kingsmere'?'g':id==='sakurano'?'j':id==='castelnuovo'?'n':id[0];   // key of a circuit in the drivers' own records
 const asks=id=>{const{lap,rain,pass,w}=CIRCUIT[id];return{lap,rain,pass,w}},onNow=()=>Object.fromEntries(Object.keys(CIRCUIT).map(id=>[id,[stamp(id),asks(id)]]));
 // lay: for every circuit the layout its lap records were set on and what it asked of the drivers. When a layout changes its records go, the results stay,
 // and the rounds already driven there this season keep the old figures (old: {circuit: [[rounds, figures]]}), so they are written again exactly as they were
