@@ -1,5 +1,6 @@
 // People: heads that belong to one person for life. One mesh, some 230 shapes (MakeHuman, CC0, packed by build/people/head.py);
 // a person's own mix is worked out here once and kept in a picture from which the drawing step reads the points.
+import {table} from './pack.js';
 import * as THREE from 'three/webgpu';
 import {Fn,attribute,texture,textureLoad,ivec2,int,float,vec2,vec3,vec4,mix,smoothstep,step,dot,abs,max,min,sin,cos,fract,floor,length,varying,uniform,positionLocal,positionPrevious,normalLocal,normalGeometry,normalWorld,normalView,normalViewGeometry,positionView,positionViewDirection,positionGeometry,uv,normalize,cross,dFdx,dFdy,faceDirection,cameraViewMatrix,mat3,screenCoordinate,diffuseColor,roughness} from 'three/tsl';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -7,7 +8,7 @@ export const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt
 const rng=s=>()=>(s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61),((s^s>>>14)>>>0)/4294967296);
 // ---------------------------------------------------------------- the file
 let H=null;export const loadHuman=(dir='a/')=>H??=read(dir).catch(e=>{H=null;throw e});
-async function read(dir){const r=await fetch(dir+'human.bin');if(!r.ok)throw new Error('human.bin '+r.status);const b=await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(),n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,T={float32:Float32Array,uint16:Uint16Array,int16:Int16Array,uint8:Uint8Array,uint32:Uint32Array};
+async function read(dir){const b=await table(dir+'human.bin'),n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,T={float32:Float32Array,uint16:Uint16Array,int16:Int16Array,uint8:Uint8Array,uint32:Uint32Array};
   h.get=k=>{const[t,p,c]=h[k],C=T[t];return new C(b.slice(o+p,o+p+c*C.BYTES_PER_ELEMENT))};h.csr=k=>({p:h.get(k+'P'),i:h.get(k+'I'),w:Float32Array.from(h.get(k+'W'),x=>x/1e4)});
   h.B=h.get('base');h.S=h.csr('sk');h.tdx=h.get('tdx');h.tdy=h.get('tdy');h.tdz=h.get('tdz');h.ti=h.get('ti');h.at={};let q=0,t0=0;for(const[k,kind,c]of h.shapes){h.at[k]=[kind,q,c,t0];q+=c;if(kind!=='m')t0+=c}
   h.pt=h.get('pt');let v=h.NR;const slot=(e,own)=>{e.m=h.csr(e.id);e.o=Float32Array.from(h.get(e.id+'O'),x=>x/1e5);e.V=h.get(e.id+'V');e.U=h.get(e.id+'U');e.T=h.get(e.id+'T');e.v0=v;if(own)v+=e.nv;return e};h.pieces.forEach(e=>slot(e,true));{const e=h.cap;Object.assign(e,{m:h.csr('cap'),o:Float32Array.from(h.get('capO'),x=>x/1e5),V:h.get('capV'),U:h.get('capU'),T:h.get('capT'),L:h.get('capL'),v0:v});v+=e.nv}h.h0=v;let mx=0;h.hair.forEach(e=>{slot(e,false);e.L=h.get(e.id+'L');e.C=h.get(e.id+'C');mx=Math.max(mx,e.nv)});h.NVT=v+mx+4;h.eyeV=v+mx;

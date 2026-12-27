@@ -1,10 +1,11 @@
 // Autodromo Serra Alta: 3.7 km on the flank of a mountain. Pastures and spruce woods, the rock wall of the Geisler group (real heights, build/serra_hills.py) across the valley beyond the end of the main straight.
 // Heights: js/venues/serra_land.js is the ground of the circuit; from its edge on the land turns into the measured one (a/serra_dem.bin), further out stands the mesh a/serra_hills.bin. Built by carworld.js.
+import {bin} from '../pack.js';
 import {vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,normalize,cross,length,floor,fract,sin,abs,uv,time,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,normalWorld,normalWorldGeometry,normalMap,dot,pow,max,min,fwidth,transformNormalToView,normalGeometry,step} from 'three/tsl';import {uniform} from '../shared.js';
 import {serraVillage,KEEP,LANES,laneD} from './serra_town.js';
 const ss=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 let den=null;
-const bin=f=>fetch('a/'+f).then(r=>r.arrayBuffer()),[DEM,HILLS]=await Promise.all([bin('serra_dem.bin'),bin('serra_hills.bin')]);
+const[DEM,HILLS]=await Promise.all([bin('a/serra_dem.bin'),bin('a/serra_hills.bin')]);
 const dv=new DataView(DEM),DX=dv.getFloat32(0,true),DZ=dv.getFloat32(4,true),DS=dv.getFloat32(8,true),DN=dv.getFloat32(12,true),DH=new Uint16Array(DEM,16);
 export const dem=(x,z)=>{const u=Math.max(0,Math.min(DN-1.001,(x-DX)/DS)),v=Math.max(0,Math.min(DN-1.001,(z-DZ)/DS)),i=u|0,j=v|0,a=u-i,b=v-j,g=(p,q)=>DH[q*DN+p]/16-1500;return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b};
 const out=(x,z)=>Math.max(-660-x,x-630,-300-z,z-1050,0);
