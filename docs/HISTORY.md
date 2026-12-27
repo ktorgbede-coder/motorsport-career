@@ -2,6 +2,9 @@
 
 Times are New York time.
 
+## 27 December 2026 – 09:46: onboard cameras stay in place on hills
+- The owner saw something strange with the onboard camera on hills and bumps. Its height followed the vehicle with a delay, so it sank into the car uphill and floated off downhill (up to 24 cm in a GP Challenger car, 5 cm in a kart). The onboard, rear-facing and helmet cameras now take their place from the vehicle itself (`mounted` in js/director.js); only the direction of the look stays a little soft. Test: test/camera/mounted.mjs.
+
 ## 27 December 2026 – 09:10: Castelnuovo only for GP Challenger and Grand Prix
 - The owner's decision (09:07). National, Regional, GP Prospect and the other car series no longer race there: National goes to Red Mesa, Ostermoor or Sakurano instead, the others to a circuit their season would have left out, a drawn one if possible. No circuit is repeated in a season.
 - A career that was under way keeps the races it has run (`S.cx`, `since` in js/authority.js). Test: test/cars/exclusive.mjs.

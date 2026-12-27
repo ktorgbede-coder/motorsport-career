@@ -372,11 +372,12 @@ export class Director{
     c.axis=c.rigid?0:this.axis(o.x,o.z,k)}
   put(tx,ty,tz,fov,near){const o=this.o,c=this.cam;if(!Number.isFinite(o.x+o.y+o.z+tx+ty+tz+fov))return;this.tgt.set(tx,ty,tz);c.position.set(o.x,o.y,o.z);c.up.copy(this.up);c.lookAt(tx,ty,tz);c.up.set(0,1,0);if(Math.abs(c.fov-fov)>1e-4||c.near!==near||c.far!==2600){c.fov=fov;c.near=near;c.far=2600;c.updateProjectionMatrix()}}
   // cameras bolted to the kart
-  mounted(dt,c,k,p,v){const t=num(this.race.clock)+this.op.phase,a=p.yaw,kd=c.kind;let r=num(p.roll),pt=num(p.pitch);const M=this.mt||(this.mt={});if(this.cut||M.k!==k){M.k=k;M.r=r;M.p=pt;M.y=p.y;M.a=a;M.g=0}
-    const e=1-Math.exp(-dt*(kd==='helmet'?9:22));M.r+=(r-M.r)*e;M.p+=(pt-M.p)*e;M.y+=(p.y-M.y)*(1-Math.exp(-dt*30));M.a+=wrap(a-M.a)*(1-Math.exp(-dt*26));
+  mounted(dt,c,k,p,v){const t=num(this.race.clock)+this.op.phase,a=p.yaw,kd=c.kind;let r=num(p.roll),pt=num(p.pitch);const M=this.mt||(this.mt={});if(this.cut||M.k!==k){M.k=k;M.r=r;M.p=pt;M.a=a;M.g=0}
+    const e=1-Math.exp(-dt*(kd==='helmet'?9:45));M.r+=(r-M.r)*e;M.p+=(pt-M.p)*e;M.a+=wrap(a-M.a)*(1-Math.exp(-dt*(kd==='helmet'?26:45)));
     // kart axes: forward f, left l, up u (pitch + = nose up, roll + = left side up)
-    const ca=Math.cos(M.a),sa=Math.sin(M.a),cp=Math.cos(M.p),sp=Math.sin(M.p),f=[sa*cp,sp,ca*cp],l0=[ca,0,-sa],u0=[-sa*sp,cp,-ca*sp],cr=Math.cos(M.r),sr=Math.sin(M.r),l=l0.map((x,i)=>x*cr+u0[i]*sr),u=u0.map((x,i)=>x*cr-l0[i]*sr);
-    const at=(x,y,z,w)=>[p.x*w+l[0]*x+u[0]*y+f[0]*z,M.y*w+l[1]*x+u[1]*y+f[1]*z,p.z*w+l[2]*x+u[2]*y+f[2]*z];const vb=(.0010+.0016*sm(4,28,v))*(kd==='helmet'?.7:1),j1=this.shake(t,3.1)*vb,j2=this.shake(t+7,3.7)*vb,o=this.o;let e0,dir,fov;
+    const axes=(a,pt,r)=>{const ca=Math.cos(a),sa=Math.sin(a),cp=Math.cos(pt),sp=Math.sin(pt),l0=[ca,0,-sa],u0=[-sa*sp,cp,-ca*sp],cr=Math.cos(r),sr=Math.sin(r);return[l0.map((x,i)=>x*cr+u0[i]*sr),u0.map((x,i)=>x*cr-l0[i]*sr),[sa*cp,sp,ca*cp]]},ca=Math.cos(M.a),sa=Math.sin(M.a),V=axes(M.a,M.p,M.r),B=axes(a,pt,r),u=V[1];
+    // the place is bolted on and follows the vehicle exactly (a late height let the camera sink into it uphill and float off downhill); only the direction of the look is a touch softer than the jolts
+    const at=(x,y,z,w)=>{const[l,u,f]=w?B:V;return[p.x*w+l[0]*x+u[0]*y+f[0]*z,p.y*w+l[1]*x+u[1]*y+f[1]*z,p.z*w+l[2]*x+u[2]*y+f[2]*z]};const vb=(.0010+.0016*sm(4,28,v))*(kd==='helmet'?.7:1),j1=this.shake(t,3.1)*vb,j2=this.shake(t+7,3.7)*vb,o=this.o;let e0,dir,fov;
     if(kd==='hoop'){e0=CAR?at(...EYE.hoop,1):at(0,1.16,-.62,1);dir=CAR?at(0,-.13,1,0):at(0,-.235,1,0);fov=CAR?56:58}
     else if(kd==='nose'){e0=CAR?at(...EYE.nose,1):at(.33,.50,1.62,1);dir=CAR?at(-.10,.03,-1,0):at(-.25,.07,-1,0);fov=CAR?46:54}
     else{ // the driver looks through the corner, and the head is held a little upright against the lean
