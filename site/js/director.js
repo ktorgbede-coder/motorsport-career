@@ -4,7 +4,7 @@ import {CS} from './carclass.js';import {Vector3} from 'three/webgpu';
 import {CORR0} from './race.js';
 import {track as T,HALF} from './track.js';
 import {LINES,CAR} from './physics.js';
-import {PIT,CORNERS,CROSS,RUN,STREET} from './surface.js';
+import {PIT,CORNERS,CROSS,RUN,STREET,RIM} from './surface.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,mod=(a,n)=>((a%n)+n)%n,lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>{a=mod(a+Math.PI,2*Math.PI);return a-Math.PI},sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},DEG=Math.PI/180,L=T.L,num=(x,d=0)=>Number.isFinite(x)?x:d;
 const GX=Math.max(200,Math.ceil(Math.max(...T.X.map(Math.abs))/2)*2+44),GZ=Math.max(150,Math.ceil(Math.max(...T.Z)/2)*2+44); // half size of the survey grid
 const LE=LINES?.[1]?.E||T.E,LK=LINES?.[1]?.K||T.RK; // the line the karts really take
@@ -96,7 +96,7 @@ function planCars(){const O=HALF+RUN,R=Math.round,ds=T.ds,P=[],add=(name,type,wi
     if(c.next>330)for(let q=b+230;q<b+c.next-90;q+=260)add('Straight at '+R(q)+' m','long',[q-190,q+60],[q+70,q+110],[...out(1),...out(-1)],4.4,8.4,{far:380})});
   return P}
 // sakurano: between concrete walls every position moves in to just behind the barrier, those at the kerbs stay in front of it
-const inStreet=(s,d)=>{const a=Math.abs(d);if(!STREET||a<HALF+1)return d;const F=STREET[d>0?0:1][T.m(Math.round(s/T.ds))],O=HALF+RUN;return Math.sign(d)*(a>O-10?F+Math.max(1,1.2+(a-O)*.5):a>HALF+3.9?F+1.6:a===HALF+3.2?F+1:Math.min(a,F-1.3))};
+const inStreet=(s,d)=>{const a=Math.abs(d);if(RIM&&a>HALF+1){const F=RIM[d>0?0:1][T.m(Math.round(s/T.ds))];return F>HALF+RUN||a>HALF+RUN?d:Math.sign(d)*(F+1.3)}if(!STREET||a<HALF+1)return d;const F=STREET[d>0?0:1][T.m(Math.round(s/T.ds))],O=HALF+RUN;return Math.sign(d)*(a>O-10?F+Math.max(1,1.2+(a-O)*.5):a>HALF+3.9?F+1.6:a===HALF+3.2?F+1:Math.min(a,F-1.3))};
 const PLAN=CAR?planCars():T.info&&T.info.id!=='valdoro'?planFor():VALDORO;
 const TREE={jac:[11.6,10.2,1.6,19.8,.42],isl:[2.6,2.6,.62,5.1,.09],sml:[2.2,2.2,1.3,4.8,.09],fir:[4.2,4.2,1.5,20,.3]}; // crown radii, bottom, top, trunk radius per unit scale
 const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',files:'Rolling start',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock',bay:'Garage',aside:'Recovery',after:'Paddock'};
@@ -167,7 +167,7 @@ export class Director{
   fill(){const skip=new Uint8Array(NS);for(let t=0;t<44;t++){let g=0,w=0;for(let i=0,run=0;i<NS*2;i++){const j=i%NS,s=(j+.5)*SD;run=skip[j]||this.cams.some(c=>c.q[j]>.25&&mod(s-c.win[0],L)<c.win[1]-c.win[0])?0:run+1;if(run>w&&run<=NS){w=run;g=i-(run-1)/2}}if(!w)return;
       const s=mod((g+.5)*SD,L),h=w*SD/2;let e=null,eg=1e9;if(w<9)for(const c of this.cams){let ok=true;for(let u=-h+SD/2;u<h;u+=SD)if(!(c.q[ix(s+u)]>.25))ok=false;if(!ok)continue;const l=c.win[1]-c.win[0],a=mod(s-c.win[0],L)-l,b=mod(c.win[0]-s,L),v=Math.min(Math.abs(a),b);if(v<eg&&v<40){eg=v;e=[c,Math.abs(a)<b]}}
       if(e){const c=e[0],l=c.win[1]-c.win[0];if(e[1])c.win=[c.win[0],c.win[0]+mod(s-c.win[0],L)+h+1];else c.win=[c.win[0]-mod(c.win[0]-s,L)-h-1,c.win[1]];if(c.win[1]-c.win[0]<=l)return;continue}
-      const tower=(H,b,f,d,h)=>this.place({name:'Tower at '+Math.round(s)+' m',type:'tower',win:[s-H,s+H],at:[s-b,s+f],d,h,far:CAR?260:undefined,view:CAR?10:6,shake:.5,n:this.cams.length,kind:'fixed'}),good=c=>c.score>.1&&c.q[ix(s)]>.25;
+      const slope=RIM?T.BANK[T.m(Math.round(s/T.ds))]:0,tower=(H,b,f,d,h)=>this.place({name:'Tower at '+Math.round(s)+' m',type:'tower',win:[s-H,s+H],at:[s-b,s+f],d:Math.abs(slope)>.1?d.filter(v=>v*slope<0):d,h,far:CAR?260:undefined,view:CAR?10:6,shake:.5,n:this.cams.length,kind:'fixed'}),good=c=>c.score>.1&&c.q[ix(s)]>.25;
       const H=Math.min(60*FAR,Math.max(18*FAR,h+10)),B=HALF+RUN;let c=CAR?tower(H,50,80,[2,-2,5,-5,9,-9].map(v=>v+Math.sign(v)*B),7.5):tower(H,20,34,[12,-12,15,-15,18,-18,9,-9,22,-22].map(v=>v+Math.sign(v)*(HALF-4.5)),6);if(!good(c))c=CAR?tower(H,100,120,[3,-3,7,-7,-(HALF+3.4-B),HALF+3.4-B].map(v=>v+Math.sign(v)*B),10):tower(H,46,60,[26,-26,30,-30,36,-36,18,-18,22,-22],7.5);if(!good(c)){for(let u=-6;u<=6;u+=SD)skip[ix(s+u)]=1;continue}this.cams.push(c)}}
   // seconds a fixed camera keeps a usable picture of a kart from here on, and the mean quality of that stretch
   remain(q,k,max=12){let t=0,s=num(k.dist),v=Math.max(0,num(k.v)),sum=0;while(t<max){const i=ix(s),x=q[i];if(x<.2)break;v+=cl((T.at(s,this.V)*1.03-v),-14*.15,5*.15);if(k.incident)v=Math.min(v,num(k.v)+3);v=Math.max(v,.5);sum+=x*.15;t+=.15;s+=v*.15}return[t,t?sum/t:0]}

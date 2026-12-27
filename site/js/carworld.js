@@ -5,7 +5,7 @@ import {Fn,uniformArray,int,select,vec2,vec3,vec4,float,texture,attribute,positi
 import {track as T,HALF,ground} from './track.js';
 import {rng,GRID,LANE0} from './race.js';
 import {LINES} from './physics.js';
-import {KERBS,TARMAC,GRAVEL,GRAVEL1,CORNERS,BIG,PIT,POSTS,WALLD,RUN,EXITH,STREET,land,height} from './surface.js';
+import {KERBS,TARMAC,GRAVEL,GRAVEL1,CORNERS,BIG,PIT,POSTS,WALLD,RUN,EXITH,STREET,RIM,land,height} from './surface.js';
 import {U,std,matte,geo,canvas,BRANDS,FONT} from './world.js';
 import {crowd} from './crowd.js';
 import {facilities,plan} from './pitroad.js';
@@ -35,7 +35,7 @@ export function carWorld(A,scene,V){
     for(let i=0;i<N;i++)if(!GRAVEL1[b][i])for(let k=1;k<9;k++){const j=GRAVEL1[b][m(i-k)]?m(i-k):GRAVEL1[b][m(i+k)]?m(i+k):-1;if(j>=0){gA[b][i]=gZ[b][i]=(GRAVEL[b][j]+GRAVEL1[b][j])/2;break}}}
   W.inTar=(x,z)=>{const i=T.nearest(x,z),b=(x-T.X[i])*T.TZ[i]-(z-T.Z[i])*T.TX[i]>0?0:1,d=T.dist(x,z);return d<tar[b][i]+.3||z<-66&&z>-168&&x>-222&&x<222};W.inGravel=(x,z)=>{const i=T.nearest(x,z),b=(x-T.X[i])*T.TZ[i]-(z-T.Z[i])*T.TX[i]>0?0:1,d=T.dist(x,z);return d>gA[b][i]-.2&&d<gZ[b][i]+.2};
   // tyre walls on the outside of the corners: 0..1, longest where the straights end
-  const TW=[new Float32Array(N),new Float32Array(N)];for(const c of CORNERS){if(!c.no||STREET&&c.r>70)continue;const b=c.s>0?1:0,big=BIG.includes(c),i0=c.a-n_(STREET?big?20:6:big?40:4),i1=Math.min(c.b+n_(big?26:14),c.a+n_(150));for(let i=i0;i<=i1;i++)TW[b][m(i)]=Math.max(TW[b][m(i)],ss(i,i0,i0+n_(9))*(1-ss(i,i1-n_(9),i1)))}
+  const TW=[new Float32Array(N),new Float32Array(N)];for(const c of CORNERS){if(!c.no||c.bank||STREET&&c.r>70)continue;const b=c.s>0?1:0,big=BIG.includes(c),i0=c.a-n_(STREET?big?20:6:big?40:4),i1=Math.min(c.b+n_(big?26:14),c.a+n_(150));for(let i=i0;i<=i1;i++)TW[b][m(i)]=Math.max(TW[b][m(i)],ss(i,i0,i0+n_(9))*(1-ss(i,i1-n_(9),i1)))}
   // debris fence: opposite the pits, where people stand, and in long stretches besides
   const FE=[new Uint8Array(N),new Uint8Array(N)];for(const b of[0,1])for(let i=0;i<N;i++){const s=i*ds,x=T.X[i],mainS=Math.abs(T.Z[i]-T.z0)<.6;FE[b][i]=mainS?(b?x>-360&&x<320:x<-330||x>230)?1:0:(TW[b][i]>0||TW[b][m(i+n_(40))]>0||TW[b][m(i-n_(40))]>0||Math.sin(s/97+b*2.1)+.5*Math.sin(s/41)>.35)?1:0}
   // nodes of each piece: close together in the bends
@@ -66,7 +66,7 @@ export function carWorld(A,scene,V){
    let col=asphalt(p,17);col=mix(col,vec3(.021,.0205,.0205),rub.mul(.72));col=mix(col,vec3(.017),dark.mul(.72));col=mix(col,vec3(.17,.15,.115),dust.mul(.34));if(V.tar)col=V.tar(H,p,k,rub,col);
    const ed=abs(abs(k.x).sub(HALF-.24)),aw=fwidth(k.x).max(.004),wl=float(.10).sub(ed).div(aw).add(.5).clamp(0,1).mul(smoothstep(-1.75,-.75,n1.x.add(n1.z.mul(.7)).add(n2.x.mul(.3))));
    col=mix(col,vec3(.58,.58,.55).mul(n1.z.mul(.08).add(.95)),wl.mul(rub.mul(.5).add(dark.mul(.5)).oneMinus()).mul(.94));
-   const pud=smoothstep(.10,.52,n2.x.mul(.55).add(nz(p,31).y.mul(.8)).add(abs(k.x).sub(3.9).mul(.12)).sub(rub.mul(.6))).mul(wl.mul(.6).oneMinus());
+   const pud=smoothstep(.10,.52,n2.x.mul(.55).add(nz(p,31).y.mul(.8)).add(abs(k.x).sub(3.9).mul(.12)).sub(rub.mul(.6))).mul(wl.mul(.6).oneMinus()).mul(V.level?V.level(H,k):1);
    wetTar(mt,p,col,texture(A.asp_r,p.div(2.6)).g.mul(.25).add(.72).sub(rub.mul(.27)).sub(dark.mul(.1)).sub(wl.mul(.2)),pud);
    const cols=[];for(let k=0;k<=10;k++)cols.push([HALF+.25-(2*HALF+.5)*k/10,k%10?0:-.012]);
    for(const P of PIECE){const row=Math.floor(P.k*ROWS/SEG);add(strip(P,()=>cols,{trk:{n:2,f:(i,q,d)=>[d,q*ds]},pu:{n:2,f:(i,q,d)=>[(q*ds-row*RL)/RL,(row+.03+.94*(d/PW+.5))/ROWS]}}),mt).name='road'}}
@@ -103,7 +103,7 @@ export function carWorld(A,scene,V){
    if(hc){const k=hc.k.mul(max(ta,max(gv,sr)).oneMinus()),pd=smoothstep(.45,.95,n2.x.mul(.6).add(nz(p,37).y.mul(.8))).mul(k);mt.colorNode=mt.colorNode.mul(mix(1,mix(.78,.55,pd),k.mul(U.wet)));mt.roughnessNode=mix(mt.roughnessNode,mix(float(.86),mix(.30,.05,pd),U.wet),k);mt.sunGloss=mt.sunGloss.max(k.mul(.35));mt.gloss=mix(mt.gloss,mix(float(.25),treeMirror(p,pd),U.wet),k);hc.at=k}
    const gn=hc?mix(texture(A.gr_n,p.div(1.9)),mix(vec4(.5,.5,1,1),texture(A.asp_n,p.div(2.6)),.35),hc.at):texture(A.gr_n,p.div(1.9));
    mt.normalNode=normalMap(mix(mix(gn,texture(A.grv_n,p.div(.92)),max(gv,sr.mul(rut).mul(.8))),texture(A.asp_n,p.div(2.6)),ta).add(vec4(puddleRip(p).mul(pud).mul(U.wet).mul(.8),0,0)),vec2(mix(low.mul(.6).add(.25),mix(mix(.6,.22,ta),.05,pud),U.wet)));
-   const D=[HALF+.06,HALF+.7,HALF+1.45,HALF+2.4,HALF+4,HALF+6.5,HALF+9.5,HALF+13,BAR-.4,BAR+2.5,28.6,31.5,FULL-.02],kind=[0,1].map(b=>{const r=new Uint8Array(N);for(let i=0;i<N;i++){const t=TARMAC[b][i]-HALF;if(STREET&&t<8||tar[b][i]>TARMAC[b][i]+.5){r[i]=3;continue}if(t<=.3)continue;let mx=0;for(let q=-110;q<=110;q+=2){const v=TARMAC[b][m(i+q)];if(!v){if(q>0)break;mx=0}else mx=Math.max(mx,v-HALF)}r[i]=mx>3?1:2}return r});
+   const D=[HALF+.06,HALF+.7,HALF+1.45,HALF+2.4,HALF+4,HALF+6.5,HALF+9.5,HALF+13,BAR-.4,BAR+2.5,28.6,31.5,FULL-.02],kind=[0,1].map(b=>{const r=new Uint8Array(N);for(let i=0;i<N;i++){const t=TARMAC[b][i]-HALF;if(STREET&&t<8||tar[b][i]>TARMAC[b][i]+.5||RIM&&RIM[b][i]<HALF+4){r[i]=3;continue}if(t<=.3)continue;let mx=0;for(let q=-110;q<=110;q+=2){const v=TARMAC[b][m(i+q)];if(!v){if(q>0)break;mx=0}else mx=Math.max(mx,v-HALF)}r[i]=mx>3?1:2}return r});
    for(const s of[1,-1]){const b=s>0?0:1;for(const P of PIECE){const o=add(strip(P,i=>{const rc=reach[b][i],c=D.map((d,k)=>{if(STREET&&rc<FULL-1&&k>3)d=k===D.length-1?rc:D[3]+(rc-.02-D[3])*[.2,.4,.58,.74,.86,.94,.98,1][k-4];d=Math.min(d,rc);if(k<2)return[d*s,tar[b][i]?-.012:k?-.03:-.035];const x=T.X[i]+T.TZ[i]*d*s,z=T.Z[i]-T.TX[i]*d*s;return[d*s,h(x,z)+(k===D.length-1||d>=rc-.01?-.30:.02),1]});return s>0?c.reverse():c},
      {va:{n:4,f:(i,q,d)=>[Math.abs(d),tar[b][i],gA[b][i],gZ[b][i]]},vb:{n:4,f:(i,q,d)=>[q*ds,kind[b][i],inPit(i)&&!b?0:1,0]}}),mt);o.name='verge'}}W.vergeMat=mt}
   // ================================================================ the land
@@ -171,10 +171,10 @@ export function carWorld(A,scene,V){
    const wire=canvas(256,256,(c,w)=>{c.fillStyle='#8d9195';c.fillRect(0,0,w,w);c.globalCompositeOperation='destination-in';c.lineWidth=8;const p=new Path2D();for(let i=-4;i<8;i++){p.moveTo(i*64,0);p.lineTo(i*64+256,256);p.moveTo(i*64+256,0);p.lineTo(i*64,256)}c.stroke(p)});wire.wrapS=wire.wrapT=THREE.RepeatWrapping;wire.anisotropy=16;
    const mesh=std({roughness:.5,metalness:.55,side:THREE.DoubleSide,transparent:true,depthWrite:false});mesh.colorNode=vec3(.27,.28,.29).mul(shadeOf(positionWorld.xz));{const u=uv(),cab=smoothstep(.012,.006,abs(fract(u.y.div(.62)).sub(.5).mul(.62)));mesh.opacityNode=texture(wire,u.mul(3.2)).a.mul(.62).max(cab.mul(.95))}
    const PRO=[[-.155,.0],[-.135,.02],[-.095,.08],[-.05,.08],[0,.012],[.05,.08],[.095,.08],[.135,.02],[.155,.0]],PRF=[[-.155,.0],[-.07,.08],[0,.012],[.07,.08],[.155,.0]],YB=[.33,.67,1.01];
-   const at=(i,d,s)=>[T.X[i]+T.TZ[i]*d*s,T.Z[i]-T.TX[i]*d*s],BA=(i,b)=>STREET?STREET[b][i]:BAR,bAt=(i,b)=>BA(i,b)+1.35*TW[b][i];H.railAt=bAt;W.fence=[];
+   const at=(i,d,s)=>[T.X[i]+T.TZ[i]*d*s,T.Z[i]-T.TX[i]*d*s],BA=(i,b)=>STREET?STREET[b][i]:RIM?RIM[b][i]:BAR,bAt=(i,b)=>BA(i,b)+1.35*TW[b][i];H.railAt=bAt;W.fence=[];
    V.barrier?.(H);if(!V.barrier)for(const P of PIECE)for(const s of[1,-1]){const b=s>0?0:1,q=[];for(let i=P.a;i<P.e;i+=(Math.abs(T.K[m(i)])>.004||TW[b][m(i)]>0?4:5))q.push(i);q.push(P.e);
      const near=[[],[],[],[]],far=[[],[],[],[]],post=group(),F=[[],[],[]];let l=P.a*ds,prev=null;
-     const okAt=j=>{const[x,z]=at(j,bAt(j,b),s);if(!b&&Math.abs(T.Z[j]-T.z0)<.6&&x>H.GAR0-8&&x<H.GAR0+28*6.6+26)return false;return T.dist(x,z)>BAR-1.2};
+     const okAt=j=>{const[x,z]=at(j,bAt(j,b),s);if(!b&&Math.abs(T.Z[j]-T.z0)<.6&&x>H.GAR0-8&&x<H.GAR0+28*6.6+26)return false;return T.dist(x,z)>BA(j,b)-1.2};
      const beam=(D,prof,seg)=>{let p0=null;for(const i of q){const j=m(i);if(!okAt(j)){p0=null;continue}const d=bAt(j,b),[x,z]=at(j,d,s),y=h(x,z),B=D[0].length/3;for(const yb of YB)for(const[dy,o]of prof){const[X,Z]=at(j,d-o,s);D[0].push(X,y+yb+dy,Z);D[1].push(i*ds,(yb+dy-.155)/.34);const f=(dy*8);D[3].push(-T.TZ[j]*s*(1-Math.abs(o-.04)*3),o<.05?dy*4:dy<0?-.7:.7,T.TX[j]*s*(1-Math.abs(o-.04)*3))}
         if(p0!=null){const w=prof.length;for(let k=0;k<3;k++)for(let e=0;e<w-1;e++){const a=p0+k*w+e,c=B+k*w+e;b?D[2].push(a,a+1,c,a+1,c+1,c):D[2].push(a,c,a+1,a+1,c,c+1)}}p0=B}};
      beam(near,PRO);beam(far,PRF);
@@ -184,7 +184,7 @@ export function carWorld(A,scene,V){
      if(!near[0].length)continue;const pts=q.filter((_,i)=>i%6===0).map(i=>at(m(i),BAR,s)),gn=new THREE.Group();gn.add(mk(near));if(post.S.length){const o=new THREE.Mesh(mergeGeometries(post.S),metal);o.castShadow=o.receiveShadow=true;gn.add(o)}gn.children[0].castShadow=true;lod(pts,[[gn,0],[mk(far),75]],'rail');
      if(F[2].length){const g=geo(F[0],F[2],{uv:[F[1],2]}),o=add(g,mesh,false,false);o.renderOrder=1;o.name='debris fence'}}
    // boards on the inside of the fence, above the rail, in blocks of one sponsor; bigger ones behind the tyre walls
-   let run=0;for(const s of[1,-1]){const b=s>0?0:1;for(let i=0;i<N;i+=8){const j=m(i),e=m(i+8),blk=Math.floor(i/40),on=FE[b][j]&&FE[b][e]&&(TW[b][j]>.6||(b&&Math.abs(T.Z[j]-T.z0)<.6&&T.X[j]>-240&&T.X[j]<230)||(blk*7+b*3)%5<2);if(!on||(i%40)>=32)continue;const da=bAt(j,b)+.26,db=bAt(e,b)+.26,[x,z]=at(j,da,s),[X,Z]=at(e,db,s);if(T.dist(x,z)<BAR-1||T.dist(X,Z)<BAR-1)continue;const nx=-T.TZ[j]*s,nz_=T.TX[j]*s,q=(i%40)/32,B=[x,h(x,z),z],E=[X,h(X,Z),Z];
+   let run=0;for(const s of[1,-1]){const b=s>0?0:1;for(let i=0;i<N;i+=8){const j=m(i),e=m(i+8),blk=Math.floor(i/40),on=FE[b][j]&&FE[b][e]&&(TW[b][j]>.6||(b&&Math.abs(T.Z[j]-T.z0)<.6&&T.X[j]>-240&&T.X[j]<230)||(blk*7+b*3)%5<2);if(!on||(i%40)>=32)continue;const da=bAt(j,b)+.26,db=bAt(e,b)+.26,[x,z]=at(j,da,s),[X,Z]=at(e,db,s);if(T.dist(x,z)<BA(j,b)-1||T.dist(X,Z)<BA(e,b)-1)continue;const nx=-T.TZ[j]*s,nz_=T.TX[j]*s,q=(i%40)/32,B=[x,h(x,z),z],E=[X,h(X,Z),Z];
       // one name runs over four panels
       const[u,v,du,dv]=brandUV((blk*5+(blk>>2)+b*3)%8,blk%3===1),y0=1.22,y1=2.2;const ua=s>0?1-q:q,ub=s>0?.75-q:q+.25,P_=[...B,...E,...B,...E];P_[1]+=y0;P_[4]+=y0;P_[7]+=y1;P_[10]+=y1;SQ.push([P_,s>0?[0,1,2,1,3,2]:[0,2,1,1,2,3],[u+du*(1-ua),v,u+du*(1-ub),v,u+du*(1-ua),v+dv,u+du*(1-ub),v+dv]]);run++}}
    // ---------------------------------------------------------------- tyre walls: stacks of six, two deep, behind a belt
@@ -255,7 +255,7 @@ export function carWorld(A,scene,V){
     for(const p of placed){const d=T.dist(p.x,p.z);if(d>95)continue;const S=SP[p.k],Ht=S.height*p.s*p.sy;c.globalAlpha=d<46?.5:.32;const w=S.wide||.3;for(const[a,b,r,o]of S.tall?[[.50,.60,w*.8,.04],[.66,.78,w,-.05],[.84,.90,w*.7,.05]]:[[.30,.42,w*1.05,0],[.52,.66,w*.75,0],[.78,.92,w*.38,0]]){c.lineWidth=Ht*r*SK*.62;const ox=-kz*Ht*o,oz=kx*Ht*o;c.beginPath();c.moveTo(X(p.x+kx*Ht*a+ox),Z(p.z+kz*Ht*a+oz));c.lineTo(X(p.x+kx*Ht*b+ox),Z(p.z+kz*Ht*b+oz));c.stroke()}if(d<46){c.globalAlpha=.6;c.lineWidth=.6*SK;c.beginPath();c.moveTo(X(p.x),Z(p.z));c.lineTo(X(p.x+kx*Ht*.55),Z(p.z+kz*Ht*.55));c.stroke()}}
     c.globalAlpha=.9;const poly=v=>{const q=hull(v.map(([x,y,z])=>[X(x+kx*y),Z(z+kz*y)]));c.beginPath();q.forEach(e=>c.lineTo(...e));c.closePath();c.fill()},cube=(x0,x1,z0,z1,y0,y1)=>{const v=[];for(const x of[x0,x1])for(const y of[y0,y1])for(const z of[z0,z1])v.push([x,y,z]);poly(v)};
     for(const q of W.casts||[])cube(...q);for(const q of W.paddock?.casts?.()||[])cube(...q);
-    c.globalAlpha=.6;c.lineWidth=.55*SK;for(const s of[1,-1]){const b=s>0?0:1;for(const f of[.3,.95]){c.beginPath();let on=false;for(let i=0;i<=N;i+=6){const j=m(i),d=H.railAt(j,b),x=T.X[j]+T.TZ[j]*d*s,z=T.Z[j]-T.TX[j]*d*s;if(T.dist(x,z)<BAR-1.2||!b&&z<-80&&x>-112&&x<108){on=false;continue}on?c.lineTo(X(x+kx*f),Z(z+kz*f)):c.moveTo(X(x+kx*f),Z(z+kz*f));on=true}c.stroke()}}
+    c.globalAlpha=.6;c.lineWidth=.55*SK;for(const s of[1,-1]){const b=s>0?0:1;for(const f of[.3,.95]){c.beginPath();let on=false;for(let i=0;i<=N;i+=6){const j=m(i),d=H.railAt(j,b),x=T.X[j]+T.TZ[j]*d*s,z=T.Z[j]-T.TX[j]*d*s;if(T.dist(x,z)<(RIM?RIM[b][j]:BAR)-1.2||!b&&z<-80&&x>-112&&x<108){on=false;continue}on?c.lineTo(X(x+kx*f),Z(z+kz*f)):c.moveTo(X(x+kx*f),Z(z+kz*f));on=true}c.stroke()}}
     // strips, so that the copy needs little memory at once
     for(let y=0;y<SHt;y+=256){const hh=Math.min(256,SHt-y),d=c.getImageData(0,y,SWd,hh).data;for(let i=0,o=y*SWd,e=SWd*hh;i<e;i++)sdat[o+i]=d[i*4]}shadeT.needsUpdate=true;cv.width=cv.height=1}}
   const v=new V3();let lx=1e9,lz=1e9,lf=0,warm=0;

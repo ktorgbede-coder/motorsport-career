@@ -1,6 +1,6 @@
 // Circuit geometry: centre line, elevation, racing line and speed profile. No rendering code here.
 // Corner points come from tracks.js: straights joined by constant-radius arcs, the way real circuits are drawn. Clockwise.
-import {current} from './tracks.js';import {lie} from './venues/dunes_land.js';import {terrace} from './venues/volcano_land.js';import {bowl} from './venues/arena_land.js';import {quay} from './venues/harbour_land.js';import {sierra} from './venues/serra_land.js';import {aerodrome,banks} from './venues/kingsmere_land.js'; // dunes, volcano, arena, harbour, serra, kingsmere
+import {current} from './tracks.js';import {lie} from './venues/dunes_land.js';import {terrace} from './venues/volcano_land.js';import {bowl} from './venues/arena_land.js';import {quay} from './venues/harbour_land.js';import {sierra} from './venues/serra_land.js';import {aerodrome,banks} from './venues/kingsmere_land.js';import {vigne,berm} from './venues/castel_land.js'; // dunes, volcano, arena, harbour, serra, kingsmere
 // the road can be wider or narrower than usual: the pit wall side of the main straight stays where it is
 export const WIDTH=current.width||9, HALF=WIDTH/2;
 const Z0=-62+HALF-4.5,CP=current.points.map(p=>p[1]===-62?[p[0],Z0,p[2]]:p),WAVES=current.waves,RELIEF=current.relief,FLAT=current.flat||135;
@@ -10,14 +10,14 @@ const RU=38,RD=28,CUT=6.6;   // lengths of the ramps, half width of the cutting 
 const climb=p=>CR.up*Math.exp(-((p/RU)**2)),dip=p=>CR.down*Math.exp(-((p/RD)**2)),fade=(v,a,b)=>{const t=Math.max(0,Math.min(1,(b-v)/(b-a)));return t*t*(3-2*t)};
 function crossing(x,z){const dx=x-CR.x,dz=z-CR.z,u=dx*CR.lx+dz*CR.lz,v=Math.abs(dx*CR.lz-dz*CR.lx),p=dx*CR.ux+dz*CR.uz,q=Math.abs(dx*CR.uz-dz*CR.ux);return -dip(u)*fade(v,CUT,CUT+6)*(q<9&&v>CUT?0:1)+(v>CUT?climb(p)*fade(q,7,16):0)}
 const START=-10;   // the line is on the main straight at this x
-const land0=current.theme==='sakurano'?()=>0:current.theme==='serra'?sierra:current.theme==='kingsmere'?(x,z)=>aerodrome(x,z,WAVES):(x,z)=>{ // gentle undulation at the circuit, hills beyond it
+const land0=current.theme==='sakurano'?()=>0:current.theme==='serra'?sierra:current.theme==='castel'?vigne:current.theme==='kingsmere'?(x,z)=>aerodrome(x,z,WAVES):(x,z)=>{ // gentle undulation at the circuit, hills beyond it
   const b=WAVES*(1.5*Math.sin(x*.021+1)*Math.cos(z*.026)+.7*Math.sin(x*.047+z*.031));
   let w=0;for(const[a,c,h,s]of RELIEF)w+=h*Math.exp(-((x-a)**2+(z-c)**2)/s);
   const r=Math.hypot(x/1.35,z), t=Math.max(0,Math.min(1,(r-FLAT)/260)), k=t*t*(3-2*t);
   const f=Math.max(0,Math.min(1,(r-560)/1100)),g=f*f*(3-2*f);
   return b+w+k*(16+13*Math.sin(x*.0065+z*.004)+8*Math.cos(z*.011-x*.007))+g*(95+62*Math.sin(x*.0031-z*.0019+1.3)+34*Math.cos(z*.0047+x*.0023));
 };
-export const ground=current.theme==='dunes'?(x,z)=>land0(x,z)+lie(x,z,track.dist(x,z)):current.theme==='volcano'?(x,z)=>land0(x,z)+terrace(x,z,track.dist(x,z),land0):current.theme==='arena'?(x,z)=>land0(x,z)+bowl(x,z,track):current.theme==='harbour'?(x,z)=>land0(x,z)+quay(x,z):current.theme==='kingsmere'?(x,z)=>land0(x,z)+banks(x,z,track):CR?(x,z)=>land0(x,z)+crossing(x,z):land0; // dunes: real dunes rise beside this circuit; volcano: terraces between the legs; arena: a grass bank round the lap; harbour: the quay ends at the water
+export const ground=current.theme==='dunes'?(x,z)=>land0(x,z)+lie(x,z,track.dist(x,z)):current.theme==='volcano'?(x,z)=>land0(x,z)+terrace(x,z,track.dist(x,z),land0):current.theme==='arena'?(x,z)=>land0(x,z)+bowl(x,z,track):current.theme==='harbour'?(x,z)=>land0(x,z)+quay(x,z):current.theme==='kingsmere'?(x,z)=>land0(x,z)+banks(x,z,track):current.theme==='castel'?(x,z)=>land0(x,z)+berm(x,z,track,WIDTH):CR?(x,z)=>land0(x,z)+crossing(x,z):land0; // dunes: real dunes rise beside this circuit; volcano: terraces between the legs; arena: a grass bank round the lap; harbour: the quay ends at the water
 function build(){
   const n=CP.length,line=[],raw=[];
   for(let i=0;i<n;i++){const[bx,bz,r]=CP[i],[ax,az]=CP[(i+n-1)%n],[cx,cz]=CP[(i+1)%n];let ux=ax-bx,uz=az-bz,vx=cx-bx,vz=cz-bz;const lu=Math.hypot(ux,uz),lv=Math.hypot(vx,vz);ux/=lu;uz/=lu;vx/=lv;vz/=lv;
@@ -40,6 +40,9 @@ function build(){
     cross={...CR,upper:bu,lower:bl,cut:CUT,clear:Y[bu]-Y[bl]}}
   // banked corners: how much the road rises per metre towards the driver's left. The inside is always the low side
   const BANK=new Float64Array(N);for(const[c,b]of current.bank||[]){const[cx,cz]=CP[c];let w=1e9,q=0;for(let i=0;i<N;i++){const d=Math.hypot(X[i]-cx,Z[i]-cz);if(d<w){w=d;q=i}}let a=q,e=q;while(Math.abs(K[m(a-1)])>.012&&q-a<200)a--;while(Math.abs(K[m(e+1)])>.012&&e-q<200)e++;const R=26/ds;for(let i=Math.round(a-R);i<=e+R;i++){const f=i<a?1-(a-i)/R:i>e?1-(i-e)/R:1,h=-Math.sign(K[m(q)])*b*f*f*(3-2*f),j=m(i);if(Math.abs(h)>Math.abs(BANK[j]))BANK[j]=h}}
+  // a long banked curve over several corner points: the inside edge stays on the land, the outside climbs, eased over the run-in
+  if(current.banking){const b=current.banking,at=c=>{let w=1e9,q=0;for(let i=0;i<N;i++){const d=Math.hypot(X[i]-CP[c][0],Z[i]-CP[c][1]);if(d<w){w=d;q=i}}return q};let a=at(b.from),e=at(b.to);const sg=-Math.sign(K[a]);while(Math.abs(K[m(a-1)])>.003)a--;while(Math.abs(K[m(e+1)])>.003)e++;const R=b.ramp/ds,q=[];
+    for(let i=Math.round(a-R*.7);i<=e+R*.7;i++){const f=Math.min(1,(i-a+R*.7)/R,(e+R*.7-i)/R),g=Math.max(0,f*f*f*(f*(f*6-15)+10));BANK[m(i)]=sg*b.rise*g;Y[m(i)]+=b.rise*g*HALF}cross??0;current.bankAt=[m(a),m(e)]}
   // left normal (x,z)=(TZ,-TX): positive lateral offset is the driver's left
   const NX=i=>TZ[i],NZ=i=>-TX[i];
   // racing line: relax lateral offsets so the path bends as little as possible

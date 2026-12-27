@@ -11,10 +11,10 @@ const N=T.N,m=T.m,n=x=>Math.round(x/T.ds),ss=(x,a,b)=>{x=Math.max(0,Math.min(1,(
 export const CORNERS=[];
 {let c=null;for(let i=0;i<N;i++){const k=T.K[i];if(Math.abs(k)>(CARS?.004:.012)){if(!c||c.s!==Math.sign(k))CORNERS.push(c={s:Math.sign(k),a:i,b:i,k:0});c.b=i;c.k=Math.max(c.k,Math.abs(k))}else c=null}
  CORNERS.forEach((c,i)=>{const p=CORNERS[(i+CORNERS.length-1)%CORNERS.length],q=CORNERS[(i+1)%CORNERS.length];c.r=1/c.k;c.run=((c.a-p.b+N)%N)*T.ds;c.next=((q.a-c.b+N)%N)*T.ds;c.nextS=q.s});
- let no=0;for(const c of CORNERS)c.no=c.r<(CARS?200:60)?++no:0}   // kinks taken flat out carry no number
+ let no=0,bk=0;for(const c of CORNERS){c.bank=!!T.info.banking&&Math.abs(T.BANK[m((c.a+c.b)>>1)])>.2;c.no=c.bank?(bk++?0:++no):c.r<(CARS?200:60)?++no:0}}   // kinks taken flat out carry no number
 // kerbs: [first node, nodes, side, kind] kind 'apex' (full height) or 'exit' (flat, 40 %)
 export const KERBS=[],EXITH=.4;
-for(const c of CORNERS){if(!c.no)continue;KERBS.push([c.a+n(1),c.b-c.a+n(CARS?6:c.r>30?3:1.5),c.s,'apex']);
+for(const c of CORNERS){if(!c.no||c.bank)continue;KERBS.push([c.a+n(1),c.b-c.a+n(CARS?6:c.r>30?3:1.5),c.s,'apex']);
   if(c.r<(CARS?150:30)&&(c.nextS!==c.s?c.next>(CARS?50:24):c.next>(CARS?60:30)))KERBS.push([c.b+n(1),n(CARS?46:24),-c.s,'exit'])}
 export const KERB=[new Float32Array(N),new Float32Array(N)];   // height factor 0..1, profile height .055 m times this
 for(const[i0,l,s,k]of KERBS)for(let q=0;q<=l;q++){const b=s>0?0:1,i=m(i0+q),f=Math.min(1,q/5,(l-q)/5)*(k==='exit'?EXITH:1)*(T.info.kerbH||1)/* dunes: taller kerbs */;KERB[b][i]=Math.max(KERB[b][i],f)}
@@ -42,7 +42,7 @@ export const TARMAC=[new Float32Array(N),new Float32Array(N)];   // asphalt run-
 export const GRAVEL=[new Float32Array(N),new Float32Array(N)];   // gravel starts this far from the centre line, 0 = none
 export const GRAVEL1=[new Float32Array(N),new Float32Array(N)];  // and ends here
 export const BIG=CORNERS.filter(c=>CARS?c.run>140&&c.r<62:c.run>30&&c.r<14);            // the heavy braking zones
-for(const c of CORNERS){if(!c.no||c.r>(CARS?200:30))continue;const s=-c.s,b=s>0?0:1,big=BIG.includes(c);
+for(const c of CORNERS){if(!c.no||c.bank||c.r>(CARS?200:30))continue;const s=-c.s,b=s>0?0:1,big=BIG.includes(c);
   if(big){const i0=c.a-n(CARS?45:14),i1=c.a+Math.min(c.b-c.a,n(CARS?70:26));for(let i=i0;i<=i1;i++){const j=m(i),f=ss(i,i0,c.a-n(1))*ss(i,i1+1,i1-n(9));if(f>.02)TARMAC[b][j]=Math.max(TARMAC[b][j],Math.min(HALF+.8+(CARS?6.5:4.6)*f,room(j,s)-.4))}}
   const g0=c.a-n(CARS?big?25:8:big?6:0),g1=c.b+n(CARS?Math.min(28,c.next*.5):c.next<12?c.next*.5:9);for(let i=g0;i<=g1;i++){const j=m(i),f=ss(i,g0,g0+n(8))*ss(i,g1,g1-n(8)),e=room(j,s),a=Math.max(HALF+2.9+1.4*(1-f),TARMAC[b][j]?TARMAC[b][j]+.35:0),z=Math.min(HALF+4.4+(CARS?RUN-5.2:4)*f,e);if(z-a>.7){GRAVEL[b][j]=a;GRAVEL1[b][j]=z}}}
 // a painted strip behind the exit kerbs
@@ -56,6 +56,9 @@ if(FACE)for(const b of[0,1])for(let i=0;i<N;i++){GRAVEL[b][i]=GRAVEL1[b][i]=0;TA
 // sakurano: city streets for cars. STREET[side][node] is the face of the barrier, HAVEN how far it is to the next place where a car can be left; asphalt up to the barrier, no gravel
 export const STREET=current.theme==='sakurano'?faces(T,HALF,CORNERS,BIG,HALF+RUN+.95):null,HAVEN=STREET&&havens(T,HALF,STREET);
 if(STREET)for(const b of[0,1])for(let i=0;i<N;i++){GRAVEL[b][i]=GRAVEL1[b][i]=0;TARMAC[b][i]=i===5?0:STREET[b][i]-.2}
+// a long banked curve (castel): the barrier stands on the upper edge of the concrete. RIM[side][node] is its face there and the usual place elsewhere
+export const RIM=T.info.banking?[0,1].map(b=>{const g=b?-1:1,B=HALF+RUN+.95,r=new Float32Array(N).fill(B);for(let i=0;i<N;i++){let v=0;for(let k=-n(34);k<=n(34);k+=3)v=Math.max(v,T.BANK[m(i+k)]*g);r[i]=B+(HALF+1.55-B)*ss(v,.004,.16)}const q=r.slice();for(let i=0;i<N;i++){let v=0;for(let k=-30;k<=30;k++)v+=q[m(i+k)];r[i]=v/61}return r}):null;
+if(RIM)for(const b of[0,1])for(let i=0;i<N;i++)if(RIM[b][i]<HALF+RUN+.9){const f=RIM[b][i];if(f<HALF+9){GRAVEL[b][i]=GRAVEL1[b][i]=0;TARMAC[b][i]=Math.max(HALF+.6,f-.1)}else if(GRAVEL1[b][i]>f-1.5){GRAVEL1[b][i]=f-1.5;if(GRAVEL1[b][i]<GRAVEL[b][i]+1)GRAVEL[b][i]=GRAVEL1[b][i]=0}}
 // ---- ground height: the lie of the land, graded level across the paddock and drawn up to the road beside the track. world.js builds from this.
 const step3=(x,a,b)=>ss(x,a,b),pad=CARS?(x,z)=>step3(x,-480,-400)*(1-step3(x,290,350))*step3(z,-250,-205)*(1-step3(z,-72,-66)):(x,z)=>step3(x,-112,-90)*(1-step3(x,92,112))*step3(z,-140,-119)*(1-step3(z,-70,-65));
 export const land=(x,z)=>{const p=pad(x,z);const y=p?ground(x,z)*(1-p)+ground(x,-66)*p:ground(x,z);return CROSS?y+CROSS.fix(x,z):y};
@@ -99,8 +102,9 @@ for(const b of[0,1])for(let i=0;i<N;i++)WALLD[b][i]=Math.min(WALLD[b][i],LIMIT[b
 if(current.theme==='volcano')for(const b of[0,1]){const g=b?-1:1,r=new Float32Array(N).fill(99);for(let i=0;i<N;i++)for(let d=HALF+3;d<HALF+8.8;d+=.1)if(atWall(T.X[i]+T.TZ[i]*d*g,T.Z[i]-T.TX[i]*d*g)){r[i]=d-.1;break}for(let i=0;i<N;i++)for(let k=-24;k<=24;k++)WALLD[b][i]=Math.min(WALLD[b][i],r[m(i+k)]+Math.max(0,Math.abs(k)*T.ds-3)*.35)} // volcano: karts stop at the terrace walls
 if(FACE)limits(T,HALF,BLOCKS,WALLD); // harbour: karts stop at the concrete
 if(STREET)for(const b of[0,1])for(let i=0;i<N;i++)WALLD[b][i]=Math.min(WALLD[b][i],STREET[b][i]-.95);
+if(RIM)for(const b of[0,1])for(let i=0;i<N;i++)WALLD[b][i]=Math.min(WALLD[b][i],RIM[b][i]-.95);
 // circuits for cars: footbridges over the track, metres along the lap; their stairs come down on the service road over the ten metres after that (pitroad.js builds them, scooter.js rides round them)
-export const BRIDGES=CARS&&!STREET?[842,3140]:[];
+export const BRIDGES=CARS&&!STREET?RIM?[3180,3515]:[842,3140]:[];
 // ---- marshal posts: [x, z, node, side(1 left, -1 right)], on the outside of the bends behind the run-off, 60 m or more apart. race.js sends the recovery crews from here.
-export const POSTS=[];{let last=-99;for(let i=20;i<N;i+=6){if(i-last<(CARS?140:63)/T.ds)continue;const s=T.K[i]>.02?-1:T.K[i]<-.02?1:(i%12?1:-1);for(const q of[s,-s]){const b=q>0?0:1,d=STREET?STREET[b][i]+1.7:HALF+RUN-.1,x=T.X[i]+T.TZ[i]*d*q,z=T.Z[i]-T.TX[i]*d*q;
+export const POSTS=[];{let last=-99;for(let i=20;i<N;i+=6){if(i-last<(CARS?140:63)/T.ds)continue;const s=T.K[i]>.02?-1:T.K[i]<-.02?1:(i%12?1:-1);for(const q of[s,-s]){const b=q>0?0:1;if(RIM&&RIM[b][i]<HALF+RUN)continue;const d=STREET?STREET[b][i]+1.7:HALF+RUN-.1,x=T.X[i]+T.TZ[i]*d*q,z=T.Z[i]-T.TX[i]*d*q;
   if(STREET?T.dist(x,z)<d-.4||STREET[b][i]>HALF+4.5||[-26,-13,13,26].some(k=>Math.abs(STREET[b][m(i+k)]-STREET[b][i])>.7)||canalD(x,z)<24:T.dist(x,z)<HALF+RUN-1.7||Math.max(TARMAC[b][i],GRAVEL1[b][i])>d-.8||z<T.z0+2&&x>(CARS?-440:-100)&&x<(CARS?300:100)||T.LEVEL[i]||POSTS.some(p=>Math.hypot(p[0]-x,p[1]-z)<30))continue;last=i;POSTS.push([x,z,i,q]);break}}}

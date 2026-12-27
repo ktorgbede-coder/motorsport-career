@@ -3,6 +3,12 @@
 Times are New York time.
 
 ## 26 December 2026
+- 21:47: Castelnuovo, new podiums for cars
+  - Fifth circuit for cars, asked for at 19:45, layout "The old banking" chosen at 19:47: 4.26 km in Italian wine country, 17 corners, a long concrete curve banked 24 degrees with old steps and a grandstand on its rim, a hill town with a castle inside it (js/venues/castel*.js; trees, vines and skies made by build/castel_*.py)
+  - The road can now be banked steeply and widen into a rim: physics, tyres, driving, television cameras and rain follow the slope (`RIM` in js/track.js)
+  - The owner asked that the podium "show again another significant level up" for GP Challenger, and at 19:50 which classes have better podiums: "they should not look like karting". GP Challenger has a stage above the garages with a cooldown room, a video wall and the crowd on the straight; GP Prospect a deck with video wall and stage lights; every car series has its own trophies (js/podium2*.js)
+  - Far crowds are joined into larger pieces: the view onto the start straight of Castelnuovo went from 702 to 470 draw calls; helps every circuit (js/crowd.js, js/pitroad.js)
+  - The circuit pages counted too few corners and no hills for the car circuits (Serra Alta "climbs 0 m"); now 14, 16, 12, 15 and 17 corners
 - 19:33: Floating cars fixed, longer qualifying with blocking reports, end-of-season tests, lighter scenery
   - The owner reported at 18:53 a GP Prospect car that hit the wall at Auerwald and then floated along the track. The height of a car was limited to 12 cm below the road, while the ground beside a wall lies up to 0.85 m lower, so the wheels hung in the air without grip. The limit now follows the ground under the wheels (js/physics.js)
   - The helper that frees a stuck car pushed it at walking pace for as long as it wanted. Now the car uses first gear and reverse, and turns only while it rolls; after 26 seconds it is out and the marshals fetch it (`free` in js/carbrain.js, reason `stuck`). Test: test/cars2/float.mjs

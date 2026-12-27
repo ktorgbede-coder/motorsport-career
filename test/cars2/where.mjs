@@ -1,0 +1,7 @@
+// where on the lap things happen. node where.mjs <dir> <class> <track> <wet> <seed>
+globalThis.VKR_TRACK=process.argv[4];globalThis.VKR_CAR=true;globalThis.VKR_CLASS=process.argv[3];const D='/home/user/game/'+process.argv[2]+'/js/',{Race,makeField}=await import(D+'race.js'),{track:T,HALF}=await import(D+'track.js');
+const seed=+process.argv[6],F=makeField(28,seed).map((d,i)=>({...d,team:{name:'T'+((i*11+seed*5)%28>>1)}})),r=new Race(seed,+process.argv[5],{entries:F,n:28,laps:6,format:{kind:'final',laps:6}});
+const B=200,H={},add=(t,s)=>{(H[t]??={});const b=Math.floor(((s%T.L)+T.L)%T.L/B)*B;H[t][b]=(H[t][b]||0)+1};let n0=0,side={},vm={},vn={},ds={};
+while(r.t<1200&&r.state!=='done'){r.step(1/30);for(;n0<r.events.length;n0++){const e=r.events[n0],k=r.karts.find(k=>k.id===e.id||k.id===e.a);if(k&&['contact','overtake','retire','spin','off'].includes(e.type))add(e.type,k.b.dist)}
+ if(r.state==='race'&&Math.round(r.t*30)%15===0){const K=r.karts.filter(k=>!k.out&&!k.rail);for(const k of K){const b=Math.floor(((k.b.dist%T.L)+T.L)%T.L/B)*B;vm[b]=(vm[b]||0)+k.b.vf*3.6;vn[b]=(vn[b]||0)+1;ds[b]=Math.max(ds[b]??-99,k.b.d);if(K.some(q=>q!==k&&Math.abs(q.b.dist%T.L-k.b.dist%T.L)<4))side[b]=(side[b]||0)+1}}}
+for(const t in H)console.log(t.padEnd(9),JSON.stringify(H[t]));console.log('speed',Object.entries(vm).map(([b,v])=>b+':'+(v/vn[b]).toFixed(0)).join(' '));console.log('side by side %',Object.entries(side).map(([b,v])=>b+':'+(100*v/vn[b]).toFixed(0)).join(' '));console.log('max d',Object.entries(ds).map(([b,v])=>b+':'+v.toFixed(1)).join(' '));

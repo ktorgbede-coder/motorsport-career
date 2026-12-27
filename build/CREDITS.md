@@ -140,3 +140,10 @@ Party paddock of Sakurano (files a/sakp_*)
 
 ## Regional and GP Prospect cars
 Models, liveries, tyre lettering and engine sounds made for this game (regcar/, procar/, js/audio.js). Carbon, leather and rubber pictures (detail.webp, tread.webp) as for the National car. Facts about the real classes: cars2/SPEC.md. All names are invented.
+
+## Castelnuovo
+- Skies: "Autumn Field (Pure Sky)" and "Hilly Terrain 01 (Pure Sky)", Poly Haven, CC0; light and sharp horizon band made by build/castel_sky.py. Rain as at Serra Alta.
+- Cypress, olive and vines: own models, build/castel_tree.py and build/castel_vine.py. Oaks and hedges as at Kingsmere, umbrella pines as at Porto Brisa.
+- Textures reused from other circuits (see there): grass, gravel, concrete, cracks, meadow, dry earth, roof tiles, stone, plaster, brick, wood.
+- Town walls and roofs: "medieval_blocks_05", "white_sandstone_blocks_02", "rough_plaster_broken", "cobblestone_floor_04" (Rob Tuytel) and the normal map of "clay_roof_tiles_02" (Amal Kumar), Poly Haven, CC0.
+- Town, castle, farms, grandstand, brands and names: invented for this game.
