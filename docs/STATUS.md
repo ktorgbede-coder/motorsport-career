@@ -38,7 +38,7 @@ Rounds at circuits that are not drawn yet, and Grand Prix, are calculated by the
 
 ## Planned
 
-- Special helmets for home races, milestones (50 and 100 starts, first title), season finals and the Sakurano weekend, more often the higher the class; a clearer step between the studios of GP Prospect, GP Challenger and Grand Prix (asked on 26 December, 23:36; pictures first)
+- Special helmets for home races, milestones, the reigning champion, season finals and the Sakurano weekend, and two new studios: built on `new-tracks` (js/specials.js, js/paintshop.js), waiting for the owner's OK on the pictures
 - The electric series gets circuits of its own that no other series visits (the owner, 26 December, 23:34)
 
 - Scenes after National qualifying: drivers climb out in the garage and talk with the engineer, mechanics start the race setup
