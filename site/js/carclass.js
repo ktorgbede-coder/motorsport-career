@@ -20,5 +20,5 @@ export const CARS={nat:NAT,reg:REG,pro:PRO};
 const ask=()=>{if(globalThis.VKR_CLASS)return globalThis.VKR_CLASS;let k=null;try{k=new URLSearchParams(location.search).get('class')||localStorage.getItem('vkr.class')}catch{}return k};
 export const CK=CARS[ask()]?ask():'nat',CS=CARS[CK];
 // a series is meant by a number (the National ones, 0 to 2) or by class and number: 'reg0', 'reg1', 'pro0'
-export const kg=g=>typeof g==='number'?['nat',g]:[g.slice(0,3),+g.slice(3)];export const isCar=k=>/^(nat\d|reg\d|pro\d|sd-|fk-)/.test(k||''),classOf=k=>/^(reg|pro)\d/.exec(k||'')?.[1]||'nat',nameOf=g=>typeof g==='number'?'nat'+g:g;
+export const kg=g=>typeof g==='number'?['nat',g]:[g.slice(0,3),+g.slice(3)];export const isCar=k=>/^(nat\d|reg\d|pro\d|sd-|fk-|t[rp]-)/.test(k||''),classOf=k=>/^(reg|pro)\d/.exec(k||'')?.[1]||{'tr-':'reg','tp-':'pro'}[(k||'').slice(0,3)]||'nat',nameOf=g=>typeof g==='number'?'nat'+g:g;
 export const SIGN={nat:'NATIONAL',reg:'REGIONAL',pro:'GP PROSPECT'}[CK];   // on the boards of the circuit

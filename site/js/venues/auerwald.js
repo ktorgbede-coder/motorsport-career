@@ -1,5 +1,5 @@
 // Auerwaldring: 4 km through an old German forest. Tall beeches with bare grey trunks, oaks and spruces, fern and bilberry below them, wooded hills all round. Built by carworld.js (a circuit for cars).
-import {vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,normalize,cross,length,floor,fract,sin,abs,uv,time,uniform,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,normalWorld,normalMap,dot} from 'three/tsl';
+import {vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,normalize,cross,length,floor,fract,sin,abs,uv,time,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,normalWorld,normalMap,dot} from 'three/tsl';import {uniform} from '../shared.js';
 const ss=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 let den=null;
 export default {id:'auerwald',models:[['fscan','forest_scan.glb']],

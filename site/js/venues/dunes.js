@@ -1,6 +1,6 @@
 // Ostervelde Ring: an old gearbox-kart circuit in the grey dunes behind the North Sea. Marram and blown sand, bent pines, concrete left from the war, a brick village on the polder, the sea beyond the last ridge.
 // The heights are in dunes_land.js (track.js needs them as well). Pictures: build/dunes_sky.py, dunes_tex.py, dunes_plants.py, all from Poly Haven scans.
-import {Fn,vec2,vec3,vec4,float,uniform,texture,attribute,positionWorld,positionLocal,positionGeometry,normalWorldGeometry,normalWorld,normalLocal,transformNormalToView,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,time,varying,positionPrevious,fract,floor,mix,smoothstep,step,dot,sin,cos,pow,exp,length,normalize,max,min,abs,uv,normalMap} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,texture,attribute,positionWorld,positionLocal,positionGeometry,normalWorldGeometry,normalWorld,normalLocal,transformNormalToView,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,time,varying,positionPrevious,fract,floor,mix,smoothstep,step,dot,sin,cos,pow,exp,length,normalize,max,min,abs,uv,normalMap} from 'three/tsl';import {uniform} from '../shared.js';
 import {EXTENT} from '../sites.js';
 import {track as T,HALF} from '../track.js';
 import {SEA,GAP,dune,beyond,crest,shoreZ,gap,cover,noise,fbm} from './dunes_land.js';

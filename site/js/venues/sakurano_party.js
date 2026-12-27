@@ -1,6 +1,6 @@
 // The party paddock of Sakurano: a blossom street festival behind the garages.
 import * as THREE from 'three/webgpu';
-import {texture,vec2,vec3,float,mix,smoothstep,step,dot,max,uniform,positionWorld,normalWorld} from 'three/tsl';
+import {texture,vec2,vec3,float,mix,smoothstep,step,dot,max,positionWorld,normalWorld} from 'three/tsl';import {uniform} from '../shared.js';
 import {site} from './sakurano_party_site.js';import {PartySound} from './sakurano_party_sound.js';import {NatCars} from '../natcar.js';import * as PP from '../people.js';
 import {folk,CELL,STYLE,ACT,HOLD,umbrella} from './sakurano_party_folk.js';
 export const partyTextures=[['sakp_signs','sakp_signs.webp',1,0],['sakp_cloth','sakp_cloth.webp',1,0],['sakp_wood','evening_wood_c.jpg',1,1]],partyModels=[['sakp_people','sakp_people.glb']];

@@ -1,5 +1,5 @@
 // Karrvik Skogsbana: a narrow circuit cut into a Swedish pine and spruce forest. Bare trunks close behind the fence, birches, granite with moss, heather, red cabins with white trim, a dark lake.
-import {Fn,vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,step,dot,normalize,cross,length,floor,fract,sin,abs,max,uv,time,uniform,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,transformNormalToView,normalLocal,normalWorld,normalMap} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,step,dot,normalize,cross,length,floor,fract,sin,abs,max,uv,time,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,transformNormalToView,normalLocal,normalWorld,normalMap} from 'three/tsl';import {uniform} from '../shared.js';
 // ---------------------------------------------------------------- the lie of the place (plain numbers, shared by ground, trees and buildings)
 const LAKE={x:-302,z:100,rx:92,rz:135,y:-3.2},ss=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const bay=(x,z)=>{const u=(x-LAKE.x)/LAKE.rx,v=(z-LAKE.z)/LAKE.rz,a=Math.atan2(v,u);return Math.hypot(u,v)/(1+.10*Math.sin(a*3+1)+.07*Math.sin(a*5+.4)+.03*Math.sin(a*11))}; // 1 on the shore line

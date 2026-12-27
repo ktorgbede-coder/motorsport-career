@@ -2,7 +2,7 @@
 // a few metres from the road, city asphalt with its old markings, trees that lean over the water, lanterns, and streets of narrow houses behind. Interface: carworld.js.
 // The plan is sakurano_land.js, canal and trees are sakurano_canal.js, houses and streets sakurano_city.js, common tools sakurano_kit.js.
 import * as THREE from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,texture,attribute,uniform,positionWorld,positionLocal,smoothstep,mix,length,max,min,uv,floor,fract,sin,abs,step,fwidth,normalMap,dot,normalWorld} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,texture,attribute,positionWorld,positionLocal,smoothstep,mix,length,max,min,uv,floor,fract,sin,abs,step,fwidth,normalMap,dot,normalWorld} from 'three/tsl';import {uniform} from '../shared.js';
 import {HALF as HALF_} from '../track.js';
 import {STREET,POSTS,CORNERS,BIG,HAVEN} from '../surface.js';
 import {canalD,CH,NEAR} from './sakurano_land.js';

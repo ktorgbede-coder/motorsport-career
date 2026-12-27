@@ -1,7 +1,7 @@
 // Finals weekend at Vaubrun: what fills the paddock, the grass banks and the car park when everybody has come. Loaded by arena.js.
 // Everything is original and built here. Two meshes of solid things (large, small), one of printed cloth and boards, one of marks on the asphalt, cars as instances, people from js/crowd.js.
 // Small things are drawn only within some 75 m; groups that walk are moved as a whole, their legs swing in the shader of crowd.js.
-import {vec2,vec3,vec4,uniform,texture,attribute,positionLocal,positionWorld,normalLocal,normalWorldGeometry,cameraPosition,time,sin,abs,max,mix,smoothstep,step,length,uv} from 'three/tsl';
+import {vec2,vec3,vec4,texture,attribute,positionLocal,positionWorld,normalLocal,normalWorldGeometry,cameraPosition,time,sin,abs,max,mix,smoothstep,step,length,uv} from 'three/tsl';import {uniform} from '../shared.js';
 import {inView} from '../paddock.js';
 const lerp=(a,b,t)=>a+(b-a)*t,ALU=[.52,.53,.54],BLK=[.018,.018,.020],RUB=[.022,.022,.023],GRY=[.20,.205,.21],WHT=[.70,.70,.68],NAVY=[.018,.045,.14],RED=[.42,.022,.018],YEL=[.62,.42,.02],WOOD=[.30,.19,.10];
 const lib=typeof document==='undefined'?null:import('./arena_cast.js').catch(e=>{console.warn(e);return null});let CAST=null; // better bodies close to the camera

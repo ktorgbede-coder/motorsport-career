@@ -1,0 +1,5 @@
+// a race of a class: who stops, why, contacts. node wr.mjs <dir> <class> <track> <wet> <seeds>
+globalThis.VKR_TRACK=process.argv[4];globalThis.VKR_CAR=true;globalThis.VKR_CLASS=process.argv[3];const D='/home/user/game/'+process.argv[2]+'/js/',{Race,makeField}=await import(D+'race.js');
+for(const seed of process.argv[6].split(',').map(Number)){const F=makeField(28,seed).map((d,i)=>({...d,team:{name:'T'+((i*11+seed*5)%28>>1)}})),r=new Race(seed,+process.argv[5],{entries:F,n:28,laps:12,format:{kind:'final',laps:12}});while(r.t<2400&&r.state!=='done')r.step(1/30);
+const c={},P=[];for(const e of r.events){c[e.type]=(c[e.type]||0)+1;if(e.type==='pitin'||e.type==='call')P.push(e.type+' L'+(r.karts.find(k=>k.id===e.id).lap)+' '+e.t.toFixed(0)+' '+e.why+' '+(e.code||e.part||''))}
+console.log(seed,r.state,r.t.toFixed(0),JSON.stringify(c),'\n  ',P.join(' | '));console.log('  end tyres left',r.order.slice(0,28).map(k=>Math.round(100-100*k.ty.worn)).join(' '),'laps',r.order[0].lt.map(x=>x.toFixed(1)).join(' '))}

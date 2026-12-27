@@ -1,6 +1,6 @@
 // Sakurano: the city. Pavements, street lamps, narrow houses of four to twelve storeys with shops, signs, balconies and stairs, cables, side streets full of people, towers and a raised motorway behind.
 import * as THREE from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,texture,attribute,uniform,varying,positionWorld,positionGeometry,normalGeometry,cameraPosition,cameraViewMatrix,cameraWorldMatrix,smoothstep,mix,length,max,min,uv,floor,fract,sin,cos,abs,step,fwidth,normalMap,dot,normalize,time,exp,normalWorld,pow,int,uniformArray,mod,If,property} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,texture,attribute,varying,positionWorld,positionGeometry,normalGeometry,cameraPosition,cameraViewMatrix,cameraWorldMatrix,smoothstep,mix,length,max,min,uv,floor,fract,sin,cos,abs,step,fwidth,normalMap,dot,normalize,time,exp,normalWorld,pow,int,mod,If,property} from 'three/tsl';import {uniform,uniformArray} from '../shared.js';
 import {STREET,POSTS,CORNERS} from '../surface.js';
 import {LINE,CH,canalD} from './sakurano_land.js';
 import {IA,IB,turn,placed,copied,flock,pool,poolAt,mirror,petals,PETAL,hash,NIGHT} from './sakurano_kit.js';

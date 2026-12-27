@@ -1,7 +1,7 @@
 // Akamori: floodlit racing after sunset. A town on the slope behind Turn 1, a wooded ridge, maples, a shrine on the hill. Interface: CONTRACT.md.
 // The one shadow-casting light of the game is the floodlight here; a baked map of light pools (LM) shapes it over the circuit, so everything that receives light follows it, karts included.
 import * as THREE from 'three/webgpu';
-import {Fn,If,Loop,vec2,vec3,vec4,float,texture,attribute,uniform,uniformArray,positionWorld,positionGeometry,cameraPosition,cameraWorldMatrix,normalWorld,smoothstep,mix,normalize,length,dot,max,exp,uv,varying,time,floor,fract,sin,abs,step,normalMap} from 'three/tsl';
+import {Fn,If,Loop,vec2,vec3,vec4,float,texture,attribute,positionWorld,positionGeometry,cameraPosition,cameraWorldMatrix,normalWorld,smoothstep,mix,normalize,length,dot,max,exp,uv,varying,time,floor,fract,sin,abs,step,normalMap} from 'three/tsl';import {uniform,uniformArray} from '../shared.js';
 import valley from './valley.js';
 import {EXTENT} from '../sites.js';
 const ss=THREE.MathUtils.smoothstep,FX=[-260,-200,520,400]; // area of the light map: x0, z0, width, depth in metres

@@ -25,7 +25,7 @@ export const formPlace=(seed,k,g,r,s)=>(hash(`${seed}/${s}/${k}`)%12+r*5+(k==='r
 export const placeOf=t=>PLACES[+t.slice(1)]||t;
 export const COUNCIL=[0,3,6,9]; // the council meets before these rounds (0-based)
 export const WEIGHT={results:40,test:20,clean:20,mature:20};
-const OUT={granted:'Granted',practice:'Practice sessions only',deferred:'Deferred',refused:'Refused'};
+const OUT={granted:'Granted',practice:'Practice sessions only',second:'Second test',deferred:'Deferred',refused:'Refused'};
 const WHAT={age:'for a Grand Prix licence at 17',cha:'to skip GP Prospect',pro:'to skip Regional cars'};
 
 export class Authority{
@@ -82,7 +82,7 @@ export class Authority{
   // Juniors go to the team that is tied to their program, the fastest first. Others often stay where they were, the rest goes by the number of the name
   crewOf(d){const s=this.S.s,k=d.k+d.g,ok=x=>x.tm?.[0]===s&&x.tm[1]===k;if(ok(d))return CREWS[d.tm[2]].name;const L=this.field(d.k,d.g).map(e=>e[1]),A=d.k==='cha'?TOP11:ALL14,h=x=>hash(x.f+x.l+x.k)%A.length;
     if(!L.includes(d)){const o=L.find(x=>x.f===d.f&&x.l===d.l);return o?this.crewOf(o):CREWS[A[h(d)]].name}
-    const n=CREWS.map(()=>0),put=(x,i)=>{n[i]++;x.tm=[s,k,i]};let N=[];for(const x of L)ok(x)?n[x.tm[2]]++:N.push(x);N.sort((a,b)=>b.sk-a.sk||hash(a.f+a.l)-hash(b.f+b.l));
+    const n=CREWS.map(()=>0),put=(x,i)=>{n[i]++;x.tm=[s,k,i]};let N=[];for(const x of L)ok(x)?n[x.tm[2]]++:N.push(x);N.sort((a,b)=>b.sk-a.sk||hash(a.f+a.l)-hash(b.f+b.l));N=N.filter(x=>{const o=x.sg;if(!o||o[0]!==s||o[1]!==d.k||n[o[2]]>1||!A.includes(o[2]))return true;put(x,o[2])});
     N=N.filter(x=>{const i=x.pr==null?-1:crewFor(x.pr);if(i<0||n[i]>1)return true;put(x,i)});N=N.filter(x=>{const o=x.tm;if(!o||o[0]!==s-1||n[o[2]]>1||!A.includes(o[2])||hash(x.l+s+x.f)%100>(o[1]===k?70:40))return true;put(x,o[2])});
     for(const x of N){let i=h(x),t=0;while(n[A[i]]>1&&t++<A.length)i=(i+1)%A.length;put(x,A[i])}return CREWS[d.tm[2]].name}
   // ---- appeals: filed after round 7 for a seat in the next season, heard by the council before round 10
@@ -90,9 +90,9 @@ export class Authority{
   file(){const W=this.S,out=[];W.ap=[];if(!W)return;for(let p=0;p<9;p++){const C=Object.entries(W.d).filter(([,d])=>d.pr===p).map(([id,d])=>{const n=d.a+1,rk=this.rank(id);let kind=null;if(p<8&&n===17&&['reg','pro','cha'].includes(d.k)&&rk<=5&&d.sk>=77)kind='age';else if(d.k==='reg'&&n>=17&&rk<=3&&d.sk>=79)kind='cha';else if(d.k==='nat'&&n===16&&rk<=3&&d.sk>=73)kind='pro';return kind&&{id,p,kind,sk:d.sk-BY[d.k].sk}}).filter(Boolean).sort((a,b)=>b.sk-a.sk||(a.id<b.id?-1:1));if(C[0])out.push(C[0])}
     W.ap=out.sort((a,b)=>b.sk-a.sk).slice(0,3).map(({id,p,kind})=>({id,p,kind,add:0,s:W.s}));return W.ap}
   // the council rules on what has been filed. Rulings are published with the four marks and a reason
-  council(){const W=this.S;if(!W)return[];const out=[];for(const a of W.ap){const d=W.d[a.id];if(!d||a.done)continue;a.done=true;const s=this.score(a.id,d,a.kind),t=Math.min(100,sum(Object.values(s))+a.add),bar=BAR[a.kind],res=t>=bar?'granted':t>=bar-5&&a.kind==='age'?'practice':t>=bar-8?'deferred':'refused',low=Object.keys(s).sort((x,y)=>s[x]/WEIGHT[x]-s[y]/WEIGHT[y])[0],hi=Object.keys(s).sort((x,y)=>s[y]/WEIGHT[y]-s[x]/WEIGHT[x])[0];
-      const N={results:'the results',test:'the 300 km test',clean:'the driving record',mature:'maturity'},why=res==='granted'?`The council was convinced by ${N[hi]}. The licence is on probation for twelve months.`:res==='practice'?`Strong on ${N[hi]}, but ${N[low]} did not convince. The driver may take part in practice sessions.`:res==='deferred'?`The council wants to see more. It is not yet satisfied with ${N[low]}.`:`Not enough on ${N[low]}. The normal road is open to the driver.`;
-      const x={s:W.s,id:a.id,name:d.f+' '+d.l,age:d.a,p:a.p,kind:a.kind,cls:d.k,res,marks:s,add:a.add,total:t,why};W.rule.push(x);if(W.rule.length>40)W.rule.shift();d.ok=res==='granted'?a.kind:null;if(res==='practice')d.lp[0]+=4;out.push(x);if(this.c.ag?.has(a.id)){const m=this.c.ag.S.m[a.id];this.c.ag.write(a.id,`The council ruled on the appeal ${WHAT[a.kind]}: ${OUT[res].toLowerCase()}. ${why}`,res==='granted'?'good':res==='refused'?'bad':'plain');m.mo=cl(m.mo+(res==='granted'?12:res==='refused'?-9:-2),0,100);if(res==='refused')m.tr=cl(m.tr-4,0,100)}}
+  council(){const W=this.S;if(!W)return[];const out=[];for(const a of W.ap){const d=W.d[a.id];if(!d||a.done||a.sec&&a.mk2==null)continue;const X=(this.c.S.td?.d||[]).find(x=>x.k==='skip'&&!x.v&&x.u[0]===a.id);if(X&&!X.two)this.c.testFinish(X.i);a.done=true;const s=this.score(a.id,d,a.kind);if(a.mk!=null)s.test=a.mk2!=null?Math.round(a.mk*.35+a.mk2*.65):a.mk;const t=Math.min(100,sum(Object.values(s))+a.add),bar=BAR[a.kind],res=t>=bar?'granted':a.kind==='pro'&&!a.sec&&t>=bar-3&&s.test<19?'second':t>=bar-5&&a.kind==='age'?'practice':t>=bar-8?'deferred':'refused',low=Object.keys(s).sort((x,y)=>s[x]/WEIGHT[x]-s[y]/WEIGHT[y])[0],hi=Object.keys(s).sort((x,y)=>s[y]/WEIGHT[y]-s[x]/WEIGHT[x])[0];
+      const N={results:'the results',test:'the test',clean:'the driving record',mature:'maturity'},why=res==='granted'?`The council was convinced by ${N[hi]}. The licence is on probation for twelve months.`:res==='practice'?`Strong on ${N[hi]}, but ${N[low]} did not convince. The driver may take part in practice sessions.`:res==='second'?`Very close. The driver may move up if a second test after the last round is good enough.`:res==='deferred'?`The council wants to see more. It is not yet satisfied with ${N[low]}.`:`Not enough on ${N[low]}. The normal road is open to the driver.`;
+      const x={s:W.s,id:a.id,name:d.f+' '+d.l,age:d.a,p:a.p,kind:a.kind,cls:d.k,res,marks:s,add:a.add,total:t,why};if(res==='second'){a.done=false;a.sec=1}W.rule.push(x);if(W.rule.length>40)W.rule.shift();d.ok=res==='granted'?a.kind:null;if(res==='practice')d.lp[0]+=4;out.push(x);if(this.c.ag?.has(a.id)){const m=this.c.ag.S.m[a.id];this.c.ag.write(a.id,`The council ruled on the appeal ${WHAT[a.kind]}: ${OUT[res].toLowerCase()}. ${why}`,res==='granted'?'good':res==='refused'?'bad':'plain');m.mo=cl(m.mo+(res==='granted'?12:res==='refused'?-9:-2),0,100);if(res==='refused')m.tr=cl(m.tr-4,0,100)}}
     W.ap=W.ap.filter(a=>!a.done);return out}
   // ---- end of the season. come: drivers who leave karting for cars [{uid,first,last,nation,age,sk,po,pr,cl}]
   turn(come=[]){const W=this.S;if(!W)return;while(W.r<RACES)this.round();this.council();const s0=this.c.S.seed+'/'+W.s+'/turn',R=rng(hash(s0)),D=W.d,K0=Object.fromEntries(Object.entries(W.d).map(([id,d])=>[id,d.k])),line={s:W.s,w:{}},left=[];for(const id in D){const m=this.c.ag?.S?.m[id],d=D[id];if(m?.st){const v=sum(Object.values(m.g))/11;d.sk=r1(d.sk+v);d.po=r1(Math.min(99,d.po+v*.6))}}
@@ -122,7 +122,7 @@ export class Authority{
     // below: up strictly one class at a time, unless the council said otherwise
     for(const key of['cha','pro','reg']){const k=CLASSES[AT[key]],from=CLASSES[AT[key]-1];for(const[id,d]of of(key)){if(d.new===W.s+1)continue;if(d.y>=(key==='cha'?4:3)||d.a>(key==='cha'?25:22)||d.q>k.size*.75&&R()<.45)own(id)&&d.y<4?0:out(id)}
       k.groups.forEach((_,g)=>{let n=k.size-this.field(key,g).length;for(const[id,d]of Object.entries(D))if(n>0&&d.ok===key){go(id,key,g);n--}
-        const C=of(from.key).filter(([,d])=>d.new!==W.s+1&&d.a>=k.age&&sum(d.lp)>=k.need&&d.cs>=k.cars&&d.q<=from.size*(key==='reg'?.6:.55)).sort((a,b)=>val(b[1])-val(a[1])),many=Math.ceil(C.length/(k.groups.length-g));for(const[id]of C.slice(0,Math.min(n,many))){go(id,key,g);n--}
+        const C=of(from.key).filter(([,d])=>d.new!==W.s+1&&d.a>=k.age&&sum(d.lp)>=k.need&&d.cs>=k.cars&&(d.q<=from.size*(key==='reg'?.6:.55)||tst(d,W.s,key)>9)).sort((a,b)=>val(b[1])+tst(b[1],W.s,key)-val(a[1])-tst(a[1],W.s,key)),many=Math.ceil(C.length/(k.groups.length-g));for(const[id]of C.slice(0,Math.min(n,many))){go(id,key,g);n--}
         for(;n>0;n--){const d=this.spawn(key,g,true);d.sk=r1(d.sk-2)}})}
     for(const[id,d]of of('nat')){if(d.new===W.s+1)continue;if(d.y>=2||d.a>19||d.q>20&&R()<.5)own(id)&&d.y<3?0:out(id)}
     for(const x of come){const g=[0,1,2].sort((a,b)=>this.field('nat',a).length-this.field('nat',b).length)[0],F=this.field('nat',g);if(F.length>=28){const w=F.filter(([id])=>!own(id)&&D[id].new!==W.s+1).sort((a,b)=>b[1].q-a[1].q)[0];if(!w)continue;out(w[0])}D[x.uid]=this.join({f:x.first,l:x.last,n:x.nation,a:x.age,sk:r1(x.sk),po:r1(cl(x.po,x.sk+1,99)),pr:x.pr??null,cs:0,ad:x.ad,nw:[W.s+1,'car'],lp:[x.lp||0,0,0],cl:x.cl,mt:x.mt,h:[],o:x.uid,num:x.num,new:W.s+1},'nat',g)}
@@ -166,4 +166,6 @@ export class Authority{
 }
 const of_=(D,k)=>Object.entries(D).filter(([,d])=>d.k===k);
 const mod=(a,b)=>(a%b+b)%b,flat=sk=>new Proxy({},{get:(_,k)=>typeof k==='string'?Math.round(sk):undefined});
+// what a test day in the next class is worth when the seats are given out
+const tst=(d,s,key)=>d.ts&&d.ts[0]===s&&d.ts[1]===key?{sign:24,touch:4,no:-3}[d.ts[3]]:0;
 const val=(d,t)=>sum(d.lp)+d.sk*.9-(d.q||30)*.8+(t!=null&&d.pr===t?25:0)+(d.pr!=null?5:0);

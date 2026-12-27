@@ -7,8 +7,9 @@
 import {track as T} from './track.js';
 import {PIT} from './surface.js';
 import {LINES,CGZ} from './physics.js';
-import {AIR} from './tyres.js';
-export const SECONDS=720;                                                                 // length of the National session: the only place where it is written
+import {AIR,LOW} from './tyres.js';import {CK} from './carclass.js';
+export const BIG=CK!=='nat',SECONDS=BIG?900:720;                                          // length of the session: twelve minutes for National, fifteen for Regional and GP Prospect, whose tyres need more laps. The only place where it is written
+const WARM=LOW-19;                                                                        // degrees in the core at which a Regional or GP Prospect wall sends its driver into a push lap
 export const NATIONAL=[{seconds:SECONDS,drop:0}],GRANDPRIX=[{seconds:1080,drop:6},{seconds:900,drop:6},{seconds:720,drop:0}];
 export const TURN=[62,92],BREAK=60;                                                       // seconds in the garage between two runs, and between two parts
 const L=T.L,cl=(x,a,b)=>x<a?a:x>b?b:x,K1=LINES[1].K,DS=T.ds,N=T.N,sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -37,6 +38,8 @@ const SAY={wall:{
   coldpush:['No time to wait. Push, but mind the tyres.','Tyres are cold, but we have to go. Push.'],
   cool:['Slow lap now. Cool down and let them by.','Take a breath. One slow lap, then again.','Back off, let the tyres rest.'],
   abort:['Abort the lap, traffic ahead.','Traffic. Back off, we go again.','Forget this lap, too many cars. Reset.'],
+  report:['{x} held us up. We are taking that to the stewards.','That was blocking by {x}. We report it.','We saw it. {x} was in the way, race control gets the pictures.','Understood, {x} cost you that lap. The stewards will hear from us.'],
+  crashed:['Are you okay? The stewards are looking at {x}.','Contact with {x}. Race control has seen it.','That was {x}. The stewards have the pictures already.'],
   box:['Box, box. We send you out again later.','Come in this lap. We have time for another run.','Box now. Well done so far.'],
   more1:['There is time for one more.','One more lap is possible. Make it count.','We can do one more. Keep the tyres warm.'],
   hurry:['You must cross the line in {s} seconds.','{s} seconds to the flag. Pick up the pace.','Speed up. The line in {s} seconds or we miss it.'],
@@ -61,14 +64,14 @@ export function pitWalls({laneOf,rng}){return{
     for(const k of this.karts){const s=k.drv.stats,x=n=>(s[n]-78)/20,g=k.drv.team?.name||k.drv.team||'car '+k.bay;if(!this.walls.has(g))this.walls.set(g,{name:g,q:.15+.8*hash(g+'/pit wall')});const w=this.walls.get(g).q;
       // craft: how well the driver handles a session like this. It comes with experience, awareness and a feel for the one lap, and a little with every session done
       const craft=cl(.46+.16*x('experience')+.12*x('awareness')+.30*x('qualifying')+.25*(k.drv.qx||0),0,1);
-      k.wall={one:.0160*cl(x('qualifying'),-1.3,1),phase:'garage',run:0,tries:0,n1:0,part:0,wq:w,craft,smart:.55*w+.45*craft,pace:.89+.04*R(),work:cl(.48+.50*craft+.08*x('adaptability')+.12*(R()-.5)-.3*this.wet,.2,1),ph:R()*6.28,fr:2.4+.5*R(),drag:R()*4,wv:0,go:0,lost:0,said:-99,code:'',log:[],next:null,eta:0,res:[]};this.qDraw(k)}},
+      k.wall={one:.0160*cl(x('qualifying'),-1.3,1),phase:'garage',run:0,tries:0,n1:0,part:0,wq:w,craft,smart:.55*w+.45*craft,pace:(BIG?.915:.89)+.04*R(),work:cl(.48+.50*craft+.08*x('adaptability')+.12*(R()-.5)-.3*this.wet,.2,1),ph:R()*6.28,fr:2.4+.5*R(),drag:R()*4,wv:0,go:0,lost:0,said:-99,code:'',log:[],next:null,eta:0,res:[]};this.qDraw(k)}},
   // the plan for one part. Most teams do a first run early and a second one near the end; a few stay out, a few come late
   qDraw(k){const w=k.wall,R=this.rq,S=this.qs.part.seconds,f=S/SECONDS,u=R(),t0=this.qs.t0,laps=S/this.par,wet=this.wet;
     w.plan=laps<6.3||u<.06+.10*wet?'long':u<.94?'two':'late';w.laps=w.plan==='two'?(R()<.62+.2*wet?2:1):9;
-    const room=S-2*(this.qLane(k)+this.qOut(k))-w.laps*this.par-this.qIn(k)-TURN[1]-12;                 // how long a car with two runs can wait before the first
+    w.pre=BIG?1:0;const pre=w.pre*this.par*1.07,room=S-pre*2-2*(this.qLane(k)+this.qOut(k))-w.laps*this.par-this.qIn(k)-TURN[1]-12;                 // how long a car with two runs can wait before the first
     w.from=t0+(w.plan==='late'?f*(150+R()*70):w.plan==='long'?f*R()*30:R()*cl(room,8,78));
     // how early the last push lap should begin: late is faster because the road gets better, but a slow lap or a queue then costs everything
-    w.margin=4+3*w.smart+R()*44*Math.min(1,f)+(R()<.72?this.par*1.02:0)-(R()<.5*(1-w.smart)?18+14*R():0);w.off=(R()+R()-1)*5*(1-w.wq);w.go=0;w.run=0;w.tries=0;w.over=0;w.ready=t0;w.missed=0;w.rest=0},
+    w.margin=pre+4+3*w.smart+R()*44*Math.min(1,f)+(R()<.72?this.par*1.02:0)-(R()<.5*(1-w.smart)?18+14*R():0);w.off=(R()+R()-1)*5*(1-w.wq);w.go=0;w.run=0;w.tries=0;w.over=0;w.ready=t0;w.missed=0;w.rest=0},
   say(k,code,from='wall',other=null,v={}){const w=k.wall,A=SAY[from][code];if(!A)return;const i=Math.floor(this.rs()*A.length);w.said=this.t;w.code=code;
     this.ev('radio',k.id,other,{code,from,text:A[i].replace(/\{(\w)\}/g,(_,x)=>v[x]??'')})},
   mark(k,x){const w=k.wall;if(w.log.length<40)w.log.push(x+'@'+Math.round(this.t))},
@@ -101,7 +104,7 @@ export function pitWalls({laneOf,rng}){return{
     const dl=w.run?last:first+45,eta=t+way+w.off,rush=cl((t-first)/Math.max(8,dl-first),0,1),need=(5.2-1.2*this.karts.length/28)*(1-.8*rush);
     if(t<dl)for(const o of this.karts){const x=o.wall;if(o===k||o.out)continue;if(x.go&&!o.rail||x.go&&o.rail==='out'){if((x.phase==='out'||x.phase==='prep'||x.phase==='cool')&&Math.abs(x.eta-eta)<need)return}else if(x.phase==='push'){const g=o.lapStart+this.par-eta;if(Math.abs(g)<need*.8)return}}
     this.qGo(k)},
-  qGo(k){const w=k.wall,t=this.t;w.run++;w.n1=0;w.go=1;w.phase='out';w.next=null;w.lost=0;w.eta=t+this.qLane(k)+this.qOut(k);k.stage='pit';k.rail='out';k.held=k.gone=0;k.e0=k.e1=0;k.pT=0;k.spot=null;k.boxed=false;this.inGarage(k,laneOf);this.rest(k);this.mark(k,'go');this.say(k,w.run>1?'again':'release')},
+  qGo(k){const w=k.wall,t=this.t;w.run++;w.n1=0;w.np=0;w.go=1;w.phase='out';w.next=null;w.lost=0;w.eta=t+this.qLane(k)+this.qOut(k);k.stage='pit';k.rail='out';k.held=k.gone=0;k.e0=k.e1=0;k.pT=0;k.spot=null;k.boxed=false;this.inGarage(k,laneOf);this.rest(k);this.mark(k,'go');this.say(k,w.run>1?'again':'release')},
   // the tyres lose their heat while the car stands
   rest(k){const w=k.wall,y=k.ty;if(!w.parked)return;const s=this.t-w.parked,a=Math.exp(-s/1150),b=Math.exp(-s/60);for(let i=0;i<4;i++){const c=AIR+4+(y.C[i]-AIR-4)*a;y.S[i]=c+(y.S[i]-c)*b;y.C[i]=c}w.parked=0},
   // back inside: repairs, and the clock of the turnaround
@@ -112,18 +115,20 @@ export function pitWalls({laneOf,rng}){return{
     // a broken car comes in at once: it is slow, in the way, and the mechanics can mend it
     if((k.dmg.noseOff||k.dmg.chain||k.dmg.axle>.07||Math.abs(k.dmg.steer)>.06)&&u<.86&&this.t>k.hitT+2){this.mark(k,'broken');this.say(k,'broken');this.qBox(k,b.dist-1000);w.missed=0;return}
     if(p==='push'){// a lap that is spoilt early is given up if there is time for another one
-      if(w.lost>1.7+.8*(1-w.smart)&&!w.saw){w.saw=1;const back=(1-u)*this.par/.86,ok=u<.45&&!Q.flag&&t+back+4<Q.end;if(ok){this.mark(k,'abort');this.say(k,'abort','wall',w.by);w.phase='cool';w.next=null;w.ab=(w.ab||0)+1;w.slow=u;k.stage='out';k.secN=3;k.lapDel=0}else this.say(k,'traffic','driver',w.by)}
+      if(w.lost>1.7+.8*(1-w.smart)&&!w.saw){w.saw=1;const back=(1-u)*this.par/.86,ok=u<.45&&!Q.flag&&t+back+4<Q.end;if(ok){this.mark(k,'abort');this.say(k,'abort','wall',w.by);this.qReport(k);w.phase='cool';w.next=null;w.ab=(w.ab||0)+1;w.slow=u;k.stage='out';k.secN=3;k.lapDel=0}else this.say(k,'traffic','driver',w.by)}
       return}
     const pace=(p==='cool'?.90:w.pace+.03),eta=t+Math.max(0,.945-u)*this.par/pace+Math.min(.055,1-u)*this.par/.93,left=Q.end-eta;w.eta=eta;
-    if(k.asd&&w.yield!==k.lap){w.yield=k.lap;if(t-w.said>4)this.say(k,'behind')}
+    if(k.asd&&w.yield!==k.lap){w.yield=k.lap;if(t-w.said>4){w.warnT=t;this.say(k,'behind')}}
     // will the line be reached before the flag? The wall sees it early or late
     const see=.30+.45*(1-w.smart);w.hurry=!Q.flag&&u>see&&left<3.5;if(w.hurry&&w.hs!==k.lap&&Q.end-t<75){w.hs=k.lap;this.say(k,'hurry','wall',null,{s:Math.max(1,Math.round(Q.end-t))})}
     if((Q.flag||t+(1-u)*this.par/.99>Q.end+1)&&u>.3&&u<.94){this.qMiss(k);return}
-    if(u>.45&&u<.75&&w.hs!==k.lap&&w.ts!==k.lap&&t-w.said>6){w.ts=k.lap;const c=k.ty.temp+k.ty.sh<44;if(c&&w.craft<.5&&this.rs()<.4)this.say(k,'notyet','driver');else this.say(k,c?'cold':'ready')}
+    if(u>.45&&u<.75&&w.hs!==k.lap&&w.ts!==k.lap&&t-w.said>6){w.ts=k.lap;const c=k.ty.temp+k.ty.sh<(BIG?WARM-3:44);if(c&&w.craft<.5&&this.rs()<.4)this.say(k,'notyet','driver');else this.say(k,c?'cold':'ready')}
     // the plan for the next lap: another slow one only while the tyres are far too cold and there is time enough
-    if(u>.76&&!w.next){const cold=k.ty.temp+k.ty.sh<37.5+3*w.wq,long=(w.plan!=='two'?3.4:2.3)*this.par;w.next=cold&&p==='out'&&w.smart>.4&&left>long+this.par*(w.run>1?1:0)?'prep':'push';
+    if(u>.76&&!w.next){const T0=k.ty.temp+k.ty.sh,cold=T0<37.5+3*w.wq,long=(w.plan!=='two'?3.4:2.3)*this.par;
+      // the bigger tyres get a preparation lap in every run, and a second one when they are still cold: as long as the push lap can begin before the flag
+      if(BIG)w.next=p!=='cool'&&T0<WARM+4*(w.smart-.5)-(w.np||0)*5&&(w.np||0)<2&&left>this.par/w.pace+6+4*w.wq?'prep':'push';else w.next=cold&&p==='out'&&w.smart>.4&&left>long+this.par*(w.run>1?1:0)?'prep':'push';
       if(w.next==='push'&&!w.hurry&&t-w.said>5){const a=this.qAhead(k);if(a&&a.g<7)this.say(k,'ahead','wall',a.o.id,{n:Math.max(1,Math.round(a.g))})}}
-    if(u>.955&&w.next==='push'&&w.ps!==k.lap&&t<Q.end){w.ps=k.lap;this.say(k,k.ty.temp+k.ty.sh<40?'coldpush':'push')}},
+    if(u>.955&&w.next==='push'&&w.ps!==k.lap&&t<Q.end){w.ps=k.lap;this.say(k,k.ty.temp+k.ty.sh<(BIG?WARM-9:40)?'coldpush':'push')}},
   qMiss(k){const w=k.wall;if(w.phase==='in')return;w.missed=1;this.mark(k,'MISSED');this.say(k,'missed');this.qBox(k,k.b.dist-1000)},
   qBox(k,from){const w=k.wall;w.phase='in';w.next=null;w.inT=this.t;k.stage='in';k.finD=from;k.wide=null;k.secN=3},
   // the next car ahead on the road that matters for my lap, and the time to it at this place
@@ -133,20 +138,20 @@ export function pitWalls({laneOf,rng}){return{
     if(was==='push'){k.last=tc-k.lapStart;w.tries++;w.n1++;this.rub+=1.2;const del=k.lapDel,time=k.last;k.lt.push(Math.round(time*1000)/1000);if(del)this.ev('lapDeleted',k.id,null,{lap:lp-1,time});ok=!del;const pb=ok&&(!k.best||time<k.best);if(pb){k.best=time;w.at=tc}
       this.ev('lap',k.id,null,{lap:lp-1,time});k.race.bestLap=k.best;k.race.avgLap=k.lt.reduce((a,b)=>a+b,0)/k.lt.length;if(!k.lapMiss)this.mood(k,1.6);if(pb)this.mood(k,1.2);if(pb&&(!this.fast||time<this.fast)){this.fast=time;this.mood(k,3);this.ev('fastest',k.id,null,{time,lap:lp-1})}
       if(ok)this.par+=(cl(time,this.par*.97,this.par*1.03)-this.par)*.12;this.mark(k,(del?'del':'lap')+time.toFixed(1));this.order.sort(this.qSort);const p=this.order.indexOf(k)+1;
-      if(del)this.say(k,'gone');else if(w.lost>.35&&!w.saw)this.say(k,'traffic','driver',w.by);else if(pb)this.say(k,'lap','wall',null,{p});else this.say(k,'slower')}
-    else this.rub+=.7;
+      if(del)this.say(k,'gone');else if(w.lost>.35&&!w.saw)this.say(k,'traffic','driver',w.by);else if(pb)this.say(k,'lap','wall',null,{p});else this.say(k,'slower');this.qReport(k)}
+    else this.rub+=.7;w.bk=null;
     k.secN=0;k.secT=tc;k.sect=[];k.sec=[];k.lapDel=0;k.lapMiss=0;k.lapStart=tc;w.lost=0;w.saw=0;w.slow=0;
     const go=this.qChoose(k,was,over,Q.end-tc,ok);w.next=null;
     if(go==='push'){w.phase='push';k.stage='fly';k.secN=0;w.cold=k.tyre;k.lapF=(this.r()+this.r()+this.r()-1.5)*1.33*k.q.nz*.6+.0012*(w.craft-.5);this.ev('fly',k.id);if(was==='push')this.say(k,'more');this.mark(k,'push')}
     else if(go==='in'){this.qBox(k,di);if(over){if(Q.last&&!k.fin){this.qHome(k);this.ev('finish',k.id,null,{pos:k.fin})}if(was==='push')this.say(k,'flag');else if(!w.missed){w.missed=1;this.mark(k,'MISSED');this.say(k,'missed')}}else{this.say(k,'box');this.mark(k,'box')}}
-    else{w.phase=go;k.stage='out';k.secN=3;if(was==='push')w.rest=0;this.say(k,go==='prep'?'prep':Q.end-tc<this.par*2.4&&w.tries>1?'more1':'cool');this.mark(k,go)}},
+    else{w.phase=go;if(go==='prep')w.np=(w.np||0)+1;k.stage='out';k.secN=3;if(was==='push')w.rest=0;this.say(k,go==='prep'?'prep':Q.end-tc<this.par*2.4&&w.tries>1?'more1':'cool');this.mark(k,go)}},
   // push again, slow down, or come in. left: seconds to the flag at this moment
   qChoose(k,was,over,left,ok){const w=k.wall,P=this.par,C=P/.86,m=4+8*w.wq;if(over)return'in';if(was==='out'||was==='prep'||was==='cool')return w.next==='prep'?'prep':'push';
     const turn=this.qIn(k)+TURN[1]+this.qLane(k)+this.qOut(k)+5,again=left>turn,time=k.best>0;
     // a first run ends when the planned laps are done and there is a time on the board
     if(w.plan==='two'&&w.run===1&&w.n1>=w.laps&&time&&again)return'in';
     if(w.run>1||!again||w.plan!=='two'){if(w.tries>=5&&time)return'in';if(left<C+m)return'push';                                                                    // no time to slow down first: straight on
-      const hot=k.ty.temp+k.ty.sh>92,row=(w.rest||0)+1;w.rest=row;if(w.plan!=='two'&&row<2&&!hot)return'push';if(left<P+C+m&&left>C+m)return'cool';if(row>=2||hot){return again&&w.tries>=2&&time?'in':'cool'}return'push'}
+      const hot=k.ty.temp+k.ty.sh>(BIG?LOW+20:92),row=(w.rest||0)+1;w.rest=row;if(w.plan!=='two'&&row<2&&!hot)return'push';if(left<P+C+m&&left>C+m)return'cool';if(row>=2||hot){return again&&w.tries>=2&&time?'in':'cool'}return'push'}
     return w.n1>=3?'cool':'push'},
   // ---- the driver on a lap that does not count: speed. vt: the speed of a fast lap at this place, full: the same before anything was taken off
   qPace(k,vt,full,v,aside){const w=k.wall,dt=1/60,u=((k.b.dist-CGZ)%L+L)%L/L,cool=w.phase==='cool';let f=w.pace;if(w.hurry)f=.985;
@@ -155,7 +160,7 @@ export function pitWalls({laneOf,rng}){return{
       if(u<.945&&w.slot){const T0=w.slot-this.t-.055*this.par/.93,x=(.945-u)*this.par/Math.max(1,T0),lo=u<.6?.84:w.craft<.3?.74:.68;w.want=cl(x,lo,w.pace+.07);f=u>.12?cl(x,lo,w.pace+.07):f}}
     if(aside)f*=.9;let x=Math.max(vt*f,Math.min(full*.55,13));if(u>.945&&w.next==='push')x=Math.max(x,Math.min(full*.97,v+3));return x},
   // heat for the tyres: weaving where the road is straight and free, brake against engine. Returns metres to add to the line; k.wall.brk is the share of the pedal
-  qWarm(k,v,me,free){const w=k.wall,dt=1/60,u=((me%L)+L)%L/L,y=k.ty,hot=y.temp+y.sh>84||(y.S[2]+y.S[3])/2+y.sh>112,c=Math.max(curve(me),curve(me+v*.8),curve(me+v*1.6)),on=!hot&&free&&w.phase!=='in'&&!w.hurry?(1-sm(.0025,.006,c))*sm(16,24,v)*(1-sm(.90,.94,u)):0,work=w.work*(w.phase==='cool'?.45:1);
+  qWarm(k,v,me,free){const w=k.wall,dt=1/60,u=((me%L)+L)%L/L,y=k.ty,hot=y.temp+y.sh>(BIG?LOW+6:84)||(y.S[2]+y.S[3])/2+y.sh>112,c=Math.max(curve(me),curve(me+v*.8),curve(me+v*1.6)),on=!hot&&free&&w.phase!=='in'&&!w.hurry?(1-sm(.0025,.006,c))*sm(16,24,v)*(1-sm(.90,.94,u)):0,work=w.work*(w.phase==='cool'?.45:1);
     w.wv+=(on-w.wv)*dt*2.2;w.ph+=w.fr*dt;w.drag-=dt;if(w.drag<-(1.8+1.6*work))w.drag=3+2.5*this.rq();w.brk=w.drag<0&&w.wv>.3&&v>20?.14+.16*work:0;return 3.1*work*w.wv*Math.sin(w.ph)},
   // how much better the road is than at the start of the session: every lap of anybody lays rubber. Nothing of that in the rain
   qRoad(){return .006*(1-Math.exp(-this.rub/(1.9*this.karts.length)))*(1-this.wet)}

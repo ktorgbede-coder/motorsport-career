@@ -1,6 +1,6 @@
 // Kingsmere Aerodrome Circuit: 4.6 km on the runways and the perimeter of a wartime bomber station. Wide and open, old concrete under a huge sky, wheat and hedgerows to the horizon. Built by carworld.js.
 // kingsmere_land.js: the plan of the station; kingsmere_fields.js: the country round it; kingsmere_ground.js: concrete, grass and crops as nodes; kingsmere_site.js: hangars, tower, huts, village, people.
-import {vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,normalize,length,floor,fract,sin,abs,uv,time,uniform,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,normalWorldGeometry,atan,asin,step} from 'three/tsl';
+import {vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,normalize,length,floor,fract,sin,abs,uv,time,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,normalWorldGeometry,atan,asin,step} from 'three/tsl';import {uniform} from '../shared.js';
 import {FENCE,LANES,LOTS,CAMP,TOWER,VILLAGE,FARMS,HOLD,APRONS,inside,edgeD,laneD,hardD,runwayD} from './kingsmere_land.js';
 import {PLAN} from './kingsmere_fields.js';
 import {groundKit} from './kingsmere_ground.js';import {kingsmereSite} from './kingsmere_site.js';

@@ -1,7 +1,7 @@
 // Port Halcyon: a street circuit on the docks at night. Concrete walls close to the road, a quay with cranes and a container ship, warehouses, stacks of boxes, the city across the water. Interface: CONTRACT.md.
 // Light as at Akamori: the one shadow-casting light is the floodlight, shaped by a baked map of light pools, so that everything that receives light follows it, karts included.
 import * as THREE from 'three/webgpu';
-import {Fn,If,Loop,vec2,vec3,vec4,float,texture,attribute,uniform,uniformArray,positionWorld,positionGeometry,normalGeometry,cameraPosition,cameraWorldMatrix,normalWorld,normalView,smoothstep,mix,normalize,length,dot,max,exp,uv,varying,time,floor,fract,sin,cos,abs,step,fwidth,reflect,normalMap,transformNormalToView} from 'three/tsl';
+import {Fn,If,Loop,vec2,vec3,vec4,float,texture,attribute,positionWorld,positionGeometry,normalGeometry,cameraPosition,cameraWorldMatrix,normalWorld,normalView,smoothstep,mix,normalize,length,dot,max,exp,uv,varying,time,floor,fract,sin,cos,abs,step,fwidth,reflect,normalMap,transformNormalToView} from 'three/tsl';import {uniform,uniformArray} from '../shared.js';
 import {EXTENT} from '../sites.js';import {FACE,BLOCKS,POSTS} from '../surface.js';import {WATER,edge} from './harbour_land.js';
 import {meet} from './arena_meet.js';import {kit,PAINT,GALV,GRATE,RUBBER,HAZARD,PLAIN,WIRE} from './harbour_kit.js';import {decals,rooms,crane,ship,bollard,boxGeometry} from './harbour_port.js';
 const ss=THREE.MathUtils.smoothstep,FX=[-260,-200,520,400]; // area of the light map: x0, z0, width, depth in metres

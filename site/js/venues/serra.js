@@ -1,6 +1,6 @@
 // Autodromo Serra Alta: 3.7 km on the flank of a mountain. Pastures and spruce woods, the rock wall of the Geisler group (real heights, build/serra_hills.py) across the valley beyond the end of the main straight.
 // Heights: js/venues/serra_land.js is the ground of the circuit; from its edge on the land turns into the measured one (a/serra_dem.bin), further out stands the mesh a/serra_hills.bin. Built by carworld.js.
-import {vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,normalize,cross,length,floor,fract,sin,abs,uv,time,uniform,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,normalWorld,normalWorldGeometry,normalMap,dot,pow,max,min,fwidth,transformNormalToView,normalGeometry,step} from 'three/tsl';
+import {vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,normalize,cross,length,floor,fract,sin,abs,uv,time,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,normalWorld,normalWorldGeometry,normalMap,dot,pow,max,min,fwidth,transformNormalToView,normalGeometry,step} from 'three/tsl';import {uniform} from '../shared.js';
 import {serraVillage,KEEP,LANES,laneD} from './serra_town.js';
 const ss=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 let den=null;

@@ -1,0 +1,3 @@
+globalThis.VKR_TRACK='auerwald';globalThis.VKR_CAR=true;const D=`/home/user/game/${process.argv[2]}/js/`;const{Career}=await import(D+'career.js');const c=new Career({seed:+process.argv[3]}),N=+process.argv[4];let r={},mk=[],ts=[];const orig=c.wc.S.rule;
+let last=0;for(let s=1;s<=N;s++){while(!c.over)c.playRound();c.rollover();for(const x of c.wc.S.rule.filter(x=>x.s===s)){r[x.kind+' '+x.res]=(r[x.kind+' '+x.res]||0)+1;if(x.kind==='pro')mk.push(x.marks.test);else ts.push(x.marks.test)}}
+console.log(process.argv[2],process.argv[3],JSON.stringify(r),'pro marks',mk.join(','),'others',(ts.reduce((a,b)=>a+b,0)/ts.length).toFixed(1))

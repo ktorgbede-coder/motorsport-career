@@ -1,7 +1,7 @@
 // Sakurano: what the canal and the city share. flock() draws many copies of a few things, each copy at the level of detail its distance asks for and only when it is in the picture;
 // the map of light pools (street lamps, shop fronts, lanterns) shapes the one light that throws shadows, so that cars, people and houses all receive it; lamps mirrored by wet ground.
 import * as THREE from 'three/webgpu';
-import {Fn,Loop,vec2,vec3,vec4,float,int,texture,attribute,uniform,uniformArray,positionWorld,positionGeometry,normalGeometry,cameraPosition,cameraViewMatrix,cameraWorldMatrix,smoothstep,mix,normalize,length,dot,max,min,exp,varying,time,floor,fract,sin,abs,step,output,equirectUV} from 'three/tsl';
+import {Fn,Loop,vec2,vec3,vec4,float,int,texture,attribute,positionWorld,positionGeometry,normalGeometry,cameraPosition,cameraViewMatrix,cameraWorldMatrix,smoothstep,mix,normalize,length,dot,max,min,exp,varying,time,floor,fract,sin,abs,step,output,equirectUV} from 'three/tsl';import {uniform,uniformArray} from '../shared.js';
 import {track as T,HALF} from '../track.js';
 const V3=THREE.Vector3;
 export const hash=(x,y=0)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};

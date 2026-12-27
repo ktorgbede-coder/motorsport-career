@@ -1,6 +1,6 @@
 // Circuito Monte Sarra: a gearbox-kart circuit on the lower slope of a living volcano in Sicily. Five hairpins climb between dry-stone walls, vines and prickly pear, the lap runs back down round an old lava field; the summit smokes in the south, the sea lies far below in the north, a pale town with a dome stands on its hill in the east.
 // Pictures: build/volcano_sky.py, volcano_tex.py, volcano_plants.py (Poly Haven scans); umbrella pines, scrub, house fronts, plaster, roof tiles and sea pictures are those of the coast venue.
-import {Fn,vec2,vec3,vec4,float,uniform,texture,attribute,positionWorld,positionLocal,positionGeometry,normalWorldGeometry,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,time,varying,fract,floor,mix,smoothstep,step,dot,sin,cos,atan,pow,exp,length,normalize,abs,min,uv,normalMap} from 'three/tsl';
+import {Fn,vec2,vec3,vec4,float,texture,attribute,positionWorld,positionLocal,positionGeometry,normalWorldGeometry,cameraPosition,cameraViewMatrix,cameraProjectionMatrix,time,varying,fract,floor,mix,smoothstep,step,dot,sin,cos,atan,pow,exp,length,normalize,abs,min,uv,normalMap} from 'three/tsl';import {uniform} from '../shared.js';
 import {EXTENT} from '../sites.js';
 import {track as T,HALF,ground as hill} from '../track.js';
 import {STEPS,STAIRS,lineZ} from './volcano_land.js';
