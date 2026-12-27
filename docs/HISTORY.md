@@ -2,6 +2,10 @@
 
 Times are New York time.
 
+## 27 December 2026 – 10:13: tyres warm up in one to two laps
+- The owner: softs took 5 to 8 minutes, it should be 1.5 to 3 minutes, 1 to 2 laps, up to 3 on street circuits and cool tracks. Measured before: 3 to 4.4 minutes for the middle car, up to 7.7 for the slowest.
+- Skin and core now take up less heat (js/tyres.js, `CS`, `CC`); where the temperature settles, wear and lap times are unchanged. Softs warm fastest, hards slowest (`slow` in `CMP`). Now: GP Challenger softs 1.1 to 1.8 minutes, slowest tenth 2.3 to 3.3. Test: test/cars2/warm.mjs.
+
 ## 27 December 2026 – 09:46: onboard cameras stay in place on hills
 - The owner saw something strange with the onboard camera on hills and bumps. Its height followed the vehicle with a delay, so it sank into the car uphill and floated off downhill (up to 24 cm in a GP Challenger car, 5 cm in a kart). The onboard, rear-facing and helmet cameras now take their place from the vehicle itself (`mounted` in js/director.js); only the direction of the look stays a little soft. Test: test/camera/mounted.mjs.
 
