@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 27 December 2026 – 00:31: helmets for one weekend
+- Thirteen designs (js/specials.js): home race, 50th/100th start, first race as reigning champion, season finale signed with the results, Sakurano.
+- Who wears one: `SHARE` in js/specials.js. None in National unless ordered, about 0.45 a race in GP Prospect, 1.6 in GP Challenger, 3 in Grand Prix (test/helm/occ.mjs).
+- Drivers of the agency wear one only if it is ordered in My drivers (`occasions`, `setOne` in js/paintshop.js, save key `S.ho`).
+- Two new studios; standing in cars now follows the class (`TIER` in js/helmets.js), so some usual helmets changed.
+
 ## 27 December 2026
 - 00:07: GP Challenger can be watched
   - The class below Grand Prix has its own car, physics, tyres, sound and race weekend. The owner asked for it on 26 December at 19:43 and 21:47, and chose the full real distance at 22:56 after half distance had been offered

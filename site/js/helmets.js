@@ -5,7 +5,7 @@
 //   portrait(canvas, driver, design)   a flat picture for the menu
 //   lookOf(driver, design)      visor coating, metal and flake for the 3D materials
 // A driver keeps two colours and one motif for life; every studio draws them in its own hand.
-import MAP from './helmetmap.js';export{MAP};
+import MAP from './helmetmap.js';import {SPECIAL,EVENTS} from './specials.js';export{MAP};
 const D=Math.PI/180,F='"Saira Semi Condensed","Arial Narrow",Impact,sans-serif',PLAIN='Arial,"Helvetica Neue",sans-serif',HAND='"Marker Felt","Chalkboard SE","Comic Sans MS","Comic Neue",Arial,sans-serif',SERIF='Georgia,"Times New Roman",serif',DK='#101216',WH='#f7f6f1';
 const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},hexOf=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join(''),mix=(a,b,t)=>{const p=rgb(a),q=rgb(b);return hexOf(p.map((v,i)=>v+(q[i]-v)*t))},lin=v=>(v/=255)<.04045?v/12.92:((v+.055)/1.055)**2.4,lum=h=>{const[r,g,b]=rgb(h);return lin(r)*.2126+lin(g)*.7152+lin(b)*.0722};
 const ratio=(a,b)=>{const p=lum(a)+.05,q=lum(b)+.05;return p>q?p/q:q/p},on=h=>ratio(h,DK)>ratio(h,WH)*1.15?DK:'#ffffff',apart=(h,bg,m=1.6)=>ratio(h,bg)>=m?h:on(bg);
@@ -90,7 +90,7 @@ const masks={},maskOf=(w,h,tag)=>masks[w+'x'+h+tag]??=(()=>{const c=typeof Offsc
 // the whole sheet at once, or in about ten short steps (a generator) so that no frame waits for it; `tag` keeps two jobs under way apart
 export function paint(c,w,h,driver,design){for(const _ of paintSteps(c,w,h,driver,design));return c}
 export function*paintSteps(c,w,h,driver,design=designOf(driver),tag=''){const art=draw(driver,design),z=w/MAP.w;c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle=art.base;c.fillRect(0,0,w,h);const m=maskOf(w,h,tag);m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='copy';m.fillStyle=`rgba(0,0,0,${.752+.248*art.fin})`;m.fillRect(0,0,w,h);m.globalCompositeOperation='source-over';yield;
-  for(const k in CHART){const R=CHART[k].rect;for(const x of[c,m]){x.save();x.beginPath();x.rect(R[0]*z,R[1]*z,R[2]*z,R[3]*z);x.clip();replay(c,art.ops,PROJ[k],z,x===m?m:undefined);x.restore();yield}}
+  for(const k in CHART){const R=CHART[k].rect;for(const x of[c,m]){x.save();x.beginPath();x.rect(R[0]*z,R[1]*z,R[2]*z,R[3]*z);x.clip();for(let i=0;i<art.ops.length;i+=220){if(i)yield;replay(c,art.ops.slice(i,i+220),PROJ[k],z,x===m?m:undefined)}x.restore();yield}}
   // the printed strip on the visor
   const[x0,y0,W,H]=MAP.strip,s=art.strip;c.save();c.beginPath();c.rect((x0-8)*z,(y0-3)*z,(W+16)*z,(H+8)*z);c.clip();c.fillStyle=s.bg;c.fillRect(0,(y0-3)*z,w,(H+8)*z);if(s.edge){c.fillStyle=s.edge;c.fillRect(0,(y0+H-6)*z,w,16*z)}c.translate((x0+W/2)*z,(y0+H*.47)*z);c.textAlign='center';c.textBaseline='middle';c.font=`900 ${34*z}px ${F}`;c.fillStyle=s.ink;if(s.t)c.fillText(s.t,0,2*z,420*z);if(s.s){c.font=`800 ${25*z}px ${F}`;for(const g of[-1,1])c.fillText(s.s,g*338*z,2*z,220*z)}c.restore();
   // scratches of a helmet that has seen some years
@@ -107,7 +107,8 @@ export const OWNSAY=[m=>`The first idea: ${SAY[m]}, the way it was on the very f
 const idOf=d=>d.uid||((d.first||'')+' '+(d.last||'')+(d.art??d.id??0));
 export function coreOf(d){const h=hash(idOf(d)+'/helmet'),R=rng(h);let col=PALS[h%PALS.length];if(R()<.16&&FLAG[d.nation]){const f=FLAG[d.nation].split(' ');if(ratio(f[0],f[2])>1.3||ratio(f[0],f[1])>1.8)col=[f[0],ratio(f[1],f[0])>1.5?f[1]:f[2],f[2]===f[0]?DK:f[2]]}if(R()<.35)col=[col[1],col[0],col[2]];return{col,motif:MOTIFS[(h>>>7)%MOTIFS.length],seed:h}}
 // standing of a driver, 0 to 6: what the support pays for and how grown up the racing is
-export const statusOf=d=>{const l=d.gear?.level??2,a=d.age??14;return cl(l+(d.cls==='gp'?3:d.cls==='car'?2:d.cls==='kz'||a>=16?1:0)+(a>=19&&d.cls!=='gp'?1:0),0,6)};
+const TIER={nat:3,reg:4,pro:5,cha:6,gp:7};
+export const statusOf=d=>{if(TIER[d.tier])return Math.min(7,TIER[d.tier]+((d.gear?.level??3)>3?1:0));const l=d.gear?.level??2,a=d.age??14;return cl(l+(d.cls==='gp'?3:d.cls==='car'?2:d.cls==='kz'||a>=16?1:0)+(a>=19&&d.cls!=='gp'?1:0),0,6)};
 
 // ================================================================ the studios (all invented)
 export const STUDIOS={
@@ -116,25 +117,27 @@ export const STUDIOS={
   kvant:{name:'Kvant Studio',min:2,price:900,hand:'sharp geometric facets in many shades of the same colours'},
   morrow:{name:'Morrow Brushworks',min:2,price:1100,hand:'long loose brush strokes that follow the air'},
   nove:{name:'Nove Tecnica',min:3,price:1900,hand:'matt ground, fine technical lines and one bright accent'},
-  aurum:{name:'Aurum Works',min:4,price:3200,hand:'deep metallic colour with chrome leaf'}};
+  aurum:{name:'Aurum Works',min:4,price:3200,hand:'deep metallic colour with chrome leaf'},
+  halden:{name:'Halden Aerograph',min:6,price:4600,hand:'pearl colour laid on in clouds, the motif as a ghost in the clear coat, hair-thin double lines'},
+  quill:{name:'Maison Quill',min:7,price:8800,hand:'chrome under glass colours, contour lines cut in by hand and a crest of its own'}};
 const KEYS=Object.keys(STUDIOS);
 const parse=k=>{const[studio,v]=String(k).split(':');return studio==='own'||STUDIOS[studio]?{studio:studio==='own'?null:studio,v:+v||0}:null};
 const make=(d,k)=>{const p=parse(k),c=coreOf(d);return{key:k,studio:p.studio,v:p.v,motif:c.motif,col:c.col}};
-export function designOf(d){if(d.helm&&parse(d.helm))return make(d,d.helm);const c=coreOf(d),s=statusOf(d),R=rng(c.seed+91);const taste=R(),loyal=R(),age=d.age??14;
+export function designOf(d){const w=d.one;if(w&&SPECIAL[w.k]){const c=coreOf(d);return{key:`x:${w.k}:${w.v||0}:${w.n||0}:${w.track||''}`,studio:null,special:w.k,name:EVENTS[w.k].name,v:w.v||0,motif:c.motif,col:c.col,one:w}}if(d.helm&&parse(d.helm))return make(d,d.helm);const c=coreOf(d),s=statusOf(d),R=rng(c.seed+91);const taste=R(),loyal=R(),age=d.age??14;
   // young drivers and those without money keep their own drawing longer; later one studio, a new version every second year
   const L=KEYS.filter(k=>STUDIOS[k].min<=s),own=s===0||!L.length||taste<(age<13?.75:age<15?.45:age<18?.22:.08)*(s>2?.55:1);if(own)return make(d,'own:'+(c.seed>>>11)%3);const best=L.slice(-3),k=best[Math.floor(loyal*best.length)];return make(d,`${k}:${((c.seed>>>5)+(age>>1))%6}`)}
 export function offers(d,season=1){const c=coreOf(d),s=statusOf(d),R=rng(hash(idOf(d)+'/'+season+'/offers')),first=d.first||'The driver',o=[{key:'own:'+(c.seed>>>11)%3,studio:null,name:'Own drawing',text:`${first} drew it. ${OWNSAY[(c.seed>>>11)%3](c.motif)}`,price:120}];
   const L=KEYS.filter(k=>STUDIOS[k].min<=s);for(const k of L){if(L.length>4&&R()<.25)continue;const q=STUDIOS[k],v=Math.floor(R()*6);o.push({key:`${k}:${v}`,studio:k,name:q.name,text:`${q.hand[0].toUpperCase()+q.hand.slice(1)}. Keeps the colours and ${SAY[c.motif]}.`,price:Math.round(q.price*(1+.18*Math.max(0,s-q.min))/10)*10})}return o}
-export function lookOf(d,design=designOf(d)){const c=coreOf(d),s=statusOf(d),h=c.seed>>>3,C=[['#c6922e','#3c7fc4'],['#2f62d8','#8a3fd0'],['#c43a1e','#d8b02c'],['#9fb2c6','#4a6a92'],['#26a18c','#4650c8'],['#8d949c','#3c4048']][h%6];const bright=[.05,.18,.42,.62,.72,.78,.78][s];
-  return{coat:C,mirror:s<2&&h%3?.04:bright,clear:s<2?.32:.22,metal:s<2?'#2a2b2e':design.studio==='aurum'?'#d8b25a':apart(c.col[1],'#0a0a0a',2.2),flake:design.studio==='aurum'?1:0}}
+export function lookOf(d,design=designOf(d)){const c=coreOf(d),s=statusOf(d),h=c.seed>>>3,C=[['#c6922e','#3c7fc4'],['#2f62d8','#8a3fd0'],['#c43a1e','#d8b02c'],['#9fb2c6','#4a6a92'],['#26a18c','#4650c8'],['#8d949c','#3c4048']][h%6];const bright=[.05,.18,.42,.62,.72,.78,.78,.86][s];
+  return{coat:C,mirror:s<2&&h%3?.04:bright,clear:s<2?.32:.22,metal:s<2?'#2a2b2e':design.studio==='aurum'?'#d8b25a':apart(c.col[1],'#0a0a0a',2.2),flake:design.studio==='aurum'?1:0,...(design.special?LOOK[design.special]:null)}}
 
 // ================================================================ the designs
 // colour of the paint at a place: the last shape that covers it
 function colourAt(art,d,side){const c=Math.abs(d[0])>.55?(d[0]>0?'L':'R'):ba(d)[1]<4?'chin':'crown',pr=PROJ[c],q=pr.at(d,[0,1,.01]);if(!q)return art.base;const[x,y]=q.p;for(let i=art.ops.length;i--;){const o=art.ops[i];if(o.k!=='p'||o.alpha||o.side&&pr.side&&o.side!==pr.side)continue;for(const R of pr.runs(o.P,true)){let n=false;for(let j=0,k=R.length-1;j<R.length;k=j++){const a=R[j],b=R[k];if(a[1]>y!==b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])n=!n}if(n)return o.col}}return art.base}
 // every word stands out from what lies under it: other ink if the contrast is poor, an outline where it runs over two grounds
-function legible(art){for(const o of art.ops){if(o.k!=='t')continue;const r=nrm(crs(o.u,o.c)),w=Math.min(o.max||1,o.s.length*o.h*.62)*.42/.142,g=[-1,0,1].map(k=>colourAt(art,nrm(o.c.map((v,j)=>v+r[j]*w*k)),o.side));if(o.out){if(ratio(o.col,o.out)<2.4)o.col=on(o.out);continue}const worst=c=>Math.min(...g.map(x=>ratio(c,x)));if(worst(o.col)>=3)continue;const t=[DK,'#ffffff'].sort((a,b)=>worst(b)-worst(a))[0];if(worst(t)>=2.6)o.col=t;else{o.out=on(o.col)===DK?DK:'#ffffff';if(ratio(o.col,o.out)<2.4)o.col=on(o.out);o.ow=.20}}}
+function legible(art){for(const o of art.ops){if(o.k!=='t'||o.raw)continue;const r=nrm(crs(o.u,o.c)),w=Math.min(o.max||1,o.s.length*o.h*.62)*.42/.142,g=[-1,0,1].map(k=>colourAt(art,nrm(o.c.map((v,j)=>v+r[j]*w*k)),o.side));if(o.out){if(ratio(o.col,o.out)<2.4)o.col=on(o.out);continue}const worst=c=>Math.min(...g.map(x=>ratio(c,x)));if(worst(o.col)>=3)continue;const t=[DK,'#ffffff'].sort((a,b)=>worst(b)-worst(a))[0];if(worst(t)>=2.6)o.col=t;else{o.out=on(o.col)===DK?DK:'#ffffff';if(ratio(o.col,o.out)<2.4)o.col=on(o.out);o.ow=.20}}}
 function draw(d,q){const g=d.gear,L=g?g.level:2,s=statusOf(d),[a,b,k]=q.col,seed=coreOf(d).seed,R=rng(seed+q.v*977+hash(q.studio||'own')),num=String(d.num??''),last=String(d.last||'').toUpperCase(),ini=((d.first||' ')[0]+(d.last||' ')[0]).toUpperCase(),flag=(FLAG[d.nation]||'#ffffff #c8102e #14161c').split(' ');
-  const X={d,q,a,b,k,R,num,last,ini,flag,L,s,motif:q.motif,v:q.v,first:String(d.first||'').toUpperCase()},art=(q.studio?STUDIO[q.studio]:OWN)(X);
+  const X={d:q.one?{...d,one:q.one}:d,q,a,b,k,R,num,last,ini,flag,L,s,motif:q.motif,v:q.v,first:String(d.first||'').toUpperCase()},art=q.special?SPECIAL[q.special](X,TOOLS):(q.studio?STUDIO[q.studio]:OWN)(X);
   const sp=g?.sponsor||[],team=L>1?short(g?.team):'',up=[0,1,0];X.on=art.on||on(art.base);
   // program band over the visor
   const P=g?.badge;if(P){const z=apart(P.b,P.a,2.6),e=on(P.a),sh=short(P.short||P.name,10),band=(o,col)=>{const V=[];for(let p=-74;p<=74;p+=4)V.push(A(p,35+o-Math.abs(p)*.10));for(let p=74;p>=-74;p-=4)V.push(A(p,25.6-o-Math.abs(p)*.10));art.poly(V,col)};band(1.1,e);band(0,P.a);for(const p of[-46,0,46])art.text(sh,A(p,30.3-Math.abs(p)*.10),up,.0125,z,{max:.07})}
@@ -175,7 +178,7 @@ function OWN(X){const{k,R,v,L}=X,[a,b]=v===1?[X.b,X.a]:[X.a,X.b],art=new Art(a),
   art.named=1;art.on=art.chin?on(art.chin):ink;art.stripBg=b;return art}
 
 // ---------------------------------------------------------------- the studios
-const STUDIO={
+export const STUDIO={
   // classic bands
   brook(X){const{a,b,k,v}=X,gold='#c9a24a',art=new Art(a),d=v%3,line_=ratio(gold,a)>1.7?gold:WH,E=o=>p=>o(Math.abs(p));
     if(d===0){const f=p=>34-p*.185,q=p=>13-p*.150;art.ring(E(f),E(q),b);art.ring(E(p=>f(p)+2.6),E(p=>f(p)+1.3),line_,{fin:.8});art.ring(E(p=>q(p)-1.3),E(p=>q(p)-2.6),line_,{fin:.8});art.ring(E(p=>-27-p*.02),()=>-80,b);art.ring(E(p=>-24.6-p*.02),E(p=>-25.9-p*.02),line_,{fin:.8});art.chin=b;name(X,art,on(b),{a:-.62,b:.02,h:.0165,max:.085,it:'',f:F,tilt:-.08});art.dot(B(0,100),.036,b);art.dot(B(0,100),.0325,line_,{fin:.8});art.dot(B(0,100),.031,b);top(X,art,.022,[on(b),b,b],{at:100})}
@@ -218,6 +221,24 @@ const STUDIO={
     art.both(G=>{for(let i=0;i<13;i++)for(let j=0;j<6;j++){const x=-.94+i*.052+(j%2)*.026,y=-.10-j*.045,z=.0030*(1-i/13.5);if(z>.0005)art.dot(S(x,y,G),z,j===2&&i<5?hot:soft,{side:G,fin})}});
     art.side([[1.05,-.205],[.40,-.235],[.02,-.205],[-.10,-.30],[.12,-.345],[1.05,-.300]],hot,{fin:GLOSS});art.spine(44,150,a=>a<120?1.6:1.6,hot,{fin:GLOSS});art.rails(44,150,4,4.8,soft,{fin});
     art.text(X.num,B(0,112),[0,0,1],.040,base,{out:hot,ow:.09,max:.06,fin});top(X,art,.013,[hot,base,base],{at:78});name(X,art,on(base),{b:-.42,a:.02,h:.0140,it:'',w:800,fin});art.text(X.last.split('').join(' '),B(0,196),[0,.8,-.6],.0095,on(base),{fin,w:700,max:.085});art.both(G=>art.text(`${X.d.code||X.last.slice(0,3)} ${X.num.padStart(2,'0')}`,S(-.30,-.30,G),[0,1,0],.0080,soft,{side:G,fin,w:700,f:PLAIN,max:.04}));art.chin=base;art.stripBg=base;art.stripEdge=hot;art.on=on(base);return art},
+  // pearl clouds and a ghost of the motif, from Challenger on
+  halden(X){const{a,b,k,v,R}=X,d=v%3,lite=lum(a)>lum(b)?a:b,dark=lite===a?b:a,from=d===1?dark:lite,to=d===1?lite:dark,art=new Art(from,FLAKE),line_=ratio(k,from)>1.6?k:on(from),n=22;
+    // the colour changes along a slanted front, cloud by cloud
+    for(let i=0;i<n;i++){const t=(i+1)/n,x=.52-t*.95,P=[];for(let j=0;j<=16;j++){const y=1.05-j*.112;P.push([x+(d===2?y*.55:-y*.42)+.035*Math.sin(y*11+i*.55)+.02*Math.sin(y*23+i),y])}art.side([...P,[-1.08,-.75],[-1.08,1.05]],mix(from,to,t*t*(3-2*t)),{fin:FLAKE})}
+    const g=mix(to,on(to),.16);art.both(G=>art.glyph(X.motif,S(-.46,.20,G),nrm([0,1,-.12]),.100,[g,mix(g,to,.55),mix(g,to,.55)],{side:G,flip:G>0&&!EVEN.has(X.motif),fin:.52}));
+    const run=o=>[[1.05,-.20-o],[.42,-.225-o],[.0,-.20-o],[-.34,-.30-o*.6],[-.70,-.56-o*.3]];art.side([...run(0),[-.70,-.72],[1.05,-.72]],mix(dark,DK,.45),{fin:FLAKE});for(const o of[-.012,-.034])art.sideInk(run(o),line_,.0010,{fin:CHROME});
+    const up=o=>[[.90,.40+o],[.44,.40+o],[.02,.36+o],[-.36,.50+o*1.4],[-.62,.80+o]];for(const o of[0,.022,.044])art.sideInk(up(o),o===.022?line_:mix(line_,from,.45),.0010,{fin:o===.022?CHROME:FLAKE});
+    art.both(G=>{for(let i=0;i<9;i++)art.dot(S(.30-i*.055,.52+i*.012,G),.0026*(1-i/10),line_,{side:G,fin:CHROME})});top(X,art,.026,[line_,from,from],{at:100,fin:CHROME});art.rails(56,150,5,5.5,line_,{fin:CHROME});
+    const low=mix(dark,DK,.45);name(X,art,on(low),{b:-.40,a:.14,h:.0155,w:800});back(X,art,line_,{out:to,h:.030,fin:CHROME});art.chin=low;art.stripBg=low;art.stripInk=line_;art.on=on(low);return art},
+  // chrome under glass colours, contour lines and a crest: Grand Prix
+  quill(X){const{a,b,k,v,R}=X,d=v%3,A_=mix(a,'#c9ccd2',.22),B_=mix(b,'#c9ccd2',.14),metal=v%2?'#e2b55c':'#e4e8ee',dk=mix(lum(a)<lum(b)?a:b,DK,.62),art=new Art(A_,.90),c0=[-.42,.22];
+    const blob=(r,q)=>{const P=[];for(let i=0;i<40;i++){const t=i/40*2*Math.PI,w=1+.16*Math.sin(t*3+q)+.09*Math.sin(t*5-q*1.7);P.push([c0[0]+Math.cos(t)*r*w*1.25,c0[1]+Math.sin(t)*r*w])}return P},q=(X.d.num||7)*.37;
+    if(d===0){art.side(blob(.62,q),B_,{fin:.90})}else if(d===1){for(let i=0;i<6;i++)art.side([[1.06-i*.34,1.05],[.86-i*.34,1.05],[.56-i*.34,-.72],[.80-i*.34,-.72]],i%2?B_:dk,{fin:i%2?.90:FLAKE})}else{art.side([[.10,1.05],[-.12,.42],[-.30,.10],[-.18,-.20],[-.40,-.72],[-1.06,-.72],[-1.06,1.05]],B_,{fin:.90,curve:0});art.side([[.16,1.05],[-.06,.42],[-.24,.10],[-.12,-.20],[-.34,-.72],[-.40,-.72],[-.18,-.20],[-.30,.10],[-.12,.42],[.10,1.05]],metal,{fin:CHROME})}
+    for(let i=0;i<13;i++){const r=.12+i*.066,P=blob(r,q);art.sideInk([...P,P[0]],i%4===3?metal:mix(d===1?dk:A_,DK,.30),i%4===3?.0016:.0008,{fin:i%4===3?CHROME:.80})}
+    art.both(G=>{const c=S(-.42,.18,G);art.dot(c,.0400,metal,{side:G,fin:CHROME});art.dot(c,.0382,dk,{side:G,fin:FLAKE});art.dot(c,.0345,metal,{side:G,fin:CHROME});art.dot(c,.0337,dk,{side:G,fin:FLAKE});art.glyph(X.motif,c,[0,1,0],.0245,[metal,dk,dk],{side:G,flip:G>0&&!EVEN.has(X.motif),fin:CHROME})});
+    art.side([[1.05,-.20],[.42,-.225],[.02,-.20],[-.20,-.32],[-.55,-.38],[-1.06,-.40],[-1.06,-.72],[1.05,-.72]],dk,{fin:FLAKE});art.sideInk([[1.05,-.20],[.42,-.225],[.02,-.20],[-.20,-.32],[-.55,-.38],[-1.06,-.40]],metal,.0020,{fin:CHROME});art.sideInk([[1.05,-.222],[.42,-.247],[.02,-.222],[-.20,-.342],[-.55,-.402],[-1.06,-.422]],mix(metal,dk,.4),.0008,{fin:CHROME});
+    art.spine(44,226,7,dk,{fin:FLAKE});art.rails(44,226,7.4,8.1,metal,{fin:CHROME});art.rails(44,226,9.0,9.3,metal,{fin:CHROME});top(X,art,.024,[metal,dk,dk],{at:102,fin:CHROME});art.text(X.ini,B(0,142),[0,1,.2],.014,metal,{fin:CHROME,f:SERIF,w:700,max:.03});
+    name(X,art,'#ffffff',{b:-.41,a:.12,h:.0155,w:700,it:''});back(X,art,metal,{fin:CHROME,h:.030});art.chin=dk;art.stripBg=dk;art.stripInk=metal;art.on=WH;return art},
   // candy colour and leaf
   aurum(X){const{a,b,k,v,R}=X,deep=lum(a)>.6?mix(b,DK,.10):a,oth=lum(a)>.6?a:b,art=new Art(mix(deep,DK,.12),FLAKE),d=v%3,leaf=v%2?'#dfe3e8':'#e2b55c',fin=FLAKE;
     art.side([[-1.05,1.2],[.10,1.1],[-.10,.40],[-.46,-.06],[-1.05,-.24]],mix(deep,DK,.72),{curve:1,fin});
@@ -226,6 +247,10 @@ const STUDIO={
     else if(d===1){for(let i=0;i<4;i++)blade([[.20-i*.20,1.06],[.02-i*.20,.52],[-.22-i*.17,.08],[-.78-i*.08,-.24]],[[.09-i*.20,1.06],[-.08-i*.20,.50],[-.32-i*.17,.02],[-.82-i*.06,-.32]],i%2?leaf:oth,i%2?CHROME:fin);blade([[1.05,-.24],[.40,-.26],[-.02,-.22]],[[1.05,-.60],[.40,-.60],[-.02,-.24]],oth,fin)}
     else{blade([[1.05,.44],[.40,.42],[-.04,.36],[-.44,.18],[-1.05,.02]],[[1.05,.62],[.40,.62],[-.06,.58],[-.48,.36],[-1.05,.14]],leaf,CHROME);blade([[1.05,-.20],[.40,-.22],[-.04,-.18],[-.44,-.02],[-1.05,-.08]],[[1.05,-.66],[.40,-.66],[-.04,-.66],[-.44,-.60],[-1.05,-.60]],oth,fin);blade([[-.02,-.17],[-.44,-.005],[-1.05,-.065]],[[-.04,-.21],[-.46,-.05],[-1.05,-.105]],leaf,CHROME)}
     top(X,art,.034,[DK],{at:104,fin:GLOSS});top(X,art,.030,[leaf,mix(deep,DK,.5),mix(deep,DK,.5)],{at:104,fin:CHROME});const low=d===1?oth:oth;name(X,art,on(low),{a:.36,b:d===0?-.33:-.38,h:.0150,max:.085,tilt:-.06});back(X,art,leaf,{out:DK,h:.032,fin:CHROME,ow:.2});art.chin=d===0?low:low;art.stripBg=DK;art.stripInk=leaf;art.on=on(low);return art}};
+
+// what the helmets for one weekend (specials.js) draw with, and their visors
+const LOOK={home:{mirror:.8,metal:'#d8b25a'},start:{mirror:.8},gold:{coat:['#d8932a','#ffdf8a'],mirror:.85,metal:'#d8b25a'},finale:{},sakura:{coat:['#ff5fa2','#3cc8ff'],mirror:.85,metal:'#e8e8ee'}};
+const TOOLS={Art,S,T,A,B,nrm,crs,line,curve,mix,rgb,lum,on,ratio,apart,name,back,top,sideMotif,rng,hash,EVEN,DULL,SATIN,GLOSS,FLAKE,CHROME,DK,WH,F,HAND,SERIF,PLAIN};
 
 // ================================================================ the picture for the menu: the helmet from the front left, worked out point by point from the paint sheet, with light and reflections
 let AE=null;const aeMap=()=>AE??=(()=>{const c=document.createElement('canvas');c.width=1440;c.height=720;const x=c.getContext('2d',{willReadFrequently:true}),O=MAP.out.car,at=p=>{const l=Math.hypot(...p);return[(Math.atan2(p[0],p[2])/D+180)*4,(90-Math.asin(p[1]/l)/D)*4]},go=(P,col,w)=>{x.beginPath();P.map(at).forEach(p=>x.lineTo(p[0],p[1]));x.closePath();x.fillStyle=x.strokeStyle=col;if(w){x.lineWidth=w;x.stroke()}else x.fill()};x.fillStyle='#000';x.fillRect(0,0,1440,720);go(O.visor,'#f00');go(O.visor,'#0f0',5);for(const v of O.vents)if(v.every((p,i)=>!i||Math.abs(at(p)[0]-at(v[i-1])[0])<400))go(v,'#0f0');
