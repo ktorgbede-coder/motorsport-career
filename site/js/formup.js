@@ -4,7 +4,7 @@
 // race.lap0: 1 waiting for the green flag, 2 under way, 3 back on the grid, 0 over (the lights, or a session without this lap).
 import {track as T,HALF} from './track.js';
 import {LINES,muRoad,RR,H,G,CGZ,WB,AP,AERO,foot} from './physics.js';
-import {live as wearOn} from './tyres.js';import {CS} from './carclass.js';import {LEN} from './carbrain.js';
+import {live as wearOn,LOW} from './tyres.js';import {CS} from './carclass.js';import {LEN} from './carbrain.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,N=T.N,L=T.L,DS=T.ds,wrap=a=>a-2*Math.PI*Math.round(a/(2*Math.PI)),sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const at=(a,s)=>{const f=((s%L+L)%L)/DS,i=Math.floor(f)%N,t=f-Math.floor(f);return a[i]+(a[(i+1)%N]-a[i])*t};
 const E1=LINES[1].E,K1=LINES[1].K;
@@ -30,7 +30,7 @@ export function formUp({ADT,GRID}){return{
     if(left<.35&&v<1.2||left<=0){b.steerC=0;b.thrC=0;b.brkC=1;if(v<.12)f.home=1;return}
     // ---- weaving, on straights only and not on the way into the own place
     const kk=Math.max(Math.abs(at(K1,me)),Math.abs(at(K1,me+v*.8)),Math.abs(at(K1,me+v*1.7))),free=(1-sm(.0025,.006,kk))*sm(11,19,v)*sm(60,130,left)*sm(18,60,me+L);f.wv=(f.wv||0)+(free-(f.wv||0))*ADT*2.2;f.ph+=f.w*ADT;
-    const amp=3.4*f.work*f.wv,line=at(E1,me+v*.5)*(1-f.wv)*sm(110,190,left),mine=k.lane0*(1-sm(70,150,left)),td0=(line+mine)*1+amp*Math.sin(f.ph);f.d=(f.d??b.d);f.d+=cl(td0-f.d,-11*ADT,11*ADT);
+    const T0=k.ty?k.ty.temp+k.ty.sh:0,amp=3.4*f.work*f.wv*(1-.62*wet)*(1-.65*wet*sm(LOW-24,LOW-10,T0)),line=at(E1,me+v*.5)*(1-f.wv)*sm(110,190,left),mine=k.lane0*(1-sm(70,150,left)),td0=(line+mine)*1+amp*Math.sin(f.ph);f.d=(f.d??b.d);f.d+=cl(td0-f.d,-11*ADT,11*ADT);
     const Lp=Math.max(6.5,3.5+v*.32),o=T.pos(me+Lp,cl(f.d,1-HALF,HALF-1),k.tp),cr=v>4?Math.atan2(b.vx,b.vz):b.yaw,eta=wrap(Math.atan2(o.x-b.x,o.z-b.z)-cr),kd=2*Math.sin(cl(eta,-1.2,1.2))/Math.max(3,Math.hypot(o.x-b.x,o.z-b.z)),
       mu=muRoad(wet)*.92*b.grip*k.tyre,need=cl(kd*v*v/(mu*(G+AERO*v*v)),-.9,.9),beta=v>3?Math.atan2(b.vl,v):0;
     b.steerC=cl((v>3?Math.atan2(b.vl+b.r*(WB-CGZ),Math.max(1,v)):0)*cl((v-3)/4,0,1)+Math.tan(Math.asin(need)/1.4)/2.0765*AP+(v<8?kd*WB*cl((8-v)/5,0,1):0)+(kd*v-b.r)*(v>5?.05:.02),-.34,.34);

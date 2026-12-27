@@ -163,7 +163,7 @@ export function pitWalls({laneOf,rng}){return{
       if(u<.945&&w.slot){const T0=w.slot-this.t-.055*this.par/.93,x=(.945-u)*this.par/Math.max(1,T0),lo=u<.6?.84:w.craft<.3?.74:.68;w.want=cl(x,lo,w.pace+.07);f=u>.12?cl(x,lo,w.pace+.07):f}}
     if(aside)f*=.9;let x=Math.max(vt*f,Math.min(full*.55,13));if(u>.945&&w.next==='push')x=Math.max(x,Math.min(full*.97,v+3));return x},
   // heat for the tyres: weaving where the road is straight and free, brake against engine. Returns metres to add to the line; k.wall.brk is the share of the pedal
-  qWarm(k,v,me,free){const w=k.wall,dt=1/60,u=((me%L)+L)%L/L,y=k.ty,hot=y.temp+y.sh>(BIG?LOW+6:84)||(y.S[2]+y.S[3])/2+y.sh>112,c=Math.max(curve(me),curve(me+v*.8),curve(me+v*1.6)),on=!hot&&free&&w.phase!=='in'&&!w.hurry?(1-sm(.0025,.006,c))*sm(16,24,v)*(1-sm(.90,.94,u)):0,work=w.work*(w.phase==='cool'?.45:1);
+  qWarm(k,v,me,free){const w=k.wall,dt=1/60,u=((me%L)+L)%L/L,y=k.ty,T0=y.temp+y.sh,wet=this.wet,end=(BIG?LOW+6:84)-16*wet,hot=T0>end||(y.S[2]+y.S[3])/2+y.sh>112,c=Math.max(curve(me),curve(me+v*.8),curve(me+v*1.6)),on=!hot&&free&&w.phase!=='in'&&!w.hurry?(1-sm(.0025,.006,c))*sm(16,24,v)*(1-sm(.90,.94,u)):0,work=w.work*(w.phase==='cool'?.45:1)*(1-.62*wet)*(1-.65*wet*(1-sm(end,end-14,T0)));   // the closer to their window, the less; on a wet road small and calm, it only costs grip
     w.wv+=(on-w.wv)*dt*2.2;w.ph+=w.fr*dt;w.drag-=dt;if(w.drag<-(1.8+1.6*work))w.drag=3+2.5*this.rq();w.brk=w.drag<0&&w.wv>.3&&v>20?.14+.16*work:0;return 3.1*work*w.wv*Math.sin(w.ph)},
   // how much better the road is than at the start of the session: every lap of anybody lays rubber. Nothing of that in the rain
   qRoad(){return .006*(1-Math.exp(-this.rub/(1.9*this.karts.length)))*(1-this.wet)}
