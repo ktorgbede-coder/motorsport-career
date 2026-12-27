@@ -3,6 +3,9 @@
 Times are New York time.
 
 ## 26 December 2026
+- 22:00: Picture quality per circuit
+  - The automatic quality was one value for all circuits. After a slow circuit it stayed on the lowest setting everywhere (found on the owner's Mac). Now every circuit remembers its own step and tries a better one after 20 good seconds; a step that failed twice is not tried again (`vkr.steps`, js/main.js)
+  - Television cameras look through a gap in the wire fence; the scoreboard names the car series; `#podium-challenger` works from any circuit
 - 21:47: Castelnuovo, new podiums for cars
   - Fifth circuit for cars, asked for at 19:45, layout "The old banking" chosen at 19:47: 4.26 km in Italian wine country, 17 corners, a long concrete curve banked 24 degrees with old steps and a grandstand on its rim, a hill town with a castle inside it (js/venues/castel*.js; trees, vines and skies made by build/castel_*.py)
   - The road can now be banked steeply and widen into a rim: physics, tyres, driving, television cameras and rain follow the slope (`RIM` in js/track.js)

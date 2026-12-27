@@ -2,7 +2,7 @@
 // a few metres from the road, city asphalt with its old markings, trees that lean over the water, lanterns, and streets of narrow houses behind. Interface: carworld.js.
 // The plan is sakurano_land.js, canal and trees are sakurano_canal.js, houses and streets sakurano_city.js, common tools sakurano_kit.js.
 import * as THREE from 'three/webgpu';
-import {Fn,vec2,vec3,vec4,float,texture,attribute,positionWorld,positionLocal,smoothstep,mix,length,max,min,uv,floor,fract,sin,abs,step,fwidth,normalMap,dot,normalWorld} from 'three/tsl';import {uniform} from '../shared.js';
+import {Fn,vec2,vec3,vec4,float,texture,attribute,positionWorld,positionLocal,cameraPosition,smoothstep,mix,length,max,min,uv,floor,fract,sin,abs,step,fwidth,normalMap,dot,normalWorld} from 'three/tsl';import {uniform} from '../shared.js';
 import {HALF as HALF_} from '../track.js';
 import {STREET,POSTS,CORNERS,BIG,HAVEN} from '../surface.js';
 import {canalD,CH,NEAR} from './sakurano_land.js';
@@ -80,7 +80,7 @@ function street(H){const{T,HALF,A,U,W,R,PIECE,m,nz,std,geo,canvas,add,paintG,cyl
     const base=vec3(.30,.295,.285).mul(c).mul(st.mul(.45).add(.55)),pt=v.rgb.mul(c.mul(.4).add(.6));let o=mix(base,pt,v.w.mul(chip.mul(.8).oneMinus()));o=mix(o.mul(foot.mul(.45).oneMinus()),vec3(.02),rubb);
     conc.colorNode=o.mul(mix(1,.6,U.wet)).mul(shadeOf(p.xz).mul(.6).add(.4));conc.roughnessNode=mix(.86,.34,U.wet);conc.normalNode=normalMap(texture(A.grv_n,q.div(2.3)),vec2(.6))}
   const wire=canvas(256,256,(c,w)=>{c.fillStyle='#8d9195';c.fillRect(0,0,w,w);c.globalCompositeOperation='destination-in';c.lineWidth=9;const p=new Path2D();for(let i=0;i<=4;i++){p.moveTo(i*64,0);p.lineTo(i*64,256);p.moveTo(0,i*64);p.lineTo(256,i*64)}c.stroke(p)});wire.wrapS=wire.wrapT=THREE.RepeatWrapping;wire.anisotropy=16;
-  const mesh=std({roughness:.5,metalness:.5,side:THREE.DoubleSide,transparent:true,depthWrite:false});{const u=uv(),cab=smoothstep(.014,.007,abs(fract(u.y.div(.70)).sub(.5).mul(.70)));mesh.colorNode=vec3(.24,.25,.26);mesh.opacityNode=texture(wire,u.mul(vec2(4,4))).a.mul(.50).max(cab.mul(.95))}
+  const mesh=std({roughness:.5,metalness:.5,side:THREE.DoubleSide,transparent:true,depthWrite:false});{const u=uv(),cab=smoothstep(.014,.007,abs(fract(u.y.div(.70)).sub(.5).mul(.70)));mesh.colorNode=vec3(.24,.25,.26);mesh.opacityNode=texture(wire,u.mul(vec2(4,4))).a.mul(.50).max(cab.mul(.95)).mul(smoothstep(4,12,length(cameraPosition.sub(positionWorld))))}
   // face towards the road first, seen across: a stepped foot, a leaning face, a flat top
   const PRO=[[0,0],[0,.10],[.10,.24],[.16,.98],[.19,1.04],[.41,1.04],[.44,.98],[.50,.24],[.60,.10],[.60,0]],FAR=[[0,0],[.16,1.04],[.44,1.04],[.60,0]],LAMP=[],PINK=[.50,.12,.20],WH=[.55,.54,.52];let no=0;
   for(const P of PIECE)for(const s of[1,-1]){const b=s>0?0:1,near=[],far=[],post=[],F=[[],[],[]],pts=[];
