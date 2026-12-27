@@ -4,7 +4,7 @@ from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter1d
 T=json.load(open('/home/user/game/gpcar/build/tex.json'));LAYERS=T['layers'];SIZE=T['size'];TILES=T['tiles']
 V=lambda *a:np.array(a,float);nrm=lambda v:np.asarray(v,float)/(np.linalg.norm(v)+1e-12)
-class K:LOD=0
+class K:LOD=0;re={};V=__import__('os').environ.get('V','A')       # V: which of the three designs is built, re: groups that go by another name for a while
 parts={};GROUPS={}
 class Or(list):pass         # faces that already look the right way
 # colour (linear), metalness, roughness, clear coat, surface layer (-1 = sticker sheet, -2 = tread; 20.. = glows: 20 rain light, 21 brake disc, 22 display)
@@ -17,7 +17,7 @@ MAT=dict(paint=([1,1,1],0,.4,1,-3),carbon=([.040,.041,.043],.0,.42,1,'carbon'),c
 def add(g,m,v,f,uv=None,fuv=None,sharp=40,tint=None,nor=None,fine=0):
     """uv per point or fuv per face corner; without either a box projection in metres. fine: 1 = near only, 2 = near and middle"""
     if fine and K.LOD>=fine:return
-    sharp+=1000 if isinstance(f,Or) else 0;v=np.asarray(v,float).reshape(-1,3);f=[list(x) for x in f];ly=MAT[m][4]
+    g=K.re.get(g,g);sharp+=1000 if isinstance(f,Or) else 0;v=np.asarray(v,float).reshape(-1,3);f=[list(x) for x in f];ly=MAT[m][4]
     if uv is not None:uv=np.asarray(uv,float);fuv=[uv[x] for x in f];s=1 if ly in(-1,-3,22) else SIZE.get(ly,1)
     elif fuv is not None:s=1
     else:

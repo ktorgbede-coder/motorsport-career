@@ -2,12 +2,19 @@
 import bpy,bmesh,sys,struct,time,os
 from mech import *
 K.LOD=int(sys.argv[1]);AOS=int(sys.argv[2]) if len(sys.argv)>2 else 32;t0=time.time()
-build_tub();build_pods();build_airbox();build_floor();build_fwing();build_rear();J=build_susp();build_tail()
+build_tub();K.re={'chassis':'pod'};build_pods();build_airbox();K.re={};build_floor();build_fwing();build_rear();J=build_susp();build_tail()
 with shift(DZ):build_halo();build_wheel();build_cockpit(J)
 ORG['steer']['c']=ORG['steer']['c']+V(0,0,DZ);build_extras()
 # the car is drawn on the wheelbase of the smaller class and then drawn out: longer engine bay, longer footwell, longer nose; everything between those places only moves
 _s=lambda z,a,b:(lambda t:t*t*(3-2*t))(np.clip((z-a)/(b-a),0,1))
 AH=.215
+if K.V!='A':      # the noses of the other two schools: B broad, C slim, shorter and higher
+    for g,L in parts.items():
+        if g.split(':')[0]!='nose':continue
+        for i,q in enumerate(L):
+            v=q[0].copy();k=_s(v[:,2],3.27,3.72);v[:,0]*=1+(.20 if K.V=='B' else -.13)*k
+            if K.V=='C':v[:,1]+=.026*_s(v[:,2],3.27,3.90)*_s(v[:,1],.11,.20);v[:,2]-=.085*_s(v[:,2],3.35,3.96)*_s(v[:,1],.16,.22)
+            L[i]=(v,*q[1:])
 def WZ(z):return z+AH*_s(z,.30,1.02)+.265*_s(z,2.42,2.86)-.060*_s(z,3.20,3.46)-.012*(1-_s(z,-.40,-.10))
 for g,L in parts.items():
     if g.split(':')[0] in('F_whL','R_whL'):continue
@@ -137,7 +144,7 @@ def bake():
     for o in ex:bpy.data.objects.remove(o)
 def from_high():      # smooth shading for the light models: direction and shade are read off the near model, so thinned panels keep their curves
     from mathutils import geometry
-    with bpy.data.libraries.load('/tmp/gpcar/gp0.blend',link=False) as (a,b):b.objects=[n for n in a.objects if n in objs]
+    with bpy.data.libraries.load(f'/tmp/gpcar/gp0{K.V}.blend',link=False) as (a,b):b.objects=[n for n in a.objects if n in objs]
     for h in b.objects:
         g=h.name.rsplit('.',1)[0] if h.name not in objs or objs[h.name] is not h else h.name
         if g not in objs or objs[g] is h:continue
@@ -161,7 +168,7 @@ def from_high():      # smooth shading for the light models: direction and shade
     for h in b.objects:bpy.data.objects.remove(h)
 if AOS:
     bake()
-    me=objs['chassis:paint'].data;A_=me.color_attributes['AO'].data      # skin hidden under the louvre blades bakes black and would stain the skin round about
+    me=objs['pod:paint'].data;A_=me.color_attributes['AO'].data      # skin hidden under the louvre blades bakes black and would stain the skin round about
     for v,a in zip(me.vertices,A_):
         if .20<abs(v.co.x)<.70 and .48<-v.co.y<1.03 and v.co.z>.42 and a.color[0]<.93:a.color=(.93,.93,.93,1)
     for m in('carbon','carbonm'):        # the diffuser gets light back from the road, which the bake does not know
@@ -207,7 +214,7 @@ for g,ob in objs.items():
 seat=dict(hip=[.088,.222,1.62+DZ+AH],recline=.33,wheel=js(SW_C+V(0,0,DZ+AH)),axis=js(ORG['steer']['axis']),grip=[.1385,.012],ankle=[.085,.245,2.40+DZ+AH],eye=[0,.785,1.40+DZ+AH],cam_onboard=[0,1.10,1.27],wheelbase=WB,front=js(FC),rear=js(RC))
 j=dict(asset=dict(version='2.0',generator='gpcar/build/build.py'),extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],scene=0,scenes=[dict(nodes=list(range(len(nodes))),extras=dict(charts=CH,chartScale=S_,seat=seat,layers=LAYERS,tiles=TILES,sheet='gpcar_sheet',disc=DR))],nodes=nodes,meshes=meshes,accessors=accs,bufferViews=views)
 B_=b''.join(bufs);j['buffers']=[dict(byteLength=len(B_))];Jn=json.dumps(j,separators=(',',':')).encode();Jn+=b' '*(-len(Jn)%4)
-open(f'/home/user/game/gpcar/a/gpcar{K.LOD}.glb','wb').write(struct.pack('<4sII',b'glTF',2,28+len(Jn)+len(B_))+struct.pack('<I4s',len(Jn),b'JSON')+Jn+struct.pack('<I4s',len(B_),b'BIN\0')+B_)
+open(f'/home/user/game/gpcar/a/part/gpcar{K.LOD}{K.V}.glb','wb').write(struct.pack('<4sII',b'glTF',2,28+len(Jn)+len(B_))+struct.pack('<I4s',len(Jn),b'JSON')+Jn+struct.pack('<I4s',len(B_),b'BIN\0')+B_)
 if '-v' in sys.argv:
     print(sorted([(sum(len(x)-2 for x in q[1]),n,tuple(q[0].mean(0).round(2))) for n,L in parts.items() for q in L],reverse=True)[:36])
     agg={}
@@ -215,4 +222,4 @@ if '-v' in sys.argv:
     print(sorted(agg.items(),key=lambda x:-x[1]))
     for n,(t,p) in sorted(stat.items(),key=lambda x:-x[1][0])[:40]:print(f'{n:22s}{t:7d}{p:7d}')
 print('triangles',sum(t*(2 if n.split(':')[0] in('F_whL','R_whL') else 1) for n,(t,_) in stat.items()),'points',sum(p for _,p in stat.values()),'bytes',28+len(Jn)+len(B_),'s',round(time.time()-t0,1))
-bpy.ops.wm.save_as_mainfile(filepath=f'/tmp/gpcar/gp{K.LOD}.blend') if '-b' in sys.argv else None
+bpy.ops.wm.save_as_mainfile(filepath=f'/tmp/gpcar/gp{K.LOD}{K.V}.blend') if '-b' in sys.argv else None

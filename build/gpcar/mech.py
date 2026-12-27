@@ -67,8 +67,8 @@ def caliper(g,C,x,a,r=DR):
         e=V(0,math.cos(a),math.sin(a));q=[C+V(x+u*.018,0,0)+rot((1,0,0),a+w_*.22)@V(0,r*1.1335,0) for u in(-1,1) for w_ in(-1,1)];add(g,'gap',q,orient(q,[[0,1,3,2]],lambda p:e))
 def joints(): # static points of the suspension, left side
     S=Surf(['tub']);t=lambda y,z,d=.004:(lambda p:V(p[0]-d,p[1],p[2]))(S.ray((1,y,z),(-1,0,0))[0])
-    J=dict(FL=dict(c=FC,uo=V(.652,.448,2.900),lo=V(.668,.190,2.932),ui=[t(.505,3.115),t(.535,2.660)],li=[t(.292,3.115),t(.268,2.640)],po=V(.600,.222,2.918),pi=t(.560,2.905,.010),to=V(.655,.375,3.035),ti=t(.400,3.070,.01)),
-     RL=dict(c=RC,uo=V(.606,.448,-.005),lo=V(.622,.186,.010),ui=[V(.122,.405,.200),V(.106,.392,-.250)],li=[V(.140,.175,.235),V(.110,.182,-.245)],po=V(.560,.218,.008),pi=V(.134,.462,.095),to=V(.612,.212,-.118),ti=V(.110,.200,-.292)))
+    J=dict(FL=dict(c=FC,uo=V(.652,.448,2.900),lo=V(.668,.190,2.932),ui=[t(.505,3.115),t(.535,2.660)],li=[t(.292,3.115),t(.268,2.640)],po=V(.600,.222,2.918),pi=t(.560,2.905,.010),qo=V(.600,.436,2.912),qi=t(.268,2.880,.010),to=V(.655,.375,3.035),ti=t(.400,3.070,.01)),
+     RL=dict(c=RC,uo=V(.606,.448,-.005),lo=V(.622,.186,.010),ui=[V(.122,.405,.200),V(.106,.392,-.250)],li=[V(.140,.175,.235),V(.110,.182,-.245)],po=V(.560,.218,.008),pi=V(.134,.462,.095),qo=V(.556,.434,.040),qi=V(.128,.212,.118),to=V(.612,.212,-.118),ti=V(.110,.200,-.292)))
     return J
 def build_susp():
     J=joints()
@@ -84,8 +84,8 @@ def build_susp():
                         s=V(1,0,0);box('chassis','anoblack',q+V(-.012,0,0),(.020,.034,.040),bev=.004)
                 aero(n,'arm',p+nrm(a-p)*.05,p+nrm(b-p)*.05,.046,.011,dirc=nrm((a+b)/2-p)) if K.LOD<2 else None
                 cyl(n,'alloy',p-V(0,.011,0),p+V(0,.011,0),.0165,20,fine=2);cyl(n,'steel',p-V(0,.016,0),p+V(0,.016,0),.0075,12,fine=2)
-            a,b=j['po'],j['pi'];n=g+'prL';ORG[n]=dict(kind='rod',a=a,b=b,to='laL');t=nrm(b-a);aero(n,'arm',a+t*.045,b-t*.010,.046,.0150,dirc=V(0,0,1));cyl(n,'steel',a+t*.012,a+t*.030,.008,14,fine=2);cyl(n,'anoblue',a+t*.029,a+t*.047,.0098,6,fine=2);rodend(n,a,V(0,0,1),.0125)
-            if K.LOD<2:box(g+'laL','alloy',a-V(0,.012,0),(.026,.022,.026),bev=.004)
+            pull=K.V=='B';a,b=(j['po'],j['pi']) if not pull else (j['qo'],j['qi']);n=g+'prL';ORG[n]=dict(kind='rod',a=a,b=b,to='laL' if not pull else 'uaL');t=nrm(b-a);aero(n,'arm',a+t*.045,b-t*.010,.046,.0150,dirc=V(0,0,1));cyl(n,'steel',a+t*.012,a+t*.030,.008,14,fine=2);cyl(n,'anoblue',a+t*.029,a+t*.047,.0098,6,fine=2);rodend(n,a,V(0,0,1),.0125)
+            if K.LOD<2:box(n,'alloy',a-V(0,.012 if not pull else -.012,0),(.026,.022,.026),bev=.004)
             a,b=j['to'],j['ti'];n=g+'trL';ORG[n]=dict(kind='rod',a=a,b=b,to='upL');t=nrm(b-a);aero(n,'arm',a+t*.035,b,.044,.0125,dirc=V(0,.1,1));cyl(n,'steel',a+t*.010,a+t*.026,.0065,12,fine=2);cyl(n,'anoblue',a+t*.024,a+t*.038,.0085,6,fine=2);rodend(n,a,V(0,1,0),.0105)
             # upright: machined block with ribs, hub, steering arm, disc brake, air duct
             u=g+'upL';ORG[u]=dict(kind='upright',c=C,uo=j['uo'],lo=j['lo'])
@@ -217,6 +217,7 @@ def build_cockpit(J):
         tube('chassis','black',spline([(-.262,.50,1.75),(-.268,.46,1.95),(-.22,.42,2.2)],8),.005,8);tube('chassis','hose',spline([(.262,.52,1.70),(.266,.47,1.95),(.22,.45,2.2)],8),.0045,8);box('chassis','anoblack',(-.262,.52,1.72),(.018,.06,.09),bev=.003);cyl('chassis','btnr',(-.252,.53,1.72),(-.240,.53,1.72),.010,16)
 def build_extras():
     S=Surf(['tub','pod'])
+    K.re={'chassis':'pod'}
     # mirrors: flat housing above the mouth of the pod, two blade stays, glass a few millimetres inside
     with both():
         c=V(.600,.760,2.120);R=[];tw=rot((0,1,0),-.10)
@@ -227,6 +228,7 @@ def build_extras():
         b=np.r_[i2,[i2.mean(0)+[0,0,.0012]]];ff=[[i,(i+1)%n,n] for i in range(n)];add('chassis','glass',b,orient(b,ff,lambda p:V(0,0,-1)),sharp=90)
         p,_=S.near((.300,.670,2.150));aero('chassis','carbon',p-V(.008,0,0),c+V(-.078,-.004,.022),.030,.0060);p,_=S.near((.60,.640,1.950));aero('chassis','carbon',p-V(0,.006,0),c+V(.030,-.020,.020),.028,.0055)
         if not K.LOD:p,nn=S.near((.300,.670,2.150));bolt('chassis',p+V(.002,.018,0),nn,.003,.002);bolt('chassis',p+V(.002,-.014,.004),nn,.003,.002)
+    K.re={}
     # aerials, speed probe, small forward camera
     t=lambda x,z:S.ray((x,2,z),(0,-1,0))
     if K.LOD<2:
@@ -271,11 +273,11 @@ def build_extras():
     line(top(fillet([(-.045,3.46),(.045,3.46),(.040,3.62),(-.040,3.62)],.012,4)),TB,dn,'nose',closed=True)
     e_=lambda z:float(PX[3](z))
     for s in(1,-1):
-        X=V(-s,0,0);K.sf='tub'
+        X=V(-s,0,0);K.sf='tub';K.re={}
         for y in(.33,.50):
             p,n=TB.ray((s,y,3.21),X)
             if p is not None:dzus('nose',p,n,.009)
-        K.sf='pod';K.side=1
+        K.sf='pod';K.side=1;K.re={'chassis':'pod'}
         # engine cover: across the shoulder behind the head, then along the foot of the cover to the tail
         line([(s*x,2,1.145) for x in np.linspace(.118,e_(1.145)+.016,12)],PD,dn);K.side=-1
         line([(s*(e_(z)+.016),2,z) for z in np.linspace(1.145,-.43,40)],PD,dn,every=.20)
@@ -290,3 +292,4 @@ def build_extras():
                 for a in np.linspace(-1,1,m):
                     p,n=PD.ray((s*1.5,y+b*h/2,z-a*s*wd/2),X);q.append(p+n*.0007 if p is not None else None);t.append(((a+1)/2,(1-b)/2))
             if all(x is not None for x in q):add('chassis','decal',q,orient(q,grid(m,m),lambda p:-X),uv=tile(k,t),sharp=90)
+    K.re={}

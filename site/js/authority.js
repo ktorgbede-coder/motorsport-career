@@ -28,10 +28,12 @@ const HOME=8,NATALT=[7,10,5];let SINCE=[1,0];export const since=a=>{SINCE=a};con
 export const formPlace=(seed,k,g,r,s)=>{const h=hash(`${seed}/${s}/${k}`)%12+(k==='reg'?g*3:0),p=(h+r*5)%12,top=k==='cha'||k==='gp';if(!only(s,r)||(top?r!==9:p!==HOME))return p;const a=(h+50)%12,b=(h+55)%12;return top?a===HOME||b===HOME?HOME:p:[1,2,5,6].includes(b)?b:a};
 // GP Challenger has its own ten (the owner, 27 December 2026): without Harbour Point, Lac Vernier, Dunmarrow, Red Mesa, Montefiore and Serra Alta, with four circuits that no lower series visits: 12 a street circuit round a harbour, 13 desert by night, 14 a hilly bowl
 // under changeable skies, 15 an old, very fast circuit in a park. All ten come every season in another order, Castelnuovo last. A season under way keeps the races it has run: the list holds from season, round OWN on
-export const CHA=[1,2,3,5,10,12,13,14,15];let OWN=[1,0];export const ownFrom=a=>{OWN=a;chaL.clear()};const chaL=new Map();
+export const CHA=[1,2,3,5,10,12,13,14,15];let OWN=[1,0],QM=[1,0];export const ownFrom=a=>{OWN=a;chaL.clear()};
+// Qasr Marin was drawn later: a season under way that would miss it goes there on the next weekend GP Challenger has not raced yet
+export const qasrFrom=a=>{QM=a;chaL.clear()};const chaL=new Map();
 const chaPlace=(seed,k,g,r,s)=>{const key=seed+'/'+s;let L=chaL.get(key);if(!L){if(chaL.size>40)chaL.clear();const n=s<OWN[0]?10:s===OWN[0]?Math.min(10,OWN[1]):0;L=[];for(let i=0;i<n;i++)L.push(formPlace(seed,k,g,i,s));const h=hash(`${seed}/${s}/cha10`),R=rng(h),D=CHA.filter(p=>!L.includes(p));for(let i=D.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[D[i],D[j]]=[D[j],D[i]]}
   // drawn circuits spread over the season, so that there is something to watch every other weekend
-  const A=D.filter(p=>DRAWN.includes(p)),B=D.filter(p=>!DRAWN.includes(p)),m=10-n-(L.includes(HOME)?0:1);for(let i=0;i<m;i++)L.push((i%2===h%2&&A.length||!B.length?A:B).shift());if(L.length<10)L.push(HOME);chaL.set(key,L)}return L[r]},DRAWN=[1,2,5,6,8];
+  const dr=p=>DRAWN.includes(p)||p===13&&(s>QM[0]||!QM[1]),A=D.filter(dr),B=D.filter(p=>!dr(p)),m=10-n-(L.includes(HOME)?0:1);for(let i=0;i<m;i++)L.push((i%2===h%2&&A.length||!B.length?A:B).shift());if(L.length<10)L.push(HOME);if(s===QM[0]&&QM[1]&&QM[1]<9&&!L.includes(13))L[QM[1]]=13;chaL.set(key,L)}return L[r]},DRAWN=[1,2,5,6,8];
 export const carPlace=(seed,k,g,r,s)=>k==='cha'?chaPlace(seed,k,g,r,s):formPlace(seed,k,g,r,s);
 export const placeOf=t=>PLACES[+t.slice(1)]||t;
 export const COUNCIL=[0,3,6,9]; // the council meets before these rounds (0-based)

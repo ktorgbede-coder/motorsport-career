@@ -120,6 +120,14 @@ PX=[lambda z:0.,cu(.024,.026,.030,.036,.042,.050,.056,.060),cu(.070,.070,.074,.0
     cu(.140,.152,.196,.284,.408,.532,.616,.664,.700,.712,.706),cu(.132,.150,.206,.304,.440,.568,.652,.694,.722,.730,.722),cu(.120,.138,.188,.272,.384,.486,.540,.548,.500,.440,.420),cu(.114,.132,.180,.262,.366,.460,.504,.496,.420,.372,.356)]
 PY=[cu(.540,.560,.624,.722,.828,.926,.984,1.012),cu(.533,.553,.616,.713,.818,.915,.973,1.001),cu(.486,.496,.538,.616,.706,.788,.846,.878),cu(.388,.396,.420,.458,.506,.556,.602,.638,.664,.668,.662),
     cu(.318,.330,.356,.396,.448,.506,.560,.602,.636,.648,.644),cu(.254,.260,.278,.310,.354,.402,.450,.488,.522,.536,.536),cu(.160,.140,.124,.128,.146,.176,.214,.262,.346,.410,.436),cu(.130,.112,.094,.090,.092,.100,.120,.160,.256,.350,.400)]
+# three schools of side pod. A: broad top, cut away underneath over its whole length. B: small high mouth, thin body that falls steeply to the floor, bigger air box. C: broad and low, the cut-away ends early
+if K.V=='B':
+    PX[4:]=[cu(.140,.150,.186,.256,.360,.470,.548,.596,.640,.660,.655),cu(.132,.148,.194,.272,.386,.500,.580,.624,.660,.678,.670),cu(.120,.134,.172,.236,.318,.396,.440,.452,.440,.410,.400),cu(.114,.128,.164,.226,.300,.372,.406,.408,.372,.345,.340)]
+    PY[3:]=[cu(.388,.392,.408,.432,.470,.524,.582,.630,.668,.676,.670),cu(.318,.326,.344,.372,.414,.472,.538,.592,.640,.656,.652),cu(.254,.258,.270,.296,.334,.386,.446,.500,.556,.582,.580),cu(.160,.142,.130,.140,.170,.214,.268,.332,.440,.505,.520),cu(.130,.114,.098,.098,.110,.132,.168,.222,.350,.455,.490)]
+if K.V=='C':
+    PX[4:]=[cu(.140,.156,.210,.320,.470,.600,.664,.692,.706,.712,.706),cu(.132,.156,.224,.346,.504,.636,.700,.722,.732,.738,.730),cu(.120,.146,.212,.330,.486,.612,.668,.672,.610,.500,.455),cu(.114,.140,.204,.318,.468,.586,.632,.620,.540,.430,.385)]
+    PY[3:]=[cu(.388,.394,.412,.440,.478,.524,.572,.612,.640,.650,.646),cu(.318,.328,.350,.380,.422,.476,.530,.574,.612,.628,.626),cu(.254,.258,.272,.296,.332,.376,.424,.464,.498,.516,.518),cu(.160,.138,.116,.110,.118,.136,.160,.192,.260,.352,.400),cu(.130,.110,.090,.084,.084,.086,.092,.108,.170,.290,.362)]
+ABOX=dict(A=(1.,1.),B=(1.13,1.07),C=(.92,.965))[K.V]      # size of the mouth above the head
 PF=[0,.5,.46,.44,.40,.44,.42,0]
 def podsec(z):return np.array([(PX[i](z),PY[i](z)) for i in range(8)]),PF
 def podfront(z):P,_=podsec(z);k=smooth((z-WALL-.02)/.26);P=P[3:8].copy();P[0,0]-=.045*k;P[4,0]-=.020*k;return P,[.30,.40,.44+.02*k,.42,.01+.39*k]
@@ -166,7 +174,7 @@ def build_pods():
 # ------------------------------------------------ air box, roll hoop, camera on top, fin
 def build_airbox():
     o=airline();n=len(o);C=V(0,.895);AF=1.262;rk=lambda y,z:(y-.90)*.30*smooth((z-WALL)/(AF-WALL));R=[]
-    for z in np.linspace(WALL-.001,AF,Qn(9,4)):k=(z-WALL)/(AF-WALL);s=(o-C)*[1+.05*k,1+.01*k]+C;R.append(np.c_[s,z+rk(s[:,1],z)])
+    for z in np.linspace(WALL-.001,AF,Qn(9,4)):k=(z-WALL)/(AF-WALL);s=(o-C)*[1+(1.05*ABOX[0]-1)*k,1+(1.01*ABOX[1]-1)*k]+C;R.append(np.c_[s,z+rk(s[:,1],z)])
     R=np.array(R);M=len(R);w=R.reshape(-1,3);f=orient(w,grid(M,n,cv=True),lambda p:p-V(0,.90,p[2]));side=lambda p:'podL' if p[:,0].mean()>0 else 'podR'
     paintadd('chassis',w,f,side,sharp=60);reg('pod',w,f)
     e=R[-1];d=np.roll(e,-1,0)-np.roll(e,1,0);nn=np.c_[d[:,1],-d[:,0]];nn/=np.linalg.norm(nn,axis=1)[:,None];nn*=np.sign((nn*(e[:,:2].mean(0)-e[:,:2])).sum(1).mean());r=.0062;ring=[e]
@@ -287,12 +295,12 @@ def build_fwing():
     h=np.r_[.05,np.linspace(.10,FWX,Qn(18,6))];xs=np.r_[-h[::-1],h];wing('fwing','paint',[S(x) for x in xs],uvf=lambda v:np.where((v[:,0]>0)[:,None],ch('fwL',v),ch('fwR',v)))
     with both():
         # pylon under the nose, from the skin down to the main plane
-        plate('fwing','carbon',fillet([(4.015,.105),(3.905,.105),(3.870,.215),(3.985,.225)],.02,4),.016,lambda u,v_,h:V(.088+h+.10*(v_-.11)*0,v_,u),bev=.0078,k=3)
+        plate('nose','carbon',fillet([(4.015,.105),(3.905,.105),(3.870,.215),(3.985,.225)] if K.V!='C' else [(3.950,.112),(3.780,.112),(3.760,.245),(3.915,.262)],.02,4),.016,lambda u,v_,h:V(.088+h+.10*(v_-.11)*0,v_,u),bev=.0078,k=3)
         # hinge line of the flaps: they turn together about the front one
-        x=.400;f0=flapst(0,x);ORG['fdL']=dict(kind='drs',c=V(0,f0[2]+.004,f0[1]-.018),axis=V(1,0,0),open=math.radians(FOPEN));ORG['fdR']=dict(ORG['fdL'])
+        x=.400;f0=flapst(0,x);ORG['fdL']=dict(kind='drs',c=V(0,f0[2]+.004,f0[1]-.018),axis=V(1,0,0),open=math.radians(FOPEN));f1=flapst(1,x);ORG['fdL'].update(c2=V(0,f1[2]+.004,f1[1]-.014),open2=math.radians(FOPEN*1.55));ORG['fdR']=dict(ORG['fdL']);ORG['fmL']=dict(ORG['fdL']);ORG['fmR']=dict(ORG['fdL'])
         A=[]
         for j in range(2):
-            q=[flapst(j,x) for x in np.r_[np.linspace(.165,.30,Qn(8,3)),np.linspace(.30,FWX-.007,Qn(12,4))[1:]]];wing('fdL','paint',q,uvf=lambda v:ch('fwL',v));A.append(q)
+            q=[flapst(j,x) for x in np.r_[np.linspace(.165,.30,Qn(8,3)),np.linspace(.30,FWX-.007,Qn(12,4))[1:]]];wing('fmL' if j==0 else 'fdL','paint',q,uvf=lambda v:ch('fwL',v));A.append(q)
             if K.LOD<2 and j==1:   # gurney on the last flap
                 g=[]
                 for s in q:a=math.radians(s[6]);P=naca(s[3],s[4],s[5]);e=P[0];X=e[0]*math.cos(a)-e[1]*math.sin(a);Y=e[0]*math.sin(a)+e[1]*math.cos(a);g.append((V(s[0],s[2]+Y,s[1]-X),V(0,math.cos(a),math.sin(a))))
@@ -301,7 +309,7 @@ def build_fwing():
         if K.LOD<2:
             for x_ in(.180,.36,.52):   # brackets that carry the flaps through the slots
                 q=[flapst(j,x_) for j in range(2)];pt=[(fwz(x_)-.150,fwy(x_)+.014)]+[(s[1]-.45*s[3]*math.cos(math.radians(s[6])),s[2]+.45*s[3]*math.sin(math.radians(s[6]))+.006) for s in q];C=spline(pt,6);T_=np.gradient(C,axis=0);T_/=np.linalg.norm(T_,axis=1)[:,None];N_=np.c_[-T_[:,1],T_[:,0]];N_*=np.sign(N_[:,1:2]);t=np.sin(np.linspace(.12,math.pi-.12,len(C)))[:,None]*.010+.003
-                plate('fdL','anoblack',np.r_[C-N_*.008,(C+N_*t)[::-1]],.0030,lambda u,v_,h,x=x_:V(x+h,v_,u),bev=.0009)
+                plate('fmL','anoblack',np.r_[C-N_*.008,(C+N_*t)[::-1]],.0030,lambda u,v_,h,x=x_:V(x+h,v_,u),bev=.0009)
             # actuator of the flaps in a small teardrop beside the nose
             f0=flapst(0,.215);aero('fwing','carbon',(.215,fwy(.215)+.010,fwz(.215)-.115),(.215,f0[2]+.035,f0[1]-.060),.060,.014)
         # end plate: long, high at the back, bowed; its upper edge falls to the front in one arc, the lower part turns outwards
@@ -319,14 +327,14 @@ def build_fwing():
         for u,w in((.30,.45),(.48,.66),(.62,.30),(.86,.80)):p=ep(u,w);bolt('fwL',p+V(.0046,0,0),(1,0,0),.0036,.0022)
 EPT=Cu([0,.08,.20,.38,.56,.78,1],[.112,.168,.226,.292,.330,.346,.336],.03)
 # ------------------------------------------------ rear: main plane on two pylons, two flaps that open together, plain end plates, no beam wing; tail with rain light
-RW=.590;MAIN=(-.395,.846,.250,8.);FLAP=((-.612,.894,.150,25.),(-.728,.957,.112,43.));OPEN=30.;SPOON=lambda x:-.038*math.cos(min(1,abs(x)/.52)*math.pi/2)**2       # leading edge z, y, chord, angle; how far the flaps turn when open
+RW=.590;MAIN=(-.395,.846,.250,8.);FLAP=((-.612,.894,.150,25.),(-.728,.957,.112,43.));OPEN=30.;SPOON=lambda x:-(.038 if K.V!='B' else .004)*math.cos(min(1,abs(x)/.52)*math.pi/2)**2       # leading edge z, y, chord, angle; how far the flaps turn when open
 def build_rear():
     z0,y0_,c0,a0=MAIN;xs=np.linspace(-RW,RW,Qn(19,5));dip=SPOON
     wing('rwing','paint',[(x,z0,y0_+dip(x),c0,.110,.066,a0) for x in xs],uvf='rwM')
     g='drs';w=RW-.0050;xs=np.linspace(-w,w,Qn(17,5));te=[]
     for zf,yf,cf,af in FLAP:
         wing(g,'paint',[(x,zf,yf+.6*dip(x),cf,.100,.074,af) for x in xs],uvf='rw');a=math.radians(af);P=naca(cf,.10,.074)[0];te.append(V(0,yf+P[0]*math.sin(a)+P[1]*math.cos(a),zf-P[0]*math.cos(a)+P[1]*math.sin(a)))
-    zf,yf,cf,af=FLAP[1];a=math.radians(af);c=te[1];ORG[g]=dict(kind='drs',c=c.copy(),axis=V(1,0,0),open=-math.radians(OPEN));d=V(0,math.cos(a),math.sin(a));dd=V(0,-math.sin(a),math.cos(a))
+    zf,yf,cf,af=FLAP[1];a=math.radians(af);c=te[1];ORG[g]=dict(kind='drs',c=c.copy(),axis=V(1,0,0),open=-math.radians(OPEN)) if K.V!='B' else dict(kind='drs',c=V(0,FLAP[0][1]+.004,FLAP[0][0]-.016),axis=V(1,0,0),open=math.radians(21));d=V(0,math.cos(a),math.sin(a));dd=V(0,-math.sin(a),math.cos(a))
     if K.LOD<2:
         v=np.array([c+V(x,.6*dip(x),0)+d*a_+dd*b_ for x in xs for a_,b_ in((-.010,-.001),(.010,-.001),(.010,.0006),(-.010,.0006))]);add(g,'carbon',v,orient(v,grid(len(xs),4,cv=True),lambda p:dd*(1 if dd@(p-c-V(p[0],.6*dip(p[0]),0))>0 else -1))+[[0,1,2,3],[len(v)-1,len(v)-2,len(v)-3,len(v)-4]],sharp=20)
         for s in(-1,1):       # end pieces that tie the two flaps together
@@ -339,7 +347,7 @@ def build_rear():
         cyl(g,'steel',(0,y(-.61)+.040,-.622),(0,FLAP[0][1]+.034,-.690),.0045,12)
         for s in(-1,1):plate(g,'anoblack',fillet([(-.650,.880),(-.745,.915),(-.700,.950),(-.655,.935)],.010,4),.0035,lambda u,v_,h,s=s:V(s*.0095+h,v_,u),bev=.0012)
     # end plates: tall at the front edge, lower corner cut away to the back
-    O=[(-.345,.760),(-.335,.985),(-.362,1.018),(-.845,1.052),(-.872,1.030),(-.880,.780),(-.835,.560),(-.700,.520),(-.560,.560),(-.420,.660)];r=[.10,.05,.03,.02,.02,.10,.05,.10,.10,.10]
+    O=[(-.345,.760),(-.335,.985),(-.362,1.018),(-.845,1.052),(-.872,1.030),(-.880,.780),(-.835,.560),(-.700,.520),(-.560,.560),(-.420,.660)] if K.V!='B' else [(-.335,.800),(-.330,.955),(-.400,1.006),(-.780,1.052),(-.866,1.012),(-.880,.800),(-.868,.590),(-.760,.505),(-.600,.520),(-.440,.690)];r=[.10,.05,.03,.02,.02,.10,.05,.10,.10,.10]
     B0=lambda y:RW+.0052-.050*smooth((.80-y)/.28)-.006*smooth((y-.96)/.08);P=fillet(O,r,6)
     for s in(1,-1):
         bow=lambda z,y,s=s:s*B0(y)
@@ -350,8 +358,9 @@ def build_rear():
     # two pylons: from the gearbox up to the lower side of the main plane
     low=lambda z:y0_+dip(.08)+(z0-z)*math.tan(math.radians(a0))-.030
     P=[(-.262,.372),(-.400,.372),(-.418,.560),(-.470,.720),(-.530,low(-.53)),(-.405,low(-.405)),(-.360,.720),(-.312,.560)]
-    for s in(-1,1):
-        plate('rwing','carbon',fillet(P,[.004,.004,.14,.14,.004,.004,.14,.14],6),.022,lambda u,v_,h,s=s:V(s*(.082+.012*smooth((v_-.4)/.4))+h*(1-.3*smooth((v_-.70)/.12)),v_,u),bev=.0105,k=4)
+    if K.V=='B':P=[(-.262,.372),(-.410,.372),(-.436,.560),(-.492,.720),(-.560,low(-.56)),(-.405,low(-.405)),(-.352,.720),(-.300,.560)]      # one deep blade in the middle
+    for s in(-1,1) if K.V!='B' else(1,):
+        plate('rwing','carbon',fillet(P,[.004,.004,.14,.14,.004,.004,.14,.14],6),.022 if K.V!='B' else .034,lambda u,v_,h,s=s:V((s*(.082+.012*smooth((v_-.4)/.4)) if K.V!='B' else 0)+h*(1-.3*smooth((v_-.70)/.12)),v_,u),bev=.0105,k=4)
         for z,y in((-.31,.40),(-.355,.53),(-.375,.40)):bolt('rwing',(s*.0945,y,z),(s,0,0),.0042,.003)
     # tail: carbon crash box
     R=[]
