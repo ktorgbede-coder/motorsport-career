@@ -5,6 +5,7 @@ import {track as T,HALF} from './track.js';
 import {KERB,STREET,HAVEN} from './surface.js';
 import {CS} from './carclass.js';import {live as wearOn,PAIR,STINT} from './tyres.js';import {lacks,meter,NC} from './newcar.js';import {helps} from './carpush.js';
 import {WALLD,LINES,muRoad,AERO,RR,H,G,CGZ,WB,AP,BRK,foot} from './physics.js';
+const RAINY=9;      // metres earlier on the brakes in the rain, GP Challenger only: heavy and fast, it ran wide in the braking zones of Sakurano and lost most laps
 const COLD=120,DIG=.40;   // COLD: metres earlier on the brakes per share of grip that cold tyres lack. DIG: throttle to crawl out of gravel: less than this only just matches its drag
 const G_=[.58,.5,0]; // tow behind a car, load lost in its air, courage: measured with test/cars/passes.mjs, about 48 passes a race
 const CLZ=CS.close??3.6,CLS=CS.close?CS.close*2:5,PB=CS.passBrake??1,FB=CS.fuelBrake??0;   // metres later on the brakes in a pass; metres earlier per share of fuel weight
@@ -157,7 +158,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
     const heavy=b.fuel/CS.m;if(heavy>0){const a=AERO*v*v;f-=heavy*(.06+.5*a/(G+a))}                                   // the wings carry a heavier car: less left per kilo in the fast corners
     const nc=k.nc;let nB=0,nT=0;if(nc){const n=nc.n0+Math.max(0,me/L),tk=this.seat?.task,told=tk&&this.seat.run==='A'?me<3*L?0:cl(.35+.25*(me/L-3),0,.9):nc.told||0;if((nc.c=(nc.c||0)+1)%30===1){nc.b=lacks(nc,'brake',n,tk==='brake'?told:0);nc.w=lacks(nc,'wings',n,tk==='wings'?told:0);nc.p=lacks(nc,'power',n,tk==='power'?told:0)}nB=nc.b;nT=nc.p;f-=Math.abs(kA)>.0035?NC[1]*nc.w*cl((v-26)/18,0,1)+NC[2]*(nc.b+nc.w)*.5:0}
     if(this.live&&k.stage==='fly')f+=k.lapF+(qw?qw.one:0);f-=ease+k.slow;if(k.ph)f+=.003+.004*q.ovt;if(k.def>0)f-=.005;if(CS.close)f-=.015*wet;if(er===1)f+=.012;if(er===2)f+=.04;
-    const late=q.late*2-NC[0]*nB-heavy*FB+(k.ph?(7.5+3.5*q.ovt+1.5*q.ag)*PB:B&&B.tgt===k&&B.ph&&!k.def?.5+2.5*q.def:0)+(er===1?6:er===2?4:0)-(this.live&&CS.key==="cha"?cl(.985-k.tyre,0,.16)*COLD*cl((v-48)/22,0,1):0),look=v*.10,P=this.P,dd=cl(b.d,1-HALF,HALF-1),h1=at(E1,me),h0=at(E0,me),h2=at(E2,me);
+    const late=q.late*2-NC[0]*nB-heavy*FB+(k.ph?(7.5+3.5*q.ovt+1.5*q.ag)*PB:B&&B.tgt===k&&B.ph&&!k.def?.5+2.5*q.def:0)+(er===1?6:er===2?4:0)-(this.live&&CS.key==="cha"?cl(.985-k.tyre,0,.16)*COLD*cl((v-48)/22,0,1):0)-(CS.key==='cha'?wet*RAINY*cl((v-22)/25,0,1):0),look=v*.10,P=this.P,dd=cl(b.d,1-HALF,HALF-1),h1=at(E1,me),h0=at(E0,me),h2=at(E2,me);
     const vAt=s=>{const p1=at(P[1].V,s);if(dd>h1){const t=cl((dd-h1)/Math.max(1,h2-h1),0,1);return p1+(at(P[2].V,s)-p1)*t}const t=cl((h1-dd)/Math.max(1,h1-h0),0,1);return p1+(at(P[0].V,s)-p1)*t};
     const airy=1-.5*b.wash*.45*AERO*v*v/(G+AERO*v*v);                                                                    // what the lost load costs in this corner
     const vNow=vAt(me+look-late);let vt=Math.min(vNow,vAt(me+look*.4)*1.035)*f*(Math.abs(kA)>.004?airy:1),ff=cl((vAt(me+look-late+4)-vNow)/4*v,-19*mu0,0);

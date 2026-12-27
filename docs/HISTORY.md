@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 27 December 2026 – 03:10: opens on the menu, 20-minute qualifying
+- The game opens on Home instead of a KZ race (asked at 02:25). `calm` in js/hud.js: nobody has picked a session yet, so none is prepared; `choose()` in js/menu.js draws the cards. Sound comes on with the first click unless it was muted.
+- Regional, GP Prospect and GP Challenger qualify for 20 minutes (the owner's idea, 01:53) and fit a new set for the second run in the dry (`qGo` in js/pitwall.js). In eight test sessions all but one of 206 cars did two runs.
+- GP Challenger cars brake earlier in rain above 22 m/s (`RAINY` in js/carbrain.js): at Sakurano 12 to 13 of 22 set no time, now 1.
+- Checks: menu with a new game, a running career with an own driver, a series at another circuit; `test/load/oldsave.mjs rc55 rc56`.
+
 ## 27 December 2026 – 01:42: tyre temperatures
 - Dry tyres never reached their window at Kingsmere, Serra Alta and Sakurano in any car class, hards almost nowhere (the owner saw hards cold for 19 laps in GP Challenger). Cooling is now set per class and circuit (`DUCT` in js/tyres.js, found with test/cars2/cal.mjs), as teams do with pressures and brake ducts; the core heats a little faster (`cc` in js/carclass.js). Softs work after three to four laps, mediums after about four, hards after about five; nothing overheats in 20 laps.
 - Rain tyres unchanged. Known: up to 5 degrees low at Sakurano in the faster classes.
