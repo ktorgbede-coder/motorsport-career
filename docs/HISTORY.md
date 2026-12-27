@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 27 December 2026 – 05:00: sharper picture for everyone
+- The scene is drawn with about half the points of the screen and put together at full size from several shifted frames (js/upscale.js, js/post.js, `size()` in js/main.js). The first version went in switched off at 03:44. Off on low quality and without WebGPU; `#meter-<track>-plain` or `?noup` shows the old picture.
+- 04:43: cars and karts left trails in long zoom shots. Single-seaters counted as standing still (`moves` missing in `place()`, js/natcar.js), depth was compared as raw values, and turning wheels were looked up in the wrong place: their motion now follows the hub (js/natcar.js, js/kart.js and `__previous` in lib/three.webgpu.js).
+- Lens blur is measured in drawn points, so it grew when the scene was drawn smaller; it now keeps its share of the screen (`dk` in js/post.js).
+- On the owner's Mac (900x495 window, high): 56 to 60 pictures a second at Kingsmere with 16 National cars, 60 at Valdoro with karts, like before. Rain and a full-screen window not measured yet.
+
 ## 27 December 2026 – 03:37: calmer weaving in the rain
 - Drivers weaved as wide on wet tyres as on dry ones, until the core was well inside the window, which rain tyres rarely reach (the owner asked at 03:30). `qWarm` in js/pitwall.js: 62 % less on a wet road, less still near the window, none from 16 degrees earlier on; js/formup.js: the same on the formation lap. In the dry nothing changed.
 - Sakurano, rain: 550 instead of 4,924 car-seconds of weaving in GP Prospect, 1,292 instead of 3,405 in GP Challenger, same lap times. National and Regional cars leave the pits close enough to temperature and do not weave in a wet qualifying.
