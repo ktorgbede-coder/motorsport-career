@@ -1,0 +1,5 @@
+// node visitor.cjs <track> [nat|reg|pro|cha]: opens a circuit the way a visitor of the shared link gets it, without any .glb or .bin file.
+const {chromium}=require('playwright');(async()=>{const[,,t,cls='nat',hash='']=process.argv;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await b.newPage({viewport:{width:480,height:270}});const bad=[];p.on('response',r=>{if(r.status()>=400)bad.push(r.url().split('/').pop())});p.on('pageerror',e=>bad.push('ERR '+e.message.slice(0,150)));p.on('console',m=>{const x=m.text();if(['error','warning'].includes(m.type())&&!/GL Driver|GL_/.test(x))bad.push(x.slice(0,150))});
+await p.addInitScript(([c])=>{localStorage.setItem('vkr.class',c)},[cls]);await p.goto(`http://localhost:8201/index.html?gl&q=low&px=.2&track=${t}${hash}`);let ok=false,at='';const t0=Date.now();while(Date.now()-t0<280000&&!ok){await p.waitForTimeout(1500);[ok,at]=await p.evaluate(()=>[!!window.__ready,window.__err||localStorage.getItem('vkr.load')]).catch(()=>[false,'-'])}
+console.log(ok?'OK ':'BAD',t,cls,Math.round((Date.now()-t0)/1000)+'s',at,bad.join(' ; '));process.exit()})()

@@ -145,12 +145,12 @@ The flap opens on up to three marked straights, from the third lap on, on a dry 
 A street circuit between concrete barriers: down one bank of a canal under cherry trees, a hairpin over the bridge and back up the other bank. The paddock is a night festival with food stalls, a stage and a desk where drivers who are free give autographs.
 
 ## Podiums
-Karts have the podium of the kart track. National and Regional cars use the deck of the circuit, with trophies of their own. GP Prospect gets a deck with a video wall that shows each driver, stage lights, confetti and a bigger crowd. GP Challenger has a stage above the garages: a cooldown room where the first three watch the race again, a wide video wall, and the crowd on the start straight below. Its car is not in the game yet; `#podium-challenger` shows the ceremony at a car circuit.
+Karts have the podium of the kart track. National and Regional cars use the deck of the circuit, with trophies of their own. GP Prospect gets a deck with a video wall that shows each driver, stage lights, confetti and a bigger crowd. GP Challenger has a stage above the garages: a cooldown room where the first three watch the race again, a wide video wall, and the crowd on the start straight below. `#podium-challenger` shows the ceremony at a car circuit.
 
 ## Autodromo di Castelnuovo
 
 Only GP Challenger and Grand Prix race here, every season.
-A circuit from the old days in the Italian wine country. A long concrete curve, banked 24 degrees, wraps round a hill with a walled town and a castle. Everybody takes it flat out, side by side, and brakes hard behind it. National cars, Regional cars, GP Prospect and GP Challenger race here.
+A circuit from the old days in the Italian wine country. A long concrete curve, banked 24 degrees, wraps round a hill with a walled town and a castle. Everybody takes it flat out, side by side, and brakes hard behind it.
 
 ## Test days in cars
 
@@ -159,7 +159,9 @@ After the last round, Regional teams invite National drivers and GP Prospect tea
 When a junior program asks the WCRA to let a driver skip a class, the driver is first tested in the higher class's car against its regulars. The report is worth up to 20 of the 100 points of the decision. This stays rare.
 
 ## GP Challenger
-The last step before Grand Prix: eleven teams with two cars each, watchable at Auerwald, Castelnuovo, Kingsmere, Serra Alta and Sakurano when the series goes there.
+The last step before Grand Prix: eleven teams with two cars each, watchable at Auerwald, Castelnuovo, Kingsmere and Sakurano. Its ten rounds: Auerwald, Kingsmere, Port Selene, Sakurano, Ostermoor, Port Aurelle, Qasr Marin, Lagoa Alta, Valmont Park and, always last, Castelnuovo. Circuits that are not drawn yet are run by the computer.
+
+The paddock is a street of eleven team places: a tiled floor under a white roof, both cars on stands, engineers in an office above the workshop trailer, tyre ground, weighing and technical checks at one end.
 
 | | |
 |---|---|
@@ -167,7 +169,7 @@ The last step before Grand Prix: eleven teams with two cars each, watchable at A
 | Sprint | 120 km or 45 minutes; the first ten of qualifying start in reverse order; points 10-8-6-5-4-3-2-1 |
 | Feature race | 170 km or 60 minutes; one tyre stop is compulsory, not in the first five laps or on the last one, and both dry tyre types must be used; points 25-18-15-12-10-8-6-4-2-1 |
 | Fastest lap | 1 point if the driver finishes in the top ten |
-| Laps | Auerwald 30 and 42, Castelnuovo 29 and 40, Kingsmere 26 and 37, Serra Alta 33 and 46, Sakurano 27 and 37 |
+| Laps | Auerwald 30 and 42, Castelnuovo 29 and 40, Kingsmere 26 and 37, Sakurano 27 and 37 |
 
 Cars start with fuel for the whole race and get quicker as it burns off. The timing tower shows the tyre type of every car; a filled ring means that the compulsory stop is done. Teams stop early to gain time on fresh tyres, answer a rival's stop, or stay out for a late attack. A stop takes 3 to 5 seconds, sometimes much longer when a wheel sticks. In rain everybody runs wet tyres and no stop is needed.
 

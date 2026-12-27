@@ -1,5 +1,6 @@
 // Hair and beards for the evening: some hundred narrow ribbons of strands on every head, tied to the points of the hair and the skin that people.js keeps for each person
 // (a/gala_hair.bin, own work, built by test/gala/build/hair.mjs). The painted hair of people.js stays below them as the dark ground.
+import {table} from './pack.js';
 import * as THREE from 'three/webgpu';
 import {Fn,attribute,textureLoad,ivec2,int,float,vec2,vec3,vec4,mix,smoothstep,step,dot,abs,max,sin,fract,floor,varying,uniform,positionPrevious,normalLocal,normalView,normalViewGeometry,normalWorld,positionWorld,positionView,positionViewDirection,normalize,screenCoordinate,dFdx,dFdy,fwidth,diffuseColor,sqrt} from 'three/tsl';
 const WT=1024;export const frameNo=uniform(0);
@@ -9,7 +10,7 @@ export const grain=()=>fract(fract(dot(screenCoordinate.xy.add(frameNo.mul(5.588
 class HairModel extends THREE.PhysicalLightingModel{direct({lightDirection:L,lightColor:C,reflectedLight:r},b){const m=b.material,T=m.dirNode,N=normalView,V=positionViewDirection,H=normalize(L.add(V)),nl=dot(N,L),wrap=nl.add(.35).div(1.35).clamp(0,1),tl=dot(T,L),sl=sqrt(tl.mul(tl).oneMinus().max(0)),c=diffuseColor.rgb;r.directDiffuse.addAssign(C.mul(c).mul(sl.mul(.65).add(.2)).mul(wrap).mul(1/Math.PI).mul(1.08));
   const lobe=(sh,p)=>{const t=normalize(T.add(N.mul(sh))),th=dot(t,H);return sqrt(th.mul(th).oneMinus().max(0)).pow(p)};const vis=smoothstep(-.15,.45,nl);r.directSpecular.addAssign(C.mul(vis).mul(lobe(m.shNode.mul(.16).add(-.09),110).mul(.040).add(lobe(m.shNode.mul(.20).add(.10),22).mul(c.add(.012)).mul(.42))))}}
 class HairMaterial extends THREE.MeshStandardNodeMaterial{setupLightingModel(){return new HairModel()}}
-let F=null;export const loadHair=()=>F??=(async()=>{const r=await fetch('a/gala_hair.bin');if(!r.ok)throw new Error('gala_hair '+r.status);const b=await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(),n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,R={};
+let F=null;export const loadHair=()=>F??=(async()=>{const b=await table('a/gala_hair.bin'),n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,R={};
   for(const k in h){const L=h[k],i=new Uint16Array(b,o+L.a,L.n*3),w=new Int16Array(b,o+L.b,L.n*3),B=new Float32Array(L.n*3);for(let e=0;e<L.n;e++){B[e*3]=w[e*3]/4096;B[e*3+1]=w[e*3+1]/4096;B[e*3+2]=w[e*3+2]/1e5}const q=k[0]==='h'?1:0;R[k]={id:new THREE.BufferAttribute(Float32Array.from(i),3),bc:new THREE.BufferAttribute(B,3),cd:new THREE.BufferAttribute(new Uint8Array(b,o+L.c,L.n*4),4,true),I:new THREE.BufferAttribute(new Uint16Array(b,o+L.i,L.m),1),tris:L.m/3,hair:q}}return R})().catch(e=>{F=null;throw e});
 export class Strands{
   // H: Faces of people.js, D: loadHair(), lit(P,N,row) adds the light of the room

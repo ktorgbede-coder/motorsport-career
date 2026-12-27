@@ -1,7 +1,7 @@
 // What makes the paddock of a circuit for cars busy: open transporters with cars under covers, awnings of the support series, tyre trolleys on the move, buggies, fork lifts, buffets,
 // flight cases, engineers with tablets, guests with a guide. Called by paddockday.js with its building stones K. Everything in metres, front of each thing at +z. The people who walk: strollers() below.
 import * as THREE from 'three/webgpu';
-import {TEAMS,PITS} from './pitdata.js';import {NatCars} from './natcar.js';import {cab} from './paddocktruck.js';
+import {TEAMS,PITS} from './pitdata.js';import {NatCars} from './natcar.js';import {cab} from './paddocktruck.js';import {CK as CLS} from './carclass.js';import {specOf} from './natlivery.js';import {chaPaddock} from './chapaddock.js';
 export function paddockLife(H,K){const{W,U,R,add,std,P3,h,box,strut,paintG,bx,group,turnG,solid,nz}=H,{c3,LT,cast,put,put2,man,at,sg,lathe,tyre,rack,table,parasol,marquee,scooter,cart,brand,CK,AL,DK,WH,TY,GR,WOOD,RED,YEL}=K,PI=Math.PI,V2=THREE.Vector2;
   const TC=(i,q=1,e=0)=>[-(1+(i%14)*2+e),q,0],crew=i=>({top:c3(TEAMS[i%14][1]),cap:c3(TEAMS[i%14][2]),leg:[.03,.03,.035],team:i%14,crew:i%4,near:'g'}),noT={near:'g'},own=crew;const trucks=H.trucks={};   // trucks, awnings and their people belong to the teams of the session on screen
 
@@ -61,6 +61,7 @@ export function paddockLife(H,K){const{W,U,R,add,std,P3,h,box,strut,paintG,bx,gr
      // to the right of the awning: power or fuel, flight cases, a trolley of tyres; scooters at the corner
      const Y=Z-2.2;if(o.fuel)fuel(x+5.6,Y,.1);else gen(x+5.7,Y-.4,.05);cases(x+4.6,Y+2.4,.06,3);cart(x+7.2,Y+1.6,.5+i*.3,i%3);scooter(X-w/2-1.0,Z-.6,.4,TC(i,.9));if(i%2)scooter(X-w/2-1.9,Z-.5,.25,TC(i,.9,1));
      const G=[x+5.2,Y-1.4];cable([G,[x+4.0,Z-3.4],[x+3.2,Z-4.0],[X+w/2-.4,Z-4.4,.05]],DK);cable([[x+5.0,Y-1.5],[x+3.8,Z-5.6],[x+1.5,z+4.3],[x+.4,z+2.7,.05]],[.45,.20,.02]);cable([[X-w/2+.3,Z-d+.1,.05],[X-w/2-.7,Z-d-.8],[x-6.3,z+3.0],[x-5.6,z+2.5,.4]],[.03,.08,.30],.015)};
+  if(CLS==='cha')chaPaddock(H,K,{TC,crew,trucks,wheelT,wheelX,side,cab,gen,cases,buggy,fence,cable,ramp,car,truck,buffet,fork});else{
   compound(-156,-136,2,{car:1});compound(-177.5,-136,9,{fuel:1,c:[.36,.33,.45]});compound(-199,-136,5,{c:[.80,.79,.76]});compound(112,-143,7,{car:1,fuel:1,c:[.30,.36,.48]});compound(134,-143,11,{});compound(156,-145,0,{car:1});
   for(const[x,z,i]of[[-156,-159,12],[-177.5,-159,1],[-199,-159,4],[118,-160.5,6],[140,-160.5,3]])truck(x,z,0,i,{});ramp(-150.4,-133.2,PI/2,4);ramp(117.2,-140.4,PI/2,4);
   for(const[a,b,r,i]of[[-166.4,-131,.3,0],[-188.2,-131.4,-.2,1],[123.6,-137,.2,2],[145.4,-138,-.3,0]]){cart(a,b,r,i);man('hips',a-.9,b+.4,1.2,own([2,9,7,11][i]||2))}
@@ -69,14 +70,19 @@ export function paddockLife(H,K){const{W,U,R,add,std,P3,h,box,strut,paintG,bx,gr
   buffet(42,-133.4,0,5.2);buffet(74,-134,PI,3.8);buffet(-8,-135.6,0,4.2);
   for(const[a,b,r,i,q]of[[-30,-106.2,1.45,3,1],[62,-112.4,-1.6,6,2],[-86,-111,1.7,10,1],[158,-119.5,-1.2,1,0],[-142,-124,.3,12,2],[100,-126,2.9,8,0],[-66,-134.6,-1.5,4,1],[18,-104.6,-1.62,13,0]])buggy(a,b,r,i%3===2?WH:TC(i),q);fork(-120.5,-121.5,-2.2);fork(98,-133,.9);
   fence(-210,-108,-146,-108);fence(-146,-108,-146,-104);fence(104,-122.5,152,-122.5);fence(181,-116,181,-150);fence(100,-103.5,112,-103.5);
+  }
   for(const[a,b,r,n]of[[-73,-101.9,0,5],[-34,-101.9,0,4],[26,-101.8,0,5],[62,-101.9,0,3],[-99,-133,PI/2,5],[96,-108,.1,4]])cases(a,b,r,n);
   // tyre trolleys pushed by a pair, engineers in twos over a tablet, a guest tour with its guide
   [[-56,-107.4,1.57],[4,-108.2,-1.57],[52,-106.6,1.52],[-92,-106.8,-1.5],[-126,-120.5,2.6],[-150,-112,-1.6]].forEach(([x,z,r],i)=>{cart(x,z,r,0);const o=crew(i*3+1);man('rail',...at(x,z,r,0,-1.42),r,o);man('stand',...at(x,z,r,.95,.3),r+.1,o)});
   PITS.bays.forEach((b,k)=>{if(k%3===2)return;const i=b.team,o=crew(i),x=b.x+(k%2?.6:-.6),z=-101.9-(k%4)*.5;man('clip',x,z,.4,o);man(k%2?'chin':'point',x+.72,z+.25,-1.2,o)});
   for(const[X,Z,r]of[[-22,-110.5,.2],[86,-109,-.5],[-170,-121.5,PI]]){man('point',X,Z,r+PI,{top:GR,near:'g'});for(let k=0;k<9;k++)man(['stand','photo','cross','pocket','photo','drink','chin','stand','hips'][k],...at(X,Z,r,-1.9+(k%5)*.95,-(1.5+(k>4?.85:0)+R()*.25)),r+(R()-.5)*.4)}
   // ---- the cars: repainted never, moved never, so their tables are written once
-  if(H.A.nat&&CARS.length){const nat=new NatCars(H.A.nat,H.scene,{max:CARS.length,near:0,cell:512});const wear=L=>CARS.forEach((c,k)=>{const[n,a,b]=L[c.i%14];nat.livery(k,{col:[a,b,'#14161b'],num:21+k*7%60,last:['Aldern','Vesely','Marchetti','Ode','Kranz','Lund','Pires'][k%7],team:n,sponsor:['RHENOL','ADLER','PULSAR'],pat:k%5,flake:.5})});wear(TEAMS);let was='';H.trucksOf=L=>{CK.teams(L);const q=JSON.stringify(L);if(q!==was){was=q;wear(L)}};CARS.forEach((c,k)=>{nat.set(k,{x:c.x,y:c.y,z:c.z,yaw:c.r,steer:(k%3-1)*.12,belts:true,dirt:.08,screen:0});});
+  if(CLS==='cha'&&H.A.nat)own2();else if(H.A.nat&&CARS.length){const nat=new NatCars(H.A.nat,H.scene,{max:CARS.length,near:0,cell:512});const wear=L=>CARS.forEach((c,k)=>{const[n,a,b]=L[c.i%14];nat.livery(k,{col:[a,b,'#14161b'],num:21+k*7%60,last:['Aldern','Vesely','Marchetti','Ode','Kranz','Lund','Pires'][k%7],team:n,sponsor:['RHENOL','ADLER','PULSAR'],pat:k%5,flake:.5})});wear(TEAMS);let was='';H.trucksOf=L=>{CK.teams(L);const q=JSON.stringify(L);if(q!==was){was=q;wear(L)}};CARS.forEach((c,k)=>{nat.set(k,{x:c.x,y:c.y,z:c.z,yaw:c.r,steer:(k%3-1)*.12,belts:true,dirt:.08,screen:0});});
     let on=null;H.park=cam=>{const p=cam.position,zoom=Math.tan(cam.fov*PI/360)/.36,s=p.z<-66&&p.x>-260&&p.x<240;let any=false;if(s)for(const c of CARS){const d=Math.hypot(p.x-c.x,p.z-c.z)*zoom;c.hide=d>150;any||=!c.hide}if(!any&&on===false)return;CARS.forEach((c,k)=>{nat.cars[k].s.hide=!s||c.hide});nat.update(cam);on=any}}
+  // GP Challenger: the places show the real cars of the two drivers. A car stands there only when it cannot be anywhere else: retired and brought back, or while somebody looks at the team before or after the session
+  function own2(){const nat=new NatCars(H.A.nat,H.scene,{max:CARS.length,near:2,cell:512}),OFF=[[1.62,.17],[-1.62,.17],[1.62,.49],[-1.62,.49]].map(([x,y],k)=>new THREE.Matrix4().makeRotationZ(PI/2).setPosition(x,y,k<2?.75:.75)),worn=[];let on=null;CARS.forEach((c,k)=>{nat.set(k,{x:c.x,y:c.y,z:c.z,yaw:c.r,steer:0,belts:true,dirt:.05,screen:0,wheels:[0,1,2,3].map(q=>({ang:q*.7,travel:0,off:c.o.off?OFF[q].clone().setPosition(OFF[q].elements[12],OFF[q].elements[13]-c.o.up,.9):undefined}))});nat.cars[k].s.hide=true});
+    H.trucksOf=L=>CK.teams(L);H.parkRace=race=>H.race_=race;
+    H.park=(cam,race)=>{const p=cam.position,zoom=Math.tan(cam.fov*PI/360)/.36,s=p.z<-66&&p.x>-260&&p.x<240&&race?.karts;let any=false;if(s)for(const c of CARS){const k=race.karts.find(k=>k.bay===c.o.seat),still=race.state==='grid'||race.state==='done';c.hide=!k?.drv||!(W.looking&&still||k.out&&k.y<-50)||Math.hypot(p.x-c.x,p.z-c.z)*zoom>150;any||=!c.hide;if(!c.hide){const i=CARS.indexOf(c);if(worn[i]!==k.drv){worn[i]=k.drv;nat.livery(i,specOf(k.drv))}}}if(!any&&on===false)return;CARS.forEach((c,k)=>{nat.cars[k].s.hide=!s||c.hide});nat.update(cam);on=any}}
 }
 // people on foot, played by the mechanics of pitcrew.js as long as no car needs them: back and forth along the lanes near the camera, round whoever stands there
 const LANES=[[-104.6,-95,100],[-109.4,-98,100],[-112.8,-95,108],[-82.75,-100,84],[-103.4,-96,96],[-114.4,-205,-146],[-120.4,104,176],[-132.4,-88,-14]];

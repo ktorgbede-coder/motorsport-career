@@ -1,6 +1,6 @@
 // National car weekends that can be watched: which circuit a series visits, who is on the grid, and what a watched session leaves behind.
 // Pure logic, runs in node. Installed on Career by career.js. A watched result is used by Authority.run() instead of its own draw.
-import {STATS} from './race.js';import {programInfo} from './teams.js';import {nature,weights} from './style.js';import {TRACKS} from './tracks.js';import {kg,isCar,classOf,nameOf} from './carclass.js';import {CLASSES,natPlace,formPlace} from './authority.js';import {artOf,facts,figures,LEAGUES} from './career.js';
+import {STATS} from './race.js';import {programInfo} from './teams.js';import {nature,weights} from './style.js';import {TRACKS} from './tracks.js';import {kg,isCar,classOf,nameOf} from './carclass.js';import {CLASSES,natPlace,carPlace} from './authority.js';import {artOf,facts,figures,LEAGUES} from './career.js';
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0},rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},cl=(x,a,b)=>x<a?a:x>b?b:x,r3=x=>Math.round(x*1000)/1000;
 const bell=R=>(R()+R()+R()+R()-2)*1.72;
 export const CARLAPS=9,QLAPS=3,LAPS={nat:CARLAPS,reg:10,pro:12,cha:22},KM2=[170,120],LIMIT2=[3600,2700];   // GP Challenger runs the full real distance: as many laps as it takes to pass 170 km in the feature race and 120 km in the sprint, or an hour and 45 minutes [feature, sprint]
@@ -22,7 +22,7 @@ const M={
   carGroup(key){const m=/^nat([0-2])$/.exec(key||'');return m?+m[1]:/^(reg[01]|pro0|cha0)$/.test(key||'')?key:-1},
   // every series of a class that has a race on a drawn circuit this weekend
   carsOpen(key){return CLASSES.filter(k=>/^(nat|reg|pro|cha)$/.test(k.key)&&(!key||k.key===key)).flatMap(k=>k.groups.map((_,g)=>k.key==='nat'?g:k.key+g)).filter(g=>this.carOpen(g))},
-  carTrack(g,r=this.S.round){const[k,q]=kg(g);return CARTOUR[k==='nat'?natPlace(q,r,this.S.season):formPlace(this.S.seed,k,q,r,this.S.season)]},
+  carTrack(g,r=this.S.round){const[k,q]=kg(g);return CARTOUR[k==='nat'?natPlace(q,r,this.S.season):carPlace(this.S.seed,k,q,r,this.S.season)]},
   // the circuit of a round if it is built, else null
   carDrawn(g,r){const id=this.carTrack(g,r),t=TRACKS[id];return t&&!t.soon?id:null},
   // can it be watched: the circuit is built and the season still has this round

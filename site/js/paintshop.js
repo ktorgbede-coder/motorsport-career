@@ -1,7 +1,7 @@
 // The helmet a driver of the agency wears: what is on offer this season, what was chosen, what it cost. Designs and drawing are in helmets.js.
 // Everybody else wears what helmets.js decides from who they are. Installed on Career by career.js; saved as S.hl[uid] = [key, season, round].
 import {designOf,offers,STUDIOS,OWNSAY,coreOf} from './helmets.js';import {EVENTS,SHARE,PRICE,occasion} from './specials.js';
-import {TRACKS} from './tracks.js';import {CARTOUR} from './carday.js';import {outline,ROUNDS} from './career.js';import {natPlace,formPlace,placeOf} from './authority.js';
+import {TRACKS} from './tracks.js';import {CARTOUR} from './carday.js';import {outline,ROUNDS} from './career.js';import {natPlace,carPlace,placeOf} from './authority.js';
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return h>>>0};
 // the line of a circuit as points between -1 and 1, for painting
 const MAPS={};function mapOf(id){if(MAPS[id])return MAPS[id];const P=[];let q=null;for(const m of outline(id).d.matchAll(/([MLA])([^MLAZ]+)/g)){const n=m[2].trim().split(/[ ,]+/).map(Number);if(m[1]!=='A'){P.push(q=[n[0],n[1]]);continue}
@@ -13,7 +13,7 @@ const M={
   helmHead(uid){const e=this.E[uid];if(e)return this.racer(e);const d=this.wc.S.d[uid];return d?this.dressUp(uid,d,this.carRacer(uid,d,{n:new Set(),c:new Set()})):null},
   helmets(uid){let d=this.helmHead(uid);if(!d)return null;const one=d.one?{...designOf(d),name:EVENTS[d.one.k].name}:null;d={...d,one:null};const now=designOf(d),own=[0,1,2].map(i=>({key:'own:'+i,studio:null,name:['The first drawing','Colours swapped','Big race number'][i],text:OWNSAY[i](coreOf(d).motif),price:120})),L=[...own,...offers({...d,gear:{...d.gear,level:Math.min(6,(d.gear?.level||0)+1)}},this.S.season).filter(o=>o.studio)].filter(o=>o.key!==now.key),cash=this.ag.S?.money||0;return{driver:d,one,now:{...now,name:now.studio?STUDIOS[now.studio].name:'Own drawing'},list:L.map(o=>({...o,design:designOf({...d,helm:o.key}),ok:o.price<=cash}))}},
   // ---- helmets for one weekend (specials.js)
-  placeAt(d,r){return d.k==='nat'?natPlace(d.g,r,this.S.season):formPlace(this.S.seed,d.k,d.g,r,this.S.season)},
+  placeAt(d,r){return d.k==='nat'?natPlace(d.g,r,this.S.season):carPlace(this.S.seed,d.k,d.g,r,this.S.season)},
   // the reason a driver has in a round of this season: {k, n, track}
   reason(uid,d,r=this.S.round){const id=CARTOUR[this.placeAt(d,r)],t=TRACKS[id],l=d.h.at(-1),starts=(d.cs||0)*ROUNDS+r+1,k=occasion({tier:d.k,nation:d.n,track:t?{id,nation:t.nation}:null,round:r,rounds:ROUNDS,starts,champion:!!l&&l[0]===this.S.season-1&&l[2]===1});
     return k?{k,n:k==='start'?starts:k==='gold'?d.h.filter(h=>h[2]===1).length:0,track:id,r}:null},

@@ -2,6 +2,20 @@
 
 Times are New York time.
 
+## 27 December 2026 – GP Challenger paddock and its own calendar
+- The owner asked for the GP Challenger paddock to match real life (14:38). New: js/chapaddock.js. A street of eleven team places as in the real junior paddock behind Grand Prix weekends: tiled floor under a white roof of 13.8 by 10 m, printed panels, lit team sign, the two cars on stands with their wheels off, a workshop trailer with a raised office for the engineers, a transport trailer, tyre trolleys, wings, monitors, crew and guests behind a belt. West: tyre ground with a rack for each team and the supplier's trucks. Technical tent with scales. East: trucks of the series. No scooters, because the real event notes ban them. Trucks of junior programs stand behind.
+- The drivers' own cars stand there only while nobody is racing them: before the start, after the race, or when they have retired.
+- Before, the middle of the paddock showed kart teams at car races; now it shows the teams of the session (js/paddock.js).
+- Team signs in the pits could keep the old names for up to 16 pictures after a new session; they change at once now (js/pitroad.js, `wake`).
+- Calendar (14:55 and 15:00): Harbour Point, Lac Vernier, Dunmarrow, Red Mesa, Montefiore and Serra Alta no longer appear in GP Challenger. New names: Port Aurelle (harbour streets), Qasr Marin (desert, night), Lagoa Alta (hilly bowl), Valmont Park (fast, in a park). Not drawn yet, so the computer runs them. Ten rounds, Castelnuovo last. A running season keeps the rounds it has run (`S.cy`, `chaPlace` in js/authority.js). Test: test/cars/exclusive.mjs.
+- 15:05: the owner chose "The fort on the hill" as layout for Qasr Marin (test/cars/qasr.py).
+
+## 27 December 2026 – 14:38: the game loads for friends
+- A friend of the owner opened a copy of the game and it stood still at "Loading the circuit". People who open a shared link or a copy do not receive .glb and .bin files. Blocking those files here gave the same picture: 31 of 39 files, bar at 56 percent.
+- All 44 models and tables are now kept as JSON (site/a/*_glb.json, *_bin.json), read by js/pack.js. The originals moved to models/; build/pack_models.py writes the JSON files. The total grows from 72 to 95 MB, a junior kart race loads about 3 MB more.
+- The error message used to be overwritten by files that arrived later, so a failure looked like a frozen bar. Now the message stays, with a "Try again" button; missing files are asked for three times; the loading text counts the files.
+- Tests: test/load/packed.mjs (same bytes), test/load/visitor.py and visitor.cjs (every circuit without .glb and .bin).
+
 ## 27 December 2026 – 14:30: no leftover cars on the grid during test days
 - The owner saw a grid of cars on the start line on the single-seater day. The cars of the session before were still drawn when the next one had fewer cars. js/kart.js now takes them away at every new session (test: test/cars2/few.cjs).
 

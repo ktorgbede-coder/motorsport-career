@@ -262,6 +262,6 @@ export function carWorld(A,scene,V){
     for(let y=0;y<SHt;y+=256){const hh=Math.min(256,SHt-y),d=c.getImageData(0,y,SWd,hh).data;for(let i=0,o=y*SWd,e=SWd*hh;i<e;i++)sdat[o+i]=d[i*4]}shadeT.needsUpdate=true;cv.width=cv.height=1}}
   const v=new V3();let lx=1e9,lz=1e9,lf=0,warm=0;
   W.update=(dt,race,camera)=>{const c=camera.position,zoom=Math.tan(camera.fov*Math.PI/360)/.36;if(warm>0||Math.abs(c.x-lx)+Math.abs(c.z-lz)>4||Math.abs(zoom-lf)>.04){lx=c.x;lz=c.z;lf=zoom;for(const e of LODS){let d=1e9;for(const p of e.pts)d=Math.min(d,Math.hypot(p[0]-c.x,p[1]-c.z));d*=Math.max(.25,zoom);let k=0;for(let i=1;i<e.list.length;i++)if(d>=e.list[i].d)k=i;e.list.forEach((q,i)=>q.o.visible=warm>0||i===k)}if(warm>0){warm--;lx=1e9}}
-    H.shadows?.();H.tick?.(dt,race,camera);H.park?.(camera);V.update?.(H,dt,race,camera);W.crowd.update(dt,race,camera);W.paddock?.update?.(camera)};
+    H.shadows?.();H.tick?.(dt,race,camera);H.park?.(camera,race);V.update?.(H,dt,race,camera);W.crowd.update(dt,race,camera);W.paddock?.update?.(camera)};
   W.setWeather=w=>{const c=V.weather[w];U.lamp.value=c.lamp;U.wind.value=c.wind;V.setWeather?.(H,w)};
   W.kit=H;return W}

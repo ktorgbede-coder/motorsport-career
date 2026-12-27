@@ -16,7 +16,7 @@ const ALL=[...CLASSES,...SERIES],BY=Object.fromEntries(ALL.map(c=>[c.key,c])),AT
 // Grand Prix teams. The first eight belong to a junior program (same order as PROGRAMS in career.js), the ninth program only has a GP Challenger team
 export const GPTEAMS=['Aurelio Corse','Norvane','Kronberg','Meridian','Castellane','Highmoor','Tessara','Akagane','Varnholt','Solenti']; // same order as GP in grandprix.js
 import {CREWS,ALL14,TOP11,crewFor} from './carcrews.js';
-const PLACES=['Montefiore','Auerwald','Kingsmere','Port Selene','Lac Vernier','Sakurano','Serra Alta','Red Mesa','Castelnuovo','Dunmarrow','Ostermoor','Harbour Point'];
+const PLACES=['Montefiore','Auerwald','Kingsmere','Port Selene','Lac Vernier','Sakurano','Serra Alta','Red Mesa','Castelnuovo','Dunmarrow','Ostermoor','Harbour Point','Port Aurelle','Qasr Marin','Lagoa Alta','Valmont Park'];
 // The National cars: ten rounds at ten circuits. NAT[series] is one season as indices of PLACES; the four circuits that are or will be drawn (1, 2, 4, 6) are spread so that every weekend has one of them. Every season starts somewhere else
 const NAT=[[5,1,9,8,2,10,11,4,3,6],[6,7,11,1,0,5,2,3,8,4],[0,8,4,9,10,1,3,6,2,7]];
 const SPRINT=[10,8,6,5,4,3,2,1];
@@ -26,6 +26,13 @@ const HOME=8,NATALT=[7,10,5];let SINCE=[1,0];export const since=a=>{SINCE=a};con
 // Regional and GP Prospect: ten rounds at ten of the twelve circuits, another order every season
 // GP Challenger and Grand Prix never leave out Castelnuovo, where their big podium stands: in a season without it, it takes the last round. Everybody else goes to one of the two circuits their season leaves out, a drawn one if there is one
 export const formPlace=(seed,k,g,r,s)=>{const h=hash(`${seed}/${s}/${k}`)%12+(k==='reg'?g*3:0),p=(h+r*5)%12,top=k==='cha'||k==='gp';if(!only(s,r)||(top?r!==9:p!==HOME))return p;const a=(h+50)%12,b=(h+55)%12;return top?a===HOME||b===HOME?HOME:p:[1,2,5,6].includes(b)?b:a};
+// GP Challenger has its own ten (the owner, 27 December 2026): without Harbour Point, Lac Vernier, Dunmarrow, Red Mesa, Montefiore and Serra Alta, with four circuits that no lower series visits: 12 a street circuit round a harbour, 13 desert by night, 14 a hilly bowl
+// under changeable skies, 15 an old, very fast circuit in a park. All ten come every season in another order, Castelnuovo last. A season under way keeps the races it has run: the list holds from season, round OWN on
+export const CHA=[1,2,3,5,10,12,13,14,15];let OWN=[1,0];export const ownFrom=a=>{OWN=a;chaL.clear()};const chaL=new Map();
+const chaPlace=(seed,k,g,r,s)=>{const key=seed+'/'+s;let L=chaL.get(key);if(!L){if(chaL.size>40)chaL.clear();const n=s<OWN[0]?10:s===OWN[0]?Math.min(10,OWN[1]):0;L=[];for(let i=0;i<n;i++)L.push(formPlace(seed,k,g,i,s));const h=hash(`${seed}/${s}/cha10`),R=rng(h),D=CHA.filter(p=>!L.includes(p));for(let i=D.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[D[i],D[j]]=[D[j],D[i]]}
+  // drawn circuits spread over the season, so that there is something to watch every other weekend
+  const A=D.filter(p=>DRAWN.includes(p)),B=D.filter(p=>!DRAWN.includes(p)),m=10-n-(L.includes(HOME)?0:1);for(let i=0;i<m;i++)L.push((i%2===h%2&&A.length||!B.length?A:B).shift());if(L.length<10)L.push(HOME);chaL.set(key,L)}return L[r]},DRAWN=[1,2,5,6,8];
+export const carPlace=(seed,k,g,r,s)=>k==='cha'?chaPlace(seed,k,g,r,s):formPlace(seed,k,g,r,s);
 export const placeOf=t=>PLACES[+t.slice(1)]||t;
 export const COUNCIL=[0,3,6,9]; // the council meets before these rounds (0-based)
 export const WEIGHT={results:40,test:20,clean:20,mature:20};
@@ -166,7 +173,7 @@ export class Authority{
   want(uid,d){const F=this.field(d.k,d.g).map(x=>x[1].sk).sort((a,b)=>b-a);return F.filter(x=>x>d.sk).length+1}
   size(uid){const k=BY[this.S.d[uid].k];return k.pair?k.size/2:k.size}
   level(uid){return BY[this.S.d[uid].k].sk}
-  track(uid,r){const d=this.S.d[uid];if(d.k==='nat')return'c'+natPlace(d.g,r,this.S.s);return'c'+formPlace(this.c.S.seed,d.k,d.g,r,this.S.s)}
+  track(uid,r){const d=this.S.d[uid];if(d.k==='nat')return'c'+natPlace(d.g,r,this.S.s);return'c'+carPlace(this.c.S.seed,d.k,d.g,r,this.S.s)}
   // what the screens show about a driver's licence
   card(uid){const d=this.S?.d[uid];if(!d)return null;const L=this.licence(d),n=CLASSES[AT[d.k]+1];return{cls:BY[d.k].name,group:BY[d.k].groups[d.g],top:L.top?.name,points:L.points,next:n?{name:n.name,age:n.age,need:n.need,cars:n.cars,okAge:d.a+1>=n.age,okPts:L.points>=n.need,okCars:d.cs+1>=n.cars}:null,rank:d.p.length?this.rank(uid):null,h:d.h.slice().reverse().map(([s,k,q])=>({season:s,cls:BY[k].name,pos:q}))}}
   rulings(n=20){return(this.S?.rule||[]).slice(-n).reverse().map(x=>({...x,what:WHAT[x.kind],out:OUT[x.res],program:this.c.programs[x.p].name,mine:!!this.c.ag?.has(x.id)}))}

@@ -1,11 +1,12 @@
 // People at the season gala: the skeleton, hands and faces of the podium (ceremony.js, people.js) in evening clothes (a/gala_people.bin, built by test/gala/build/garments.py),
 // and the guests at the tables, who play short recorded movements so that some two hundred of them cost next to nothing.
+import {table} from './pack.js';
 import * as THREE from 'three/webgpu';
 import {Fn,attribute,texture,textureLoad,ivec2,int,float,vec2,vec3,vec4,mix,smoothstep,step,dot,abs,max,min,sin,cos,fract,floor,length,varying,uniform,positionGeometry,normalGeometry,positionPrevious,normalLocal,normalView,normalWorld,positionWorld,positionViewDirection,normalize,bumpMap,fwidth,cross,dFdx,dFdy,cameraViewMatrix} from 'three/tsl';
 import {Crew,Actor,SK,NB} from './ceremony.js';import * as PP from './people.js';import {Strands,grain} from './galahair.js';
 const V=THREE.Vector3,Qt=THREE.Quaternion,PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,v3=(x=0,y=0,z=0)=>new V(x,y,z);
 export const rng=s=>()=>(s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61),((s^s>>>14)>>>0)/4294967296);
-export async function unpack(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const b=await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(),n=new DataView(b).getUint32(0,true);return{h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),b,o:4+n}}
+export async function unpack(url){const b=await table(url),n=new DataView(b).getUint32(0,true);return{h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),b,o:4+n}}
 let CLOTH=null;export const loadCloth=()=>CLOTH??=unpack('a/gala_people.bin').then(({h,b,o})=>{const R={};for(const k in h.parts){const L=h.parts[k],n=L.n,q=new Int16Array(b,o+L.pos,n*4),m=new Int8Array(b,o+L.nor,n*4),P=new Float32Array(n*3),N=new Float32Array(n*3);for(let i=0;i<n;i++)for(let e=0;e<3;e++){P[i*3+e]=q[i*4+e]/32767*2;N[i*3+e]=m[i*4+e]/127}
   R[k]={at:{position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,3),mk:new THREE.BufferAttribute(new Uint8Array(b,o+L.mk,n*4),4,true),si:new THREE.BufferAttribute(Float32Array.from(new Uint8Array(b,o+L.si,n*4)),4),sw:new THREE.BufferAttribute(new Uint8Array(b,o+L.sw,n*4),4,true)},I:new THREE.BufferAttribute(new Uint16Array(b,o+L.idx,L.m),1),tris:L.m/3}}return R}).catch(e=>{CLOTH=null;throw e});
 

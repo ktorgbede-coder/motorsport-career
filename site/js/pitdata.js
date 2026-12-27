@@ -2,6 +2,7 @@
 // cars run on the straight and in the pit lane). Lateral offsets are measured from the centre line of the pit lane, + = driver's left = towards the garages.
 import {CS} from './carclass.js';import {height,PIT} from './surface.js';
 export const TEAMS=[['BRANDT MOTORSPORT','#1746a2','#ffffff'],['HALVORSEN RACING','#c8102e','#f4f4f0'],['TALBRUNN GP','#0f5a3c','#f2c12e'],['VEKTOR SPORT','#15171c','#19c3e6'],['REDFERN RACING','#e8450e','#14161c'],['MÜHLBACH','#f2c12e','#14161c'],['NORDHAL ACADEMY','#0d5c4a','#f0f0ea'],['AURELIS JUNIORS','#0b2f8a','#f2c12e'],['KESTREL RACING','#e9e9e6','#0b3c7d'],['DELTA NINE','#5a1fa8','#ffe14a'],['FORGE & FINCH','#2a2d33','#e8450e'],['RHEINWERK','#8a1f3a','#f4f4f0'],['OAKFIELD','#1e6b3a','#ffffff'],['LUMEN RACING','#0e8fb0','#ffffff']];
+if(CS.key==='cha')TEAMS[12]=['SERIES LOGISTICS','#e9e9e6','#0b3c7d'];   // the trucks of the organiser
 const DW=CS.wb-2.75; // the longer classes: their front wheels stand further forward
 const PX=[101,94.6,88.2],LANE=-74.5,X0=-104,BAY=6.6,N=28,ZS=-79.2,E=Math.PI/2,y=(x,z)=>height(x,z)+.036;
 export const PITS={

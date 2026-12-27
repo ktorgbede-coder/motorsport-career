@@ -1,11 +1,11 @@
 // Race trucks and printed cloth for the paddock of a circuit for cars. The cab is one curved surface S(height, way round the nose); windscreen, seams, lamps, grille and stripes lie on that surface.
 // clothKit(H): cloth(...) hangs a printed sheet with folds, tent(...) an awning of it, art cells per team, done() puts all sheets into one mesh. Metres, long side open towards +z, nose to +x.
-import {SIGN} from './carclass.js';
+import {SIGN,CK as CLS} from './carclass.js';
 import * as THREE from 'three/webgpu';
 import {texture,attribute,positionWorld,vec2,mix,uv,select,frontFacing} from 'three/tsl';
 import {TEAMS} from './pitdata.js';
 const PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x;
-export const CREWS=[2,9,5,7,11,0,1,4,6,12,3]; // teams that have trucks here, index = place in the picture
+export const CREWS=CLS==='cha'?[0,1,2,3,4,5,6,7,8,9,10,12]:[2,9,5,7,11,0,1,4,6,12,3]; // teams that have trucks here, index = place in the picture
 export function clothKit(H){const{canvas,FONT,U,std,add,nz,mergeGeometries,paintG,strut,box,P3,brands:BR}=H,W=4096,HH=2048,list=[];
   const slot=i=>Math.max(0,CREWS.indexOf(i%14)),cell={side:i=>{const k=slot(i);return[(k%4)*1024,(k>>2)*256,1020,252]},strip:i=>{const k=slot(i);return[(k%4)*1024,768+(k>>2)*104,1020,100]},wall:i=>{const k=slot(i);return[(k%8)*512,1088+(k>>3)*308,508,304]},white:()=>[3900,1900,40,40]};
   let draw;const T=canvas(W,HH,c=>{c.fillStyle='#fff';c.fillRect(0,0,W,HH);c.textBaseline='middle';const word=(s,x,y,z,w,col,al='left',f='italic 900')=>{c.textAlign=al;c.fillStyle=col;c.font=`${f} ${z}px ${FONT}`;c.fillText(s,x,y,w)};
