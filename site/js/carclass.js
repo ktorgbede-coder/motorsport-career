@@ -22,7 +22,7 @@ const CHA={key:'cha',name:'GP Challenger car',model:'chacar',wb:3.135,m:790,cgz:
   len:5.28,wid:1.90,mid:1.6,drs:.15,boost:0,ty:{cool:1.75,low:88,high:114,cs:2350,cc:5700,h1:150,ks:.74,wear:.0056,fade:.085,knee:.50,cliff:.26,cold:.0018,hot:.0027,bow:.0000085}};
 NAT.dz=0;REG.dz=.10;PRO.dz=.12;CHA.dz=.23; // the cockpit of the longer classes lies this much further forward
 export const CARS={nat:NAT,reg:REG,pro:PRO,cha:CHA};
-const ask=()=>{if(globalThis.VKR_CLASS)return globalThis.VKR_CLASS;let k=null;try{k=new URLSearchParams(location.search).get('class')||localStorage.getItem('vkr.class')}catch{}return k};
+const ask=()=>{if(globalThis.VKR_CLASS)return globalThis.VKR_CLASS;let k=null;try{if(/^#show-(qasrmarin|castelnuovo)$/.test(location.hash))return'cha';k=new URLSearchParams(location.search).get('class')||localStorage.getItem('vkr.class')}catch{}return k};
 export const CK=CARS[ask()]?ask():'nat',CS=CARS[CK];
 // a series is meant by a number (the National ones, 0 to 2) or by class and number: 'reg0', 'reg1', 'pro0', 'cha0'
 export const kg=g=>typeof g==='number'?['nat',g]:[g.slice(0,3),+g.slice(3)];export const isCar=k=>/^(nat\d|reg\d|pro\d|cha\d|sd-|fk-|t[rp]-)/.test(k||''),classOf=k=>/^(reg|pro|cha)\d/.exec(k||'')?.[1]||{'tr-':'reg','tp-':'pro'}[(k||'').slice(0,3)]||'nat',nameOf=g=>typeof g==='number'?'nat'+g:g;
