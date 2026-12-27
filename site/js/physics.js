@@ -86,11 +86,12 @@ const PULL=(KZ||CAR)&&Float32Array.from({length:CAR?1050:480},(_,i)=>pull(i/10))
 export function driveForce(v){return(PULL?PULL[Math.min(PULL.length-1,Math.round(v*10))]:pull(v))-.5*RHO*CDA*v*v-.018*M*G}
 // cornering grip in g on a banked road
 export const banked=(i,k,g)=>{const b=k>0?-T.BANK[i]:T.BANK[i];return b?(g+b)/(1-g*b):g};
+const BCAP=CAR&&CS.brkCap||1e9,ELL=CAR&&CS.trail||1.02;      // brkCap: the brakes themselves give no more (m/s2). trail: below 1.02 the plan brakes less while turning
 export function profile(ln,g,brk){const V=new Float64Array(N);                           // achievable speed: grip g (in g), braking brk (m/s2)
   for(let i=0;i<N;i++){const e=banked(i,ln.K[i],g);V[i]=Math.min(CAR?CS.vmax:KZ?44:35,Math.sqrt(e*G/Math.max(1e-4,Math.abs(ln.K[i])-e*(cl(VC[i],-.02,.004)+AERO))))};
-  const ell=(i,v)=>Math.sqrt(Math.max(.04,1-(Math.abs(ln.K[i])*v*v/(g*(G+AERO*v*v)*1.02))**2));
+  const ell=(i,v)=>Math.sqrt(Math.max(.04,1-(Math.abs(ln.K[i])*v*v/(g*(G+AERO*v*v)*ELL))**2));
   const step=i=>DS*(1-T.K[i]*ln.E[i]);
-  for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const n=mod(i+1),v=V[n];V[i]=Math.min(V[i],Math.sqrt(v*v+2*step(i)*Math.max(1,(CAR?brk*(1+AERO*v*v/G):brk)*ell(n,v)+(CAR?.0007:.0025)*v*v+G*GRADE[i])))}
+  for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const n=mod(i+1),v=V[n];V[i]=Math.min(V[i],Math.sqrt(v*v+2*step(i)*Math.max(1,(CAR?Math.min(BCAP,brk*(1+AERO*v*v/G)):brk)*ell(n,v)+(CAR?.0007:.0025)*v*v+G*GRADE[i])))}
   const B=V.slice();for(let r=0;r<2;r++)for(let i=0;i<N;i++){const n=mod(i+1),v=V[i];V[n]=Math.min(V[n],Math.sqrt(Math.max(9,v*v+2*step(i)*(driveForce(v)/M-G*GRADE[i]))))}
   let t=0;for(let i=0;i<N;i++)t+=step(i)/V[i];
   return{V:B,real:V,time:t}}                                                             // V: limit to brake for, real: with engine
@@ -173,9 +174,11 @@ class Kart{
   }
 }
 // ---- the National car: four wheels on wishbones, springs and dampers, wings, a differential, six gears by paddle -----------
+const M0=M;
 class Car extends Kart{
-  constructor(){super();this.wr=[0,0];this.we=(IDLE+100)/RPM;this.drs=0;this.boost=0;this.pedal=0;this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.wash=0;this.wing=1;this.lock=false;this.te=[0,0,0,0];this.tg=[1,1,1,1]}  // te: heat made by each contact patch since the last look, tg: what tyres.js makes of it
+  constructor(){super();this.fuel=0;this.wr=[0,0];this.we=(IDLE+100)/RPM;this.drs=0;this.boost=0;this.pedal=0;this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.wash=0;this.wing=1;this.lock=false;this.te=[0,0,0,0];this.tg=[1,1,1,1]}  // te: heat made by each contact patch since the last look, tg: what tyres.js makes of it
   step(wet){
+    const M=M0+this.fuel;                                                               // a full tank makes the car lazy: it gets quicker as the race goes on
     const sy=Math.sin(this.yaw),cy=Math.cos(this.yaw),sp=Math.hypot(this.vx,this.vz);
     {const e=cl((this.steerC-this.steer)*22,-1.5,1.5);this.sr+=cl(e-this.sr,-40*H,40*H);this.steer+=this.sr*H}this.thr+=cl(this.thrC-this.thr,-16*H,7*H);this.brk+=cl(this.brkC-this.brk,-10*H,10*H);
     const vf=this.vx*sy+this.vz*cy,vl=this.vx*cy-this.vz*sy,r=this.r;this.vf=vf;this.vl=vl;

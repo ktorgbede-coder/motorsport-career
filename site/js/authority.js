@@ -19,6 +19,7 @@ import {CREWS,ALL14,TOP11,crewFor} from './carcrews.js';
 const PLACES=['Montefiore','Auerwald','Kingsmere','Port Selene','Lac Vernier','Sakurano','Serra Alta','Red Mesa','Castelnuovo','Dunmarrow','Ostermoor','Harbour Point'];
 // The National cars: ten rounds at ten circuits. NAT[series] is one season as indices of PLACES; the four circuits that are or will be drawn (1, 2, 4, 6) are spread so that every weekend has one of them. Every season starts somewhere else
 const NAT=[[5,1,9,8,2,10,11,4,3,6],[6,7,11,1,0,5,2,3,8,4],[0,8,4,9,10,1,3,6,2,7]];
+const SPRINT=[10,8,6,5,4,3,2,1];
 export const natPlace=(g,r,s=1)=>NAT[g][((r+(s-1)*3)%10+10)%10];
 // Regional and GP Prospect: ten rounds at ten of the twelve circuits, another order every season
 export const formPlace=(seed,k,g,r,s)=>(hash(`${seed}/${s}/${k}`)%12+r*5+(k==='reg'?g*3:0))%12;
@@ -47,13 +48,13 @@ export class Authority{
   pick(id,k){const U=this.used();let p=this.person(id,U);for(let i=0;k.women&&!woman(p)&&i<60;i++)p=this.person(id+'.'+i,U);return p}
   spawn(key,g,young){const W=this.S,id='w'+W.seq++,R=rng(hash(`${this.c.S.seed}/wc/${id}`)),k=BY[key],i=AT[key]??3,p=this.pick(id,k),age=SER[key]&&!k.women?22+Math.floor(R()*(young?8:16)):key==='gp'?young?19+Math.floor(R()*7):20+Math.floor(R()*R()*18):k.age+Math.floor(R()*(young?2:4)),sk=k.sk+bell(R)*(key==='gp'?3:3.6),po=Math.min(99,sk+(key==='gp'?2+R()*3:3+R()*(24-age>4?11:6)));
     return W.d[id]=this.join({f:p.first,l:p.last,n:p.nation,a:age,sk:r1(sk),po:r1(po),pr:null,cs:i,lp:[0,i>=3?16:0,i>=4?40:0],cl:r1(.35+R()*.6),mt:r1(.3+R()*.6),h:[],o:null},key,g)}
-  join(d,key,g){d.k=key;d.g=g;d.y=0;d.t=key==='gp'?d.t:null;d.p=[];return d}
+  join(d,key,g){delete d.sp;delete d.bo;d.k=key;d.g=g;d.y=0;d.t=key==='gp'?d.t:null;d.p=[];return d}
   // the grid of a class: [id, record]
   field(key,g=0){return Object.entries(this.S.d).filter(([,d])=>d.k===key&&d.g===g)}
   car(d){return(d.pr!=null&&d.k!=='gp'?.25:0)+(d.k==='gp'?mod(hash(`${this.c.S.seed}/car/${d.t}/${Math.floor((this.S.s+d.t)/3)}`),1000)/1000:mod(hash(`${this.S.s}/${d.k}/${d.f}${d.l}/car`),1000)/1000)}
   // one race weekend for every class
   round(){const W=this.S;if(!W||W.r>=RACES)return;this.run(ALL,W.r);this.stand();W.r++}
-  run(K,r){const W=this.S;for(const k of K)k.groups.forEach((_,g)=>{const F3=k.key==='nat'||k.key==='reg'||k.key==='pro';if(F3)for(const[,d]of this.field(k.key,g))if((d.qx||0)<30)d.qx=(d.qx||0)+1;const seen=F3&&W.ev?.[k.key==='nat'?g:k.key+g];if(seen?.res&&seen.s===W.s&&seen.r===r){const at=new Map(seen.res.map((x,i)=>[x[0],i+1]));let n=seen.res.length;for(const[id,d]of this.field(k.key,g))d.p.push(at.get(id)??++n);return}const R=rng(hash(`${this.c.S.seed}/${W.s}/${r}/${k.key}${g}`)),F=this.field(k.key,g),x=F.map(([id,d])=>[id,d,d.sk+(this.car(d)-.5)*(k.key==='gp'?9:4)+bell(R)*(k.luck||3.3)-(R()<.05?25:0)+this.own(id)-this.lost(id,d,r)]);if(k.pair){const T={};for(const q of x)(T[q[1].t]||(T[q[1].t]=[])).push(q);const C=Object.values(T).map(q=>[q,mean(q.map(z=>z[2]))]).sort((a,b)=>b[1]-a[1]);C.forEach(([q],i)=>q.forEach(z=>z[1].p.push(i+1)))}else x.sort((a,b)=>b[2]-a[2]).forEach(([,d],i)=>d.p.push(i+1))})}
+  run(K,r){const W=this.S;for(const k of K)k.groups.forEach((_,g)=>{const F3=/^(nat|reg|pro|cha)$/.test(k.key);if(F3)for(const[,d]of this.field(k.key,g))if((d.qx||0)<30)d.qx=(d.qx||0)+1;const seen=F3&&W.ev?.[k.key==='nat'?g:k.key+g];if(k.key==='cha')this.weekend2(g,r,seen?.s===W.s&&seen.r===r?seen:null);if(seen?.res&&seen.s===W.s&&seen.r===r){const at=new Map(seen.res.map((x,i)=>[x[0],i+1]));let n=seen.res.length;for(const[id,d]of this.field(k.key,g))d.p.push(at.get(id)??++n);return}const R=rng(hash(`${this.c.S.seed}/${W.s}/${r}/${k.key}${g}`)),F=this.field(k.key,g),x=F.map(([id,d])=>[id,d,d.sk+(this.car(d)-.5)*(k.key==='gp'?9:4)+bell(R)*(k.luck||3.3)-(R()<.05?25:0)+this.own(id)-this.lost(id,d,r)]);if(k.pair){const T={};for(const q of x)(T[q[1].t]||(T[q[1].t]=[])).push(q);const C=Object.values(T).map(q=>[q,mean(q.map(z=>z[2]))]).sort((a,b)=>b[1]-a[1]);C.forEach(([q],i)=>q.forEach(z=>z[1].p.push(i+1)))}else x.sort((a,b)=>b[2]-a[2]).forEach(([,d],i)=>d.p.push(i+1))})}
   // a driver who is new in a class: d.nw=[season, step]. A car driver has one figure for speed, so half of what a kart driver loses in single stats
   lost(id,d,r){const w=d.nw;return w?missing(adapts(d.o||id,d.ad),w[1],(this.S.s-w[0])*RACES+r)*.42:0}
   adapting(id){const d=this.S?.d[id],w=d?.nw;if(!w)return null;const n=(this.S.s-w[0])*RACES+this.S.r;return{...reading(d.o||id,d.ad,w[1],n),step:w[1],n}}
@@ -71,8 +72,12 @@ export class Authority{
     return L.filter(o=>o.key!==d.k).slice(0,3)}
   // what the agency's work with a driver is worth on track
   own(id){const f=this.c.ag?.live(id),v=f?Object.values(f.s):[];return f?(v.length?sum(v)/10:0)+f.m*.07+f.k*2.5:0}
-  points(d){return sum(d.p.map(p=>PTS[p-1]||0))}
-  table(key,g=0){return this.field(key,g).map(([id,d])=>({id,d,pts:this.points(d),best:Math.min(99,...d.p),wins:d.p.filter(p=>p===1).length})).sort((a,b)=>b.pts-a.pts||a.best-b.best||b.d.sk-a.d.sk)}
+  // the weekend of GP Challenger beside the feature race: pole position, the sprint with the first ten turned round, and the points for the fastest laps. d.sp: places in the sprints, d.bo: extra points
+  weekend2(g,r,seen){const W=this.S,F=this.field('cha',g),R=rng(hash(`${this.c.S.seed}/${W.s}/${r}/cha${g}/sprint`)),D=new Map(F),add=(id,n)=>{const d=D.get(id);if(d)d.bo=(d.bo||0)+n};let q;try{q=seen?.q?.map(x=>x[0])||this.c.carGrid('cha'+g,r)}catch{q=F.map(x=>x[0])}
+    if(q[0])add(q[0],2);let S=seen?.sp?.map(x=>x[0]);if(!S){const G=[...q.slice(0,10).reverse(),...q.slice(10)];S=F.map(([id,d])=>[id,d.sk+(this.car(d)-.5)*4+bell(R)*3-(R()<.06?25:0)-G.indexOf(id)*.55]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+    S.forEach((id,i)=>{const d=D.get(id);if(d)(d.sp||(d.sp=[])).push(i+1)});add(seen?.sf||S[Math.floor(R()*R()*8)],1);add(seen?.rf||F.map(([id,d])=>[id,d.sk+bell(R)*3]).sort((a,b)=>b[1]-a[1])[0]?.[0],1)}
+  points(d){return sum(d.p.map(p=>PTS[p-1]||0))+(d.k==='cha'?sum((d.sp||[]).map(p=>SPRINT[p-1]||0))+(d.bo||0):0)}
+  table(key,g=0){return this.field(key,g).map(([id,d])=>({id,d,pts:this.points(d),best:Math.min(99,...d.p),wins:d.p.filter(p=>p===1).length+(d.k==='cha'?(d.sp||[]).filter(p=>p===1).length:0)})).sort((a,b)=>b.pts-a.pts||a.best-b.best||b.d.sk-a.d.sk)}
   // the championship of the teams in one series, best first: [{i, pts, wins, best, drivers}]
   crewTable(key,g=0){const M={};this.table(key,g).forEach((x,j)=>{this.crewOf(x.d);const i=x.d.tm[2],t=M[i]||(M[i]={i,pts:0,wins:0,best:99,drivers:[]});t.pts+=x.pts;t.wins+=x.wins;t.best=Math.min(t.best,x.best);t.drivers.push({...x,place:j+1})});return Object.values(M).sort((a,b)=>b.pts-a.pts||a.best-b.best||a.i-b.i)}
   rank(id){const d=this.S.d[id];return this.table(d.k,d.g).findIndex(x=>x.id===id)+1}
@@ -99,7 +104,7 @@ export class Authority{
     // the practice sessions of a development driver are worth licence points and speed
     for(const t in W.staff){const d=D[W.staff[t].d];if(d){d.pt=4;d.sk=r1(d.sk+.6)}}
     for(const k of ALL)k.groups.forEach((n,g)=>{const T=this.table(k.key,g);line.w[n]=T.slice(0,k.pair?2:1).map(x=>x.d.f+' '+x.d.l).join(' and ');T.forEach((x,i)=>{const d=x.d;d.q=i+1;const q=k.pair?i>>1:i;d.lp=[(k.lp[q]||0)+(d.pt||0),d.lp[0],d.lp[1]];delete d.pt;d.h.push(d.tm&&/^(nat|reg|pro|cha)$/.test(k.key)?[W.s,k.key,i+1,(this.crewOf(d),d.tm[2])]:[W.s,k.key,i+1]);if(d.h.length>9)d.h.shift()})});line.t=constructors(this).map(x=>x.t);line.c={};for(const k of CLASSES.slice(0,4))k.groups.forEach((n,g)=>{line.c[n]=this.crewTable(k.key,g)[0]?.i});W.champ.push(line);if(W.champ.length>20)W.champ.shift();
-    for(const id in D){const d=D[id];d.a++;d.cs++;d.y++;d.sk=r1(d.a<=20?d.sk+(d.po-d.sk)*(.22+R()*.12):d.a<=27?d.sk+(d.po-d.sk)*.14:d.a>33?d.sk-.5-R():d.sk);d.p=[]}
+    for(const id in D){const d=D[id];d.a++;d.cs++;d.y++;d.sk=r1(d.a<=20?d.sk+(d.po-d.sk)*(.22+R()*.12):d.a<=27?d.sk+(d.po-d.sk)*.14:d.a>33?d.sk-.5-R():d.sk);d.p=[];delete d.sp;delete d.bo}
     const out=id=>{const d=D[id];if(d&&d.a>=16)left.push([id,d]);delete D[id]},own=id=>!!this.c.ag?.has(id),of=key=>Object.entries(D).filter(([,d])=>d.k===key),go=(id,key,g=0,t=null)=>{const d=D[id];this.join(d,key,g);d.t=t;d.ok=null;d.new=W.s+1};
     // Grand Prix: who stops, whose contract ends, who comes in. A team looks at the juniors of its own program first, then at those it has on loan elsewhere
     const open=[],pool=[],call=t=>Object.entries(D).filter(([,d])=>d.fa===t&&SER[d.k]&&d.a<=29&&d.q<=(d.k==='end'?2:3)&&sum(d.lp)>=40&&d.sk>=86).sort((a,b)=>b[1].sk-a[1].sk)[0],sign=(id,t)=>{const f=D[id].fa;if(f!=null&&SER[D[id].k])this.move(id,D[id],f,'gp',t);delete D[id].fa;delete D[id].lt;go(id,'gp',0,t);D[id].c=W.s+1+Math.floor(R()*3)+(GP[t].way==='customer'?0:1)},next=t=>of('cha').filter(([,d])=>homeTeam(d.pr)===t&&d.pr<8&&ready(d)).sort((a,b)=>val(b[1],t)-val(a[1],t))[0],back=t=>of('gp').filter(([,d])=>d.pr===t&&onLoan(d)&&d.t!=null&&d.y>=1&&d.q<=15).sort((a,b)=>a[1].q-b[1].q)[0];

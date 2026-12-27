@@ -36,7 +36,7 @@ Handy addresses:
 | `site/js/tracks.js` | The circuits as plain data: corners, width, hills, banking, class of machine |
 | `site/js/race.js`, `physics.js`, `carbrain.js`, `pitstop.js` | Race rules, driver decisions for karts and cars, physics, pit stops |
 | `site/js/style.js` | Driving styles and development paths |
-| `site/js/career.js`, `days.js`, `authority.js`, `carday.js`, `stepday.js` | Seasons, growth, your agency, car classes, single-seater weekends (National, Regional, GP Prospect) |
+| `site/js/career.js`, `days.js`, `authority.js`, `carday.js`, `stepday.js` | Seasons, growth, your agency, car classes, single-seater weekends (National, Regional, GP Prospect, GP Challenger) |
 | `site/js/teams.js`, `families.js`, `tender.js`, `grandprix.js`, `series.js` | Teams, money, Grand Prix teams, other race series |
 | `site/js/stewards.js`, `blocked.js`, `scouting.js`, `scoutbook.js`, `scouttalk.js`, `adapt.js` | Penalties, scouts' reports, scouts' memory, talks with the directors and the words of the reports, adapting to a new class |
 | `site/js/menu.js`, `hud.js`, `report.js`, `ceremony.js` | Menu, race graphics, reports, podium and awards |

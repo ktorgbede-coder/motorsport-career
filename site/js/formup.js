@@ -38,13 +38,13 @@ export function formUp({ADT,GRID}){return{
     const e=vt-v;let th=cl(.22+e*.30,0,.85),br=e<-.8?cl((-e-.6)*.13,0,.7):0;if(br)th=0;
     if(f.spinT>0){f.spinT-=ADT;if(v<9&&vt>4)th=Math.max(th,.55+.4*f.work)}                                       // wheelspin off the line
     else if(v<21&&e>2&&Math.abs(need)<.45&&left>300)th=Math.max(th,.6+.35*f.work);
-    if(CS.key!=='nat'&&v<45)th=Math.min(th,Math.max(.08,foot(b,mu,Math.min(.95,Math.abs(need)*1.05))*(f.spinT>0?1.12:.88)));
-    f.drag-=ADT;if(f.drag<-(2.2+1.6*f.work))f.drag=3+R0(k)*2.5;if(f.drag<0&&f.wv>.3&&v>14&&!br&&left>200){br=.20+.16*f.work;th=cl(.62+e*.12,.3,.95)}                                        // left foot on the brake against the engine
+    if(CS.key!=='nat'&&v<45)th=Math.min(th,Math.max(.08,foot(b,mu,Math.min(.95,Math.abs(need)*1.05))*(f.spinT>0&&Math.abs(need)<.3?CS.key==='cha'?1:1.12:CS.key==='cha'?.78:.88)));
+    f.drag-=ADT;if(f.drag<-(2.2+1.6*f.work))f.drag=3+R0(k)*2.5;if(f.drag<0&&f.wv>.3&&v>14&&!br&&left>200){br=(.20+.16*f.work)*(CS.fb>2200?2000/CS.fb:1)*sm(2.6,.9,Math.max(b.sl[0],b.sl[1]));th=cl(.62+e*.12,.3,.95);if(CS.key==='cha')th=Math.min(th,Math.max(.08,foot(b,mu,Math.min(.95,Math.abs(need)*1.05))*.9))}                                        // left foot on the brake against the engine
     // the burnout: brakes hold the car, the engine turns the rear wheels faster than the road. The skin gets hot at once, the core only follows slowly
     f.burning=f.burn>0&&left<f.from&&left>13&&v<11&&(v>3.2||f.kick>0)&&Math.abs(beta)<.35&&(!p||p.b.dist-me-LEN>3);
     if(f.burning){const rs=b.wa*RR-v;th=1;if((f.kick=(f.kick||0)+ADT)<.55){b.gear=0;b.shift=0;b.lock=false;b.pedal=1;b.we=Math.min(b.we,630);br=v>4.5?.2:.05}       // clutch in, revs up, and drop it
       else{b.pedal=0;f.burn-=ADT;br=cl(.10+(v-5)*.03,.08,.20);if(rs>17)th=.5}}else{b.pedal=0;if(left<13)f.burn=Math.min(f.burn,-1);else if(f.kick){f.kick=0;if(f.again&&left>38){f.again=0;f.burn=1;f.from=Math.min(52,left-8)}else f.burn=-1}}
-    if(Math.abs(beta)>.08&&v>7&&!f.burning){th*=cl(1.5-Math.abs(beta)*6,0,1);br*=.6}
+    if(Math.abs(beta)>.08&&v>7&&!f.burning){th*=cl(1.5-Math.abs(beta)*(CS.key==='cha'?9:6),0,1);br*=.6}
     b.thrC=th;b.brkC=br;k.dv=b.d-at(E1,me);k.dvv=k.dva=0},
   // straight to the lights for whoever does not want to watch: main.js runs it off in slices
   skipForm(ms=12){const t=performance.now();while(this.lap0&&performance.now()-t<ms)for(let i=0;i<6;i++)this.step(1/60);return!!this.lap0}

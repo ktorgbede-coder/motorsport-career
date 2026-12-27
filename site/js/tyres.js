@@ -10,11 +10,13 @@ export const RAIN=44,grip=(T,w,sh=0)=>{T+=sh;const c=T<LOW?TY.cold*(LOW-T)+TY.bo
 // GP Prospect brings three dry compounds and the authority names one for a weekend: hard for long fast corners, soft for slow ones. grip, wear, degrees by which the window moves
 export const CMP={H:{name:'hard',ring:'#e8e8e6',mu:.992,wear:.74,win:5},M:{name:'medium',ring:'#f2c619',mu:1,wear:1,win:0},S:{name:'soft',ring:'#d6202b',mu:1.009,wear:1.38,win:-6}};
 export const compoundFor=place=>CK!=='pro'?null:({kingsmere:'H',auerwald:'M',serraalta:'S',sakurano:'S',castelnuovo:'H'})[place]||'HMS'[[...String(place)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%3];
-export const TODAY=CMP[compoundFor(current.id)]||CMP.M;
-export function fit(k,{wet=0,care=0,track=30,warm=0}={}){k.ty={S:[AIR,AIR,AIR,AIR].map(x=>x+4+warm),C:[AIR,AIR,AIR,AIR].map(x=>x+4+warm),w:[0,0,0,0],flat:0,sh:RAIN*wet-TODAY.win*(1-wet),hands:cl(1.02-.22*care,.8,1.25),track:track-10*wet};k.b.te.fill(0);read(k)}
-const read=k=>{const t=k.ty,g=k.b.tg;for(let i=0;i<4;i++)g[i]=(t.sh>20?1:TODAY.mu)*grip(.35*t.S[i]+.65*t.C[i],t.w[i],t.sh);t.f=(g[0]+g[1])/2;t.r=(g[2]+g[3])/2;t.worn=(t.w[0]+t.w[1]+t.w[2]+t.w[3])/4;t.temp=(t.C[0]+t.C[1]+t.C[2]+t.C[3])/4};
+// GP Challenger brings two dry compounds to every weekend, the prime (harder) and the option (softer). The feature race asks for both; a driver starts on one and changes to the other (js/tyrestop.js)
+export const PAIR=CK!=='cha'?null:({kingsmere:'HM',auerwald:'MS',serraalta:'MS',sakurano:'HS',castelnuovo:'HM'})[current.id]||'MS',STINT={auerwald:24.5,sakurano:20,serraalta:26}[current.id]||23;   // STINT: laps that a set is made for, whatever the length of the race
+export const TODAY=PAIR?CMP[PAIR[0]]:CMP[compoundFor(current.id)]||CMP.M;
+export function fit(k,{wet=0,care=0,track=30,warm=0,cmp}={}){const c=cmp?CMP[cmp]:TODAY;k.ty={c,key:wet>.5?'W':cmp||PAIR?.[0],laps:0,S:[AIR,AIR,AIR,AIR].map(x=>x+4+warm),C:[AIR,AIR,AIR,AIR].map(x=>x+4+warm),w:[0,0,0,0],flat:0,sh:RAIN*wet-c.win*(1-wet),hands:cl(1.02-.22*care,.8,1.25),track:track-10*wet};k.b.te.fill(0);read(k)}
+const read=k=>{const t=k.ty,g=k.b.tg;for(let i=0;i<4;i++)g[i]=(t.sh>20?1:t.c.mu)*grip(.35*t.S[i]+.65*t.C[i],t.w[i],t.sh);t.f=(g[0]+g[1])/2;t.r=(g[2]+g[3])/2;t.worn=(t.w[0]+t.w[1]+t.w[2]+t.w[3])/4;t.temp=(t.C[0]+t.C[1]+t.C[2]+t.C[3])/4};
 // dt seconds of life: v speed, dist metres of the race one set has to last, wet 0..1
-export function live(k,dt,v,dist,wet){const t=k.ty,e=k.b.te,hs=(14+.45*v)*(TY.cool||1)+wet*70,rate=WEAR*t.hands/dist;
+export function live(k,dt,v,dist,wet){const t=k.ty,e=k.b.te,hs=(14+.45*v)*(TY.cool||1)+wet*70,rate=TY.wear*t.c.wear*t.hands/dist;
   for(let i=0;i<4;i++){const P=Math.min(e[i]/dt,160000)*KS*t.hands;e[i]=0;const f=H1*(t.S[i]-t.C[i]),roll=k.b.fz[i]*v*.0042;                           // roll: the rubber warms itself by bending
     t.S[i]+=(P-f-hs*(t.S[i]-(AIR+t.track)/2))/CS*dt;t.C[i]+=(f+roll-((4+.12*v)*(TY.cool||1)+wet*12)*(t.C[i]-AIR))/CC*dt;t.S[i]=cl(t.S[i],10,190);
     const hot=1+Math.max(0,t.S[i]-118)*.02+Math.max(0,60-t.S[i])*.004;t.w[i]=Math.min(1,t.w[i]+P*dt*rate*hot*(1-.6*wet))}

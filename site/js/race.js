@@ -1,9 +1,10 @@
 // Race simulation: fourteen drivers racing each other through the physics in physics.js. Runs without any graphics.
 // Each driver only has a steering wheel and two pedals; nothing here moves a kart directly, and nobody gets catch-up help:
 // packs form because a kart in the tow has less drag and because following the kart ahead costs nothing in the corners.
+import {CS} from './carclass.js';
 import {track as T,HALF} from './track.js';
 import {KERBS,PIT,POSTS,BIG,RUN,STREET} from './surface.js';import {carBrain,LEN as CLEN} from './carbrain.js';import {formUp} from './formup.js';import {Ride} from './scooter.js';
-import {pitRace} from './pitstop.js';import {pitWalls,NATIONAL} from './pitwall.js';import {fit} from './tyres.js';import {blocking} from './blocked.js';
+import {pitRace} from './pitstop.js';import {pitWalls,NATIONAL} from './pitwall.js';import {fit} from './tyres.js';import {blocking} from './blocked.js';import {tyreStops} from './tyrestop.js';
 import {decide,classify} from './stewards.js';import {styleOf} from './style.js';
 import {banked,Body,collide,HIT,LINES,WALLD,groundOff,profile,muRoad,H,M,G,CGZ,WB,AP,BRK,GEARS,KZ,CAR,RF,RR} from './physics.js';
 export function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -180,7 +181,7 @@ export class Race{
   // opt: {entries:[driver], grid:[slot, first to last], format:{laps,kind:'qualifying'|'heat'|'final'}, career:{slot or uid:{momentum}}}, or just a number of karts.
   // Without entries there are 34 karts. k.id is the place in entries. Without a grid the starting order comes from a simulated qualifying (race.quali).
   constructor(seed=1,wet=0,opt=null,career=null){const o0=typeof opt==='number'?{n:opt}:opt||{};this.session=o0.kind||o0.id?o0:null;this.seat=o0.seat||null;const ent=o0.entries||makeField(Math.max(o0.n??(CAR?28:34),14)),count=o0.n??ent.length;career=o0.career||career;
-    this.kind=o0.format?.kind||o0.kind||'final';const LP=this.laps=o0.format?.laps||o0.laps||(this.kind==='qualifying'?3:LAPS),live=this.live=this.kind==='qualifying',qw=CAR&&live&&!this.seat&&o0.wall!==false;this.end=qw?9:live?LP+1:LP;   // qw: cars qualify against the clock (js/pitwall.js), a single-seater day keeps its fixed laps
+    this.stops=o0.format?.stops|0;this.limit=o0.format?.limit||0;    this.kind=o0.format?.kind||o0.kind||'final';const LP=this.laps=o0.format?.laps||o0.laps||(this.kind==='qualifying'?3:LAPS),live=this.live=this.kind==='qualifying',qw=CAR&&live&&!this.seat&&o0.wall!==false;this.end=qw?9:live?LP+1:LP;   // qw: cars qualify against the clock (js/pitwall.js), a single-seater day keeps its fixed laps
     
     {const T=o0.tender;this.TG=T?1+T.grip*2:1;this.TF=T?T.grip+T.power*.5:0;this.TW=T?T.wear:1}this.r=rng(seed*7919+13);this.wet=wet=cl(+wet||0,0,1);this.seed=seed;this.t=0;this.clock=0;this.tick=0;this.acc=0;this.state='grid';this.lightsOn=0;this.done=0;this.events=[];this.out=6+this.r()*.5;if(!CAR&&!this.live)this.out=5+this.r()*2;this.rolling=ROLL&&!this.live;if(this.rolling)this.out=1e9;
     const W=weatherData(wet);this.W=W;this.RT=this.end*W.wetT;this.P=W.P;this.V=W.V;const R=this.r,rn=()=>(R()+R()+R()-1.5)*.8;                      // rn: bell-shaped, about -1..1
@@ -193,7 +194,7 @@ export class Race{
     const n=Q.length;
     // KZ: 170 kg with the driver and free brakes, KZ2: 175 kg and homologated ones
     const top=/-kz$/.test(o0.league||'');
-    this.karts=Q.map((o,p)=>{const a=ent[o.id],s=a.stats,b=new Body();b.place(GRID(p),p%2?-LANE0:LANE0);b.power=1+rn()*.004;b.mk=CAR?1:KZ?M/Math.max(top?170:175,104+s.weight):165/Math.max(165,113+s.weight);
+    if(CAR)this.plans();this.karts=Q.map((o,p)=>{const a=ent[o.id],s=a.stats,b=new Body();b.place(GRID(p),p%2?-LANE0:LANE0);b.power=1+rn()*.004;b.mk=CAR?1:KZ?M/Math.max(top?170:175,104+s.weight):165/Math.max(165,113+s.weight);
       const x=k=>(s[k]-78)/20;                                                                      // -1..1 or so
       const k={id:o.id,drv:a,dist:0,s:0,d:0,lap:0,pos:p+1,gap:0,gapAhead:0,last:0,best:0,fin:0,ft:0,x:0,y:0,z:0,yaw:0,pitch:0,roll:0,v:0,slip:0,steer:0,throttle:0,brake:1,rpm:CAR?1800:3500,ax:0,ay:0,leanX:0,
         wheels:[0,1,2,3].map(()=>({load:1,slide:0,lift:0,ang:0,kerb:0,grass:0})),incident:null,out:null,retired:false,penalty:0,dmg:{nose:0,left:0,right:0,rear:0,steer:0,axle:0,chain:0,noseOff:0},momentum:o.m,tyre:1,
@@ -211,7 +212,7 @@ export class Race{
       // the habits of the driver: they move time from one part of the corner to another
       const y=k.sty=a.style||styleOf(a),Q=k.q;Q.late+=.85*y.line;Q.mid-=.0062*y.line;Q.thr=cl(Q.thr-.10*y.line-.03*y.rear,0,.6);
       Q.warm=Math.max(.0004,Q.warm*(1-.30*y.hands-.12*y.rear));Q.fade+=.0011*y.hands+.0009*y.rear;Q.nz*=1+.25*Math.max(0,y.hands);Q.mid+=.0014*y.rear;Q.err*=1+.10*y.rear+.06*y.hands;Q.f+=.0018*y.hands+.0008*Math.abs(y.hands)-.0017*y.rear+.0008*Math.abs(y.rear)-.0009*y.line+.0005*Math.abs(y.line)+(.0022*y.rear+.0010*y.hands)*wet;Q.catch=1-.30*y.rear;Q.busy=.0020+.0042*Math.max(0,.35+y.hands)+.0012*Math.max(0,y.rear);Q.turn=1+.10*y.line;k.hn=0;k.hv=0;k.sld=1;
-      k.dv=b.d-at(E1,b.dist);k.slow=0;if(CAR){Q.care=cl(.5+.45*x('tyres'),.05,1);fit(k,{wet,care:cl(x('tyres'),-1,1)-.35*y.hands-.25*y.rear-.2*Q.ag,warm:live||o0.form!==false?0:34})}return k});
+      k.dv=b.d-at(E1,b.dist);k.slow=0;if(CAR){Q.care=cl(.5+.45*x('tyres'),.05,1);k.careT=cl(x('tyres'),-1,1)-.35*y.hands-.25*y.rear-.2*Q.ag;fit(k,{wet,care:k.careT,warm:live||o0.form!==false?0:34,cmp:o0.cmp||this.firstTyre(o.id,p,n)});k.ty.lap0=1;if(CS.burn)b.fuel=CS.burn*(live?18:(this.end+(o0.form!==false?1:0))*L/1000+3);this.planOf(k)}return k});
     if(live){this.out=4+this.r()*1.5;this.gap0=this.seat?Math.min(9,this.W.P[1].time*1.03/n):this.session?.fk?7.5:Math.max(1.3,Math.min(3.2,50/n));if(CAR)this.garages();this.karts.forEach((k,i)=>{const s=k.drv.stats,x=(s.awareness+s.overtaking)/2+ (this.r()-.5)*40;k.rail='out';if(CAR)this.inGarage(k,laneOf);else{k.l=PIT.slots(i,n);k.lat=PIT.lat(i,n)}k.qg=x>84?.7+this.r()*.5:Math.min(1.5+this.r()*3,.82*W.wetT/n);k.peak=this.r()<.55?2:3;this.railPose(k)})}
     this.order=this.karts.slice();this.ahead=new Int8Array(n*n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)this.ahead[i*n+j]=i<j?1:0; // indexed by grid slot
     this.road=this.karts.slice();this.hitT=new Float32Array(n*n).fill(-99);this.hitF=new Float32Array(n*n);this.outs=0;this.inn=[];this.secB=[0,0,0];this.pit=live?{green:false}:null;this.pw=0;this.look=0;this.told={};this.edge=[];this.E1=E1;this.files=0;if(CAR){for(const k of this.karts){k.calls=[];k.call=k.stop=null;k.fixing=0}this.garages()}this.haz=[];this.zones=[];this.recs=[];this.posts=POSTS.map(()=>null);this.R3=rng(seed*4513+29);this.result=null;this.provisional=null;this.stewards=null;this.R2=rng(seed*6007+5);
@@ -569,6 +570,8 @@ const gs=this.t-ta,hu=k.hunt&&k.zone===zi&&this.t>8,des=Math.max(k.ran+((hu?.140
           k.race.bestLap=k.best;k.race.avgLap=tc/k.lap;if(k.lap>1){if(!k.lapMiss)this.mood(k,1.6);if(pb)this.mood(k,1.2)}k.lapMiss=0;
           if(pb&&k.lap>1&&(!this.fast||k.last<this.fast)){this.fast=k.last;this.mood(k,3);this.ev('fastest',k.id,null,{time:k.last,lap:k.lap})}}
         k.lapStart=tc;k.lap=lp;
+        // the clock beats the distance: when the time is up at the line, the leader gets one more lap
+        if(this.limit&&tc>this.limit&&k.pos===1&&!this.done&&lp<this.end){this.end=this.laps=lp;this.limit=0;this.ev('timeup',k.id,null,{laps:lp})}
         if((lp>this.end||(this.state==='flag'&&lp>1&&!this.live))&&!k.fin&&!k.out&&(lp>this.end||this.done)){k.fin=++this.done;k.ft=tc;k.finD=di;k.stage='in';k.wide=null;this.endMove(k,'lost');k.laps=this.live?lp-2:lp-1;if(k.fin===1){this.state='flag';this.ev('flag',k.id)}if(this.live?k.pos===1:k.fin<4||k.race.gridPos-k.fin>=8){k.gQ=1;k.gA=tc}this.ev('finish',k.id,null,{pos:k.fin})}}}
     // a pass counts once it is clear by a metre and a half, so side-by-side karts do not flicker
     if(!this.live)for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=K[i],b=K[j],p=i*n+j,g=a.b.dist-b.b.dist,was=this.ahead[p];if(was?g<-CLR:g>CLR){this.ahead[p]=was?0:1;if(!a.rail&&!b.rail&&!a.fin&&!b.fin&&!a.out&&!b.out){const w=was?b:a,l=was?a:b;const e=l.spin||l.offT>0||l.incT>0;const hf=this.t-this.hitT[p]<4?this.hitF[p]:0;this.ev('overtake',w.id,l.id,e?{mistake:true,clean:false}:{clean:hf<1.2,forceful:hf>=1.2,...(hf?{force:hf}:null)});
@@ -614,4 +617,4 @@ const R2x=r=>r.R2();
 const nPairs=k=>{for(let i=0;i<k.sd.length;i++)if(k.sd[i])return true;return false};
 const turnOf0=s=>{const i=((Math.round(s/DS)+20)%N+N)%N;return T.K[i]>=0?1:-1};
 const corner0=Math.abs,rn2=R=>(R()+R()+R()-1.5)*1.33,turnOf=(p,z,past,zn)=>zn<4||past>60?z.s:p.s;
-if(CAR)Object.assign(Race.prototype,carBrain({ADT,PIT}),formUp({ADT,GRID}),pitRace,pitWalls({laneOf,rng}),blocking,{wideFor:i=>{const q=wideAt[i];return q<0?null:WIDE[q]}});
+if(CAR)Object.assign(Race.prototype,carBrain({ADT,PIT}),formUp({ADT,GRID}),pitRace,pitWalls({laneOf,rng}),tyreStops({rng}),blocking,{wideFor:i=>{const q=wideAt[i];return q<0?null:WIDE[q]}});
