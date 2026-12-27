@@ -18976,6 +18976,8 @@ function getPreviousInstance( instancedMesh, instanceMatrix, builder ) {
 		};
 
 		_previousInstanceMatrices.set( instancedMesh, data );
+		instancedMesh.__previous = previousInstanceMatrix; // CHANGED: js/kart.js takes the turning of wheels out of it
+		instancedMesh.__touch = version => { previousInstanceMatrix.version = version; const q = _matrixBuffers.get( previousInstanceMatrix ); if ( q !== undefined ) q.version = version; };
 
 	}
 
