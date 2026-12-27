@@ -1,6 +1,6 @@
 # Status
 
-Last updated 27 December 2026, 05:00 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 27 December 2026, 09:10 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
@@ -69,7 +69,7 @@ Karts no longer queueing behind a wreck: stopped at the owner's request on 24 De
 - Live since 27 December, 05:00: the upscaler (js/upscale.js). Next steps: sharper surfaces, then a true 4K still when paused. To measure: rain, a full-screen window.
 
 ## Waiting for the owner: getting around the menu
-- Three clickable mockups in docs/menu/mockups (index.html). Nothing in js/menu.js changes until the owner picks one.
+- Seven clickable mockups in docs/menu/mockups (index.html). Nothing in js/menu.js changes until the owner picks one.
 
 ## Planned: Grand Prix
 - The paddock has to look like a real top-class paddock, and everything in this class must be a clear step up from GP Challenger (the owner, 27 December 2026, 04:22). Pictures first.

@@ -2,6 +2,9 @@
 
 Times are New York time.
 
+## 27 December 2026 – 09:10: Castelnuovo every season
+- The car calendars take ten of twelve circuits, so about one GP Challenger or Grand Prix season in six had no Castelnuovo (the owner noticed at 09:05). In such a season it now takes the last round (`formPlace` in js/authority.js). The first nine rounds and all other series stay as they were; no circuit is repeated.
+
 ## 27 December 2026 – 05:00: sharper picture for everyone
 - The scene is drawn with about half the points of the screen and put together at full size from several shifted frames (js/upscale.js, js/post.js, `size()` in js/main.js). The first version went in switched off at 03:44. Off on low quality and without WebGPU; `#meter-<track>-plain` or `?noup` shows the old picture.
 - 04:43: cars and karts left trails in long zoom shots. Single-seaters counted as standing still (`moves` missing in `place()`, js/natcar.js), depth was compared as raw values, and turning wheels were looked up in the wrong place: their motion now follows the hub (js/natcar.js, js/kart.js and `__previous` in lib/three.webgpu.js).
