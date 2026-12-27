@@ -11,6 +11,7 @@ import {AIR,LOW,CMP,fit,TODAY} from './tyres.js';import {CK} from './carclass.js
 export const BIG=CK!=='nat',SECONDS=globalThis.QSEC??(BIG?1200:720);                                          // length of the session: twelve minutes for National, twenty for Regional, GP Prospect and GP Challenger: two runs on new tyres with two warm-up laps each. The only place where it is written
 const WARM=LOW-(SECONDS>=1200?globalThis.WM??10:19);                                                                        // degrees in the core at which a Regional or GP Prospect wall sends its driver into a push lap
 export const NATIONAL=[{seconds:SECONDS,drop:0}],GRANDPRIX=[{seconds:1080,drop:6},{seconds:900,drop:6},{seconds:720,drop:0}];
+export const WORK=4.6;                                                                     // seconds after the car stands in its garage until the four at the wheels begin: it goes up on its jacks first
 export const TURN=[62,92],BREAK=60;                                                       // seconds in the garage between two runs, and between two parts
 const L=T.L,cl=(x,a,b)=>x<a?a:x>b?b:x,K1=LINES[1].K,DS=T.ds,N=T.N,sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return(h>>>0)/4294967296};
@@ -77,7 +78,7 @@ export function pitWalls({laneOf,rng}){return{
     this.ev('radio',k.id,other,{code,from,text:A[i].replace(/\{(\w)\}/g,(_,x)=>v[x]??'')})},
   mark(k,x){const w=k.wall;if(w.log.length<40)w.log.push(x+'@'+Math.round(this.t))},
   // ---- how long things take, as the wall reckons it
-  qLane(k){return(285-PIT.bayX(k.bay))/15.2+5.5},                                          // garage to the track
+  qLane(k){return(285-PIT.bayX(k.bay))/15.2+8.5},                                          // garage to the track
   qOut(k){return this.par/k.wall.pace*(1-JS)+2},                                           // joining to the line
   qIn(k){return this.par/.86+(PIT.bayX(k.bay)+430)/15+17},                                 // line, round once, down the lane and pushed back
   // ---- five times a second
@@ -107,11 +108,15 @@ export function pitWalls({laneOf,rng}){return{
     this.qGo(k)},
   qGo(k){const w=k.wall,t=this.t;w.run++;w.n1=0;w.np=0;w.go=1;w.phase='out';w.next=null;w.lost=0;w.eta=t+this.qLane(k)+this.qOut(k);k.stage='pit';k.rail='out';k.held=k.gone=0;k.e0=k.e1=0;k.pT=0;k.spot=null;k.boxed=false;this.inGarage(k,laneOf);
     // the classes above National have a second new set for the second run, fitted while the car stands in the garage. Cold, as there are no blankets
-    const c=w.run>1&&BIG&&this.wet<.5;if(c){fit(k,{wet:this.wet,care:k.careT,cmp:CMP[k.ty.key]?k.ty.key:undefined});k.ty.lap0=1;k.ty.set=w.run;w.parked=0;this.mark(k,'new')}else this.rest(k);this.mark(k,'go');this.say(k,c?'fresh':w.run>1?'again':'release','wall',null,{c:k.ty.c.name})},
+    const c=w.run>1&&BIG&&this.wet<.5;if(c){if(!k.svc?.done)this.qFit(k)}else this.rest(k);k.svc=null;this.mark(k,'go');this.say(k,c?'fresh':w.run>1?'again':'release','wall',null,{c:k.ty.c.name})},
+  // the new set is on. Normally the mechanics do it while the car stands in the garage (k.svc, js/pitstop.js service), at the latest when it leaves
+  qFit(k){const w=k.wall;fit(k,{wet:this.wet,care:k.careT,cmp:CMP[k.ty.key]?k.ty.key:undefined});k.ty.lap0=1;k.ty.set=w.run+(k.stage==='parked'?1:0);w.parked=0;this.mark(k,'new')},
   // the tyres lose their heat while the car stands
   rest(k){const w=k.wall,y=k.ty;if(!w.parked)return;const s=this.t-w.parked,a=Math.exp(-s/1150),b=Math.exp(-s/60);for(let i=0;i<4;i++){const c=AIR+4+(y.C[i]-AIR-4)*a;y.S[i]=c+(y.S[i]-c)*b;y.C[i]=c}w.parked=0},
   // back inside: repairs, and the clock of the turnaround
-  qPark(k){const w=k.wall,i=this.inn.indexOf(k);if(i>=0)this.inn.splice(i,1);w.phase='garage';w.go=0;w.parked=this.t;w.ready=this.t+TURN[0]+(TURN[1]-TURN[0])*(1-w.wq)*(.5+.5*this.rq())+(k.dmg.noseOff||k.dmg.axle>.3?25:0);k.dmg.chain=0;this.mend(k);this.mark(k,'in');if(this.qs.flag)w.over=1},
+  qPark(k){const w=k.wall,i=this.inn.indexOf(k);if(i>=0)this.inn.splice(i,1);w.phase='garage';w.go=0;w.parked=this.t;w.ready=this.t+TURN[0]+(TURN[1]-TURN[0])*(1-w.wq)*(.5+.5*this.rq())+(k.dmg.noseOff||k.dmg.axle>.3?25:0);k.dmg.chain=0;this.mend(k);this.mark(k,'in');if(this.qs.flag)w.over=1;
+    // is there time for another run on new tyres? Then they go on now, without the hurry of a race; otherwise the wheels are only looked at
+    const Q=this.qs,again=!w.over&&w.run>0&&BIG&&this.wet<.5&&Q.end-this.qLane(k)-this.qOut(k)-w.ready>=-3,c=[0,1,2,3].map(q=>6.2+2.6*hash(`${this.seed}/${k.id}/${w.run}/${q}`)-1.2*w.wq);k.svc={t:0,change:again,done:0,corner:c,at:WORK+Math.max(...c)+.2,from:k.ty.key,to:k.ty.key}},
   // ---- on the track
   qWatch(k){const w=k.wall,Q=this.qs,t=this.t,b=k.b,u=((b.dist-CGZ)%L+L)%L/L,p=w.phase,v=Math.max(20,b.vf);if(k.spin||k.out)return;
     if(p==='in'){return}

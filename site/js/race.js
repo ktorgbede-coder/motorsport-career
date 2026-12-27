@@ -4,7 +4,7 @@
 import {CS} from './carclass.js';
 import {track as T,HALF} from './track.js';
 import {KERBS,PIT,POSTS,BIG,RUN,STREET} from './surface.js';import {carBrain,LEN as CLEN} from './carbrain.js';import {formUp} from './formup.js';import {Ride} from './scooter.js';
-import {pitRace} from './pitstop.js';import {pitWalls,NATIONAL} from './pitwall.js';import {fit} from './tyres.js';import {blocking} from './blocked.js';import {tyreStops} from './tyrestop.js';
+import {pitRace,bend} from './pitstop.js';import {pitWalls,NATIONAL} from './pitwall.js';import {fit} from './tyres.js';import {blocking} from './blocked.js';import {tyreStops} from './tyrestop.js';
 import {decide,classify} from './stewards.js';import {styleOf} from './style.js';
 import {banked,Body,collide,HIT,LINES,WALLD,groundOff,profile,muRoad,H,M,G,CGZ,WB,AP,BRK,GEARS,KZ,CAR,RF,RR} from './physics.js';
 export function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -266,16 +266,16 @@ export class Race{
     if(k.rail==='in'&&k.rv===0&&k.stage!=='parked'&&k.l>PIT.park(k.slot,n)-1.5&&(!k.slot||this.inn[k.slot-1].stage==='parked')){k.stage='parked';this.ev('parked',k.id)}
     if(k.rail==='out'&&k.l>=q.L-.4)this.ontoTrack(k)}
   ontoTrack(k){{const lap0=this.qs?Math.round((k.lapB||0)/L):0;k.rail=null;k.stage='out';k.lap=lap0+1;k.lapStart=this.t;k.joinT=this.t;const b=k.b;b.dist=T.near?b.dist:lap0*L+PIT.join.s+CGZ;b.locate();k.joinB=lap0*L;k.tc=b.fi;k.dv=b.d-at(E1,b.dist);k.dvv=k.dva=0;b.sy=[0,0,0,0];b.we=Math.max(CAR?190:366,b.wa*GEARS[b.gear]);if(CAR)b.wr[0]=b.wr[1]=b.wa;b.lock=false;b.hv=b.ph=b.th=b.hd=b.pd=b.td=0;this.snap(k)}}
-  railPose(k){const q=k.path||LANE[k.rail],b=k.b,o=PIT.at(q.A,k.l-q.l0,k.tp),i=Math.min(q.A.length-1,Math.max(0,Math.round((k.l-q.l0)/(q.L-q.l0)*(q.A.length-1)))),lat=k.lat+(k.e0||0),h=o.h+(k.e1||0)-cl((k.lat-(k.latO??k.lat))/Math.max(.004,k.rv*H),-.3,.3),s=Math.sin(o.h),c=Math.cos(o.h),v=k.rv;k.latO=k.lat;
-    const hx=Math.sin(h),hz=Math.cos(h),x=o.x+c*lat,z=o.z-s*lat;b.yaw+=wrap(h-b.yaw);b.x=x+hx*CGZ;b.z=z+hz*CGZ;b.vx=hx*v;b.vz=hz*v;b.vf=v;b.vl=0;b.r=q.k[i]*v;b.tx=hx;b.tz=hz;b.y0=o.y;b.slope=0;b.d=T.z0-z;b.bk=0;
+  railPose(k){const q=k.path||LANE[k.rail],b=k.b,o=PIT.at(q.A,k.l-q.l0,k.tp),i=Math.min(q.A.length-1,Math.max(0,Math.round((k.l-q.l0)/(q.L-q.l0)*(q.A.length-1)))),lat0=k.lat+(k.e0||0),E=CAR&&k.eq?bend(k.eq,k.l):null,sl=CAR?(k.ls||0)+(E?E[1]:0):0,of=k.off?(k.l/k.off[3])**2:0,h=o.h+(k.e1||0)+(of?k.off[2]*of:0)+(CAR?Math.atan(sl):cl((k.lat-(k.latO??k.lat))/Math.max(.004,k.rv*H),-.3,.3)),s=Math.sin(o.h),c=Math.cos(o.h),v=k.rv;k.latO=k.lat;
+    const hx=Math.sin(h),hz=Math.cos(h),lat=lat0+(E?E[0]:0),kp=q.k[i]+(CAR?((k.lk||0)+(E?E[2]:0))/(1+sl*sl)**1.5:0),x=o.x+c*lat+(of?k.off[0]*of:0),z=o.z-s*lat+(of?k.off[1]*of:0);b.yaw+=wrap(h-b.yaw);b.x=x+hx*CGZ;b.z=z+hz*CGZ;b.vx=hx*v;b.vz=hz*v;b.vf=v;b.vl=0;b.r=kp*v;b.tx=hx;b.tz=hz;b.y0=o.y;b.slope=0;b.d=T.z0-z;b.bk=0;
     {const base=k.lapB??=k.rail==='out'?0:Math.round((b.dist-(x+10))/L)*L;b.dist=base+x+10+CGZ*hx;b.s=(b.dist%L+L)%L;b.fi=Math.floor(b.s/DS)%N}
-    const st=Math.atan(WB*q.k[i])*(v>.3?1:.4);b.steer+=(st-b.steer)*.03;b.wa=v/RR;b.wf[0]=b.wf[1]=v/RF;if(CAR){b.wr[0]=b.wr[1]=b.wa;b.gear=v>13?1:0}for(let w=0;w<4;w++){b.fz[w]=w<2?FS:RS;b.ang[w]+=(w<2?b.wf[w]:b.wa)*H;b.sl[w]=0;b.lift[w]=0;b.kerb[w]=0;b.grass[w]=0}
+    const st=Math.atan(WB*kp)*(v>.3||CAR?1:.4);b.steer+=(st-b.steer)*.03;b.wa=v/RR;b.wf[0]=b.wf[1]=v/RF;if(CAR){b.wr[0]=b.wr[1]=b.wa;b.gear=v>13?1:0}for(let w=0;w<4;w++){b.fz[w]=w<2?FS:RS;b.ang[w]+=(w<2?b.wf[w]:b.wa)*H;b.sl[w]=0;b.lift[w]=0;b.kerb[w]=0;b.grass[w]=0}
     const idle=CAR?1800:3500,rp=Math.max(idle,b.wa*GEARS[b.gear]*9.549+(v>.5&&(k.ra||0)>.3?1800:0));b.we+=(rp/9.549-b.we)*.02;b.thr+=(((k.ra||0)>.3?.4:v>.5?.12:0)-b.thr)*.05;b.brk+=((k.rv<.05||(k.ra||0)<-1?.35:0)-b.brk)*.05;b.ax+=((k.ra||0)-b.ax)*.05;b.ay+=(b.r*v-b.ay)*.05;b.draft=0;
     k.rh=(k.rh||0)*.98;k.rp=(k.rp||0)*.98;k.rr=(k.rr||0)*.98}
   coming(sec){for(const o of this.karts){if(o.rail||o.park||!(o.stage==='fly'||o.stage==='out'&&(this.qs?o.b.s:o.b.dist)>L*.5))continue;const g=((PIT.join.s-o.b.dist)%L+L)%L;if(g<Math.max(20,o.b.vf*sec)&&g>Math.max(0,o.b.vf*(sec-3.6)))return true}return false}  // somebody on a fast lap would arrive as I join
   // on the last lap home: turn off into the lane where it leaves the track
   turnIn(k){const b=k.b,g=((b.dist-CGZ-PIT.leave.s)%L+L)%L;const z=this.inn[this.inn.length-1];if(g>(CAR?6:2.5)||z&&z.l<g+(CAR?7:2.6)||b.dist-k.finD<150||b.d<(CAR?1:-1)||this.inn.length>=this.karts.length)return false;const o=PIT.at(PIT.in,g,k.tp),s=Math.sin(o.h),c=Math.cos(o.h),rx=b.x-Math.sin(b.yaw)*CGZ-o.x,rz=b.z-Math.cos(b.yaw)*CGZ-o.z;
-    k.rail='in';k.path=null;k.l=g;k.slot=this.inn.length;this.inn.push(k);if(CAR)this.whereTo(k,laneOf);k.rv=Math.max(0,b.vf);k.e0=rx*c-rz*s;k.e1=wrap(b.yaw-o.h);k.lat=k.latO=0;k.lapB=undefined;k.spin=0;k.still=0;b.push=0;return true}
+    k.rail='in';k.path=null;k.l=g;k.slot=this.inn.length;this.inn.push(k);if(CAR)this.whereTo(k,laneOf);k.rv=Math.max(0,b.vf);k.e0=rx*c-rz*s;k.e1=wrap(b.yaw-o.h);k.lat=k.latO=0;k.lapB=undefined;k.spin=0;k.still=0;b.push=0;if(CAR)this.laneIn(k,g);return true}
   // under a yellow, or with one before the next bend: no attack
   yellowAt(s,zn){for(const z of this.haz){let g=z-s;if(g<-L/2)g+=L;if(g>L/2)g-=L;if(g>-9&&g<(CAR?220:95))return true}for(const z of this.zones){const u=CAR?120:30,g=((s-z.s0+u)%L+L)%L;if(g<z.len+u)return true}return false}
   // karts in order round the lap; nearly sorted already, so this costs next to nothing

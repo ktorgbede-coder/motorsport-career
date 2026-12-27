@@ -82,7 +82,7 @@ const bayX=i=>-104+6.6*(i+.5),GARZ=-90.8;   // the garages of the cars and where
 const[THRU,THRUL]=CARS?lane([[-430,-65.1],[-330,-74.5,'s'],[185,-74.5],[285,-65.1,'s']]):[null,0]; // straight through, for stops during a race
 export const PIT={w:CARS?8:3.2,thru:THRU,thruL:THRUL,bays:28,box:i=>({l:alongX(THRU,-104+6.6*(i+.5)-1.4),lat:4.7}),hold:CARS?{l:alongX(THRU,116-1.4),lat:4.7}:null,
   // cars in qualifying: out of the own garage, nose first, round into the fast lane (distances as along `out`); back: stop in front of the garage, pushed in backwards by the mechanics
-  bayX,garOut:i=>{const[A,l]=lane([[bayX(i),GARZ],[bayX(i),-74.5,6.5],[185,-74.5],[285,-65.1,'s']]);return{A,l0:OUTL-l,join:alongX(OUT,bayX(i)+6.5)}},garIn:i=>{const[A,l]=lane([[bayX(i),GARZ],[bayX(i),-79.2,5],[bayX(i)+5.2,-79.2]]);return{A,l,stop:alongX(INN,bayX(i)+5.2)}},atIn:x=>alongX(INN,x),out:OUT,outL:OUTL,in:INN,inL:INL,
+  bayX,garOut:i=>{const[A,l]=lane([[bayX(i),GARZ],[bayX(i),-74.5,6.5],[185,-74.5],[285,-65.1,'s']]);return{A,l0:OUTL-l,join:alongX(OUT,bayX(i)+6.5)}},garIn:i=>{const x=bayX(i)+3.45,z=-79.5,[A,l]=lane([[bayX(i),GARZ],[bayX(i),z-1.394,5],[x,z]]);return{A,l,stop:INL-(175-x),lat:-74.5-z,slope:-Math.tan(22*Math.PI/180),x,z,yaw:68*Math.PI/180}},atIn:x=>alongX(INN,x),out:OUT,outL:OUTL,in:INN,inL:INL,
   light:alongX(OUT,CARS?150:1),                                             // stop line at the pit-exit light
   stand:alongX(OUT,CARS?175:14),                                            // the pit wall ends here, the lane starts to swing to the track
   join:{s:endS(OUT.at(-1)),d:3.1+HALF-4.5},                                 // end of `out`, on the track

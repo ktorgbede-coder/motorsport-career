@@ -99,7 +99,7 @@ function planCars(){const O=HALF+RUN,R=Math.round,ds=T.ds,P=[],add=(name,type,wi
 const inStreet=(s,d)=>{const a=Math.abs(d);if(RIM&&a>HALF+1){const F=RIM[d>0?0:1][T.m(Math.round(s/T.ds))];return F>HALF+RUN||a>HALF+RUN?d:Math.sign(d)*(F+1.3)}if(!STREET||a<HALF+1)return d;const F=STREET[d>0?0:1][T.m(Math.round(s/T.ds))],O=HALF+RUN;return Math.sign(d)*(a>O-10?F+Math.max(1,1.2+(a-O)*.5):a>HALF+3.9?F+1.6:a===HALF+3.2?F+1:Math.min(a,F-1.3))};
 const PLAN=CAR?planCars():T.info&&T.info.id!=='valdoro'?planFor():VALDORO;
 const TREE={jac:[11.6,10.2,1.6,19.8,.42],isl:[2.6,2.6,.62,5.1,.09],sml:[2.2,2.2,1.3,4.8,.09],fir:[4.2,4.2,1.5,20,.3]}; // crown radii, bottom, top, trunk radius per unit scale
-const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',files:'Rolling start',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock',bay:'Garage',aside:'Recovery',after:'Paddock'};
+const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',files:'Rolling start',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock',bay:'Garage',slide:'Pit lane',work:'Garage',aside:'Recovery',after:'Paddock'};
 // slow shots through the paddock (js/paddock.js): from, to, what the lens looks at from there and at the end, field of view
 const PADS=[{p:[-31,1.75,-100.2],q:[-22,1.70,-101.2],a:[-14,1.7,-109],b:[-5,1.6,-109.5],f:42},{p:[84.6,1.8,-88.4],q:[74,1.65,-88.1],a:[60,1.5,-88.0],b:[48,1.4,-88.4],f:36},{p:[-46,6.4,-98.6],q:[-41,3.4,-101.6],a:[-66,1.2,-100],b:[-66,1.5,-104],f:46},{p:[13,2.0,-99.2],q:[24,1.7,-100.6],a:[22,1.8,-109],b:[35,1.7,-109.5],f:42}];
 // centre line with corners softened, for flying cameras
@@ -207,8 +207,11 @@ export class Director{
     if(f&&this.story==='leaving'&&stage(f)!=='in'&&(inLane(f)||mod(num(f.dist),L)<PIT.join.s+14))return false;
     // the wall sends a car out: shown from its garage, early in the session and again when the second runs begin
     if(race.qs&&race.state==='race'&&(this.story!=='flying'||this.hold<=0)&&this.now-num(this.last.go,-99)>(this.left<3?14:run>9?95:55)){const g=K.find(k=>k.wall.go&&k.rail==='out'&&!k.away);if(g){this.left++;this.last.go=this.now;return pick(g,'leaving',2)}}
+    // a car is being pushed back and gets its new wheels: worth a look now and then, when nobody is about to finish a lap
+    if(CAR&&race.qs&&race.state==='race'&&(this.story!=='flying'||this.hold<=0)&&this.now-num(this.last.svc,-99)>70&&!K.some(k=>stage(k)==='fly'&&(L-mod(num(k.dist),L))/Math.max(10,num(k.v))<14)){const g=K.find(k=>k.rail==='in'&&k.spot&&k.spot.l-k.l<30&&k.spot.l-k.l>9&&num(k.v)>3);if(g){this.last.svc=this.now;return pick(g,'service',26)}}
+    if(f&&this.story==='service'&&this.hold>0&&(f.rail==='in'||f.rail==='push'))return false;
     if(go&&!race.qs&&(this.left<3||this.now-num(this.last.go,-99)>22&&!K.some(k=>stage(k)==='fly'))&&go.x<LX+9*NEAR&&(this.story!=='flying'||this.hold<=0)){this.left++;this.last.go=this.now;return pick(go,'leaving',2)}
-    if(!run&&!go){if(head)return pick(head,'queue',0)&&this.story!=='queue';if(back)return f===back?false:f&&stage(f)==='in'&&num(f.v)>2&&this.hold>0?false:pick(back,'back',6);if(CAR&&race.state!=='done'){if(f&&this.story==='garage'&&this.hold>0)return false;const G=K.filter(k=>k!==f&&indoors(k));if(G.length)return pick(G[Math.floor(this.rnd()*G.length)],'garage',6)}return f?false:pick(race.order[0]||K[0],'wrap',0)}
+    if(!run&&!go){if(head)return pick(head,'queue',0)&&this.story!=='queue';if(back)return f===back?false:f&&stage(f)==='in'&&num(f.v)>2&&this.hold>0?false:pick(back,'back',6);if(CAR&&race.state!=='done'){if(f&&this.story==='garage'&&this.hold>0)return false;const G=K.filter(k=>k!==f&&indoors(k)),sv=G.filter(k=>k.svc&&k.svc.change&&k.svc.t<9);if(sv.length)return pick(sv[0],'garage',Math.max(6,19-sv[0].svc.t));if(G.length)return pick(G[Math.floor(this.rnd()*G.length)],'garage',6)}return f?false:pick(race.order[0]||K[0],'wrap',0)}
     if(!b){if(f)return false;return pick(go||head||race.order[0],'on track',2)}
     if(f&&this.story==='line'){if(this.now-num(this.laps[f.id]&&this.laps[f.id].done,-99)<1.7)return false}
     const fs=f?stage(f):'',why=stage(b)==='fly'?'flying':'on track';if(!f||this.story==='queue'||this.story==='leaving'||fs!=='fly'&&fs!=='out')return pick(b,why,5);
@@ -218,14 +221,16 @@ export class Director{
     const near=(L-mod(num(b.dist),L))/Math.max(10,num(b.v)),x=this.laps[b.id],hot=stage(b)==='fly'&&near<14&&near>4&&x&&x.up>.5;
     if(bw>this.worth(race,f)+(this.story==='line'?-9:hot?.12:this.hold>0?.6:.1)&&!(this.story==='incident'&&this.hold>0))return pick(b,why,8+this.rnd()*5);return false}
   qualiShot(race){const cur=this.shot,k=this.focus,why=this.story,min=this.age>=MIN_SHOT,sp=(kind,o)=>({kind,name:LABEL[kind],type:kind,...o});
-    if(CAR&&race.state!=='done'&&indoors(k,cur?.kind==='bay')){if(!cur||cur.kind!=='bay'||this.changed||this.force)return sp('bay');return null} // still in the garage
+    if(why==='service'&&(k.rail==='in'||k.rail==='push'&&num(k.l)>3.2)){if(!cur||cur.kind!=='slide'||this.changed||this.force)return sp('slide');return null} // turns in, goes up on the jack and is pushed back
+    if(k.svc&&k.svc.t>3.4&&k.svc.t<(k.svc.change?Math.max(...k.svc.corner)+6.5:11)&&k.stage==='parked'){if(!cur||cur.kind!=='work'||this.changed||this.force)return sp('work');return null} // close to the wheels
+    if(CAR&&race.state!=='done'&&indoors(k,cur?.kind==='bay'||cur?.kind==='work')){if(!cur||cur.kind!=='bay'||this.changed||this.force)return sp('bay');return null} // still in the garage
     if(why==='wrap'||race.state==='done')return undefined;
     if(why==='queue'||why==='follow'&&stage(k)==='pit'&&k.x>XQ&&k.x<LX+1){const kd=cur&&cur.kind;if(kd==='queue')return this.age>6.5?sp('head'):null;if(kd==='head')return this.age>8?(race.pit&&race.pit.green||this.followId!=null?sp('queue'):this.pad()):null;if(kd==='pad')return this.age>6.4?sp('queue'):null;return sp('queue')}
     if(inLane(k)||why==='leaving'){const n=stage(k)==='in'||stage(k)==='done'||k.x<XQ&&stage(k)!=='out'?'entry':'exit',c=this.pit[n];
       if(cur&&cur.kind==='head'&&!this.force&&k.x<LX+6&&this.age<9)return null; // stay for the green light and the first metres
       if(n==='entry'&&(CAR?k.x>-190||k.x<-330:k.x<-86||k.z<-76||k.x>-30))return cur&&cur.kind==='chase'?null:sp('chase');
       if(cur===c){if(this.changed)this.op.whip=.9;return null}return min||!cur||this.force||cur.pit||cur.kind==='queue'||cur.kind==='head'?c:(this.changed?this.defer():0,null)}
-    if(cur&&(cur.pit||cur.kind==='queue'||cur.kind==='head'||cur.kind==='pad'||cur.kind==='bay'))return this.choose(race);
+    if(cur&&(cur.pit||cur.kind==='queue'||cur.kind==='head'||cur.kind==='pad'||cur.kind==='bay'||cur.kind==='slide'||cur.kind==='work'))return this.choose(race);
     if(!cur||this.force)return undefined;
     const st=stage(k);
     if(this.changed){if(st==='fly'&&why!=='incident'){const tl=(L-mod(num(k.dist),L))/Math.max(10,num(k.v)),c=this.cams.find(c=>c.name==='Finish line');if(c&&tl<5&&this.remain(c.q,k)[0]>1.2){this.story='line';if(cur===c){this.op.whip=.7;this.len=this.age+8;return null}return min?c:(this.defer(),null)}}return undefined}
@@ -395,6 +400,8 @@ export class Director{
     else if(c.kind==='files'){const q=T.pos(47,-HALF-2.4,this.q);o.x=q.x;o.z=q.z;o.y=Math.max(q.y,this.h(q.x,q.z))+2.3;const s=num(k.dist),g=T.pos(Math.min(s-3.5,20),.1,this.pb);tx=g.x;ty=g.y+.5;tz=g.z;fixedFov=cl(2*Math.atan(2.7/Math.max(8,Math.hypot(tx-o.x,tz-o.z)))/DEG,2.4,34);shake=.45;stiff=8;r=null}
     else if(c.kind==='queue'){const x=CAR?LX-14-A*3:-1.5-A*1.7,z=LZ+(CAR?3.2:2.35);o.x=x;o.z=z;o.y=this.h(x,z)+1.95;tx=x-(CAR?9:4.6);tz=LZ;ty=this.h(tx,tz)+.55;fixedFov=36;shake=.6;r=null} // along the pit wall, down the file
     else if(c.kind==='bay'){if(this.simAge<=dt||c.x==null)c.x=p.x;const x=c.x-3.7+.5*sm(0,12,A),z=-71.9;o.x=x;o.z=z;o.y=this.h(x,z)+1.5;ty=p.y+.75;fixedFov=25;shake=.7;r=null} // from the lane into the garage of the car, on the side it does not turn to
+    else if(c.kind==='work'){const e=k.bay%2?1:-1,x=PIT.bayX(k.bay)-e*(.75-.5*sm(0,10,A)),z=-79.1-.5*sm(0,10,A);o.x=x;o.z=z;o.y=this.h(x,z)+1.95;tx=PIT.bayX(k.bay)+e*.15;tz=-88.6;ty=p.y+.45;fixedFov=36;shake=.8;r=null} // in the door, close to the car
+    else if(c.kind==='slide'){const bx=PIT.bayX(k.bay),x=bx+11.5-.8*sm(0,14,A),z=-71.7;o.x=x;o.z=z;o.y=this.h(x,z)+1.85;const u=k.rail==='push'?1:sm(16,3,Math.hypot(p.x-bx-3.4,p.z+79.5));tx=p.x+(bx+3.2-p.x)*.35*u;tz=p.z;ty=p.y+.7;fixedFov=36;shake=.7;r=null} // from the lane: the place in front of the garage
     else if(c.kind==='head'){const x=LX+(CAR?19:9.5)-A*.12,z=LZ+.95;o.x=x;o.z=z;o.y=this.h(x,z)+1.45;tx=LX-3;tz=LZ-.35;ty=this.h(tx,tz)+1.05;fixedFov=25;shake=.8;r=null}
     else if(c.kind==='pad'){const g=(this.W.pads||PADS)[c.n||0],u=sm(-1.5,8.5,A),m=(i)=>g.p[i]+(g.q[i]-g.p[i])*u,n=i=>g.a[i]+(g.b[i]-g.a[i])*u;o.x=m(0);o.z=m(2);o.y=this.h(o.x,o.z)+m(1);tx=n(0);tz=n(2);ty=this.h(tx,tz)+n(1);fixedFov=g.f;shake=.45;stiff=9;r=null;this.subject.set(tx,ty,tz)}
     else if(c.kind==='heli'){const H=this.heli;H.a+=.045*dt;const tg=num(k.dist);H.s=this.cut?tg:H.s+(tg-H.s)*(1-Math.exp(-dt*(CAR?3:1.6)));if(Math.abs(tg-H.s)>60*NEAR)H.s=tg;const q=path(H.s,this.q);H.h+=((this.lost>.05?HH*1.5:HH)-H.h)*(1-Math.exp(-dt*.8));o.x=q.x+Math.sin(H.a)*HR;o.z=q.z+Math.cos(H.a)*HR;o.y=q.y+H.h;view=CAR?21:11;shake=.35;stiff=3.6}
