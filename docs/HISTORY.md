@@ -2,6 +2,16 @@
 
 Times are New York time.
 
+## 27 December 2026
+- 00:07: GP Challenger can be watched
+  - The class below Grand Prix has its own car, physics, tyres, sound and race weekend. The owner asked for it on 26 December at 19:43 and 21:47, and chose the full real distance at 22:56 after half distance had been offered
+  - Sprint 120 km or 45 minutes with the first ten of qualifying reversed; feature race 170 km or 60 minutes with one compulsory stop, not before lap six, on both dry tyre types. Points 10 to 1 and 25 to 1, 2 for pole, 1 for the fastest lap. Cars start heavy and burn their fuel (`burn` in js/carclass.js)
+  - Tyre stops with a crew of seven: 3 to 5 seconds, sometimes 7 to 13. The pit wall chooses early, covering or late stops (js/tyrestop.js, js/pittyres.js)
+  - The car was rebuilt after four photos of the real one that the owner sent at 23:12: one swept main plane with the nose on it, two carbon flaps and an upright fin on each side, high end plates, silver eight-spoke wheels, high side pods with a painted vane ahead of them, bare metal halo, dished rear wing on one carbon pylon, gold foil round the exhaust (chacar/)
+  - Full-distance races showed many retirements, 4 to 19 of 22. The owner allowed at 23:09 to change how cars pass a wreck; the queue behind a wreck that blocks the road stays as it is. Causes and fixes: the way round a wreck followed the ideal line back into it; retired cars crossed the road; the planned braking was stronger than the brakes (`brkCap`, `trail` in js/physics.js); too close behind another car before corners (`close`, `room`); cars rejoined in front of others (js/carbrain.js). Now 1 to 7 in the dry, 6 and 7 in full wet races
+  - National, Regional and GP Prospect share the first two fixes, a car that stops where the verge ends, a better formation lap on cold tyres and more room for cars leaving the pits
+  - The automatic picture quality now looks for the best step for each circuit (js/main.js)
+
 ## 26 December 2026
 - 22:00: Picture quality per circuit
   - The automatic quality was one value for all circuits. After a slow circuit it stayed on the lowest setting everywhere (found on the owner's Mac). Now every circuit remembers its own step and tries a better one after 20 good seconds; a step that failed twice is not tried again (`vkr.steps`, js/main.js)

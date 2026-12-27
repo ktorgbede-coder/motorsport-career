@@ -1,4 +1,4 @@
-// The three single-seaters of the ladder. A page load knows one of them, like the circuit: ?class=, the storage key vkr.class, or globalThis.VKR_CLASS (tests); National when nothing is said.
+// The four single-seaters of the ladder. A page load knows one of them, like the circuit: ?class=, the storage key vkr.class, or globalThis.VKR_CLASS (tests); National when nothing is said.
 // Facts and sources: cars2/SPEC.md. All sizes in metres, kg, Nm. gears: total ratio engine to axle. Axes: the origin of a car is the road under its rear axle.
 // fb, rb: Nm of each front wheel and each rear wheel at full pedal. drs: share of the drag and of the rear wing's load that goes when the flap opens. boost: share of extra torque while the overtaking button is held
 const NAT={key:'nat',name:'National car',model:'natcar',wb:2.75,m:600,cgz:1.2,cgh:.29,tf:1.51,tr:1.465,rf:.266,rr:.283,iz:690,ix:95,iy:620,ieng:.085,ifw:.62,irw:.78,cda:.70,cla:1.62,af:.42,kf:88000,kb:92000,cf:4300,cb:4700,
@@ -15,10 +15,15 @@ const PRO={key:'pro',name:'GP Prospect car',model:'procar',wb:2.92,m:690,cgz:1.2
   gears:[10.1,7.5,5.95,4.9,4.15,3.55],up:8250,down:8000,idle:2200,clutch:560,shift:.035,rev:8550,launch:4600,fb:2080,rb:1420,brk:{dec:29,bk:15,max:.84},mu:1.70,wetmu:.30,rg:1.08,load:.075,ap:.155,kp:.10,vmax:92,
   tq:[[0,0],[1500,170],[3000,315],[4500,392],[5500,416],[6200,420],[7000,398],[7600,366],[8000,338],[8400,292],[8650,0],[30000,0]],
   len:4.965,wid:1.885,mid:1.49,drs:.16,boost:0,ty:{cool:1.5,low:84,high:108,cs:1900,cc:6900,h1:140,ks:.76,wear:.0044,fade:.075,knee:.55,cliff:.22,cold:.0019,hot:.0026,bow:.000009}};
-NAT.dz=0;REG.dz=.10;PRO.dz=.12; // the cockpit of the longer classes lies this much further forward
-export const CARS={nat:NAT,reg:REG,pro:PRO};
+// GP Challenger: 3.4 litre turbo V6, 620 hp at 8750, 570 Nm; carbon brakes, 18 inch rims, long car, two dry compounds in every feature race and a stop to change them
+const CHA={key:'cha',name:'GP Challenger car',model:'chacar',wb:3.135,m:790,cgz:1.40,cgh:.285,tf:1.596,tr:1.532,rf:.3455,rr:.3455,iz:1190,ix:142,iy:1090,ieng:.135,ifw:1.55,irw:2.05,cda:1.02,cla:3.12,af:.40,kf:195000,kb:205000,cf:8300,cb:9000,
+  gears:[10.0,7.65,6.15,5.05,4.2,3.5],burn:.55,room:.10,passBrake:.6,close:1.3,slips:.6,fuelBrake:35,brkCap:26,trail:.95,up:8650,down:8400,idle:2500,clutch:860,shift:.030,rev:9000,launch:5200,fb:3010,rb:2055,brk:{dec:34,bk:16.4,max:.86},mu:1.67,wetmu:.30,rg:1.09,load:.075,ap:.15,kp:.098,vmax:97,
+  tq:[[0,0],[1500,190],[3000,405],[4000,515],[5000,556],[6000,570],[7000,554],[8000,523],[8750,506],[9000,430],[9150,0],[30000,0]],
+  len:5.28,wid:1.90,mid:1.6,drs:.15,boost:0,ty:{cool:1.75,low:88,high:114,cs:2350,cc:8300,h1:150,ks:.74,wear:.0056,fade:.085,knee:.50,cliff:.26,cold:.0018,hot:.0027,bow:.0000085}};
+NAT.dz=0;REG.dz=.10;PRO.dz=.12;CHA.dz=.23; // the cockpit of the longer classes lies this much further forward
+export const CARS={nat:NAT,reg:REG,pro:PRO,cha:CHA};
 const ask=()=>{if(globalThis.VKR_CLASS)return globalThis.VKR_CLASS;let k=null;try{k=new URLSearchParams(location.search).get('class')||localStorage.getItem('vkr.class')}catch{}return k};
 export const CK=CARS[ask()]?ask():'nat',CS=CARS[CK];
-// a series is meant by a number (the National ones, 0 to 2) or by class and number: 'reg0', 'reg1', 'pro0'
-export const kg=g=>typeof g==='number'?['nat',g]:[g.slice(0,3),+g.slice(3)];export const isCar=k=>/^(nat\d|reg\d|pro\d|sd-|fk-|t[rp]-)/.test(k||''),classOf=k=>/^(reg|pro)\d/.exec(k||'')?.[1]||{'tr-':'reg','tp-':'pro'}[(k||'').slice(0,3)]||'nat',nameOf=g=>typeof g==='number'?'nat'+g:g;
-export const SIGN={nat:'NATIONAL',reg:'REGIONAL',pro:'GP PROSPECT'}[CK];   // on the boards of the circuit
+// a series is meant by a number (the National ones, 0 to 2) or by class and number: 'reg0', 'reg1', 'pro0', 'cha0'
+export const kg=g=>typeof g==='number'?['nat',g]:[g.slice(0,3),+g.slice(3)];export const isCar=k=>/^(nat\d|reg\d|pro\d|cha\d|sd-|fk-|t[rp]-)/.test(k||''),classOf=k=>/^(reg|pro|cha)\d/.exec(k||'')?.[1]||{'tr-':'reg','tp-':'pro'}[(k||'').slice(0,3)]||'nat',nameOf=g=>typeof g==='number'?'nat'+g:g;
+export const SIGN={nat:'NATIONAL',reg:'REGIONAL',pro:'GP PROSPECT',cha:'GP CHALLENGER'}[CK];   // on the boards of the circuit

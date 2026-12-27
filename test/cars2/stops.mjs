@@ -1,0 +1,6 @@
+// a feature race of GP Challenger: who stops when, how long, on what. node stops.mjs <dir> <track> <wet> <seed> [laps]
+globalThis.VKR_TRACK=process.argv[3];globalThis.VKR_CAR=true;globalThis.VKR_CLASS='cha';const D='/home/user/game/'+process.argv[2]+'/js/',{Race,makeField}=await import(D+'race.js');
+const seed=+process.argv[5],laps=+(process.argv[6]||18),SP=process.argv[7]==="S",F=makeField(22,seed).map((d,i)=>({...d,team:{name:'T'+((i*7+seed*5)%22>>1)}})),r=new Race(seed,+process.argv[4],{entries:F,n:22,laps,format:{kind:'final',laps,limit:SP?2700:3600,stops:SP?undefined:1}});
+const g0=r.karts.map(k=>k.ty.key).join('');let T0=Date.now();while(r.t<4200&&r.state!=='done'&&Date.now()-T0<+(process.env.MS||400000))r.step(1/30);
+const c={};for(const e of r.events)c[e.type]=(c[e.type]||0)+1;console.log(process.argv[3],seed,r.state,r.t.toFixed(0),'grid',g0,JSON.stringify(c));
+for(const k of r.order){const E=r.events.filter(e=>e.id===k.id&&(e.type==='pitstop'||e.type==='pitout'||e.type==="retire"||e.type==="out"));console.log(k.pos,'from',k.race.gridPos,k.out||'',(k.used||[]).map(u=>u.join('-')).join(' ')||'NO STOP '+k.ty.key,'worn',k.ty.worn.toFixed(2),(k.oldTy?.worn||0).toFixed(2),E.map(e=>e.type+' '+(e.why||'')+' '+(e.time??e.lost??'')+(e.slow?' SLOW':'')).join(', '),'|',k.lt.map(x=>x.toFixed(1)).join(' '))}

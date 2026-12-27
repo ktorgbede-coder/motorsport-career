@@ -243,3 +243,10 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - js/physics.js: `hv` (height of the body) is relative to the road plane, its limits follow `gh` (ground under each wheel). Never clamp it to the road alone: beside a wall the ground is up to a metre lower. Check with test/cars2/float.mjs.
 - Car `push` acts only with weight on the wheels and turns only while rolling. `free(k)` picks first gear or reverse, `k.dig` counts the seconds, above 26 the car retires with reason `stuck`.
 - js/calm.js: static scenery is marked calm after loading and skipped by the renderer's change check (`__calm`, patched lib/three.webgpu.js). Something that starts to change its material later must be left out of it. js/join.js merges static pieces, js/shared.js holds uniforms used by many materials. `&nocalm`, `&nojoin` switch them off for comparison.
+
+## GP Challenger (class `cha`; live since 2026-12-27)
+- `carclass.js` CHA: `burn` kg of fuel per km, `room`, `close`, `passBrake`, `fuelBrake`, `slips` (how careful the drivers are, read by carbrain.js), `brkCap`, `trail` (what the planned speeds in physics.js `profile` may ask of the brakes). Classes without these values drive as before.
+- Sessions `cha0-Q`, `cha0-S`, `cha0-R`. `carday.js`: `KM2`, `LIMIT2`; a format carries `limit` (seconds) and `stops`. race.js ends a race on the clock with event `timeup`.
+- `tyrestop.js` pit wall and stop, `pittyres.js` crew and wheels, `tyres.js` `PAIR`, `STINT` per circuit.
+- `chalivery.js` paints the sheet; the same numbers as `CH` and `ch()` in chacar/build/body.py. Model: `python3 chacar/build/build.py <0|1|2> 32 -b`, then `chacar/test/check.py` (must say ALL GOOD), copy a/chacar*.glb to the game.
+- Tests: `node test/cars2/stops.mjs <dir> <track> <wet> <seed> <laps>` (a whole feature race: stops, retirements with reasons).

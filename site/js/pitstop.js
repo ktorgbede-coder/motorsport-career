@@ -13,7 +13,7 @@ export function raise(D){const n={};for(const d of D){const hard=d.code==='jump'
 export const pitRace={
   // which garage: teams side by side, two cars each, in the order of the entry list
   garages(){const t=[...new Set(this.karts.map(k=>k.drv.team?.name||k.drv.team||''))],n={};for(const k of this.karts){const g=k.drv.team?.name||k.drv.team||'',i=t.indexOf(g);k.bay=cl(i*2+((n[g]=(n[g]||0)+1)-1)%2,0,PIT.bays-1)}
-    const used=new Set();for(const k of this.karts){for(let i=0;i<PIT.bays&&used.has(k.bay);i++)k.bay=(k.bay+1)%PIT.bays;used.add(k.bay)}this.garage=t},
+    const used=new Set();for(const k of this.karts){k.bay2=(k.bay>>1)*2+.5;for(let i=0;i<PIT.bays&&used.has(k.bay);i++)k.bay=(k.bay+1)%PIT.bays;used.add(k.bay)}this.garage=t},
   // qualifying starts inside the garage: nose to the lane, rear axle at the back wall
   inGarage(k,laneOf){const g=PIT.garOut(k.bay);k.path=laneOf(g.A,g.l0);k.join0=g.join;k.l=g.l0;k.lat=0;k.away=false},
   // coming back: after qualifying to the own garage, after a race the first three under the podium, everybody else in two files further on
@@ -43,7 +43,7 @@ export const pitRace={
   // qualifying: is the lane in front of the own garage taken by a car that comes back?
   busy(k){const x=PIT.bayX(k.bay)+6.5;return this.karts.some(o=>{if(o===k||o.rail!=='in'&&o.rail!=='push'||o.stage==='parked')return false;if(o.boxed||o.rail==='push')return o.bay===k.bay-1&&(o.rail!=='push'||o.l>3.5);const X=o.b.x;return X>x-(o.rv<1?14:52)&&X<x+8&&PIT.bayX(o.bay)+5.2>x-16})},
   // once a tick of the scoring: does the wall have something to say to a driver?
-  pitWall(){if(this.live||this.state==='grid')return;this.edge.length=0;for(const o of this.karts)if(!o.out&&(o.rail==='thru'?o.l<30||o.l>PIT.thruL-110:this.toPits(o)&&this.toLane(o.b.dist-CGZ)<240||o.joinD&&o.b.dist-o.joinD<130))this.edge.push(o);const E=this.events;
+  pitWall(){if(this.live||this.state==='grid')return;this.wallCalls();this.edge.length=0;for(const o of this.karts)if(!o.out&&(o.rail==='thru'?o.l<30||o.l>PIT.thruL-110:this.toPits(o)&&this.toLane(o.b.dist-CGZ)<240||o.joinD&&o.b.dist-o.joinD<130))this.edge.push(o);const E=this.events;
     for(;this.pw<E.length;this.pw++){const e=E[this.pw];if(e.type==='jump'||e.type==='contact'||e.type==='push'||e.type==='weave')this.look=this.t+(e.type==='jump'?9:7)}
     if(this.look&&this.t>this.look){this.look=0;for(const d of this.rulings(this.t).decisions){if(!d.how)continue;const key=d.id+d.code+d.t.toFixed(2);if(this.told[key])continue;const k=this.karts.find(k=>k.id===d.id);if(k.out||k.fin){this.told[key]={late:1};continue}
         const late=this.end-k.lap<LAST;this.told[key]={how:d.how,late,done:0};this.ev('call',k.id,d.other,{why:d.how,late,seconds:late?ADD[d.how]:0,code:d.code,reason:d.reason});if(!late)k.calls.push({why:d.how,key,t:this.t,lap:k.lap,code:d.code})}}
@@ -60,12 +60,12 @@ export const pitRace={
   toLane:me=>((PIT.leave.s-me)%L+L)%L,
   pitIn(k){const b=k.b,g=((b.dist-CGZ-PIT.leave.s)%L+L)%L;if(g>8||b.d<PIT.leave.d-3||b.vf>24)return false;for(const o of this.karts)if(o.rail==='thru'&&o.l<g+8)return false;const o=PIT.at(PIT.thru,g,k.tp),s=Math.sin(o.h),c=Math.cos(o.h),rx=b.x-Math.sin(b.yaw)*CGZ-o.x,rz=b.z-Math.cos(b.yaw)*CGZ-o.z,w=k.call;
     this.endMove(k,'lost');k.rail='thru';k.l=g;k.rv=Math.max(0,b.vf);k.e0=rx*c-rz*s;k.e1=b.yaw-o.h;k.e1-=2*Math.PI*Math.round(k.e1/(2*Math.PI));k.lat=k.latO=0;k.lapB=undefined;k.still=0;b.push=0;
-    const D=k.dmg,len=w.why==='stop'?10:w.why==='repair'?(w.part==='nose'?9:19)+this.R2()*4+(D.noseOff&&w.part!=='nose'?3:0):0;k.stop={why:w.why,part:w.part,phase:'in',p:0,t:0,len,box:w.why==='repair'?PIT.box(k.bay):w.why==='stop'?PIT.hold:null,t0:this.t};this.ev('pitin',k.id,null,{why:w.why,part:w.part});return true},
+    const D=k.dmg,len=w.why==='stop'?10:w.why==='repair'?(w.part==='nose'?9:19)+this.R2()*4+(D.noseOff&&w.part!=='nose'?3:0):0;k.stop={why:w.why,part:w.part,phase:'in',p:0,t:0,len,box:w.why==='tyres'||w.why==='repair'&&this.duty?this.boxOf(k):w.why==='repair'?PIT.box(k.bay):w.why==='stop'?PIT.hold:null,t0:this.t};if(w.why==='tyres')this.tyreWork(k,k.stop,w);else if(w.why==='repair'&&k.plan&&!k.plan.done&&k.lap>=6&&this.end-k.lap>0){this.tyreWork(k,k.stop,{to:k.plan.to});k.calls=k.calls.filter(c=>c.why!=='tyres')}this.ev('pitin',k.id,null,{why:w.why,part:w.part});return true},
   rideThru(k,q,vlane){const S=k.stop,B=S.box;let vt=vlane,lat=0,stop=1e9,ov=0;
-    if(B){const side=B.lat;lat=side*(S.phase==='go'?1-ss((k.l-B.l)/13):ss((k.l-B.l+16)/14));if(S.phase==='in')stop=B.l}
+    if(B){const side=B.lat;lat=side*(S.phase==='go'?1-ss((k.l-B.l)/(this.duty?10:13)):ss((k.l-B.l+(this.duty?12:16))/(this.duty?11:14)));if(S.phase==='in')stop=B.l}
     // the car ahead in the same lane
     for(const o of this.karts){if(o===k||o.rail!=='thru'||o.l<=k.l||Math.abs(o.lat-lat)>2.3&&!(o.stop.phase==='go'&&o.l-k.l<14))continue;const x=o.l-6.6;if(x<stop){stop=x;ov=o.rv}}
-    if(S.phase==='work'){vt=0;S.t+=H;S.p=Math.min(1,S.t/S.len);if(S.t>=S.len&&!this.karts.some(o=>o!==k&&o.rail==='thru'&&o.l<k.l+2&&o.l>k.l-24&&o.stop.phase!=='work'&&o.rv>3)){if(S.why==='repair')this.mend(k);S.phase='go';this.ev('pitstop',k.id,null,{why:S.why,part:S.part,time:Math.round((S.t)*10)/10})}}
+    if(S.phase==='work'){vt=0;S.t+=H;S.p=Math.min(1,S.t/S.len);if(S.t>=S.len&&!this.karts.some(o=>o!==k&&o.rail==='thru'&&o.l<k.l+2&&o.l>k.l-24&&o.stop.phase!=='work'&&o.rv>3)){if(S.why==='repair')this.mend(k);if(S.to)this.newTyres(k);S.phase='go';this.ev('pitstop',k.id,null,{why:S.why,part:S.part,to:S.to,slow:S.slow>=0?1:0,time:Math.round((S.t)*10)/10})}}
     // joining: not beside or right in front of a car that is at the left edge
     const jl=q.L-k.l;if(jl<70&&S.phase!=='work'){const t=jl/Math.max(6,k.rv);for(const o of this.karts){if(o.rail||o.park||o===k||o.b.d<PIT.join.d-3.6)continue;const x=near(o.b.dist+o.b.vf*t-PIT.join.s);if(x>-14-o.b.vf*.9&&x<8){vt=Math.min(vt,jl<4?0:k.rv*.8);if(jl<8)stop=Math.min(stop,q.L-1);break}}}
     const g=stop-k.l;if(S.phase!=='work'){if(g<200)vt=Math.min(vt,g<=.03?Math.max(0,ov-.4):Math.sqrt(ov*ov*.8+2*4.5*g))}
