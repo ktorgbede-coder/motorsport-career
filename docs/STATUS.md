@@ -1,6 +1,6 @@
 # Status
 
-Last updated 27 December 2026, 00:31 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 27 December 2026, 00:41 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
@@ -22,7 +22,7 @@ Last updated 27 December 2026, 00:31 New York time. `main` holds what is live, `
 | Signing and trust | Drivers or their parents ask four questions before they sign, other agencies compete for them; promises are written down and checked; trust and confidence go up and down with a reason for every change (js/bond.js) |
 | Your agency | Up to three drivers, day planner, evaluation days, scouts who remember, build relationships and speak up for drivers |
 | Drivers | Six driving styles, seven development paths, eyes and body that lead into corners |
-| Helmets | Designs by the drivers and by eight studios (one from GP Challenger on, one only for Grand Prix), one-off helmets for home races, milestones, champions, finales and Sakurano, seen on track, on the podium and on every driver card; ordered in My drivers |
+| Helmets | Designs by the drivers and by eight studios (one from GP Challenger on, one only for Grand Prix), one-off helmets for home races (eight designs, one with a pattern for each of 28 countries), milestones, champions, finales and Sakurano, seen on track, on the podium and on every driver card; ordered in My drivers |
 | Money | Teams, junior programs, sponsors found by families, who pays what and why |
 | Driver pages | Karters under Prospects with grades, scouts and abilities; every driver in cars, from National cars to Grand Prix and the other series, with standings, results per round, abilities against the class, style, scouts and karting years (js/carsheet.js) |
 | Sound | Volume slider beside the sound button and in the settings, keys + and −, M for off; remembered in the browser |
@@ -38,7 +38,6 @@ Rounds at circuits that are not drawn yet, and Grand Prix, are calculated by the
 
 ## Planned
 
-- More home race helmets, drawn next (asked 27 December 2026, 00:25)
 - The electric series gets circuits of its own that no other series visits (the owner, 26 December, 23:34)
 
 - Scenes after National qualifying: drivers climb out in the garage and talk with the engineer, mechanics start the race setup
