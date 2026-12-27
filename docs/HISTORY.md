@@ -2,6 +2,15 @@
 
 Times are New York time.
 
+## 27 December 2026 – 10:56: real pit work in qualifying
+- The owner asked for a jack man, a team that slides the car into its garage, a visible tyre change, cars that drive naturally into their places, and a mechanic in front of the box who shows hold or go.
+- Arrival: before, cars slid up to 44 degrees sideways into their place. Now the rear axle follows a curve (`bend` in js/pitstop.js) and the car stops at an angle beside the lane; sideways slip under half a degree. The same curve is used for stops in a race. Neighbours wait for each other: no two cars touch in 16 full sessions of the four classes.
+- Seven people per car (js/pitbay.js), for up to four garages near the camera. Jack man lifts the nose, four push, a second jack man lifts the tail inside. Regional, GP Prospect and GP Challenger get their second set there, wheel by wheel (js/pittyres.js, `J.sv`); National cars and cars without another run get a pressure check.
+- Signal man in front of the garage: looks down the lane, hand up while the car has to wait, sweeps it out when the lane is free.
+- Leaving takes 3 seconds after the call: the car comes down off its jacks first (`DROP`).
+- Two new TV pictures: from the lane while the car is pushed in, and close to the wheels during the change (js/director.js, `slide`, `work`).
+- Tests: test/cars2/pitway.mjs (slip and jumps in the lane), test/cars2/wall.mjs (whole sessions, overlaps), test/cars2/bay.cjs and tv.cjs (pictures).
+
 ## 27 December 2026 – 10:13: tyres warm up in one to two laps
 - The owner: softs took 5 to 8 minutes, it should be 1.5 to 3 minutes, 1 to 2 laps, up to 3 on street circuits and cool tracks. Measured before: 3 to 4.4 minutes for the middle car, up to 7.7 for the slowest.
 - Skin and core now take up less heat (js/tyres.js, `CS`, `CC`); where the temperature settles, wear and lap times are unchanged. Softs warm fastest, hards slowest (`slow` in `CMP`). Now: GP Challenger softs 1.1 to 1.8 minutes, slowest tenth 2.3 to 3.3. Test: test/cars2/warm.mjs.
