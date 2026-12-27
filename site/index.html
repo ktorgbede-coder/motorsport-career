@@ -11,5 +11,5 @@
 const css=h=>new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;l.onload=l.onerror=r;document.head.append(l)}),pause=t=>new Promise(r=>setTimeout(r,t));
 await Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),pause(400)]);
 css('https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,700;1,900&display=swap');
-await Promise.race([css('js/hud.css'),pause(5000)]);await import('./js/main.js');
+await Promise.race([css('js/hud.css'),pause(5000)]);await import('./js/main.js').catch(e=>{console.error(e);const f=document.querySelector('.first');if(f)f.textContent='The game could not load. Reload the page to try again.'});
 </script></body></html>

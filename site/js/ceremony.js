@@ -1,5 +1,6 @@
 // Podium ceremonies: the moment in the servicing park after a heat, the podium after a final, the award evening after the last round.
 // Part 1: people. A skeleton of 26 bones per person, walking with planted feet, hands that hold what they hold.
+import {glb} from './pack.js';
 import * as THREE from 'three/webgpu';
 import {Fn,attribute,texture,textureLoad,ivec2,int,float,vec2,vec3,vec4,mix,smoothstep,step,dot,abs,max,min,sin,cos,fract,floor,length,varying,uniform,positionGeometry,positionLocal,positionPrevious,normalLocal,normalGeometry,normalWorld,normalView,positionWorld,transformNormalToView,varyingProperty,time,uv,normalize,cross,cameraViewMatrix} from 'three/tsl';
 import * as LV from './livery.js';import * as PP from './people.js';import {canvas,BRANDS,U} from './world.js';import {track as T} from './track.js';import {current} from './tracks.js';import PITS from './pitdata.js';
@@ -8,7 +9,7 @@ export const NB=26,MAXA=36;
 const FONT='"Saira Semi Condensed","Arial Narrow",Impact,sans-serif';
 // ---------------------------------------------------------------- the body file: see build/people/body2.py
 let BODY=null;export const loadBody=()=>BODY??=readBody().catch(e=>{BODY=null;throw e}); // read once, shared with marshals.js
-async function readBody(url='a/people_body.glb'){const b=await fetch(url).then(r=>{if(!r.ok)throw new Error('people_body.glb '+r.status);return r.arrayBuffer()}),d=new DataView(b),jl=d.getUint32(12,true),E=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,jl))).extras,o=20+jl+8;
+async function readBody(url='a/people_body.glb'){const b=await glb(url),d=new DataView(b),jl=d.getUint32(12,true),E=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,jl))).extras,o=20+jl+8;
   E.lod=E.lod.map(L=>{const n=L.n,q=new Int16Array(b.slice(o+L.pos,o+L.pos+n*8)),m=new Int8Array(b,o+L.nor,n*4),c=new Uint8Array(b,o+L.col,n*4),s=new Uint8Array(b,o+L.si,n*4),w=new Uint8Array(b,o+L.sw,n*4),I=new Uint16Array(b.slice(o+L.idx,o+L.idx+L.m*2));
     const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*4),S=new Float32Array(n*4),W=new Float32Array(n*3);for(let i=0;i<n;i++){for(let e=0;e<3;e++){P[i*3+e]=q[i*4+e]/32767*2;N[i*3+e]=m[i*4+e]/127;W[i*3+e]=w[i*4+e]/255}for(let e=0;e<4;e++){C[i*4+e]=c[i*4+e]/255;S[i*4+e]=s[i*4+e]}}
     const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,3),mk:new THREE.BufferAttribute(C,4),si:new THREE.BufferAttribute(S,4),sw:new THREE.BufferAttribute(W,3)},g={};if(L.uv!=null){const q=new Uint16Array(b.slice(o+L.uv,o+L.uv+n*4)),u=new Float32Array(n*2);for(let i=0;i<n*2;i++)u[i]=q[i]===65535?-1:q[i]/65000;at.uv=new THREE.BufferAttribute(u,2)}

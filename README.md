@@ -43,7 +43,8 @@ Handy addresses:
 | `site/js/driver.js`, `livery.js`, `people.js`, `crowd.js` | Drivers' bodies, paint and helmets, people |
 | `site/js/director.js`, `audio.js` | Television coverage, engine and contact sounds |
 | `site/js/world.js`, `venues/` | The circuit surroundings, one file per venue |
-| `site/a/` | Models, textures and sounds |
+| `site/a/` | Models, textures and sounds as they are published |
+| `models/` | The 3D models (.glb) and tables (.bin). `python3 build/pack_models.py` turns them into the JSON files in `site/a/`. Never publish a .glb or .bin: visitors do not receive them |
 | `build/` | Blender and Python scripts that make the models and textures |
 | `assets/` | Source material for those scripts |
 | `test/` | Checks for physics, racing, stewards and the full weekend |

@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 27 December 2026 – afternoon: the game loads for friends
+- A friend of the owner opened a copy of the game and it stood still at "Loading the circuit". People who open a shared link or a copy do not receive .glb and .bin files. Blocking those files here gave the same picture: 31 of 39 files, bar at 56 percent.
+- All 44 models and tables are now kept as JSON (site/a/*_glb.json, *_bin.json), read by js/pack.js. The originals moved to models/; build/pack_models.py writes the JSON files. The total grows from 72 to 95 MB, a junior kart race loads about 3 MB more.
+- The error message used to be overwritten by files that arrived later, so a failure looked like a frozen bar. Now the message stays, with a "Try again" button; missing files are asked for three times; the loading text counts the files.
+- Tests: test/load/packed.mjs (same bytes), test/load/visitor.py and visitor.cjs (every circuit without .glb and .bin).
+
 ## 27 December 2026 – 10:56: real pit work in qualifying
 - The owner asked for a jack man, a team that slides the car into its garage, a visible tyre change, cars that drive naturally into their places, and a mechanic in front of the box who shows hold or go.
 - Arrival: before, cars slid up to 44 degrees sideways into their place. Now the rear axle follows a curve (`bend` in js/pitstop.js) and the car stops at an angle beside the lane; sideways slip under half a degree. The same curve is used for stops in a race. Neighbours wait for each other: no two cars touch in 16 full sessions of the four classes.
