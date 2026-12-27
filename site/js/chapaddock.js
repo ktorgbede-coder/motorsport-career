@@ -128,4 +128,5 @@ export function chaPaddock(H,K,S){const{W,h,R,add,std,U,P3,box,strut,paintG,bx,g
        else{c.strokeStyle='#c8d0d6';c.lineWidth=5;c.beginPath();for(let q=0;q<=60;q++){const a=q/60*2*PI,r=78+22*Math.sin(a*3+k)+14*Math.cos(a*2);c[q?'lineTo':'moveTo'](x+128+Math.cos(a)*r*1.15,y+128+Math.sin(a)*r*.85)}c.stroke();for(let q=0;q<10;q++){const a=q*.63+k,r=78+22*Math.sin(a*3+k)+14*Math.cos(a*2);c.fillStyle=['#e8c21a','#c8102e','#19c3e6','#45d15a'][q%4];c.beginPath();c.arc(x+128+Math.cos(a)*r*1.15,y+128+Math.sin(a)*r*.85,7,0,7);c.fill()}}c.restore()}});T.anisotropy=8;
      const L=SC.map(([g,o])=>{g.translate(o[0],o[1],o[2]);const q=g.attributes.su,n=q.count,a=new Float32Array(n*2);for(let i=0;i<n;i++){const v=q.getX(i),k=Math.min(7,Math.floor(v/7+.0001)),u=v-k*7;a.set([((k%4)+Math.max(.01,Math.min(.99,u)))/4,1-((k>>2)+1-Math.max(.01,Math.min(.99,q.getY(i))))/2],i*2)}g.deleteAttribute('su');g.setAttribute('uv',new THREE.BufferAttribute(a,2));return g});
      const m=std({roughness:.2});m.colorNode=vec3(.01);m.emissiveNode=texture(T).rgb.mul(U.lamp.mul(.6).add(.9));add(mergeGeometries(L),m,false).name='paddock screens'}
+  H.V.guests?.(H,K,S);
 }

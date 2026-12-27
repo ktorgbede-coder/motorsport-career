@@ -159,7 +159,7 @@ After the last round, Regional teams invite National drivers and GP Prospect tea
 When a junior program asks the WCRA to let a driver skip a class, the driver is first tested in the higher class's car against its regulars. The report is worth up to 20 of the 100 points of the decision. This stays rare.
 
 ## GP Challenger
-The last step before Grand Prix: eleven teams with two cars each, watchable at Auerwald, Castelnuovo, Kingsmere and Sakurano. Its ten rounds: Auerwald, Kingsmere, Port Selene, Sakurano, Ostermoor, Port Aurelle, Qasr Marin, Lagoa Alta, Valmont Park and, always last, Castelnuovo. Circuits that are not drawn yet are run by the computer.
+The last step before Grand Prix: eleven teams with two cars each, watchable at Auerwald, Castelnuovo, Kingsmere, Qasr Marin and Sakurano. Its ten rounds: Auerwald, Kingsmere, Port Selene, Sakurano, Ostermoor, Port Aurelle, Qasr Marin, Lagoa Alta, Valmont Park and, always last, Castelnuovo. Circuits that are not drawn yet are run by the computer.
 
 The paddock is a street of eleven team places: a tiled floor under a white roof, both cars on stands, engineers in an office above the workshop trailer, tyre ground, weighing and technical checks at one end.
 

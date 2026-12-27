@@ -46,7 +46,7 @@ export function paddockDay(H,Q){const{T,W,U,R,add,std,canvas,P3,h,FONT,brands:BR
    for(let k=0;k<9;k++)for(let j=0;j<4+(k*7)%2;j++)tyre(s,-4.6+k*1.05+(k%2)*.08,.13+j*.25,-1.0-(k%3)*.35,0,k%3===1?1:0);put2(l,x,z,0,false);put2(s,x,z,0,true);solid(x-w/2,x+w/2,z-d,z,4.2);cast(x-w/2,x+w/2,z-d,z,h(x,z)+3,h(x,z)+4.1);for(const e of[-7,-2.4,2.4,7])LT.push(bx(2.4,.05,.14,x+e,h(x,z)+3.35,z-4.5));
    const o={top:[.62,.45,.03],leg:DK,near:'g'};for(const[a,b,r,k]of[[-3.6,-2.8,3.1,'chin'],[1.2,-2.7,3.2,'point'],[4.6,-2.9,2.7,'hips'],[-7.4,-2.3,.1,'clip'],[7.2,-5,-1.4,'stand']])man(k,x+a,z+b,r,o);for(const[a,b,r,k]of[[-7.8,-.4,3.0,'stand'],[-6.6,-.2,3.5,'cross'],[9.0,1.2,-2.2,'pocket'],[3.0,1.5,2.7,'chin']])man(k,x+a,z+b,r)}
   // ---- two-storey hospitality of the series beside the second row of trucks
-  {const x=42,z=-139,l=group(),s=group(),w=21,d=8.5,H1=2.95,ac=GR;box(l,w,.18,d+3.2,0,.10,-d/2+1.6,[.30,.20,.12],.5);
+  if(!H.V.palace){const x=42,z=-139,l=group(),s=group(),w=21,d=8.5,H1=2.95,ac=GR;box(l,w,.18,d+3.2,0,.10,-d/2+1.6,[.30,.20,.12],.5);
    for(const f of[0,1]){const y=.2+f*(H1+.12),D=f?d-2.6:d,z1=-d;box(l,w,H1,.12,0,y+H1/2,z1,WH,.4);for(const e of[-1,1]){box(l,.12,H1,D,e*w/2,y+H1/2,z1+D/2,f?WH:ac,.4)}box(l,w+.3,.24,d+(f?1.4:.3),0,y+H1+.06,-d/2+(f?.1:0),[.52,.53,.53],.4);
      const zf=z1+D,g=bx(w-.2,H1-.1,.05,0,y+H1/2,zf-.05);(H.hospG??=[]).push([g,x,z]);for(let k=0;k<=14;k++)box(l,.07,H1,.12,-w/2+k*w/14,y+H1/2,zf,DK,.35);box(l,w,.1,.14,0,y+.05,zf,DK,.35);for(let k=0;k<4;k++)LT.push(bx(3.2,.04,.16,x-w/2+3+k*5,h(x,z)+y+H1-.12,z+z1+D/2))}
    // terrace on the first floor with glass, stair at the side, name on the roof edge

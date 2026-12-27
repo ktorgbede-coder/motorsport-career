@@ -232,6 +232,7 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - castel_site.js: steps and grandstand on the crest. castel_town.js: town, castle, farms; exports `LANES`, `laneD`, `KEEP`.
 - A long banked curve: `banking:{from,to,rise,ramp}` in js/tracks.js (corner numbers, height per metre, metres of transition). track.js raises the outer edge (`current.bankAt`: first and last NODE, not metres), surface.js puts the barrier on the upper edge (`RIM[side][node]`, null elsewhere), carbrain.js treats the curve like a straight (`BK`). The baked paint, kerbs and tyre walls leave it out.
 - `H.seats` (js/pitroad.js): push `[x,y,z,ry]` in `landmarks` to seat more spectators. `V.strew` may read `attribute('vb').x` = metres along the lap and `attribute('va').y` = width of the hard strip.
+- A venue may set `slab(H,p)` (colour, roughness and brass of the paddock floor, returns `{col,rough,brass}`), `guests(H,K,S)` (people of its own paddock, called at the end of js/chapaddock.js) and `palace:true` (leaves out the common hospitality house). Example: js/venues/qasr_paddock.js.
 
 ## Teams of the cars
 - `wc.crewOf(d)` (js/authority.js) gives drivers of nat, reg, pro and cha their team and stores it as `d.tm=[season, class+group, team]`, team = index in `CREWS` (js/carcrews.js; never change the order). `d.h` entries of these classes carry the team as fourth element, `W.champ[].c` the champion teams. `wc.crewTable(key,g)`: championship of the teams.

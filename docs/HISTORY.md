@@ -2,6 +2,11 @@
 
 Times are New York time.
 
+## 27 December 2026 – Qasr Marin with a palace paddock
+- New circuit for GP Challenger, later Grand Prix: 4.73 km in the desert, at night or at dusk, 16 corners, 28 m of climb once round a floodlit mud-brick fort; two hairpins behind long straights (js/venues/qasr.js, qasr_fort.js, qasr_land.js). The owner approved the pictures at 15:44.
+- The owner asked for a richer paddock, "as if rick billonaires from dubai did the paddock like in Qatar or Saudi Araudi paddocks". New: js/venues/qasr_paddock.js. Polished stone floor with inlaid stars and brass, an arcade of 42 pointed arches along the pits with lattice screens above, seven villas with curved fronts, a glowing lattice dome of 42 m over a majlis, a reflecting pool with fountains, tree-like gold canopies, a gate, planted date palms, sports cars. After Lusail (villas, canopies like branches) and Yas Marina (lattice screens).
+- A venue can bring its own paddock floor (`slab`), its own guests (`guests`) and replace the common hospitality house (`palace`).
+
 ## 27 December 2026 – GP Challenger paddock and its own calendar
 - The owner asked for the GP Challenger paddock to match real life (14:38). New: js/chapaddock.js. A street of eleven team places as in the real junior paddock behind Grand Prix weekends: tiled floor under a white roof of 13.8 by 10 m, printed panels, lit team sign, the two cars on stands with their wheels off, a workshop trailer with a raised office for the engineers, a transport trailer, tyre trolleys, wings, monitors, crew and guests behind a belt. West: tyre ground with a rack for each team and the supplier's trucks. Technical tent with scales. East: trucks of the series. No scooters, because the real event notes ban them. Trucks of junior programs stand behind.
 - The drivers' own cars stand there only while nobody is racing them: before the start, after the race, or when they have retired.

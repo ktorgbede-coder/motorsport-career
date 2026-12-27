@@ -7,13 +7,14 @@ Last updated 27 December 2026, 15:45 New York time. `main` holds what is live, `
 | Area | What you can do |
 |---|---|
 | Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars, Regional cars, GP Prospect and GP Challenger when a series visits Auerwald, Kingsmere, Serra Alta, Sakurano or Castelnuovo, with a qualifying run from the pit wall (12 minutes National, 20 minutes the others); GP Challenger with qualifying, sprint and feature race; test days of kart factory teams |
-| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta, Sakurano, Castelnuovo (cars) |
+| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta, Sakurano, Castelnuovo, Qasr Marin (cars) |
 | Spare karts | Faults before the start, spare karts by size of team, repairs, missed sessions; on the grid sheet, in the report and in the team offers (js/spares.js) |
 | Starts | Rolling start with formation lap for junior karts, four lights and standing start for KZ2 and KZ. National cars drive a formation lap with weaving and a burnout, take their places and start on five lights |
 | Single-seaters | Four classes with their own car, physics, tyres and sound: National, Regional (turbo engine, overtaking button), GP Prospect (V6, rear wing that opens, three tyre compounds), GP Challenger (turbo V6, 18 inch wheels, ground-effect floor, bare metal halo, tyre stops). js/carclass.js, facts in cars2/SPEC.md |
 | GP Challenger weekend | 20 minutes of qualifying, sprint (120 km or 45 minutes, top ten reversed), feature race (170 km or 60 minutes) with one compulsory tyre stop and both dry tyre types; fuel load, tyre types and stops on the timing tower, pit wall that stops early, covers a rival or stays out (js/tyrestop.js, js/pittyres.js, js/carday.js) |
 | Teams in cars | Fourteen teams with two cars each per series, eleven in GP Challenger, on the Teams page with background, ties to Grand Prix teams, scouts' reports and names for next season (js/carteams.js); "Visit the team" in the driver panel shows the garage and the truck, painted for the teams in the race |
 | GP Challenger paddock | A street with a place for each of the eleven teams, the cars on stands, offices above, tyre ground, technical tent (js/chapaddock.js); visit it from the driver panel |
+| Qasr Marin | Desert circuit at night and dusk round a floodlit fort, with a palace paddock (js/venues/qasr*.js); GP Challenger only, later Grand Prix |
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Podiums | Karts keep the kart podium. National and Regional cars have the deck of the circuit and their own trophies, GP Prospect a deck with video wall, stage lights and a bigger crowd. GP Challenger has a stage above the garages with cooldown room, video wall and the crowd on the straight (js/podium2*.js, preview `#podium-challenger`) |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |
@@ -35,7 +36,7 @@ Rounds at circuits that are not drawn yet, and Grand Prix, are calculated by the
 
 | Item | State |
 |---|---|
-| Qasr Marin (GP Challenger, later Grand Prix) | Desert circuit at night; layout "The fort on the hill" chosen on 27 December, 15:05. Pictures before it goes in. After it: Port Aurelle, Lagoa Alta, Valmont Park, layouts to be shown first |
+| Port Aurelle, Lagoa Alta, Valmont Park (GP Challenger, later Grand Prix) | Not drawn yet; a layout is shown before each is built |
 | Lac Vernier and six more car circuits | On hold since 26 December, 14:27, on the owner's wish: first the Regional and GP Prospect cars, then Castelnuovo, then GP Challenger (all three done). Lac Vernier has a layout, the others not |
 
 ## Planned

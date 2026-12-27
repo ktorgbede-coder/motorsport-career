@@ -45,6 +45,7 @@ export const CIRCUIT={
  auerwald:{turns:14,climb:12,lap:77,rain:.2,pass:1,w:{racePace:.4,braking:.35,cornering:.25},suits:'Fast drivers who brake late into the chicanes and use the tow.'},
  serraalta:{turns:16,climb:78,lap:92,rain:.25,pass:.8,w:{cornering:.4,braking:.25,consistency:.2,racePace:.15},suits:'Drivers with a feel for blind corners and steady hands on the way down.'},
  castelnuovo:{turns:17,climb:25,lap:85.5,rain:.24,pass:1.5,w:{overtaking:.35,braking:.3,racePace:.2,defending:.15},suits:'Brave racers who run side by side round the banking and win the braking zone behind it.'},
+ qasrmarin:{turns:16,climb:28,lap:87.1,rain:.04,pass:1.35,w:{tyreCare:.3,cornering:.3,racePace:.25,braking:.15},suits:'Drivers who look after their tyres on sandy asphalt and stay calm in the long climb round the fort.'},
  kingsmere:{turns:12,climb:4,lap:94.8,rain:.32,pass:1.3,w:{racePace:.35,overtaking:.3,defending:.15,cornering:.2},suits:'Racers who hold a wide line side by side and save the tyres in the long bends.'},
  sakurano:{turns:15,climb:0,lap:112,rain:.28,pass:1.1,w:{braking:.35,composure:.25,overtaking:.25,traction:.15},suits:'Drivers who brake late beside a wall, and stay calm when there is no room for a mistake.'}};
 // four circuits before they were rebuilt: only for rounds that a saved season of version 5 had already driven there

@@ -147,3 +147,8 @@ Models, liveries, tyre lettering and engine sounds made for this game (regcar/, 
 - Textures reused from other circuits (see there): grass, gravel, concrete, cracks, meadow, dry earth, roof tiles, stone, plaster, brick, wood.
 - Town walls and roofs: "medieval_blocks_05", "white_sandstone_blocks_02", "rough_plaster_broken", "cobblestone_floor_04" (Rob Tuytel) and the normal map of "clay_roof_tiles_02" (Amal Kumar), Poly Haven, CC0.
 - Town, castle, farms, grandstand, brands and names: invented for this game.
+
+## Qasr Marin (js/venues/qasr*.js)
+- Skies: "Rogland Clear Night" and "Qwantani Dusk 2 (Pure Sky)", Poly Haven, CC0, regraded. Rain as in the evening at Porto Brisa.
+- Ground and walls: "sandy_gravel_02", "gravelly_sand", "rough_plaster_broken", "rock_face_03", "clay_plaster", Poly Haven, CC0.
+- Fort, date palms, palace paddock (villas, lattice dome, arcade, pool, sports cars), lattice patterns, brands and names: own work, invented for this game.
