@@ -2,11 +2,12 @@
 
 Times are New York time.
 
-## 27 December 2026 – afternoon: the game loads for friends
+## 27 December 2026 – 14:38: the game loads for friends
 - A friend of the owner opened a copy of the game and it stood still at "Loading the circuit". People who open a shared link or a copy do not receive .glb and .bin files. Blocking those files here gave the same picture: 31 of 39 files, bar at 56 percent.
 - All 44 models and tables are now kept as JSON (site/a/*_glb.json, *_bin.json), read by js/pack.js. The originals moved to models/; build/pack_models.py writes the JSON files. The total grows from 72 to 95 MB, a junior kart race loads about 3 MB more.
 - The error message used to be overwritten by files that arrived later, so a failure looked like a frozen bar. Now the message stays, with a "Try again" button; missing files are asked for three times; the loading text counts the files.
 - Tests: test/load/packed.mjs (same bytes), test/load/visitor.py and visitor.cjs (every circuit without .glb and .bin).
+
 ## 27 December 2026 – 14:30: no leftover cars on the grid during test days
 - The owner saw a grid of cars on the start line on the single-seater day. The cars of the session before were still drawn when the next one had fewer cars. js/kart.js now takes them away at every new session (test: test/cars2/few.cjs).
 
