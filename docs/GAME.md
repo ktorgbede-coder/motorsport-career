@@ -28,7 +28,7 @@ A car with a broken nose or bent wheel comes in, stops in front of its team's ga
 Drivers climb out, take the helmet off and walk to their own tent or garage. Two mechanics fetch each kart, for an independent driver it is the parents; three mechanics push a National car into its garage. Damaged karts and cars are repaired, the others get a new setup, and "Visit the paddock" says what is being done. The scene plays for about 13 seconds before the result appears ("Go to the results" skips it); "Watch the paddock" under the result goes back to it.
 
 ### Qualifying of the National cars
-All 28 cars share one session of 12 minutes. A lap begun before the flag still counts, and the best lap sets the grid. Regional and GP Prospect have 15 minutes, because their tyres need more warm-up.
+All 28 cars share one session of 12 minutes. A lap begun before the flag still counts, and the best lap sets the grid. Regional, GP Prospect and GP Challenger have 20 minutes and fit a new set of tyres for the second run, because their tyres need more warm-up.
 
 A team whose car was held up on a fast lap reports it to the stewards. They look at the time lost and whether the slow car made room, and give nothing, a warning, or 3 places on the grid (5 after a crash or a repeat). The result page shows the penalties and the grid follows them.
 - **Pit wall:** every team has one, some better than others. It waits for a gap in the pit lane and on the track, tells the driver over the radio about traffic, tyres and time, and calls the car in. Most cars do one or two fast laps early, wait a minute or so in the garage and go again near the end, when the road is up to 0.6 % faster.
@@ -124,7 +124,7 @@ National cars, 4.64 km, 15 m wide and level: a circuit on an old airfield with r
 Every outlook comes from the driver's own facts: who is just ahead and behind in the table, the team mate, the best and the worst circuit, weak abilities, the sponsor, when a scout visits next and which driver would lose the place. The rules behind them (season review, ages, progress points) are the ones the game really uses. Drivers in cars have the same section with their licence, team mate and next circuit.
 
 ## Regional and GP Prospect
-Both classes race in the same way as the National cars: 15-minute qualifying on Saturday (National cars have 12), formation lap, race on Sunday (10 laps Regional, 12 laps GP Prospect). They can be watched when their series visits a circuit that is drawn.
+Both classes race in the same way as the National cars: 20-minute qualifying on Saturday (National cars have 12), formation lap, race on Sunday (10 laps Regional, 12 laps GP Prospect). They can be watched when their series visits a circuit that is drawn.
 
 National, Regional and GP Prospect each have fourteen teams with two cars. The driver panel names the team and the team mate; "Visit the team" goes to the garage, and to the truck of the eleven teams that have one in the paddock. The trucks are painted for the teams in the race.
 
@@ -161,7 +161,7 @@ The last step before Grand Prix: eleven teams with two cars each, watchable at A
 
 | | |
 |---|---|
-| Qualifying | 15 minutes; pole gives 2 points |
+| Qualifying | 20 minutes, two runs, new soft tyres for the second; pole gives 2 points |
 | Sprint | 120 km or 45 minutes; the first ten of qualifying start in reverse order; points 10-8-6-5-4-3-2-1 |
 | Feature race | 170 km or 60 minutes; one tyre stop is compulsory, not in the first five laps or on the last one, and both dry tyre types must be used; points 25-18-15-12-10-8-6-4-2-1 |
 | Fastest lap | 1 point if the driver finishes in the top ten |
@@ -170,3 +170,7 @@ The last step before Grand Prix: eleven teams with two cars each, watchable at A
 Cars start with fuel for the whole race and get quicker as it burns off. The timing tower shows the tyre type of every car; a filled ring means that the compulsory stop is done. Teams stop early to gain time on fresh tyres, answer a rival's stop, or stay out for a late attack. A stop takes 3 to 5 seconds, sometimes much longer when a wheel sticks. In rain everybody runs wet tyres and no stop is needed.
 
 The race can be watched at two or four times the speed.
+
+## Opening the game
+
+The game opens on the menu (Home). Cards show every series that can be watched this weekend, with the circuit and the next session; nothing is prepared before the viewer picks one. With own drivers or a weekend already begun, the usual banner follows below. Links that ask for a certain race or ceremony still go straight there.

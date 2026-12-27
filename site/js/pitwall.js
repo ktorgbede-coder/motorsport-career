@@ -7,9 +7,9 @@
 import {track as T} from './track.js';
 import {PIT} from './surface.js';
 import {LINES,CGZ} from './physics.js';
-import {AIR,LOW} from './tyres.js';import {CK} from './carclass.js';
-export const BIG=CK!=='nat',SECONDS=BIG?900:720;                                          // length of the session: twelve minutes for National, fifteen for Regional and GP Prospect, whose tyres need more laps. The only place where it is written
-const WARM=LOW-19;                                                                        // degrees in the core at which a Regional or GP Prospect wall sends its driver into a push lap
+import {AIR,LOW,CMP,fit,TODAY} from './tyres.js';import {CK} from './carclass.js';
+export const BIG=CK!=='nat',SECONDS=globalThis.QSEC??(BIG?1200:720);                                          // length of the session: twelve minutes for National, twenty for Regional, GP Prospect and GP Challenger: two runs on new tyres with two warm-up laps each. The only place where it is written
+const WARM=LOW-(SECONDS>=1200?globalThis.WM??10:19);                                                                        // degrees in the core at which a Regional or GP Prospect wall sends its driver into a push lap
 export const NATIONAL=[{seconds:SECONDS,drop:0}],GRANDPRIX=[{seconds:1080,drop:6},{seconds:900,drop:6},{seconds:720,drop:0}];
 export const TURN=[62,92],BREAK=60;                                                       // seconds in the garage between two runs, and between two parts
 const L=T.L,cl=(x,a,b)=>x<a?a:x>b?b:x,K1=LINES[1].K,DS=T.ds,N=T.N,sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -28,6 +28,7 @@ export class Parts{
 const SAY={wall:{
   release:['Go now, the lane is clear.','Out you go. Build the tyres on this lap.','You have a gap, go, go.','Pit exit is clear. Off you go.'],
   again:['Second run. Same again, but tidier.','Out for the last run. Get the tyres ready.','Track is better now. Go, go.'],
+  fresh:['New {c}s are on. Heat first, then everything.','Fresh set of {c}s. Bring them in gently, then push.','Last set of {c}s fitted. This is the one that counts.','New tyres on, {c}s again. Take your time with the warm-up lap.'],
   ahead:['Car ahead is {n} seconds up the road.','{n} seconds to the car in front. Leave some room.','Watch the car ahead, {n} seconds.'],
   behind:['Fast car behind, let it by.','Car on a quick lap behind you. Stay off the line.','Let the car behind go, it is pushing.'],
   cold:['Tyres are still cold. Work them harder.','Not enough heat yet. Weave and brake.','We need more temperature in the tyres.'],
@@ -68,7 +69,7 @@ export function pitWalls({laneOf,rng}){return{
   // the plan for one part. Most teams do a first run early and a second one near the end; a few stay out, a few come late
   qDraw(k){const w=k.wall,R=this.rq,S=this.qs.part.seconds,f=S/SECONDS,u=R(),t0=this.qs.t0,laps=S/this.par,wet=this.wet;
     w.plan=laps<6.3||u<.06+.10*wet?'long':u<.94?'two':'late';w.laps=w.plan==='two'?(R()<.62+.2*wet?2:1):9;
-    w.pre=BIG?1:0;const pre=w.pre*this.par*1.07,room=S-pre*2-2*(this.qLane(k)+this.qOut(k))-w.laps*this.par-this.qIn(k)-TURN[1]-12;                 // how long a car with two runs can wait before the first
+    w.pre=BIG?(SECONDS>=1200?2:1):0;const pre=w.pre*this.par*1.07,room=S-pre*2-2*(this.qLane(k)+this.qOut(k))-w.laps*this.par-this.qIn(k)-TURN[1]-12;                 // how long a car with two runs can wait before the first
     w.from=t0+(w.plan==='late'?f*(150+R()*70):w.plan==='long'?f*R()*30:R()*cl(room,8,78));
     // how early the last push lap should begin: late is faster because the road gets better, but a slow lap or a queue then costs everything
     w.margin=pre+4+3*w.smart+R()*44*Math.min(1,f)+(R()<.72?this.par*1.02:0)-(R()<.5*(1-w.smart)?18+14*R():0);w.off=(R()+R()-1)*5*(1-w.wq);w.go=0;w.run=0;w.tries=0;w.over=0;w.ready=t0;w.missed=0;w.rest=0},
@@ -104,7 +105,9 @@ export function pitWalls({laneOf,rng}){return{
     const dl=w.run?last:first+45,eta=t+way+w.off,rush=cl((t-first)/Math.max(8,dl-first),0,1),need=(5.2-1.2*this.karts.length/28)*(1-.8*rush);
     if(t<dl)for(const o of this.karts){const x=o.wall;if(o===k||o.out)continue;if(x.go&&!o.rail||x.go&&o.rail==='out'){if((x.phase==='out'||x.phase==='prep'||x.phase==='cool')&&Math.abs(x.eta-eta)<need)return}else if(x.phase==='push'){const g=o.lapStart+this.par-eta;if(Math.abs(g)<need*.8)return}}
     this.qGo(k)},
-  qGo(k){const w=k.wall,t=this.t;w.run++;w.n1=0;w.np=0;w.go=1;w.phase='out';w.next=null;w.lost=0;w.eta=t+this.qLane(k)+this.qOut(k);k.stage='pit';k.rail='out';k.held=k.gone=0;k.e0=k.e1=0;k.pT=0;k.spot=null;k.boxed=false;this.inGarage(k,laneOf);this.rest(k);this.mark(k,'go');this.say(k,w.run>1?'again':'release')},
+  qGo(k){const w=k.wall,t=this.t;w.run++;w.n1=0;w.np=0;w.go=1;w.phase='out';w.next=null;w.lost=0;w.eta=t+this.qLane(k)+this.qOut(k);k.stage='pit';k.rail='out';k.held=k.gone=0;k.e0=k.e1=0;k.pT=0;k.spot=null;k.boxed=false;this.inGarage(k,laneOf);
+    // the classes above National have a second new set for the second run, fitted while the car stands in the garage. Cold, as there are no blankets
+    const c=w.run>1&&BIG&&this.wet<.5;if(c){fit(k,{wet:this.wet,care:k.careT,cmp:CMP[k.ty.key]?k.ty.key:undefined});k.ty.lap0=1;k.ty.set=w.run;w.parked=0;this.mark(k,'new')}else this.rest(k);this.mark(k,'go');this.say(k,c?'fresh':w.run>1?'again':'release','wall',null,{c:k.ty.c.name})},
   // the tyres lose their heat while the car stands
   rest(k){const w=k.wall,y=k.ty;if(!w.parked)return;const s=this.t-w.parked,a=Math.exp(-s/1150),b=Math.exp(-s/60);for(let i=0;i<4;i++){const c=AIR+4+(y.C[i]-AIR-4)*a;y.S[i]=c+(y.S[i]-c)*b;y.C[i]=c}w.parked=0},
   // back inside: repairs, and the clock of the turnaround
