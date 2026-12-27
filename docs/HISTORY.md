@@ -2,6 +2,9 @@
 
 Times are New York time.
 
+## 27 December 2026 – 14:30: no leftover cars on the grid during test days
+- The owner saw a grid of cars on the start line on the single-seater day. The cars of the session before were still drawn when the next one had fewer cars. js/kart.js now takes them away at every new session (test: test/cars2/few.cjs).
+
 ## 27 December 2026 – 10:56: real pit work in qualifying
 - The owner asked for a jack man, a team that slides the car into its garage, a visible tyre change, cars that drive naturally into their places, and a mechanic in front of the box who shows hold or go.
 - Arrival: before, cars slid up to 44 degrees sideways into their place. Now the rear axle follows a curve (`bend` in js/pitstop.js) and the car stops at an angle beside the lane; sideways slip under half a degree. The same curve is used for stops in a race. Neighbours wait for each other: no two cars touch in 16 full sessions of the four classes.
