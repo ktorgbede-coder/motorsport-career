@@ -2,6 +2,9 @@
 
 Times are New York time.
 
+## 27 December 2026 – 00:41: more home race helmets
+- Five more designs, eight in all (`MORE` in js/specials.js): what the country makes (28 countries, `CRAFT`), the home crowd, national paint, the whole circuit, bare carbon. The owner saw pictures and said "good to go" at 00:38. How rare they are and what they cost has not changed.
+
 ## 27 December 2026 – 00:31: helmets for one weekend
 - Thirteen designs (js/specials.js): home race, 50th/100th start, first race as reigning champion, season finale signed with the results, Sakurano.
 - Who wears one: `SHARE` in js/specials.js. None in National unless ordered, about 0.45 a race in GP Prospect, 1.6 in GP Challenger, 3 in Grand Prix (test/helm/occ.mjs).
