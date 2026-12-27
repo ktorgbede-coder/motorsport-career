@@ -2,7 +2,7 @@
 
 Times are New York time.
 
-## 27 December 2026 – 01:18: cars whole again, gravel, softs
+## 27 December 2026 – 01:13: cars whole again, gravel, softs
 - Since 00:04 wheels, halo and suspension of all four car classes were missing under WebGPU: the material passed 17 values from vertex to pixel stage, 16 are allowed. Packed in `hardMaterial` (js/natcar.js). WebGL2, used for most tests, has no such limit. Before every release of cars or materials run `test/gpu/classes.cjs <dir> <class> <circuit> <picture>`: it draws a car with WebGPU and prints every GPU complaint.
 - Drivers braked at 45 % as soon as one rear wheel touched grass; now 88 % with one, 45 % with both. In GP Challenger qualifying they brake earlier on cold tyres (`COLD`), and getting out of gravel uses more throttle (`DIG`): 11 seconds instead of about 90 (js/carbrain.js). On the way in they stay off the kerbs. Who cannot get out in qualifying within 26 seconds is retired.
 - GP Challenger brings softs to every circuit (`PAIR` in js/tyres.js). Tests: `test/cars2/offq.mjs`, `ret.mjs`.
