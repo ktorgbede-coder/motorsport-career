@@ -16,9 +16,11 @@ export const TODAY=PAIR?CMP[PAIR[0]]:CMP[compoundFor(current.id)]||CMP.M;
 export function fit(k,{wet=0,care=0,track=30,warm=0,cmp}={}){const c=cmp?CMP[cmp]:TODAY;k.ty={c,key:wet>.5?'W':cmp||PAIR?.[0],laps:0,S:[AIR,AIR,AIR,AIR].map(x=>x+4+warm),C:[AIR,AIR,AIR,AIR].map(x=>x+4+warm),w:[0,0,0,0],flat:0,sh:RAIN*wet-c.win*(1-wet),hands:cl(1.02-.22*care,.8,1.25),track:track-10*wet};k.b.te.fill(0);read(k)}
 const read=k=>{const t=k.ty,g=k.b.tg;for(let i=0;i<4;i++)g[i]=(t.sh>20?1:t.c.mu)*grip(.35*t.S[i]+.65*t.C[i],t.w[i],t.sh);t.f=(g[0]+g[1])/2;t.r=(g[2]+g[3])/2;t.worn=(t.w[0]+t.w[1]+t.w[2]+t.w[3])/4;t.temp=(t.C[0]+t.C[1]+t.C[2]+t.C[3])/4};
 // dt seconds of life: v speed, dist metres of the race one set has to last, wet 0..1
-export function live(k,dt,v,dist,wet){const t=k.ty,e=k.b.te,hs=(14+.45*v)*(TY.cool||1)+wet*70,rate=TY.wear*t.c.wear*t.hands/dist;
+// how much air cools the tyres: teams choose pressures and brake ducts for each circuit, so that the medium settles in the middle of its window after four or five laps. Found with test/cars2/cal.mjs; dry only
+const DUCT=globalThis.DUCT??({nat:{kingsmere:.78,auerwald:.99,serraalta:.77,sakurano:.53,castelnuovo:.91},reg:{kingsmere:.74,auerwald:.95,serraalta:.71,sakurano:.5,castelnuovo:.9},pro:{kingsmere:.63,auerwald:.87,serraalta:.69,sakurano:.52,castelnuovo:.74},cha:{kingsmere:.68,auerwald:.89,serraalta:.63,sakurano:.52,castelnuovo:.84}}[CK]||{})[current.id]??.75;
+export function live(k,dt,v,dist,wet){const t=k.ty,e=k.b.te,air=(TY.cool||1)*(1+(DUCT-1)*(1-wet)),hs=(14+.45*v)*air+wet*70,rate=TY.wear*t.c.wear*t.hands/dist;
   for(let i=0;i<4;i++){const P=Math.min(e[i]/dt,160000)*KS*t.hands;e[i]=0;const f=H1*(t.S[i]-t.C[i]),roll=k.b.fz[i]*v*.0042;                           // roll: the rubber warms itself by bending
-    t.S[i]+=(P-f-hs*(t.S[i]-(AIR+t.track)/2))/CS*dt;t.C[i]+=(f+roll-((4+.12*v)*(TY.cool||1)+wet*12)*(t.C[i]-AIR))/CC*dt;t.S[i]=cl(t.S[i],10,190);
+    t.S[i]+=(P-f-hs*(t.S[i]-(AIR+t.track)/2))/CS*dt;t.C[i]+=(f+roll-((4+.12*v)*air+wet*12)*(t.C[i]-AIR))/CC*dt;t.S[i]=cl(t.S[i],10,190);
     const hot=1+Math.max(0,t.S[i]-118)*.02+Math.max(0,60-t.S[i])*.004;t.w[i]=Math.min(1,t.w[i]+P*dt*rate*hot*(1-.6*wet))}
   read(k)}
 export const WEAR=TY.wear*TODAY.wear;                          // share of the tread per joule and metre of race distance: an average driver ends a race with about 40 % gone
