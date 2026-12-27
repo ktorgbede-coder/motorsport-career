@@ -2,6 +2,10 @@
 
 Times are New York time.
 
+## 27 December 2026 – 09:20: Castelnuovo only for GP Challenger and Grand Prix
+- The owner's decision (09:07). National, Regional, GP Prospect and the other car series no longer race there: National goes to Red Mesa, Ostermoor or Sakurano instead, the others to a circuit their season would have left out, a drawn one if possible. No circuit is repeated in a season.
+- A career that was under way keeps the races it has run (`S.cx`, `since` in js/authority.js). Test: test/cars/exclusive.mjs.
+
 ## 27 December 2026 – 09:10: Castelnuovo every season
 - The car calendars take ten of twelve circuits, so about one GP Challenger or Grand Prix season in six had no Castelnuovo (the owner noticed at 09:05). In such a season it now takes the last round (`formPlace` in js/authority.js). The first nine rounds and all other series stay as they were; no circuit is repeated.
 

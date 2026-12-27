@@ -226,6 +226,7 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - City, canal and track: test/saku_city/NOTES.md. Festival in the paddock: test/saku_party/NOTES.md. New optional hooks: `V.barrier`, `V.wetGlow`, `V.tar`, `V.strew`, `V.sink`, `V.stands`, species with `own:true`.
 
 ## Castelnuovo (js/venues/castel*.js, a/castel_*)
+- Calendars: only GP Challenger and Grand Prix, every season (`formPlace`, `natPlace`, `since` in js/authority.js; test/cars/exclusive.mjs).
 - castel_land.js: heights (`vigne`, town hill `hill`, `berm` = level bank behind the rail of the banking). castel_fields.js: `parcel(x,z)`, a pattern of fields that repeats every PX by PZ metres; `worked` says where crops may stand; `maps` turns both into pictures for the ground shader. The rows of vines (`vines` in castel.js) and the stripes in the shader use the same lines (parcel angle, ROW metres apart).
 - castel_site.js: steps and grandstand on the crest. castel_town.js: town, castle, farms; exports `LANES`, `laneD`, `KEEP`.
 - A long banked curve: `banking:{from,to,rise,ramp}` in js/tracks.js (corner numbers, height per metre, metres of transition). track.js raises the outer edge (`current.bankAt`: first and last NODE, not metres), surface.js puts the barrier on the upper edge (`RIM[side][node]`, null elsewhere), carbrain.js treats the curve like a straight (`BK`). The baked paint, kerbs and tyre walls leave it out.
