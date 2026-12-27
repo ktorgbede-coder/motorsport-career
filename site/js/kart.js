@@ -119,11 +119,14 @@ export function buildKarts(A,scene,drivers,model='kart',{small}={}){const KZ=mod
       const c=o.mesh===loose?p.set(0,-.10,-1.4).applyQuaternion(o.q).add(hp.set(o.x,o.y+.02,o.z)):p.set(o.x,o.y,o.z);N.compose(c,o.q,hp.setScalar(o.sz));o.mesh.setMatrixAt(o.slot,N);if(o.mesh===loose)a=1;else b=1}if(a)loose.instanceMatrix.needsUpdate=true;if(b)shard.instanceMatrix.needsUpdate=true};const E0=new V(0,1,0),EX=new V(1,0,0);
   let shown=NK;
   // paint the first field in small steps, so that the browser can hand each picture on before the next one
+  let natRace=null;
   const self={async first(mark=()=>{}){setDrivers(drivers);let i=0;while(ready){work(12);++i%10||mark('painted '+i);await new Promise(r=>setTimeout(r,4))}},K,S,paints:hel,rig,loose,shard,nat,setDrivers,work,update(dt,race,camera,opt={}){PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);fr.setFromProjectionMatrix(PM,camera.coordinateSystem);const tan=Math.tan(camera.fov*Math.PI/360),far=opt.lod??8.5,max=Math.min(HI,opt.max??4);
     // the nearest few in view get the full model; they keep it until they are clearly further away, so nothing flickers between versions
     const seen=[];race.karts.forEach(k=>{const i=k.id,o=K[i];sph.center.set(k.x,k.y+.4,k.z);const d=Math.hypot(k.x-camera.position.x,k.y-camera.position.y,k.z-camera.position.z)*tan*(o.slot>=0?.78:1);o.want=false;if(fr.intersectsSphere(sph)&&d<far)seen.push([d,o,i]);hel.use(i,Math.min(1,(race.t||0)/1500)*.45+(o.mud=Math.min(.4,(o.mud||0)+(k.wheels?.[0]?.grass&&k.v>4?dt*.10:0))),Math.min(1,(race.t||0)/1800))});seen.sort((a,b)=>a[0]-b[0]);for(let i=0;i<Math.min(max,seen.length);i++)seen[i][1].want=true;
     for(const o of K)if(o.slot>=0&&!o.want){slots[o.slot]=-1;blank(S[0],o.slot);o.slot=-1}
     K.forEach((o,i)=>{if(o.want&&o.slot<0){const q=slots.indexOf(-1);if(q>=0){slots[q]=i;o.slot=q;label(S[0],q,i)}}});
+    // cars of the session before that do not take part in this one: a test has six, the race before it had 28
+    if(nat&&race!==natRace){natRace=race;const here=new Set(race.karts.map(k=>k.id));for(let i=0;i<28;i++)if(!here.has(i)&&nat.cars[i]?.on)nat.remove(i)}
     if(race.karts.length<shown)for(let i=race.karts.length;i<shown;i++){blank(S[1],i);blank(S[1].cast,i);if(K[i].slot>=0){slots[K[i].slot]=-1;blank(S[0],K[i].slot);K[i].slot=-1}}shown=race.karts.length;if(!opt.bare)hel.want([...new Set([...(hel.extra||[]),...seen.map(q=>q[2])])]);
     readDamage(race);fly(dt);work(6);rig.update(dt,race);
     for(const k of race.karts){const i=k.id,o=K[i];E.set(-(k.pitch||0)-(o.tip||0),k.yaw||0,k.roll||0,'YXZ');Q.setFromEuler(E);M.compose(p.set(k.x,k.y+(o.up||0),k.z),Q,one);

@@ -7,6 +7,8 @@ Times are New York time.
 - All 44 models and tables are now kept as JSON (site/a/*_glb.json, *_bin.json), read by js/pack.js. The originals moved to models/; build/pack_models.py writes the JSON files. The total grows from 72 to 95 MB, a junior kart race loads about 3 MB more.
 - The error message used to be overwritten by files that arrived later, so a failure looked like a frozen bar. Now the message stays, with a "Try again" button; missing files are asked for three times; the loading text counts the files.
 - Tests: test/load/packed.mjs (same bytes), test/load/visitor.py and visitor.cjs (every circuit without .glb and .bin).
+## 27 December 2026 – 14:30: no leftover cars on the grid during test days
+- The owner saw a grid of cars on the start line on the single-seater day. The cars of the session before were still drawn when the next one had fewer cars. js/kart.js now takes them away at every new session (test: test/cars2/few.cjs).
 
 ## 27 December 2026 – 10:56: real pit work in qualifying
 - The owner asked for a jack man, a team that slides the car into its garage, a visible tyre change, cars that drive naturally into their places, and a mechanic in front of the box who shows hold or go.
