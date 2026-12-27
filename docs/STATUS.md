@@ -1,6 +1,6 @@
 # Status
 
-Last updated 27 December 2026, 15:45 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 27 December 2026, 17:50 New York time. `main` holds what is live, `new-tracks` what is being built.
 
 ## Live
 
@@ -15,6 +15,7 @@ Last updated 27 December 2026, 15:45 New York time. `main` holds what is live, `
 | Teams in cars | Fourteen teams with two cars each per series, eleven in GP Challenger, on the Teams page with background, ties to Grand Prix teams, scouts' reports and names for next season (js/carteams.js); "Visit the team" in the driver panel shows the garage and the truck, painted for the teams in the race |
 | GP Challenger paddock | A street with a place for each of the eleven teams, the cars on stands, offices above, tyre ground, technical tent (js/chapaddock.js); visit it from the driver panel |
 | Qasr Marin | Desert circuit at night and dusk round a floodlit fort, with a palace paddock (js/venues/qasr*.js); GP Challenger only, later Grand Prix |
+| Grand Prix cars by team | Six choices of the engineers per season with gains and costs, on the Teams page and in the calculated results (js/gpconcept.js); the car itself is not driven in the game yet |
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Podiums | Karts keep the kart podium. National and Regional cars have the deck of the circuit and their own trophies, GP Prospect a deck with video wall, stage lights and a bigger crowd. GP Challenger has a stage above the garages with cooldown room, video wall and the crowd on the straight (js/podium2*.js, preview `#podium-challenger`) |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |

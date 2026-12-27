@@ -134,7 +134,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
     if(k.def>0){k.defT+=ADT;want=Z.s*2.7-e1}
     if(A&&!k.ph&&ag<45&&v>30&&nb>25&&Math.abs(kA)<.003&&!nPair&&!k.def)want+=cl(A.dv+at(E1,A.b.dist)-at(E1,A.b.dist),-1.5,1.5)*(.6+.3*q.aw);        // stays in the tow
     const wide=k.wide;if(wide){const n1=(wide[1]-ix+N)%N;if(n1>N/2||nPair)k.wide=null;else want=wide[2]*(HALF+1.2)-e1}else if(k.wq!==zi&&(racing||qw&&k.stage==='fly')&&W.past[ix]<30&&!nPair){k.wq=zi;const w=this.wideFor(ix);if(w&&this.R2()<k.wideP*(qw?.16:1))k.wide=w}
-    const edge=k.wide?HALF+1.25:urgent||qw&&aside?HALF-.3:EDGE;
+    const edge=k.wide?HALF+1.25:qw&&k.stage==='fly'&&!aside&&!nPair&&nb<v*1.3&&v>25?EDGE-.1+Math.max(0,Math.abs(e1)-EDGE+.1):urgent||qw&&aside?HALF-.3:EDGE;
     if(this.edge.length&&!this.edge.includes(k)&&this.leftEdge(k)){const m=PIT.join.d-SEP-.7;hi=Math.min(hi,m-Math.max(e1,at(E1,me+v*.8),at(E1,me+v*1.6)));if(b.d>m-.6)urgent=Math.max(urgent,.6)}
     if(lo>hi){const m=(lo+hi)/2;lo=hi=m;cap=Math.min(cap,Math.max(12,v-2))}
     want=cl(want,lo,hi);want=cl(want,-edge-e1,edge-e1);const er=k.errT>0?k.err:0;if(er===2)want=cl(dHere-Z.s*.8*0-Math.sign(at(K1,me)||1)*.8,-HALF-1.5-e1,HALF+1.5-e1);
@@ -181,6 +181,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
     if(qw&&k.stage==='out')td=cl(td+this.qWarm(k,v,me,!aside&&!nPair&&off<-.6&&!(A&&ag<v*.55)&&!yel&&!urgent),-EDGE,EDGE);
     if(off>1&&v<(CS.close?40:14)&&!this.clearBehind(k,110)&&off<9){td=Math.sign(b.d)*Math.min(Math.abs(b.d),WALLD[b.d>0?0:1][ix]-1.2);td=Math.sign(b.d)*Math.max(HALF+2.2,Math.abs(td));vt=Math.min(vt,Math.max(7,v*.93))}       // waits beside the road for a gap
     else if(off>1.5)td=Math.sign(b.d)*Math.max(HALF-1.5,Math.abs(b.d)-Lp*.28);
+    if(qw&&!k.wide&&!aside&&!nPair&&er!==2&&v>25&&vt<v+2&&nb<v*1.6&&Math.abs(b.d)>HALF-.95&&off<1&&td*b.d>0&&Math.max(at(K1,me)*Math.sign(b.d),kA*Math.sign(b.d))<.0025)td-=Math.sign(td)*Math.max(0,Math.abs(td)-(HALF-1.35))*cl((Math.abs(b.d)-HALF+.95)*5,0,1);   // braking with the rear wheels on the verge hardly slows the car: a little further in. Only on the outside: at an apex it would upset the steering
     if(home&&Math.abs(b.d)<HALF)td=cl(td,-EDGE+.9,EDGE-.9);                                       // nobody needs the kerbs on the way home
     const o=T.pos(sa,td,k.tp),tx=o.x-b.x,tz=o.z-b.z,cr=sp>4?Math.atan2(b.vx,b.vz):b.yaw,eta=wrap(Math.atan2(tx,tz)-cr),kd=2*Math.sin(cl(eta,-1.4,1.4))/Math.max(3,Math.hypot(tx,tz));
     const mu=muRoad(wet)*.92*(b.grass[0]+b.grass[1]>1?.5:1)*b.grip*k.tyre,bk=BK?b.bk:0,load=G+AERO*v*v*(1-.4*b.wash)/(1+heavy)+v*v*(b.vc-kd*bk);

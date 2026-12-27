@@ -2,6 +2,15 @@
 
 Times are New York time.
 
+## 27 December 2026 – 17:50: cars stay on the road in qualifying, and each Grand Prix team has a car of its own
+- The owner saw many GP Challenger drivers leave the road at the start of qualifying with warm tyres, when coming up to slower cars (16:41), and cars that always drove down the middle of the home straight (16:51).
+- Hairpins: the planned speeds counted on more brake than a driver can use at low speed, so even a car alone ran wide where a corner tightens. `profile` in js/physics.js now asks for less pedal the slower the car is, as js/carbrain.js does.
+- Passing in qualifying: drivers moved so far out that the rear wheels ran on the verge, where the brakes lose half their force. On a fast lap they now stay on the road while braking (js/carbrain.js, qualifying only: in races the same rule caused spins at Auerwald).
+- Racing line: the calculation started in the middle of the road and never reached the side on a long straight. `hold` in js/physics.js joins the outermost points at both ends of a straight, about 1.7 m from the edge, unless the straight bends.
+- Qasr Marin, first 13 minutes of qualifying: cars that left the road 6 to 9 before, 0 to 1 now, lap times the same (test/cars2/offq.mjs, offwhy.mjs). National cars at Auerwald still have 4 to 6 in the fast sweeper on hot tyres, as before. Races: test/cars2/rets.mjs and cmpr.mjs compare two versions.
+- Grand Prix cars: the engineers of each team choose six parts for a season (side pods, nose, front flaps, rear wing, front and rear suspension), each with a gain and a cost; it suits some circuits better than others and counts in the results the computer works out. Shown on the Teams page (js/gpconcept.js, js/authority.js). Asked for at 16:11.
+- 16:32: a season that is already under way goes to Qasr Marin on its next GP Challenger weekend (`qasrFrom` in js/authority.js, `S.cq` in the save). The direct link opens the right car class.
+
 ## 27 December 2026 – Qasr Marin with a palace paddock
 - New circuit for GP Challenger, later Grand Prix: 4.73 km in the desert, at night or at dusk, 16 corners, 28 m of climb once round a floodlit mud-brick fort; two hairpins behind long straights (js/venues/qasr.js, qasr_fort.js, qasr_land.js). The owner approved the pictures at 15:44.
 - The owner asked for a richer paddock, "as if rick billonaires from dubai did the paddock like in Qatar or Saudi Araudi paddocks". New: js/venues/qasr_paddock.js. Polished stone floor with inlaid stars and brass, an arcade of 42 pointed arches along the pits with lattice screens above, seven villas with curved fronts, a glowing lattice dome of 42 m over a majlis, a reflecting pool with fountains, tree-like gold canopies, a gate, planted date palms, sports cars. After Lusail (villas, canopies like branches) and Yas Marina (lattice screens).

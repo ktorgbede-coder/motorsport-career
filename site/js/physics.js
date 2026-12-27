@@ -77,7 +77,18 @@ function curv(E){const R=new Float64Array(N),q=k=>{k=mod(k);return[T.X[k]+NX(k)*
   for(let i=0;i<N;i++){const a=q(i-4),b=q(i),c=q(i+4),x=Math.hypot(b[0]-a[0],b[1]-a[1]),y=Math.hypot(c[0]-b[0],c[1]-b[1]),w=Math.hypot(c[0]-a[0],c[1]-a[1]);
     R[i]=2*((c[0]-a[0])*(b[1]-a[1])-(b[0]-a[0])*(c[1]-a[1]))/(x*y*w)}
   let r=R;for(let n=0;n<2;n++){const o=r;r=new Float64Array(N);for(let i=0;i<N;i++)r[i]=(o[mod(i-1)]+2*o[i]+o[mod(i+1)])/4}return r}
-const line=(lo,hi)=>{const E=relax(lo,hi);return{E,K:curv(E)}};
+// The relaxing works from the middle of the road outwards and never reaches the sides on a long straight. Real cars let it run to the edge out of the last corner and stay
+// there, or cross slowly when the next corner wants the other side: join the outermost points at both ends of every straight with one gentle curve.
+const worst=(E,i,a,z)=>{let m=0;const g=4,P=k=>{k=mod(k);return[T.X[k]+NX(k)*E[k],T.Z[k]+NZ(k)*E[k]]};for(let q=a;q<=z;q+=2){const A=P(i+q-g),B=P(i+q),C=P(i+q+g),x=B[0]-A[0],y=B[1]-A[1],u=C[0]-B[0],w=C[1]-B[1];m=Math.max(m,Math.abs(x*w-y*u)*2/(Math.hypot(x,y)*Math.hypot(u,w)*Math.hypot(x+u,y+w)))}return m};
+function hold(E){const S=new Uint8Array(N);for(let i=0;i<N;i++)S[i]=Math.abs(T.K[i])<.0012?1:0;const i0=S.indexOf(0);if(i0<0)return E;
+  for(let n=0;n<N;){let i=mod(i0+n);if(!S[i]){n++;continue}let m=0;while(m<N&&S[mod(i+m)])m++;const len=m*DS;n+=m;if(len<220)continue;
+    const h=Math.round(Math.min(len*.45,260)/DS),top=(q0,d)=>{let b=0,v=-1;for(let q=0;q<h;q++){const x=Math.abs(E[mod(q0+d*q)]);if(x>v+.004){v=x;b=q}}return b},a=top(i,1),z=m-1-top(i+m-1,-1),e0=E[mod(i+a)],e1=E[mod(i+z)];if(z-a<120/DS)continue;
+    const O=E.slice(),k0=worst(E,i,a-9,z+9);
+    for(let q=a;q<=z;q++){const t=(q-a)/(z-a);let e=e0+(e1-e0)*t*t*t*(10-15*t+6*t*t);const c=HALF-1.7,w=cl(Math.min(q-a,z-q)*DS/90,0,1);if(Math.abs(e)>c)e-=Math.sign(e)*(Math.abs(e)-c)*w*w*(3-2*w);E[mod(i+q)]=e}   // a metre off the very edge at full speed
+    for(let r=0;r<6;r++){const c=E.slice();for(let q=a-6;q<=z+6;q++){const j=mod(i+q);E[j]=(c[mod(j-2)]+c[mod(j-1)]+c[j]+c[mod(j+1)]+c[mod(j+2)])/5}}
+    if(worst(E,i,a-9,z+9)>Math.max(.0016,k0*1.05))E.set(O)}   // it bends after all: the old line was quicker
+  return E}
+const line=(lo,hi)=>{const E=CAR?hold(relax(lo,hi)):relax(lo,hi);return{E,K:curv(E)}};
 // LINES[0] right-hand lane, [1] ideal line, [2] left-hand lane. LINES[1].E is where the rubber should be.
 export const LINES=[line(-(HALF-.86),-.90),line(-(HALF-.82),HALF-.82),line(.90,HALF-.86)];
 // the best gear for a speed, and what the rear tyres can put down in it
@@ -86,12 +97,12 @@ const PULL=(KZ||CAR)&&Float32Array.from({length:CAR?1050:480},(_,i)=>pull(i/10))
 export function driveForce(v){return(PULL?PULL[Math.min(PULL.length-1,Math.round(v*10))]:pull(v))-.5*RHO*CDA*v*v-.018*M*G}
 // cornering grip in g on a banked road
 export const banked=(i,k,g)=>{const b=k>0?-T.BANK[i]:T.BANK[i];return b?(g+b)/(1-g*b):g};
-const BCAP=CAR&&CS.brkCap||1e9,ELL=CAR&&CS.trail||1.02;      // brkCap: the brakes themselves give no more (m/s2). trail: below 1.02 the plan brakes less while turning
+const BCAP=CAR&&CS.brkCap||1e9,ELL=CAR&&CS.trail||1.02;      // brkCap: the brakes themselves give no more (m/s2). trail: below 1.02 the plan brakes less while turning. The slower, the less pedal (as in carbrain.js bmax): a plan that braked harder sent everybody wide in tightening hairpins
 export function profile(ln,g,brk){const V=new Float64Array(N);                           // achievable speed: grip g (in g), braking brk (m/s2)
   for(let i=0;i<N;i++){const e=banked(i,ln.K[i],g);V[i]=Math.min(CAR?CS.vmax:KZ?44:35,Math.sqrt(e*G/Math.max(1e-4,Math.abs(ln.K[i])-e*(cl(VC[i],-.02,.004)+AERO))))};
   const ell=(i,v)=>Math.sqrt(Math.max(.04,1-(Math.abs(ln.K[i])*v*v/(g*(G+AERO*v*v)*ELL))**2));
   const step=i=>DS*(1-T.K[i]*ln.E[i]);
-  for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const n=mod(i+1),v=V[n];V[i]=Math.min(V[i],Math.sqrt(v*v+2*step(i)*Math.max(1,(CAR?Math.min(BCAP,brk*(1+AERO*v*v/G)):brk)*ell(n,v)+(CAR?.0007:.0025)*v*v+G*GRADE[i])))}
+  for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const n=mod(i+1),v=V[n];V[i]=Math.min(V[i],Math.sqrt(v*v+2*step(i)*Math.max(1,(CAR?Math.min(BCAP,brk*(1+AERO*v*v/G)*(1-.3*(1-cl((v-12)/40,0,1)))):brk)*ell(n,v)+(CAR?.0007:.0025)*v*v+G*GRADE[i])))}
   const B=V.slice();for(let r=0;r<2;r++)for(let i=0;i<N;i++){const n=mod(i+1),v=V[i];V[n]=Math.min(V[n],Math.sqrt(Math.max(9,v*v+2*step(i)*(driveForce(v)/M-G*GRADE[i]))))}
   let t=0;for(let i=0;i<N;i++)t+=step(i)/V[i];
   return{V:B,real:V,time:t}}                                                             // V: limit to brake for, real: with engine

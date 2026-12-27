@@ -255,3 +255,5 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - `tyrestop.js` pit wall and stop, `pittyres.js` crew and wheels, `tyres.js` `PAIR`, `STINT` per circuit.
 - `chalivery.js` paints the sheet; the same numbers as `CH` and `ch()` in chacar/build/body.py. Model: `python3 chacar/build/build.py <0|1|2> 32 -b`, then `chacar/test/check.py` (must say ALL GOOD), copy a/chacar*.glb to the game.
 - Tests: `node test/cars2/stops.mjs <dir> <track> <wet> <seed> <laps>` (a whole feature race: stops, retirements with reasons).
+- `gpconcept.js`: `PARTS`, `HOUSE`, `choose(seed,season,previous)`, `model(c)` for `spec.concept` of the Grand Prix car, `fxOf(c)`, `fit(circuit)`. Kept in the save as `W.gc={s,t}`; read with `gpCar(team)` of authority.js. `S.cq=[season,round]`: from when Qasr Marin counts in a season already under way.
+- `physics.js` `hold(E)`: side of the road on long straights, cars only. carbrain.js: the limits `EDGE-.1` and `HALF-1.35` for braking apply when `qw` (qualifying) is set.

@@ -11,6 +11,7 @@ export const CLASSES=[
  {key:'cha',name:'GP Challenger',size:22,groups:['GP Challenger'],age:17,need:14,cars:2,lp:[40,40,30,24,18,12,8,6,4,3],sk:85,pay:1100,text:'14 licence points and two seasons in cars'},
  {key:'gp',name:'Grand Prix',size:20,groups:['Grand Prix World Championship'],age:18,need:40,cars:2,lp:[],sk:90,pay:6000,text:'40 licence points, two seasons in cars and a theory test'}];
 import {GP,homeTeam,onLoan,ready,contracts,constructors} from './grandprix.js';
+import {choose,fit,sheet,reason,model,fxOf} from './gpconcept.js';
 import {SERIES,SER,ROLES,suits,offers,woman,WORKS,worksOf} from './series.js';import {adapts,missing,reading} from './adapt.js';
 const ALL=[...CLASSES,...SERIES],BY=Object.fromEntries(ALL.map(c=>[c.key,c])),AT=Object.fromEntries(CLASSES.map((c,i)=>[c.key,i])),PTS=[25,18,15,12,10,8,6,4,2,1];
 // Grand Prix teams. The first eight belong to a junior program (same order as PROGRAMS in career.js), the ninth program only has a GP Challenger team
@@ -63,10 +64,14 @@ export class Authority{
   join(d,key,g){delete d.sp;delete d.bo;d.k=key;d.g=g;d.y=0;d.t=key==='gp'?d.t:null;d.p=[];return d}
   // the grid of a class: [id, record]
   field(key,g=0){return Object.entries(this.S.d).filter(([,d])=>d.k===key&&d.g===g)}
+  // the design every Grand Prix team races this season, chosen once and kept in the save
+  concepts(){const W=this.S;if(!W)return[];if(W.gc?.s!==W.s){const l=W.champ?.at(-1),o=W.gc;W.gc={s:W.s,t:choose(this.c.S.seed,W.s,o&&o.s===W.s-1&&l?.s===o.s&&l.t?{t:o.t.map(x=>x.c),order:l.t}:null)}}return W.gc.t}
+  gpFit(t,r){const o=this.concepts()[t];return o?fit(o,carPlace(this.c.S.seed,'gp',0,r,this.S.s),r):0}
+  gpCar(t){const A=this.concepts(),o=A[t],l=this.S.champ?.at(-1),b=l?.t?.[0];return{...sheet(o,Array.from({length:RACES},(_,r)=>carPlace(this.c.S.seed,'gp',0,r,this.S.s)),A),why:reason(this.c.S.seed,this.S.s,t,o,GP[t].name,b==null?'':GP[b].name,b==null||b===t?null:A[b].old||A[b].c),model:model(o.c),fx:fxOf(o.c)}}
   car(d){return(d.pr!=null&&d.k!=='gp'?.25:0)+(d.k==='gp'?mod(hash(`${this.c.S.seed}/car/${d.t}/${Math.floor((this.S.s+d.t)/3)}`),1000)/1000:mod(hash(`${this.S.s}/${d.k}/${d.f}${d.l}/car`),1000)/1000)}
   // one race weekend for every class
   round(){const W=this.S;if(!W||W.r>=RACES)return;this.run(ALL,W.r);this.stand();W.r++}
-  run(K,r){const W=this.S;for(const k of K)k.groups.forEach((_,g)=>{const F3=/^(nat|reg|pro|cha)$/.test(k.key);if(F3)for(const[,d]of this.field(k.key,g))if((d.qx||0)<30)d.qx=(d.qx||0)+1;const seen=F3&&W.ev?.[k.key==='nat'?g:k.key+g];if(k.key==='cha')this.weekend2(g,r,seen?.s===W.s&&seen.r===r?seen:null);if(seen?.res&&seen.s===W.s&&seen.r===r){const at=new Map(seen.res.map((x,i)=>[x[0],i+1]));let n=seen.res.length;for(const[id,d]of this.field(k.key,g))d.p.push(at.get(id)??++n);return}const R=rng(hash(`${this.c.S.seed}/${W.s}/${r}/${k.key}${g}`)),F=this.field(k.key,g),x=F.map(([id,d])=>[id,d,d.sk+(this.car(d)-.5)*(k.key==='gp'?9:4)+bell(R)*(k.luck||3.3)-(R()<.05?25:0)+this.own(id)-this.lost(id,d,r)]);if(k.pair){const T={};for(const q of x)(T[q[1].t]||(T[q[1].t]=[])).push(q);const C=Object.values(T).map(q=>[q,mean(q.map(z=>z[2]))]).sort((a,b)=>b[1]-a[1]);C.forEach(([q],i)=>q.forEach(z=>z[1].p.push(i+1)))}else x.sort((a,b)=>b[2]-a[2]).forEach(([,d],i)=>d.p.push(i+1))})}
+  run(K,r){const W=this.S;for(const k of K)k.groups.forEach((_,g)=>{const F3=/^(nat|reg|pro|cha)$/.test(k.key);if(F3)for(const[,d]of this.field(k.key,g))if((d.qx||0)<30)d.qx=(d.qx||0)+1;const seen=F3&&W.ev?.[k.key==='nat'?g:k.key+g];if(k.key==='cha')this.weekend2(g,r,seen?.s===W.s&&seen.r===r?seen:null);if(seen?.res&&seen.s===W.s&&seen.r===r){const at=new Map(seen.res.map((x,i)=>[x[0],i+1]));let n=seen.res.length;for(const[id,d]of this.field(k.key,g))d.p.push(at.get(id)??++n);return}const R=rng(hash(`${this.c.S.seed}/${W.s}/${r}/${k.key}${g}`)),F=this.field(k.key,g),x=F.map(([id,d])=>[id,d,d.sk+(this.car(d)-.5)*(k.key==='gp'?9:4)+(k.key==='gp'?this.gpFit(d.t,r):0)+bell(R)*(k.luck||3.3)-(R()<.05?25:0)+this.own(id)-this.lost(id,d,r)]);if(k.pair){const T={};for(const q of x)(T[q[1].t]||(T[q[1].t]=[])).push(q);const C=Object.values(T).map(q=>[q,mean(q.map(z=>z[2]))]).sort((a,b)=>b[1]-a[1]);C.forEach(([q],i)=>q.forEach(z=>z[1].p.push(i+1)))}else x.sort((a,b)=>b[2]-a[2]).forEach(([,d],i)=>d.p.push(i+1))})}
   // a driver who is new in a class: d.nw=[season, step]. A car driver has one figure for speed, so half of what a kart driver loses in single stats
   lost(id,d,r){const w=d.nw;return w?missing(adapts(d.o||id,d.ad),w[1],(this.S.s-w[0])*RACES+r)*.42:0}
   adapting(id){const d=this.S?.d[id],w=d?.nw;if(!w)return null;const n=(this.S.s-w[0])*RACES+this.S.r;return{...reading(d.o||id,d.ad,w[1],n),step:w[1],n}}

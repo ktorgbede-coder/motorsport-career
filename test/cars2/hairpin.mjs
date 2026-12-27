@@ -1,0 +1,8 @@
+// node hairpin.mjs <dir> <class> <track> <seed> <until> s1,s2: all fast laps through given places: tyre, speed over the profile at turn-in, widest d after
+const[,,dir,cls,tr,seed,until=900,ss='600,1270']=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=true;globalThis.VKR_CLASS=cls;const D='/home/user/game/'+dir+'/js/',{Race,makeField}=await import(D+'race.js'),{track:T,HALF}=await import(D+'track.js'),{LINES}=await import(D+'physics.js');
+const N=22,F=makeField(N,+seed).map((d,i)=>({...d,team:{name:'T'+(i>>1)}})),r=new Race(+seed,0,{entries:F,n:N,laps:3,format:{kind:'qualifying',laps:3}});const S=ss.split(',').map(Number),V=r.P[1].V,W=new Map,E1=LINES[1].E;
+for(const s of S){const i=Math.round(s/T.ds);console.log('s',s,'profile',[-100,-75,-50,-25,0,25,50].map(d=>(V[Math.round((s+d)/T.ds)]*3.6|0)+'@'+((T.PY?.[Math.round((s+d)/T.ds)]??T.Y?.[Math.round((s+d)/T.ds)]??0).toFixed?.(1))).join(' '))}
+const rows=[];let L0=new Map;
+while(r.t<+until&&r.state!=='done'){r.step(1/30);for(const k of r.karts){if(k.out||k.rail)continue;const s=((k.b.dist%T.L)+T.L)%T.L;for(const p of S){const key=k.id+'/'+p,l=L0.get(k)??-1;if(l<p&&s>=p&&s<p+20&&k.stage==='fly'){const i=k.b.fi;W.set(key,{t:r.t|0,p,id:k.id,v:k.b.vf*3.6,V:V[i]*3.6,ty:k.tyre,C:k.ty.temp|0,surf:k.ty.surf,mx:0,d0:k.b.d})}
+  const w=W.get(key);if(w){w.mx=Math.max(w.mx,Math.abs(k.b.d));if(s>p+75||s<p-5){W.delete(key);rows.push(w)}}}L0.set(k,s)}}
+for(const w of rows)console.log(`${w.p} t${w.t} #${w.id} v${w.v|0} prof ${w.V|0} x${(w.v/w.V).toFixed(3)} tyre ${w.ty.toFixed(3)} ${w.C}C d0 ${w.d0.toFixed(1)} widest ${w.mx.toFixed(1)}${w.mx>HALF+1?' OFF':''}`);

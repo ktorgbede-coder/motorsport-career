@@ -1,0 +1,4 @@
+const[,,dir,cls,tr,seed,laps=8]=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=true;globalThis.VKR_CLASS=cls;const D='/home/user/game/'+dir+'/js/',{Race,makeField}=await import(D+'race.js'),{track:T}=await import(D+'track.js');
+const N=cls==='cha'?22:28,F=makeField(N,+seed).map((d,i)=>({...d,team:{name:'T'+(i>>1)}})),r=new Race(+seed,0,{entries:F,n:N,laps:+laps,format:{kind:'final',laps:+laps}});let n=0;const o=[];
+while(r.t<1500&&r.state!=='done'){r.step(1/30);for(;n<r.events.length;n++){const e=r.events[n];if(e.type==='contact'&&e.force>=3||e.type==='retire'||e.type==='spin'){const k=r.karts.find(k=>k.id===e.id),q=r.karts.find(k=>k.id===e.other);o.push(`${e.type[0]}${e.id}${e.other!=null?'/'+e.other:''} t${r.t|0} s${((k.b.dist%T.L)+T.L)%T.L|0} v${k.b.vf*3.6|0}${q?'/'+(q.b.vf*3.6|0):''} d${k.b.d.toFixed(1)}${q?'/'+q.b.d.toFixed(1):''} ${e.force?.toFixed(0)||e.reason||k.out||''} ph${k.ph}${q?q.ph:''}`)}}}
+console.log(dir,cls,tr,seed,'\n  '+o.join('\n  '));
