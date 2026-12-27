@@ -302,7 +302,7 @@ export class Race{
     if(e>9)this.retire(k,'crash');this.fix(k)}
   wear(k,part,x,e,px,pz){const D=k.dmg,o=D[part];D[part]=cl(o+x,0,1);const l=D[part]>=.75?2:D[part]>=.33?1:0;if(l>k.lv[part]){k.lv[part]=l;this.ev('damage',k.id,null,{part,level:l,x:px,z:pz,force:e})}}
   noseOff(k,l,e,x,z){k.dmg.noseOff=l;k.dmg.nose=Math.max(k.dmg.nose,l>1?1:.5);if(k.lv.nose<l||l===2){k.lv.nose=l;this.ev('damage',k.id,null,{part:'nose',level:l,x,z,force:e})}}
-  retire(k,why){if(k.out||k.fin||this.state==='grid')return;if(this.live){k.dmg.axle=Math.min(k.dmg.axle,.8);k.dmg.steer=cl(k.dmg.steer,-.8,.8);k.dmg.chain=Math.min(k.dmg.chain,.5);return}  // bent, but it finishes the session
+  retire(k,why){if(k.out||k.fin||this.state==='grid')return;if(this.live&&!(CAR&&why==='stuck'&&this.qs&&!k.rail)){k.dmg.axle=Math.min(k.dmg.axle,.8);k.dmg.steer=cl(k.dmg.steer,-.8,.8);k.dmg.chain=Math.min(k.dmg.chain,.5);return}  // bent, but it finishes the session
     this.endMove(k,'lost');k.out=why;k.retired=true;if(why!=='stuck')k.dmg[why==='steering'?'steer':why==='crash'?'axle':why]=1;this.outs++;k.side0=0;this.ev('retire',k.id,null,{reason:why,lap:k.lap});this.fix(k)}
   // what the damage does to the kart
   fix(k){const D=k.dmg,b=k.b,f=k.fresh??=b.power;b.bend=.016*D.steer;b.gr=1-.045*D.axle;b.wob=D.axle;b.air=1+(D.noseOff===2?.035:D.noseOff?.05:0)+.02*D.nose;b.gf=1-(D.noseOff?.012:0)-.01*Math.abs(D.steer);b.power=f*(1-.5*D.chain);if(CAR)b.wing=1-(D.noseOff===2?.55:D.noseOff?.22:0);k.slow=(CAR&&D.noseOff?.02*D.noseOff:0)+.008*Math.abs(D.steer)+.010*D.axle+(D.noseOff?.003:0)}

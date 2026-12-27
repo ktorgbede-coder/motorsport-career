@@ -5,6 +5,7 @@ import {track as T,HALF} from './track.js';
 import {KERB,STREET,HAVEN} from './surface.js';
 import {CS} from './carclass.js';import {live as wearOn,PAIR,STINT} from './tyres.js';import {lacks,meter,NC} from './newcar.js';import {helps} from './carpush.js';
 import {WALLD,LINES,muRoad,AERO,RR,H,G,CGZ,WB,AP,BRK,foot} from './physics.js';
+const COLD=120,DIG=.40;   // COLD: metres earlier on the brakes per share of grip that cold tyres lack. DIG: throttle to crawl out of gravel: less than this only just matches its drag
 const G_=[.58,.5,0]; // tow behind a car, load lost in its air, courage: measured with test/cars/passes.mjs, about 48 passes a race
 const CLZ=CS.close??3.6,CLS=CS.close?CS.close*2:5,PB=CS.passBrake??1,FB=CS.fuelBrake??0;   // metres later on the brakes in a pass; metres earlier per share of fuel weight
 export const LEN=CS.len,WID=CS.wid,SEP=2.45,EDGE=HALF-1.02;
@@ -156,7 +157,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
     const heavy=b.fuel/CS.m;if(heavy>0){const a=AERO*v*v;f-=heavy*(.06+.5*a/(G+a))}                                   // the wings carry a heavier car: less left per kilo in the fast corners
     const nc=k.nc;let nB=0,nT=0;if(nc){const n=nc.n0+Math.max(0,me/L),tk=this.seat?.task,told=tk&&this.seat.run==='A'?me<3*L?0:cl(.35+.25*(me/L-3),0,.9):nc.told||0;if((nc.c=(nc.c||0)+1)%30===1){nc.b=lacks(nc,'brake',n,tk==='brake'?told:0);nc.w=lacks(nc,'wings',n,tk==='wings'?told:0);nc.p=lacks(nc,'power',n,tk==='power'?told:0)}nB=nc.b;nT=nc.p;f-=Math.abs(kA)>.0035?NC[1]*nc.w*cl((v-26)/18,0,1)+NC[2]*(nc.b+nc.w)*.5:0}
     if(this.live&&k.stage==='fly')f+=k.lapF+(qw?qw.one:0);f-=ease+k.slow;if(k.ph)f+=.003+.004*q.ovt;if(k.def>0)f-=.005;if(CS.close)f-=.015*wet;if(er===1)f+=.012;if(er===2)f+=.04;
-    const late=q.late*2-NC[0]*nB-heavy*FB+(k.ph?(7.5+3.5*q.ovt+1.5*q.ag)*PB:B&&B.tgt===k&&B.ph&&!k.def?.5+2.5*q.def:0)+(er===1?6:er===2?4:0),look=v*.10,P=this.P,dd=cl(b.d,1-HALF,HALF-1),h1=at(E1,me),h0=at(E0,me),h2=at(E2,me);
+    const late=q.late*2-NC[0]*nB-heavy*FB+(k.ph?(7.5+3.5*q.ovt+1.5*q.ag)*PB:B&&B.tgt===k&&B.ph&&!k.def?.5+2.5*q.def:0)+(er===1?6:er===2?4:0)-(this.live&&CS.key==="cha"?cl(.985-k.tyre,0,.16)*COLD*cl((v-48)/22,0,1):0),look=v*.10,P=this.P,dd=cl(b.d,1-HALF,HALF-1),h1=at(E1,me),h0=at(E0,me),h2=at(E2,me);
     const vAt=s=>{const p1=at(P[1].V,s);if(dd>h1){const t=cl((dd-h1)/Math.max(1,h2-h1),0,1);return p1+(at(P[2].V,s)-p1)*t}const t=cl((h1-dd)/Math.max(1,h1-h0),0,1);return p1+(at(P[0].V,s)-p1)*t};
     const airy=1-.5*b.wash*.45*AERO*v*v/(G+AERO*v*v);                                                                    // what the lost load costs in this corner
     const vNow=vAt(me+look-late);let vt=Math.min(vNow,vAt(me+look*.4)*1.035)*f*(Math.abs(kA)>.004?airy:1),ff=cl((vAt(me+look-late+4)-vNow)/4*v,-19*mu0,0);
@@ -179,6 +180,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
     if(qw&&k.stage==='out')td=cl(td+this.qWarm(k,v,me,!aside&&!nPair&&off<-.6&&!(A&&ag<v*.55)&&!yel&&!urgent),-EDGE,EDGE);
     if(off>1&&v<(CS.close?40:14)&&!this.clearBehind(k,110)&&off<9){td=Math.sign(b.d)*Math.min(Math.abs(b.d),WALLD[b.d>0?0:1][ix]-1.2);td=Math.sign(b.d)*Math.max(HALF+2.2,Math.abs(td));vt=Math.min(vt,Math.max(7,v*.93))}       // waits beside the road for a gap
     else if(off>1.5)td=Math.sign(b.d)*Math.max(HALF-1.5,Math.abs(b.d)-Lp*.28);
+    if(home&&Math.abs(b.d)<HALF)td=cl(td,-EDGE+.9,EDGE-.9);                                       // nobody needs the kerbs on the way home
     const o=T.pos(sa,td,k.tp),tx=o.x-b.x,tz=o.z-b.z,cr=sp>4?Math.atan2(b.vx,b.vz):b.yaw,eta=wrap(Math.atan2(tx,tz)-cr),kd=2*Math.sin(cl(eta,-1.4,1.4))/Math.max(3,Math.hypot(tx,tz));
     const mu=muRoad(wet)*.92*(b.grass[0]+b.grass[1]>1?.5:1)*b.grip*k.tyre,bk=BK?b.bk:0,load=G+AERO*v*v*(1-.4*b.wash)/(1+heavy)+v*v*(b.vc-kd*bk);
     vt=Math.min(vt,Math.sqrt((mu*.99*(G+AERO*v*v)+Math.max(0,-bk*kd/Math.max(1e-4,Math.abs(kd)))*G*(1+mu*mu))/Math.max(.002,Math.abs(kd))));
@@ -190,7 +192,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
     // ---- pedals: brake for what is coming, correct for the rest
     const e=vt-v,corner=Math.abs(need),bmax=cl((BRK.max-.24*wet)*q.bk*(1-NC[3]*nB)*(.25+.75*k.tyre)*(.70+.30*cl((v-12)/40,0,1)*1.0)*Math.sqrt(1.03-Math.min(1,corner*corner)),0,1);
     let br=cl((-ff-1.6)/BRK.dec*(e<1.6?1:0)+(-e-(held?.05:.25))*(held?.30:.24),0,bmax),th=br>.015?0:cl(.45+e*.5,0,1);if(br<.03)br=0;
-    if(b.grass[2]+b.grass[3]&&v>12)br*=.45;if(corner>.45&&e>.3&&W.past[ix]<60)th*=1-q.thr*cl((corner-.45)*1.8,0,1);
+    if(v>12)br*=[1,.88,.45][b.grass[2]+b.grass[3]];if(corner>.45&&e>.3&&W.past[ix]<60)th*=1-q.thr*cl((corner-.45)*1.8,0,1);
     if(this.t<k.react+2.6&&v<14)th=Math.min(th,k.launch*(1-.35*wet));
     if(CS.key!=='nat'&&br<.03&&v<62)th=Math.min(th,Math.max(.10,foot(b,mu*(b.grass[2]+b.grass[3]?.5:1),Math.min(.96,corner*1.02))*(.90+.05*q.catch)));
     const rs=(Math.max(b.wr[0],b.wr[1])*RR-v)/Math.max(4,v);if(rs>.08&&v<60)th*=cl(1-(rs-.08)*6,.12,1);                      // feel for wheelspin
@@ -198,7 +200,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
     const rl=(Math.min(b.wr[0],b.wr[1],b.wf[0]*RR/RR,b.wf[1])*(CS.key==='nat'?.272:CS.rf)-v)/Math.max(4,v);if(br>0&&rl<-.13&&er!==1&&er!==3)br*=.55;
     if(er===1&&br>.05)br=corner<.4?1:CS.close?.5-.3*wet:.5;if(er===3&&corner>.35&&k.errT>.6){th=1;br=0}                                     // full throttle with lock on: round it goes
     if(er===1&&k.errT<.6)k.err=0;
-    if(b.grass[2]+b.grass[3]&&v<12)th=Math.min(th,.45);
+    if(b.grass[2]+b.grass[3]&&v<12)th=b.grass[2]+b.grass[3]>1&&v<9&&br<.03&&!k.spin&&off>-.2&&Math.abs(beta)<.35?Math.max(DIG,Math.min(th,.45)):Math.min(th,.45);
     if(k.still>3.4){br=0;th=.4;if(b.vf>1.8&&Math.abs(h)<1.2)k.still=0;else{const g=this.free(k);b.push=1;b.pushV=g*2.6;b.pushYaw=cl(eta,-.7,.7);if(g<0)th=0;if((k.dig+=ADT)>26)this.retire(k,'stuck')}}else if(sp>4)k.dig=0;else if(k.dig>0)k.dig+=ADT;
     if(qw&&k.stage==='out'&&qw.brk&&!br&&corner<.4){br=qw.brk;th=cl(.62+e*.12,.3,.95)}
     if(k.ph===1&&held&&e>-1&&zn>20){br=0;th=Math.max(th,.45)}
