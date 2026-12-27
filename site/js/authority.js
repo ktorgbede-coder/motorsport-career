@@ -20,10 +20,12 @@ const PLACES=['Montefiore','Auerwald','Kingsmere','Port Selene','Lac Vernier','S
 // The National cars: ten rounds at ten circuits. NAT[series] is one season as indices of PLACES; the four circuits that are or will be drawn (1, 2, 4, 6) are spread so that every weekend has one of them. Every season starts somewhere else
 const NAT=[[5,1,9,8,2,10,11,4,3,6],[6,7,11,1,0,5,2,3,8,4],[0,8,4,9,10,1,3,6,2,7]];
 const SPRINT=[10,8,6,5,4,3,2,1];
-export const natPlace=(g,r,s=1)=>NAT[g][((r+(s-1)*3)%10+10)%10];
+export const natPlace=(g,r,s=1)=>{const q=((r+(s-1)*3)%10+10)%10,p=NAT[g][q];return p===HOME&&only(s,r)?NATALT[g]:p};
+// Castelnuovo belongs to GP Challenger and Grand Prix alone (the owner, 27 December 2026). A career that was under way keeps the races it has run: the rule holds from season, round SINCE on
+const HOME=8,NATALT=[7,10,5];let SINCE=[1,0];export const since=a=>{SINCE=a};const only=(s,r)=>s>SINCE[0]||s===SINCE[0]&&r>=SINCE[1];
 // Regional and GP Prospect: ten rounds at ten of the twelve circuits, another order every season
-// GP Challenger and Grand Prix never leave out Castelnuovo, where their big podium stands: in a season without it, it takes the last round (the two circuits left out would come after that one)
-const HOME=8;export const formPlace=(seed,k,g,r,s)=>{const h=hash(`${seed}/${s}/${k}`)%12+(k==='reg'?g*3:0);if(r===9&&(k==='cha'||k==='gp')){const at=((HOME-h)%12+12)*5%12;if(at>9)return HOME}return(h+r*5)%12};
+// GP Challenger and Grand Prix never leave out Castelnuovo, where their big podium stands: in a season without it, it takes the last round. Everybody else goes to one of the two circuits their season leaves out, a drawn one if there is one
+export const formPlace=(seed,k,g,r,s)=>{const h=hash(`${seed}/${s}/${k}`)%12+(k==='reg'?g*3:0),p=(h+r*5)%12,top=k==='cha'||k==='gp';if(!only(s,r)||(top?r!==9:p!==HOME))return p;const a=(h+50)%12,b=(h+55)%12;return top?a===HOME||b===HOME?HOME:p:[1,2,5,6].includes(b)?b:a};
 export const placeOf=t=>PLACES[+t.slice(1)]||t;
 export const COUNCIL=[0,3,6,9]; // the council meets before these rounds (0-based)
 export const WEIGHT={results:40,test:20,clean:20,mature:20};

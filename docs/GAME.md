@@ -148,6 +148,8 @@ A street circuit between concrete barriers: down one bank of a canal under cherr
 Karts have the podium of the kart track. National and Regional cars use the deck of the circuit, with trophies of their own. GP Prospect gets a deck with a video wall that shows each driver, stage lights, confetti and a bigger crowd. GP Challenger has a stage above the garages: a cooldown room where the first three watch the race again, a wide video wall, and the crowd on the start straight below. Its car is not in the game yet; `#podium-challenger` shows the ceremony at a car circuit.
 
 ## Autodromo di Castelnuovo
+
+Only GP Challenger and Grand Prix race here, every season.
 A circuit from the old days in the Italian wine country. A long concrete curve, banked 24 degrees, wraps round a hill with a walled town and a castle. Everybody takes it flat out, side by side, and brakes hard behind it. National cars, Regional cars, GP Prospect and GP Challenger race here.
 
 ## Test days in cars
