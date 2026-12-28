@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 28 December 2026 – 00:22: Grand Prix rookie test
+- After the last round the ten Grand Prix teams each put one driver without a Grand Prix start (aged 17 to 26, from GP Challenger or GP Prospect) into their car, at Qasr Marin, Castelnuovo or Sakurano in turn. Two regular Grand Prix drivers set the times to aim for. Three runs as on the other test days: first laps with the engineer's task, new tyres, a long run.
+- Every team answers: on the list for a race seat, a test role, stays in touch, or no. The answer counts for one season when race seats, reserve and test roles are given out (js/authority.js `val`, `hire`).
+- In five calculated seasons of two careers most of the test roles went to drivers wanted at the test; a race seat at the same team stays rare.
+- Worked-out lap times per circuit (`GPLAP`) agree with driven runs. The power task counts from 60% throttle in these cars (js/newcar.js). Tests: test/cars2/rook.mjs, testday13.mjs.
+- Modelled on how real teams give young drivers a car in practice and at the test after the final round: [Williams](https://www.williamsf1.com/articles/4f9e5903-e936-41f5-9b1a-843d91ec407d/how-rookie-fp1-sessions-have-evolved-in-2025), [Formula 1](https://www.formula1.com/en/latest/article/all-the-drivers-taking-part-in-the-2025-post-season-test-in-abu-dhabi.1D2P7XqN63FvOJRMumlm9o).
+
 ## 28 December 2026 – 00:08: safety car, passes around the outside, children who make mistakes
 - The owner chose the safety car on a card (27 December, 22:16) and asked for passes around the outside and for kids' mistakes that happen more often and are judged less hard than higher up (23:21 and 23:23).
 - Safety car, car classes only (js/safety.js, js/safetycar.js): called after a crash or a car in a bad place, with a chance that differs per class, three at most in a race and none in the last three laps. The field closes up behind it, nobody passes, teams may use the cheap pit stop (js/tyrestop.js), the leader sets the pace once its lights go out. Tests: test/cars2/sc.mjs.

@@ -1,0 +1,5 @@
+// node rook.mjs <dir> <seed> <seasons>: the Grand Prix rookie test over many seasons, and what became of the drivers
+const[,,dir,seed=1,N=4]=process.argv;globalThis.VKR_TRACK='qasrmarin';globalThis.VKR_CAR=true;globalThis.VKR_CLASS='gp';const{Career}=await import(`/home/user/game/${dir}/js/career.js`),{GP}=await import(`/home/user/game/${dir}/js/grandprix.js`);const c=new Career({seed:+seed});const Y={};
+for(let s=1;s<=N;s++){while(!c.over)c.playRound();const d=c.S.td.d.find(d=>d.k==='rook');if(!d){console.log('no rookie test');break}for(const V of c.testViews())c.testFinish(V.i);const v=c.testView(d.i),D=c.wc.S.d;console.log('S'+s,v.title,v.at,'wet',v.wet,'state',v.watch);for(const x of v.v){const q=D[x.uid];if(s===1)console.log('  ',x.n.toFixed(2),x.k,q.k,q.a,'P'+c.wc.rank(x.uid),x.word,'|',x.t)}
+ const T=v.v.map(x=>[x.uid,x.k,d.T[x.uid]]);c.rollover();for(const[u,k,t]of T){const q=c.wc.S.d[u],r=c.wc.role(u),w=!q?'left':q.k==='gp'?(q.t===t?'SEAT there':'seat elsewhere'):r?(r.t===t?r.k+' there':r.k+' elsewhere'):q.k;Y[k]??={};Y[k][w]=(Y[k][w]||0)+1}}
+console.log(JSON.stringify(Y));console.log('save size',JSON.stringify(c.S).length);

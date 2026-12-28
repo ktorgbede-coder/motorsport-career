@@ -158,6 +158,8 @@ A circuit from the old days in the Italian wine country. A long concrete curve, 
 
 After the last round, Regional teams invite National drivers and GP Prospect teams invite Regional drivers. The day has three runs: first laps with one change asked by the engineer, new tyres, a long run. Regular drivers of the class set the times to aim for. Every team then says whether it offers a seat, stays in touch or not, and why. An offered seat is taken over the winter. Open it from Home; watch a run or only read the numbers.
 
+The ten Grand Prix teams hold a rookie test at the same time: one driver without a Grand Prix start in each team's car. Nobody gets a race seat that day, but the team remembers it when race seats, reserve and test roles are given out over the winter.
+
 When a junior program asks the WCRA to let a driver skip a class, the driver is first tested in the higher class's car against its regulars. The report is worth up to 20 of the 100 points of the decision. This stays rare.
 
 ## Grand Prix

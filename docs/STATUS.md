@@ -1,6 +1,6 @@
 # Status
 
-Last updated 28 December 2026, 00:08 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 511 files; 512 is the most allowed, so join small files before adding more.
+Last updated 28 December 2026, 00:22 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 511 files; 512 is the most allowed, so join small files before adding more.
 
 ## Live
 
@@ -23,7 +23,7 @@ Last updated 28 December 2026, 00:08 New York time. `main` holds what is live, `
 | Podiums | Karts keep the kart podium. National and Regional cars have the deck of the circuit and their own trophies, GP Prospect a deck with video wall, stage lights and a bigger crowd. GP Challenger has a stage above the garages with cooldown room, video wall and the crowd on the straight (js/podium2*.js, preview `#podium-challenger`) |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |
 | Blocking | In car qualifying teams report being held up; the stewards warn or take 3 or 5 grid places (js/blocked.js) |
-| Car test days | End-of-season tests for Regional and GP Prospect seats, tests ordered by the WCRA before a driver may skip a class; watch them or read the numbers (js/stepday.js) |
+| Car test days | End-of-season tests for Regional and GP Prospect seats, the Grand Prix rookie test, tests ordered by the WCRA before a driver may skip a class; watch them or read the numbers (js/stepday.js) |
 | After the race | Drivers climb out, take the helmet off and walk to their own tent or garage; mechanics, or the parents of independent drivers, push the karts and cars back and repair them or change the setup. "Watch the paddock" under the result goes back to it |
 | Signing and trust | Drivers or their parents ask four questions before they sign, other agencies compete for them; promises are written down and checked; trust and confidence go up and down with a reason for every change (js/bond.js) |
 | Your agency | Up to three drivers, day planner, evaluation days, scouts who remember, build relationships and speak up for drivers |
@@ -50,8 +50,7 @@ Rounds at circuits that are not drawn yet are calculated by the computer.
 - Scenes after National qualifying: drivers climb out in the garage and talk with the engineer, mechanics start the race setup
 
 0. Undecided: more realistic faces (MetaHuman) and walking from recorded motion (100STYLE). Asked about by the owner on 25 December, nothing changed yet
-1. Grand Prix rookie test: an evaluation day in a Grand Prix car
-2. More car circuits, Lac Vernier first (on hold until the owner asks). Layout and setting of each are shown before it is built
+1. More car circuits, Lac Vernier first (on hold until the owner asks). Layout and setting of each are shown before it is built
 
 ## On hold
 

@@ -31,5 +31,5 @@ export const CARS={nat:NAT,reg:REG,pro:PRO,cha:CHA,gp:GPX};
 const ask=()=>{if(globalThis.VKR_CLASS)return globalThis.VKR_CLASS;let k=null;try{if(/^#show-(qasrmarin|castelnuovo)$/.test(location.hash))return'cha';k=new URLSearchParams(location.search).get('class')||localStorage.getItem('vkr.class')}catch{}return k};
 export const CK=CARS[ask()]?ask():'nat',CS=CARS[CK];
 // a series is meant by a number (the National ones, 0 to 2) or by class and number: 'reg0', 'reg1', 'pro0', 'cha0'
-export const kg=g=>typeof g==='number'?['nat',g]:g.startsWith('gp')?['gp',+g.slice(2)]:[g.slice(0,3),+g.slice(3)];export const isCar=k=>/^(nat\d|reg\d|pro\d|cha\d|gp\d|sd-|fk-|t[rp]-)/.test(k||''),classOf=k=>/^(reg|pro|cha|gp)\d/.exec(k||'')?.[1]||{'tr-':'reg','tp-':'pro'}[(k||'').slice(0,3)]||'nat',nameOf=g=>typeof g==='number'?'nat'+g:g;
+export const kg=g=>typeof g==='number'?['nat',g]:g.startsWith('gp')?['gp',+g.slice(2)]:[g.slice(0,3),+g.slice(3)];export const isCar=k=>/^(nat\d|reg\d|pro\d|cha\d|gp\d|sd-|fk-|t[rpg]-)/.test(k||''),classOf=k=>/^(reg|pro|cha|gp)\d/.exec(k||'')?.[1]||{'tr-':'reg','tp-':'pro','tg-':'gp'}[(k||'').slice(0,3)]||'nat',nameOf=g=>typeof g==='number'?'nat'+g:g;
 export const SIGN={nat:'NATIONAL',reg:'REGIONAL',pro:'GP PROSPECT',cha:'GP CHALLENGER',gp:'GRAND PRIX'}[CK];   // on the boards of the circuit
