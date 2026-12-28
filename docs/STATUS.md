@@ -1,6 +1,6 @@
 # Status
 
-Last updated 27 December 2026, 17:50 New York time. `main` holds what is live, `new-tracks` what is being built.
+Last updated 27 December 2026, 19:35 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 509 files; 512 is the most allowed, so join small files before adding more.
 
 ## Live
 
@@ -15,7 +15,9 @@ Last updated 27 December 2026, 17:50 New York time. `main` holds what is live, `
 | Teams in cars | Fourteen teams with two cars each per series, eleven in GP Challenger, on the Teams page with background, ties to Grand Prix teams, scouts' reports and names for next season (js/carteams.js); "Visit the team" in the driver panel shows the garage and the truck, painted for the teams in the race |
 | GP Challenger paddock | A street with a place for each of the eleven teams, the cars on stands, offices above, tyre ground, technical tent (js/chapaddock.js); visit it from the driver panel |
 | Qasr Marin | Desert circuit at night and dusk round a floodlit fort, with a palace paddock (js/venues/qasr*.js); GP Challenger only, later Grand Prix |
-| Grand Prix cars by team | Six choices of the engineers per season with gains and costs, on the Teams page and in the calculated results (js/gpconcept.js); the car itself is not driven in the game yet |
+| Grand Prix weekend | Ten teams with two cars each at Auerwald, Kingsmere, Sakurano, Castelnuovo and Qasr Marin: qualifying in three knockout parts (18, 15 and 13 minutes, five cars out after each of the first two), a race over 305 km or two hours, three compounds with two to be used, tyre blankets, one or two stops (js/carday.js, js/tyrestop.js) |
+| Grand Prix car | Hybrid V6 with battery and electric drive, overtake mode, wings that open on every straight (js/energy.js, js/carpush.js, js/carclass.js); six choices of the engineers per team and season, visible on the car and felt on track (js/gpconcept.js); ten liveries with invented sponsors (js/gpteams.js); own engine sound |
+| Grand Prix garages and paddock | 18.5 m for each team with a bay per car, engineers' desks between them and guests behind; six-seat stands on the pit wall; ten two-storey team houses of about 420 m2 (js/gpgarage.js, js/gphouse.js, js/gppaddock.js) |
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |
 | Podiums | Karts keep the kart podium. National and Regional cars have the deck of the circuit and their own trophies, GP Prospect a deck with video wall, stage lights and a bigger crowd. GP Challenger has a stage above the garages with cooldown room, video wall and the crowd on the straight (js/podium2*.js, preview `#podium-challenger`) |
 | Career | 20 kart leagues, five car classes up to Grand Prix, four other race series with factory teams, licences and appeals |
@@ -31,7 +33,7 @@ Last updated 27 December 2026, 17:50 New York time. `main` holds what is live, `
 | Sound | Volume slider beside the sound button and in the settings, keys + and −, M for off; remembered in the browser |
 | Menu | Home, Watch, Prospects, My drivers, Teams, World. During a session it stands beside the race, which goes on; "Full size" uses the whole picture and pauses |
 
-Rounds at circuits that are not drawn yet, and Grand Prix, are calculated by the computer.
+Rounds at circuits that are not drawn yet are calculated by the computer.
 
 ## Being built
 
@@ -47,7 +49,7 @@ Rounds at circuits that are not drawn yet, and Grand Prix, are calculated by the
 - Scenes after National qualifying: drivers climb out in the garage and talk with the engineer, mechanics start the race setup
 
 0. Undecided: more realistic faces (MetaHuman) and walking from recorded motion (100STYLE). Asked about by the owner on 25 December, nothing changed yet
-1. Grand Prix qualifying in three knockout parts. The rules are ready in js/pitwall.js (`GRANDPRIX`), the class itself cannot be watched yet
+1. Grand Prix rookie test: an evaluation day in a Grand Prix car
 2. More car circuits, Lac Vernier first (on hold until the owner asks). Layout and setting of each are shown before it is built
 
 ## On hold
@@ -55,6 +57,9 @@ Rounds at circuits that are not drawn yet, and Grand Prix, are calculated by the
 Karts no longer queueing behind a wreck: stopped at the owner's request on 24 December. The unreleased code is in `held/wreck/`.
 
 ## Not checked
+
+- Grand Prix on the owner's Mac: frame rate in the garages, the paddock and with 20 cars; sound by ear
+- Grand Prix qualifying at Auerwald: 12 to 16 cars leave the road in a session in the fast sweeper
 
 - GP Challenger on the owner's Mac: frame rate, sound by ear
 - Regional and GP Prospect on the owner's Mac; their engine sounds are only measured, nobody has listened to them
@@ -75,5 +80,3 @@ Karts no longer queueing behind a wreck: stopped at the owner's request on 24 De
 ## Waiting for the owner: getting around the menu
 - Seven clickable mockups in docs/menu/mockups (index.html). Nothing in js/menu.js changes until the owner picks one.
 
-## Planned: Grand Prix
-- The paddock has to look like a real top-class paddock, and everything in this class must be a clear step up from GP Challenger (the owner, 27 December 2026, 04:22). Pictures first.

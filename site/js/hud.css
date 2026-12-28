@@ -29,7 +29,7 @@
 .chg{font-size:max(13px,.8em);color:var(--dim)}.chg.up{color:var(--up)}.chg.down{color:var(--down)}li.on .chg.up{color:#0a7a3e}li.on .chg.down{color:#b3261a}
 .gap{text-align:right;white-space:nowrap;font-weight:600}.rows li.fast .gap{color:var(--fast)}.rows li.fast.on .gap{color:#00706c}
 
-.rows li.off{display:none}.rows li.cut{box-shadow:inset 0 2px var(--dim)}.map.many .dot circle{r:3.6px;stroke-width:1.1}.map.many .dot.on circle{r:7px}
+.rows li.off{display:none}.rows li.cut{box-shadow:inset 0 2px var(--dim)}.rows li.drop{box-shadow:inset 0 2px #e2453c}.map.many .dot circle{r:3.6px;stroke-width:1.1}.map.many .dot.on circle{r:7px}
 
 /* start lights */
 .lights{position:absolute;left:50%;top:calc(var(--edge)*1.2);display:flex;gap:.7em;padding:.7em .9em;transform:translate(-50%,-160%);transition:transform .35s ease-in}

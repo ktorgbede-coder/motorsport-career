@@ -4,13 +4,13 @@
 import * as THREE from 'three/webgpu';
 import {attribute,texture,float,vec2,vec3,mix,smoothstep,step,dot,abs,max,sin,fract,floor,length,uniform,normalWorld,positionWorld,time,uv,normalize,cameraPosition} from 'three/tsl';
 import {Ceremony,Crew,Kit,loadBody,qe} from './ceremony.js';import * as KT from './podium2kit.js';import {carCup} from './podium2cups.js';import {Throng} from './podium2crowd.js';import {Show} from './podium2show.js';
-import {canvas,BRANDS,U} from './world.js';import {track as T} from './track.js';import PITS from './pitdata.js';import {height} from './surface.js';
+import {CK} from './carclass.js';import {canvas,BRANDS,U} from './world.js';import {track as T} from './track.js';import PITS from './pitdata.js';import {height,FLOOR2} from './surface.js';
 const {v3,F}=KT,PI=Math.PI,V3=THREE.Vector3;
 export const D=.30,XC=26,ZC=-77.2;
 export const ST=[{x:0,h:.80,w:2.6},{x:-2.47,h:.54,w:2.3},{x:2.47,h:.34,w:2.3},{x:-5.05,h:.18,w:1.9}],SD=.95,BK=.42; // steps: places 1, 2, 3 and the winning team; half their depth; depth of the stair behind them
 export const HW=10,zf=x=>4.2+2.4*(1-(x/HW)**2),BACK=-8.4,WZ=-4.1,WALL=[-6.2,6.2,D+.98,D+.98+4.97,WZ],ROOM={x0:11.5,x1:19.4,z0:-4.9,z1:1.0,h:3.0},PORT=[6.75,9.05];
 // height of the roof of the pit building, worked out as in pitroad.js
-const roof=()=>{let y=-99;for(let k=0;k<=28;k++)y=Math.max(y,height(-104+k*6.6,-87));return y+3.95+3.97};
+const roof=()=>{let y=-99;for(let k=0;k<=28;k++)y=Math.max(y,height(-104+k*6.6,-87));return y+FLOOR2+3.97};
 export class Podium2 extends Show(Ceremony){
   make(E_){const W=this.world,S=this.root=new THREE.Group();const YR=roof();this.Y0=YR+1.25-D;S.position.set(XC,this.Y0,ZC);S.name='podium2';S.updateMatrixWorld(true);S.visible=false;this.inv=S.matrixWorld.clone().invert();this.scene.add(S);
     this.floor=(x,z)=>W.h(XC+x,ZC+z)-this.Y0;this.level=(x,z)=>{const on=Math.abs(x)<=HW+.3&&z>=BACK&&z<=zf(x)||x>HW&&x<ROOM.x1&&z>ROOM.z0&&z<ROOM.z1;if(!on)return this.floor(x,z);let h=0;for(const b of ST)if(Math.abs(x-b.x)<b.w/2+.01)h=Math.max(h,z>-SD-.02&&z<SD+.02?b.h:z<=-SD&&z>-SD-BK?b.h*.5:0);return D+h};
@@ -116,7 +116,7 @@ export class Podium2 extends Show(Ceremony){
     // sponsor boards at the foot of the truss side, plate with the name of the series on the pylons' beam
     this.mesh(k.done(),this.hard,P)}
   // ---------------------------------------------------------------- trophies, bottles, microphone, caps, helmets
-  trophies(S){const hs=[0,1,2,3];this.cups=hs.map(i=>{const[g,H]=carCup('cha',i,Kit),m=this.mesh(g,this.hard,S);m.frustumCulled=false;m.visible=false;return{m,H,gy:H*.57,gr:H*.108,i,holder:null,mode:'carry',from:null,k:1,p:v3(),q:new THREE.Quaternion(),kind:'cup',s:1}});this.gold=[];
+  trophies(S){const hs=[0,1,2,3];this.cups=hs.map(i=>{const[g,H]=carCup(CK==='gp'?'gp':'cha',i,Kit),m=this.mesh(g,this.hard,S);m.frustumCulled=false;m.visible=false;return{m,H,gy:H*.57,gr:H*.108,i,holder:null,mode:'carry',from:null,k:1,p:v3(),q:new THREE.Quaternion(),kind:'cup',s:1}});this.gold=[];
     const bg=this.bottleGeo('#1b2a3a','#e9eaec');this.bottles=[0,1,2,3].map(()=>({m:this.mesh(bg,this.hard,S),holder:null,kind:'bottle',p:v3(),q:new THREE.Quaternion(),k:1}));
     const mk=new Kit();mk.rod(v3(0,-.09,0),v3(0,.055,0),.013,'#16171a',.45,.2,14,.016);mk.push(new THREE.SphereGeometry(.026,16,12).translate(0,.075,0),'#2a2c31',.75,.3);mk.box(.05,.032,.05,0,.028,0,'#ff5a1f',.5);this.mic=this.mesh(mk.done(),this.hard,S);
     // caps held in the hand during the anthem: one white shape, dyed for its driver

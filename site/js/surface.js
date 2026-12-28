@@ -2,7 +2,7 @@
 // Used by world.js to build it and meant for physics.js, so that what a kart feels is what the viewer sees.
 // Tables are indexed [side][node], side 0 = driver's left, 1 = right.
 import {track as T,HALF,ground} from './track.js';
-import {current} from './tracks.js';import {atWall} from './venues/volcano_land.js';import {walls,blocks,limits} from './venues/harbour_land.js'; // volcano, harbour
+import {current} from './tracks.js';import {CK as CLASS} from './carclass.js';import {atWall} from './venues/volcano_land.js';import {walls,blocks,limits} from './venues/harbour_land.js'; // volcano, harbour
 import {faces,havens,canalD} from './venues/sakurano_land.js'; // sakurano: city streets
 // cars leave the road at twice the speed: wider run-off, longer gravel, barriers further away. RUN: road edge to barrier, OUT0: where the graded strip meets the land
 const CARS=current.cls==='car';export const RUN=CARS?17:8.7,OUT0=CARS?HALF+RUN+7:15;
@@ -78,9 +78,11 @@ function lane(P,w){ // P: corners [x,z,radius]; [x,z,'s'] = S-bend from the prev
 // cars: one pit lane along the straight behind the pit wall. In at the far end, garages on the left, out at the other end
 const[OUT,OUTL]=CARS?lane([[-110,-74.5],[185,-74.5],[285,-65.1,'s']]):lane([[26,-89.9],[-23.4,-89.9,6],[-23.4,-70.9,6],[14,-70.9],[36,-65.1,'s']]),[INN,INL]=CARS?lane([[-430,-65.1],[-330,-74.5,'s'],[175,-74.5]]):lane([[-64,-65.1],[-45,-70.9,'s'],[-28.6,-70.9,6],[-28.6,-86.9,6],[-76,-86.9]]);
 const alongX=(A,x)=>{let b=null;for(const p of A)if(p.z>(CARS?-90:-72)&&(!b||Math.abs(p.x-x)<Math.abs(b.x-x)))b=p;return b.l},endS=p=>T.nearest(p.x,p.z)*T.ds;
-const bayX=i=>-104+6.6*(i+.5),GARZ=-90.8;   // the garages of the cars and where the rear axle stands inside
+// Grand Prix: ten teams of 18.48 m, a bay for each car and the engineers between them (gpgarage.js); door and ceiling in metres
+const GPC=CARS&&CLASS==='gp';export const GPT={on:GPC,x0:-104,w:18.48,bay:5.94,door:3.9,ceil:5.1};export const FLOOR2=GPC?5.75:3.95; // height of the floor above the garages
+const bayX=i=>GPC?GPT.x0+GPT.w*((i>>1)+.5)+(i%2?1:-1)*GPT.bay:-104+6.6*(i+.5),GARZ=-90.8;   // the garages of the cars and where the rear axle stands inside
 const[THRU,THRUL]=CARS?lane([[-430,-65.1],[-330,-74.5,'s'],[185,-74.5],[285,-65.1,'s']]):[null,0]; // straight through, for stops during a race
-export const PIT={w:CARS?8:3.2,thru:THRU,thruL:THRUL,bays:28,box:i=>({l:alongX(THRU,-104+6.6*(i+.5)-1.4),lat:4.7}),hold:CARS?{l:alongX(THRU,116-1.4),lat:4.7}:null,
+export const PIT={w:CARS?8:3.2,thru:THRU,thruL:THRUL,bays:GPC?20:28,box:i=>({l:alongX(THRU,bayX(i)-1.4),lat:4.7}),hold:CARS?{l:alongX(THRU,116-1.4),lat:4.7}:null,
   // cars in qualifying: out of the own garage, nose first, round into the fast lane (distances as along `out`); back: stop in front of the garage, pushed in backwards by the mechanics
   bayX,garOut:i=>{const[A,l]=lane([[bayX(i),GARZ],[bayX(i),-74.5,6.5],[185,-74.5],[285,-65.1,'s']]);return{A,l0:OUTL-l,join:alongX(OUT,bayX(i)+6.5)}},garIn:i=>{const x=bayX(i)+3.45,z=-79.5,[A,l]=lane([[bayX(i),GARZ],[bayX(i),z-1.394,5],[x,z]]);return{A,l,stop:INL-(175-x),lat:-74.5-z,slope:-Math.tan(22*Math.PI/180),x,z,yaw:68*Math.PI/180}},atIn:x=>alongX(INN,x),out:OUT,outL:OUTL,in:INN,inL:INL,
   light:alongX(OUT,CARS?150:1),                                             // stop line at the pit-exit light

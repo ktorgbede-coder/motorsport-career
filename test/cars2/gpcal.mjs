@@ -1,0 +1,5 @@
+// node gpcal.mjs <dir>: the calendar of the Grand Prix class, and a session of it made from a career
+const D='/home/user/game/'+(process.argv[2]||'car10')+'/js/';globalThis.VKR_TRACK=process.argv[3]||'qasrmarin';globalThis.VKR_CAR=true;globalThis.VKR_CLASS='gp';const{Career}=await import(D+'career.js'),{Race}=await import(D+'race.js');
+for(const seed of[1,2,3]){const c=new Career({seed});const row=(k,s)=>Array.from({length:10},(_,r)=>c.carDrawn(k,r)||'-').join(' ');console.log(seed,'gp ',row('gp0'));console.log(seed,'cha',row('cha0'))}
+const c=new Career({seed:2});let n=0;while(!(c.carOpen('gp0')&&c.carTrack('gp0')===globalThis.VKR_TRACK)&&n++<12&&!c.over){c.playRound()}
+console.log('round',c.round,c.carTrack('gp0'),c.carOpen('gp0'),c.carsOpen());const q=c.carSession('gp0-Q'),r=c.carSession('gp0-R');if(q)console.log(q.name,JSON.stringify(q.format),q.leagueName,q.trackName,r.name,JSON.stringify(r.format),r.laps,q.entries.length,q.entries.slice(0,4).map(e=>[e.last,e.num,e.team.name,e.gear.col.join(),JSON.stringify(e.gear.concept),JSON.stringify(e.fx),e.stats.racePace].join('|')));

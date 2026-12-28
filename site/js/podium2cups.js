@@ -11,7 +11,7 @@ function fin(at,wid,th,n=30){const P=[],I=[];for(let i=0;i<=n;i++){const u=i/n,[
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p.flatMap(v=>[v.x,v.y,v.z]),3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N.flatMap(v=>[v.x,v.y,v.z]),3));return g}
 const ring=(r,t,y,n=64)=>{const g=new THREE.TorusGeometry(r,t,12,n);g.rotateX(PI/2);g.translate(0,y,0);return g};
 const prism=(r0,r1,y0,y1,n)=>{const g=new THREE.CylinderGeometry(r1,r0,y1-y0,n,1);g.rotateY(PI/n);g.translate(0,(y0+y1)/2,0);const o=g.toNonIndexed();o.computeVertexNormals();return o};
-export const HEIGHT={nat:[.40,.35,.31],reg:[.47,.41,.36],pro:[.55,.48,.42],cha:[.68,.58,.52,.60]};
+export const HEIGHT={nat:[.40,.35,.31],reg:[.47,.41,.36],pro:[.55,.48,.42],cha:[.68,.58,.52,.60],gp:[.80,.68,.60,.66]};
 export function carCup(cls,i,Kit){const H=(HEIGHT[cls]||HEIGHT.nat)[i],k=new Kit(),[c,c2]=MET[i],L=(P,col,ro=.14,me=1,n=48)=>k.lathe(P.map(([a,b])=>[a*H,b*H]),col,ro,me,0,0,0,n);
   if(cls==='nat'){// a plain tall beaker, eight sides, on a dark foot with a plate
     k.push(prism(.158*H,.150*H,0,.10*H,8),'#16181c',.35,.2);k.push(prism(.128*H,.118*H,.10*H,.125*H,8),c,.18,1);L([[0,.125],[.040,.125],[.032,.17],[.030,.25],[.050,.30],[.055,.31],[0,.31]],c,.14);
@@ -28,6 +28,13 @@ export function carCup(cls,i,Kit){const H=(HEIGHT[cls]||HEIGHT.nat)[i],k=new Kit
     foot(k,H,c,c2);for(let q=0;q<9;q++)k.push(fin(u=>[(.050+.060*ss(0,.6,u))*H,q*PI*2/9-u*.9,(.12+u*.50)*H],u=>H*.018,H*.012,24),q%3?c:c2,.14,1);k.push(ring(.110*H,.010*H,.625*H),c2,.14,1);
     const w=(g,col,ro,me)=>{g.rotateX(PI/2);g.translate(0,.815*H,0);k.push(g,col,ro,me)};w(ring(.170*H,.016*H,0),c,.12,1);w(ring(.135*H,.006*H,0),c2,.14,1);w(new THREE.CylinderGeometry(.040*H,.040*H,.05*H,32),DARK,.25,.4);w(new THREE.CylinderGeometry(.018*H,.018*H,.058*H,6),c2,.14,1);
     for(let q=0;q<10;q++){const g=fin(u=>[(.036+u*.132)*H,q*PI/5+u*.55,0],u=>H*.012,H*.007,12);w(g,q%2?c:c2,.12,1)}k.rod(V(0,.60*H,0),V(0,.66*H,0),.022*H,c,.14,1,20)}
+  else if(cls==='gp'){// a tall fluted chalice between two sweeping wings, a crown of points round its lip
+    foot(k,H,c,c2);L([[0,.12],[.060,.124],[.030,.17],[.020,.24],[.019,.33],[.030,.39],[.046,.405],[.030,.42],[0,.42]],c2,.08,1,72);k.push(ring(.046*H,.006*H,.405*H),DARK,.18,.7);
+    const B=u=>.024+.084*ss(0,.42,u)+.032*ss(.45,1,u);L([[0,.415],...Array.from({length:25},(_,j)=>[B(j/24)-.004,.415+j/24*.515]),[.132,.932],[.120,.90],[.090,.70],[.040,.52],[0,.49]],c2,.07,1,96);
+    for(let q=0;q<32;q++)k.push(fin(u=>[B(u)*H,q*PI/16+u*.55,(.418+u*.50)*H],u=>H*.0052,H*.0075,30),q%2?c:c2,.10,1);k.push(ring(.137*H,.008*H,.932*H,96),c,.07,1);
+    for(let q=0;q<20;q++)k.push(fin(u=>[(.137+.010*u)*H,q*PI/10,(.935+u*(q%5?.030:.062))*H],u=>H*.008*(1-u*.9),H*.004,8),c,.1,1);
+    for(const e of[0,PI])for(let q=0;q<3;q++)k.push(fin(u=>[(.030+(.150-q*.020)*Math.sin(Math.min(1,u*1.02)*PI*.62)+.030*ss(.6,1,u))*H,e+(q-1)*.10,(.36+q*.035+u*(.56-q*.10))*H],u=>H*(.017-.009*u),H*.006,40),q===1?DARK:c,.10,1);
+    k.push(prism(.034*H,.034*H,.20*H,.31*H,6),DARK,.2,.5)}
   else{// Challenger: eleven tall fins twisted round a dark spire, a crown of tips over a polished bowl
     foot(k,H,c,c2);const n=11,R=u=>.052+.056*ss(0,.52,u)+.078*Math.pow(ss(.46,1,u),1.25);for(let q=0;q<n;q++)k.push(fin(u=>[R(u)*H,q*PI*2/n+u*2.05,(.115+u*(q%2?.885:.80))*H],u=>H*(.020+.016*Math.sin(Math.min(1,u*1.1)*PI)-.014*ss(.78,1,u)),H*.0085,44),q%2?c:c2,.10,1);
     L([[0,.12],[.036,.12],[.020,.24],[.013,.42],[.017,.56],[0,.58]],DARK,.18,.6);L([[0,.555],[.022,.565],[.066,.64],[.104,.735],[.122,.83],[.125,.865],[.119,.867],[.110,.82],[.086,.735],[.046,.665],[0,.645]],c2,.07);k.push(ring(.1225*H,.005*H,.866*H),c,.1,1);

@@ -158,6 +158,15 @@ After the last round, Regional teams invite National drivers and GP Prospect tea
 
 When a junior program asks the WCRA to let a driver skip a class, the driver is first tested in the higher class's car against its regulars. The report is worth up to 20 of the 100 points of the decision. This stays rare.
 
+## Grand Prix
+
+Ten teams with two cars each. Watch it at Auerwald, Kingsmere, Sakurano, Castelnuovo and Qasr Marin; the other rounds are calculated.
+
+- **Qualifying:** 18, 15 and 13 minutes. After each of the first two parts the five slowest are out and all times are wiped. The red line on the tower shows who is in danger.
+- **Race:** 305 km or two hours. Soft, medium or hard; two of them must be used, so everybody stops at least once. Tyres come warm from blankets.
+- **Battery:** the bar in the driver panel is blue while the electric motor pushes and green while it charges. Within a second of the car ahead a driver gets overtake mode for the next lap.
+- **Team choices:** side pods, nose, front flaps, rear wing and suspension differ by team and season; the Teams page lists what each choice gains and costs.
+
 ## GP Challenger
 The last step before Grand Prix: eleven teams with two cars each, watchable at Auerwald, Castelnuovo, Kingsmere, Qasr Marin and Sakurano. Its ten rounds: Auerwald, Kingsmere, Port Selene, Sakurano, Ostermoor, Port Aurelle, Qasr Marin, Lagoa Alta, Valmont Park and, always last, Castelnuovo. Circuits that are not drawn yet are run by the computer.
 

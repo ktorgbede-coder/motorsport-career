@@ -3,7 +3,7 @@
 // race.js calls carBrain() once and puts these methods on Race when the circuit belongs to cars. Sizes in metres, speeds in m/s.
 import {track as T,HALF} from './track.js';
 import {KERB,STREET,HAVEN} from './surface.js';
-import {CS} from './carclass.js';import {live as wearOn,PAIR,STINT} from './tyres.js';import {lacks,meter,NC} from './newcar.js';import {helps} from './carpush.js';
+import {CS} from './carclass.js';import {live as wearOn,PAIR,STINT} from './tyres.js';import {lacks,meter,NC} from './newcar.js';import {helps} from './carpush.js';import {plans} from './energy.js';
 import {WALLD,LINES,muRoad,AERO,RR,H,G,CGZ,WB,AP,BRK,foot} from './physics.js';
 const RAINY=9;      // metres earlier on the brakes in the rain, GP Challenger only: heavy and fast, it ran wide in the braking zones of Sakurano and lost most laps
 const COLD=120,DIG=.40;   // COLD: metres earlier on the brakes per share of grip that cold tyres lack. DIG: throttle to crawl out of gravel: less than this only just matches its drag
@@ -14,7 +14,7 @@ const cl=(x,a,b)=>x<a?a:x>b?b:x,N=T.N,L=T.L,DS=T.ds,wrap=a=>a-2*Math.PI*Math.rou
 const at=(a,s)=>{const f=((s%L+L)%L)/DS,i=Math.floor(f)%N,t=f-Math.floor(f);return a[i]+(a[(i+1)%N]-a[i])*t},mod=i=>(i%N+N)%N;
 const BK=T.info.banking?T.BANK:null,onB=i=>BK!==null&&Math.abs(BK[i])>.3;   // a long banked curve: driven like a straight, side by side
 const E0=LINES[0].E,E1=LINES[1].E,E2=LINES[2].E,K1=LINES[1].K,rn2=R=>(R()+R()+R()-1.5)*1.33;
-export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
+export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),...(CS.el?{...plans(ADT),LL:L}:{}),
   // out of the race: off the line, on to the grass at the nearer side, as far from the road as it rolls
   pullOff(k,h,sp){const b=k.b;k.incT=.3;k.inc='off';if(STREET&&!k.side0&&Math.abs(b.d)<HALF)k.side0=HAVEN[1][b.fi]<=HAVEN[0][b.fi]?-1:1;{const u=Math.abs(T.BANK[b.fi]);if(u>.2||u>.05&&!k.side0&&Math.abs(b.d)<2.5)k.side0=T.BANK[b.fi]>0?-1:1}if(!k.side0)k.side0=Math.abs(b.d)>.8?Math.sign(b.d):T.K[mod(b.fi+30)]>=0?-1:1;const sd=k.side0,a=b.d*sd,wl=WALLD[sd>0?0:1],hv=STREET?HAVEN[sd>0?0:1][b.fi]:0,far=hv>18&&hv<999?Math.min(wl[b.fi]-1.3,HALF+.6):Math.min(Math.min(wl[b.fi],wl[mod(b.fi+Math.round(20/DS))])-1.6,HALF+9);   // hv: between walls he rolls on, close to the wall, to the next bay (sakurano)
     if(sp<1.5&&(a>HALF+3||sp<.6||k.halt>2)){if((k.halt+=ADT)>.4){k.park=1;b.brkC=1;b.thrC=0;b.steerC=0;b.push=0;b.vx=b.vz=b.r=0;b.wa=b.wf[0]=b.wf[1]=b.wr[0]=b.wr[1]=0;k.incT=k.spin=0;k.solid=Math.abs(b.d)<HALF+1.6;this.recover(k)}}else if(sp<1.5)k.halt+=ADT;else k.halt=0;
@@ -89,7 +89,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
         if(racing&&Math.abs(c.d)>HALF+.45&&c.d*s<0&&aq<2.6&&Math.abs(ds)<LEN*.8&&v>12&&o.errT<=0&&!(k.pushed>this.t)&&this.t>(k.pushT||0)){k.pushT=this.t+8;o.pushed=this.t+1.5;this.ev('push',k.id,o.id,{x:c.x,z:c.z})}}
       // ---- nose to tail: never faster than what can still be braked away, and the speed the car ahead had at this very spot
       if(ds>LEN*.55){const own=s||k.tgt===o&&k.ph>0,pq=Math.abs(dq+latv*.4),yieldTo=ds>LEN*.6&&(turn!==0||zn<v*1.2)&&s!==(turn||Z.s)&&!(k.tgt===o&&k.ph>1),blk=yieldTo?aq<6:own?Math.min(aq,pq)<1.88:Math.min(aq,pq)<2.25||Math.abs(k.dv-o.dv)<1.7||ds>30&&rv>4;
-        const same=quick&&o.stage==='fly'&&ds>v*.85&&c.vf>.72*this.V[c.fi];                 // both on a fast lap: he brakes where I will brake, no reason to lift
+        const same=(quick&&o.stage==='fly'&&ds>v*.85||racing&&!qw&&!o.fin&&!o.stop&&ds>v*1.25)&&c.vf>.72*this.V[c.fi];                 // both at full speed: he brakes where I will brake, no reason to lift. Without this a race strung out at four seconds a car, because everybody lifted on the straight while the one ahead stood in the hairpin
         if(blk&&!same&&!pass){const set=k.ph===1&&k.tgt===o||k.run===o,g=gp-(set?.5:1.0+.022*v*(this.t<40?1.35:1)+(CS.room||0)*Math.max(0,v-42)*(zn<v*1.4||Math.abs(kA)>.004?1:0))-(yieldTo&&aq>2?2.5:0)-(this.live&&!slowly?6:0)-(home?8:0)-.6*wet;
           const cv=c.vf+cl(c.ax,-20,0)*.30+(set?0:cl((o.vt??c.vf)-c.vf,-6,0)*.35);cap=Math.min(cap,g>0?cv+Math.sqrt(2*(quick?7:zn<v*1.6||Math.abs(kA)>.004?(set?CLS:CLZ):set?5:3.6)*mu0*g):cv-(own&&set?.3:.8)-cl(-g,0,2)*1.4);
           const ta=o.tt[ix];if(ta>0&&this.t-ta<2.2&&!set){const cell=mod(ix+Math.round(v*.13/DS)),gs=this.t-ta,des=Math.max((k.hunt&&k.zone===zi?.20:.27)+.10*wet+(home?.4:0)+(this.live?.5:0)+k.ran,(LEN+1.6)/Math.max(6,v)),r=o.tt[cell]>ta?cell:c.fi,vf=o.tr[r]+(gs-des)*v*(1.0+.3*Math.min(0,q.aw));
@@ -161,7 +161,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
     const late=q.late*2-NC[0]*nB-heavy*FB+(k.ph?(7.5+3.5*q.ovt+1.5*q.ag)*PB:B&&B.tgt===k&&B.ph&&!k.def?.5+2.5*q.def:0)+(er===1?6:er===2?4:0)-(this.live&&CS.key==="cha"?cl(.985-k.tyre,0,.16)*COLD*cl((v-48)/22,0,1):0)-(CS.key==='cha'?wet*RAINY*cl((v-22)/25,0,1):0),look=v*.10,P=this.P,dd=cl(b.d,1-HALF,HALF-1),h1=at(E1,me),h0=at(E0,me),h2=at(E2,me);
     const vAt=s=>{const p1=at(P[1].V,s);if(dd>h1){const t=cl((dd-h1)/Math.max(1,h2-h1),0,1);return p1+(at(P[2].V,s)-p1)*t}const t=cl((h1-dd)/Math.max(1,h1-h0),0,1);return p1+(at(P[0].V,s)-p1)*t};
     const airy=1-.5*b.wash*.45*AERO*v*v/(G+AERO*v*v);                                                                    // what the lost load costs in this corner
-    const vNow=vAt(me+look-late);let vt=Math.min(vNow,vAt(me+look*.4)*1.035)*f*(Math.abs(kA)>.004?airy:1),ff=cl((vAt(me+look-late+4)-vNow)/4*v,-19*mu0,0);
+    const vNow=vAt(me+look-late);let vt=Math.min(vNow,vAt(me+look*.4)*1.035)*f*(b.km||b.kl!==1?1+b.km*.45*cl((58-v)/30,0,1)+(b.kl-1)*.42*cl((v-30)/30,0,1):1)*(Math.abs(kA)>.004?airy:1),ff=cl((vAt(me+look-late+4)-vNow)/4*v,-19*mu0,0);
     const free=vt;if(home){const g=((PIT.leave.s-me)%L+L)%L,late=me-k.finD>400;vt=Math.min(vt*(aside?qw?.74:.7:qw?.93:.78),Math.max(qw&&!this.qs.flag?52:30,56-(this.t-(qw?qw.inT:k.ft))*2.5));if(late&&g<260)vt=Math.min(vt,Math.sqrt(15.5*15.5+2*3.2*g));ff=Math.max(ff,qw?-9:-4);
       if(late&&g<400){let sg=1e9,sv=0;const z=this.inn[this.inn.length-1];if(z&&z.l<90){sg=g+z.l;sv=z.rv}for(const o of K)if(o!==k&&(o.fin||o.stage==='in')&&!o.rail&&!o.park&&!o.out&&o.b.dist-o.finD>400){const go=((PIT.leave.s-o.b.dist)%L+L)%L,x=g-go;if((x>0||x===0&&o.i<k.i)&&x<sg&&go<400){sg=x;sv=o.b.vf}}
         cap=Math.min(cap,Math.sqrt(Math.max(0,sv)**2+2*3.5*Math.max(0,sg-9)))}}
@@ -192,7 +192,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
     {const w=cl((Math.abs(need)-.45)*2.2,0,1)*cl((v-8)/8,0,1);k.hv+=(-k.hn*260-k.hv*9)*ADT+rn2(R)*w*q.busy*62*Math.sqrt(ADT*60)*.26;k.hn+=k.hv*ADT;st+=cl(k.hn,-.012,.012)}
     b.steerC=cl(st,-.36,.36);
     // ---- pedals: brake for what is coming, correct for the rest
-    const e=vt-v,corner=Math.abs(need),bmax=cl((BRK.max-.24*wet)*q.bk*(1-NC[3]*nB)*(.25+.75*k.tyre)*(.70+.30*cl((v-12)/40,0,1)*1.0)*Math.sqrt(1.03-Math.min(1,corner*corner)),0,1);
+    const e=vt-v,corner=Math.abs(need),bmax=cl((BRK.max-.24*wet)*q.bk*(1-NC[3]*nB)*(.25+.75*k.tyre)*(CS.flat?Math.min(1,(1+AERO*v*v/G)*BRK.bk*1.05/BRK.dec/BRK.max):.70+.30*cl((v-12)/40,0,1)*1.0)*Math.sqrt(1.03-Math.min(1,corner*corner)),0,1);
     let br=cl((-ff-1.6)/BRK.dec*(e<1.6?1:0)+(-e-(held?.05:.25))*(held?.30:.24),0,bmax),th=br>.015?0:cl(.45+e*.5,0,1);if(br<.03)br=0;
     if(v>12)br*=[1,.88,.45][b.grass[2]+b.grass[3]];if(corner>.45&&e>.3&&W.past[ix]<60)th*=1-q.thr*cl((corner-.45)*1.8,0,1);
     if(this.t<k.react+2.6&&v<14)th=Math.min(th,k.launch*(1-.35*wet));
@@ -207,7 +207,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),
     if(qw&&k.stage==='out'&&qw.brk&&!br&&corner<.4){br=qw.brk;th=cl(.62+e*.12,.3,.95)}
     if(k.ph===1&&held&&e>-1&&zn>20){br=0;th=Math.max(th,.45)}
     if(nT&&!home&&W.past[ix]<110&&zn>25&&v>9)th=Math.min(th,cl(1-NC[4]*nT*cl(1-W.past[ix]/(45+60*nT),0,1),.25,1));
-    b.thrC=th;b.brkC=br;if(CS.drs)this.flap(k,A,ag,br,corner,yel);if(CS.boost)this.button(k,A,ag,B,bg,th,yel);if(k.tel)meter(this,k,b,me,v,th,br);
+    b.thrC=th;b.brkC=br;if(CS.drs)this.flap(k,A,ag,br,corner,yel);if(CS.boost)this.button(k,A,ag,B,bg,th,yel);if(CS.el)this.manage(k,A,ag,B,bg,th,br,v,((me%L)+L)%L/L);if(k.tel)meter(this,k,b,me,v,th,br);
     const lk=br>.3&&v>12&&Math.min(b.wf[0],b.wf[1])*CS.rf<v*.55;if(lk){if(k.lockT<=0){this.ev('lockup',k.id);k.stat.lock=(k.stat.lock||0)+1}k.lockT=1.5}else k.lockT-=ADT;
     const gw=b.grass[0]+b.grass[1]+b.grass[2]+b.grass[3];
     if(gw===4&&off>1){if(k.offT<=0){this.ev('off',k.id);k.stat.off=(k.stat.off||0)+1;this.slip(k,-6)}k.offT=2;k.incT=.6;k.inc='off'}else{k.offT-=ADT;if(gw>=2&&k.incT<.1){if(k.wideT<=0)k.stat.wide=(k.stat.wide||0)+1;k.wideT=1.5;k.incT=.5;k.inc='wide'}else k.wideT-=ADT}

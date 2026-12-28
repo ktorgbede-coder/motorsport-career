@@ -1,7 +1,7 @@
 // Kart physics: rigid chassis on four sprung tyres, live rear axle, centrifugal clutch, contact. No rendering, no randomness.
 // Signs: yaw, steer, roll-rate and lateral values are + to the driver's LEFT. pitch + = nose up, roll + = left side up
 // (three.js: rotation.set(-pitch, yaw, roll, 'YXZ')).
-import {track as T,HALF} from './track.js';import {current} from './tracks.js';import {CS} from './carclass.js';
+import {track as T,HALF} from './track.js';import {current} from './tracks.js';import {CS} from './carclass.js';import {EL,CAP,EXTRA,HARV,CLIP,PART,EFF,LAPMAX,allowed,balance,fresh} from './energy.js';
 import {KERB,GRAVEL,GRAVEL1,TARMAC,WALLD as WALLS,height,land,RUN,OUT0} from './surface.js';
 export const HZ=240,H=1/HZ,G=9.81;
 // Two machines: the direct-drive junior kart, and the KZ gearbox kart (six speeds, front brakes). A circuit belongs to one of them (cls in tracks.js), so they are constants here.
@@ -10,7 +10,7 @@ export const WB=CAR?CS.wb:1.045,M=CAR?CS.m:KZ?175:165,CGZ=CAR?CS.cgz:.445,CGH=CA
 const A=WB-CGZ,IZ=CAR?CS.iz:24,IX=CAR?CS.ix:15,IY=CAR?CS.iy:22,KT=88000,CT=680,TWK=10500,JACK=.115;                   // tyre rate, damping, chassis torsion, steering jacking (m per rad)
 const IENG=CAR?CS.ieng:KZ?.0046:.0042,IAX=KZ?.135:.13,IFW=CAR?CS.ifw:KZ?.031:.022,CDA=CAR?CS.cda:KZ?.78:.74,RHO=1.2;
 // car: downforce (area x coefficient), share of it on the front axle, spring rate per wheel front and rear, dampers, inertia of a rear wheel, final drive
-const CLA=CAR?CS.cla:0,AF=CS.af,KF=CS.kf,KB=CS.kb,CF=CS.cf,CB=CS.cb,IRW=CS.irw,DRS=CS.drs,BOOST=CS.boost,IDLE=CS.idle;
+const CLA=CAR?CS.cla:0,AF=CS.af,KF=CS.kf,KB=CS.kb,CF=CS.cf,CB=CS.cb,IRW=CS.irw,DRS=CS.drs,BOOST=CS.boost,IDLE=CS.idle,DLB=CS.dl??DRS*2.1,DLF=CS.dlf||0;
 export const AERO=.5*RHO*CLA/M;                                                            // extra m/s2 of load per (m/s)2
 // KZ: primary 18/71 and the six pairs of the homologated TM gearbox, final drive 17/25; engine turns per turn of the axle
 export const GEARS=CAR?CS.gears:KZ?[33/13,29/16,27/18,27/22,23/22,25/27].map(g=>g*71/18*25/17):[6.45],RATIO=GEARS[GEARS.length-1],NG=GEARS.length-1;
@@ -26,7 +26,7 @@ export const torque=rpm=>{const f=Math.max(0,Math.min(299.9,rpm/100)),i=f|0;retu
 const cl=(x,a,b)=>x<a?a:x>b?b:x,N=T.N,L=T.L,DS=T.ds,mod=i=>(i%N+N)%N;
 const bite=rpm=>KZ?48*cl((rpm-8600)/2400,0,1):23*cl((rpm-5500)/3500,0,1.5);                                            // what the centrifugal clutch can carry, Nm
 // how far the pedal may go down before the rear tyres spin: what they carry in this corner against what the engine sends in this gear. The strong cars need it on every exit, the National car only at the start
-export const foot=(b,mu,need)=>{const F=Math.max(20,torque(b.we*RPM)*GEARS[b.gear]/RR*.92),v=b.vf,load=M*(G*(WB-CGZ)/WB+(1-AF)*AERO*v*v)*1.12;return Math.sqrt(Math.max(.02,1-need*need))*mu*load/F};
+export const foot=(b,mu,need)=>{const F=Math.max(20,torque(b.we*RPM)*GEARS[b.gear]/RR*.92+(EL&&b.el&&b.el.use>0?b.el.use*allowed(b.vf,b.el.over)/Math.max(9,b.vf):0)),v=b.vf,load=M*(G*(WB-CGZ)/WB+(1-AF)*AERO*v*v)*1.12;return Math.sqrt(Math.max(.02,1-need*need))*mu*load/F};
 export const muRoad=wet=>(CAR?CS.mu:1.88)*(1-(CAR?CS.wetmu:.33)*wet);
 
 // ---- surface tables ------------------------------------------------------------------------------------------------
@@ -93,8 +93,10 @@ const line=(lo,hi)=>{const E=CAR?hold(relax(lo,hi)):relax(lo,hi);return{E,K:curv
 export const LINES=[line(-(HALF-.86),-.90),line(-(HALF-.82),HALF-.82),line(.90,HALF-.86)];
 // the best gear for a speed, and what the rear tyres can put down in it
 const pull=v=>{let f=0;if(CAR){for(const g of GEARS){const n=v/RR*g*RPM;if(n<CS.rev)f=Math.max(f,torque(Math.max(n,g===GEARS[0]?CS.launch:0))*g/RR*.92)}return Math.min(f*.97,1.5*(M*G*A/WB+(1-AF)*AERO*M*v*v)/(1-1.5*CGH/WB))}for(const g of GEARS)f=Math.max(f,torque(Math.max(v/RR*g*RPM,g===GEARS[0]?KZ?9500:7600:0))*g/RR*.93);return KZ?Math.min(f*.965,1.62*M*G*A/WB/(1-1.62*CGH/WB)):f};
+// with the wings open on a straight and the battery helping up to a speed that the circuit allows (js/energy.js). Set once the first plan is made
+let CUT=0;const eF=v=>EL&&v>14?allowed(v)*cl((CUT-v)/3,0,1)/v*EFF:0;
 const PULL=(KZ||CAR)&&Float32Array.from({length:CAR?1050:480},(_,i)=>pull(i/10));
-export function driveForce(v){return(PULL?PULL[Math.min(PULL.length-1,Math.round(v*10))]:pull(v))-.5*RHO*CDA*v*v-.018*M*G}
+export function driveForce(v,i=-1){const p=PULL?PULL[Math.min(PULL.length-1,Math.round(v*10))]:pull(v),q=.5*RHO*CDA*v*v;if(!EL||i<0)return p-q-.018*M*G;const lim=1.5*(M*G*A/WB+(1-AF)*AERO*M*v*v)/(1-1.5*CGH/WB);return Math.min(lim,p+eF(v))-q*(Math.abs(LINES[1].K[i])<.0021?1-DRS*.9:1)-.018*M*G}
 // cornering grip in g on a banked road
 export const banked=(i,k,g)=>{const b=k>0?-T.BANK[i]:T.BANK[i];return b?(g+b)/(1-g*b):g};
 const BCAP=CAR&&CS.brkCap||1e9,ELL=CAR&&CS.trail||1.02;      // brkCap: the brakes themselves give no more (m/s2). trail: below 1.02 the plan brakes less while turning. The slower, the less pedal (as in carbrain.js bmax): a plan that braked harder sent everybody wide in tightening hairpins
@@ -102,8 +104,8 @@ export function profile(ln,g,brk){const V=new Float64Array(N);                  
   for(let i=0;i<N;i++){const e=banked(i,ln.K[i],g);V[i]=Math.min(CAR?CS.vmax:KZ?44:35,Math.sqrt(e*G/Math.max(1e-4,Math.abs(ln.K[i])-e*(cl(VC[i],-.02,.004)+AERO))))};
   const ell=(i,v)=>Math.sqrt(Math.max(.04,1-(Math.abs(ln.K[i])*v*v/(g*(G+AERO*v*v)*ELL))**2));
   const step=i=>DS*(1-T.K[i]*ln.E[i]);
-  for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const n=mod(i+1),v=V[n];V[i]=Math.min(V[i],Math.sqrt(v*v+2*step(i)*Math.max(1,(CAR?Math.min(BCAP,brk*(1+AERO*v*v/G)*(1-.3*(1-cl((v-12)/40,0,1)))):brk)*ell(n,v)+(CAR?.0007:.0025)*v*v+G*GRADE[i])))}
-  const B=V.slice();for(let r=0;r<2;r++)for(let i=0;i<N;i++){const n=mod(i+1),v=V[i];V[n]=Math.min(V[n],Math.sqrt(Math.max(9,v*v+2*step(i)*(driveForce(v)/M-G*GRADE[i]))))}
+  for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const n=mod(i+1),v=V[n];V[i]=Math.min(V[i],Math.sqrt(v*v+2*step(i)*Math.max(1,(CAR?Math.min(BCAP,brk*(1+AERO*v*v/G)*(1-(CS.flat?0:.3)*(1-cl((v-12)/40,0,1)))):brk)*ell(n,v)+(CAR?.0007:.0025)*v*v+G*GRADE[i])))}
+  const B=V.slice();for(let r=0;r<2;r++)for(let i=0;i<N;i++){const n=mod(i+1),v=V[i];V[n]=Math.min(V[n],Math.sqrt(Math.max(9,v*v+2*step(i)*(driveForce(v,EL?i:-1)/M-G*GRADE[i]))))}
   let t=0;for(let i=0;i<N;i++)t+=step(i)/V[i];
   return{V:B,real:V,time:t}}                                                             // V: limit to brake for, real: with engine
 
@@ -187,15 +189,15 @@ class Kart{
 // ---- the National car: four wheels on wishbones, springs and dampers, wings, a differential, six gears by paddle -----------
 const M0=M;
 class Car extends Kart{
-  constructor(){super();this.fuel=0;this.wr=[0,0];this.we=(IDLE+100)/RPM;this.drs=0;this.boost=0;this.pedal=0;this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.wash=0;this.wing=1;this.lock=false;this.te=[0,0,0,0];this.tg=[1,1,1,1]}  // te: heat made by each contact patch since the last look, tg: what tyres.js makes of it
+  constructor(){super();this.fuel=0;this.wr=[0,0];this.we=(IDLE+100)/RPM;this.drs=0;this.boost=0;this.kl=1;this.kd=1;this.km=0;this.kw=1;this.el=EL?fresh():null;this.pedal=0;this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.wash=0;this.wing=1;this.lock=false;this.te=[0,0,0,0];this.tg=[1,1,1,1]}  // te: heat made by each contact patch since the last look, tg: what tyres.js makes of it
   step(wet){
     const M=M0+this.fuel;                                                               // a full tank makes the car lazy: it gets quicker as the race goes on
     const sy=Math.sin(this.yaw),cy=Math.cos(this.yaw),sp=Math.hypot(this.vx,this.vz);
     {const e=cl((this.steerC-this.steer)*22,-1.5,1.5);this.sr+=cl(e-this.sr,-40*H,40*H);this.steer+=this.sr*H}this.thr+=cl(this.thrC-this.thr,-16*H,7*H);this.brk+=cl(this.brkC-this.brk,-10*H,10*H);
     const vf=this.vx*sy+this.vz*cy,vl=this.vx*cy-this.vz*sy,r=this.r;this.vf=vf;this.vl=vl;
-    const de=this.steer+this.bend,dL=de*(1+.35*de),dR=de*(1-.35*de),mu0=muRoad(wet)*this.grip,FS=M*G*CGZ/WB/2,RS=M*G*A/WB/2,fzs=this.fz,tn=this.tx,tm=this.tz,sinr=sy*tm-cy*tn,cosr=sy*tn+cy*tm;
+    const de=this.steer+this.bend,dL=de*(1+.35*de),dR=de*(1-.35*de),mu0=muRoad(wet)*this.grip*(1+this.km*cl((58-vf)/30,0,1)),FS=M*G*CGZ/WB/2,RS=M*G*A/WB/2,fzs=this.fz,tn=this.tx,tm=this.tz,sinr=sy*tm-cy*tn,cosr=sy*tn+cy*tm;
     // wings: dirty air takes load, more of it at the front; a broken wing takes the rest
-    const q=.5*RHO*CLA*vf*vf,dF=q*AF*(1-.55*this.wash)*this.wing,dR_=q*(1-AF)*(1-.25*this.wash)*(1-DRS*2.1*this.drs);
+    const q=.5*RHO*CLA*this.kl*vf*vf,dF=q*AF*(1-.55*this.wash*this.kw)*(1-DLF*this.drs)*this.wing,dR_=q*(1-AF)*(1-.25*this.wash*this.kw)*(1-DLB*this.drs);
     // gearbox: the ignition is cut for an instant, the clutch only gets the car off the line
     {const g=this.gear,road=Math.max(0,vf)/RR*RPM;
       if(this.shift>0){this.shift-=H;if(this.shift<=0){this.gear=this.next;this.lock=true;this.we=Math.max(IDLE/RPM,this.wa*GEARS[this.gear])}}
@@ -205,6 +207,10 @@ class Car extends Kart{
     let axT=0,Iw=IRW;const off=this.shift>0||this.brk>.3&&vf<4||this.pedal>0;if(this.shift>0)te=-mot;
     if(this.lock){Iw+=IENG*RT*RT*.5;axT=te*RT*.92;if(this.gear===0&&wa*RPM<2300||off)this.lock=false}
     else{const cap=off?0:cl((rpm-IDLE-400)/1500,0,1)*CS.clutch,tc=cap*cl((this.we-wa)/25,-1,1);this.we+=(te-tc)/IENG*H;if(this.we<IDLE/RPM)this.we=IDLE/RPM;axT=tc*RT*.92;if(!off&&wa*RPM>2600&&Math.abs(this.we-wa)<12)this.lock=true}
+    // the motor on the rear axle: pushes with what the battery may give, or turns braking (and, at the end of a straight, engine power) into charge
+    if(EL){const e=this.el,v=Math.max(9,vf);let P=0;if(this.brk>.03&&vf>14){const F=this.brk*RB*2/RR*vf;P=-Math.min(HARV,F*1.35,e.back<LAPMAX+e.bonus?1e9:0)}else if(e.use>0&&this.thr>.02&&vf>8&&e.soc>2e4)P=e.use*this.thr*allowed(vf,e.over);else if(e.use<0&&this.thr>.3&&vf>25&&e.back<LAPMAX)P=CLIP*e.use;
+      if(P>=0&&this.brk<=.03&&vf>14&&this.thr<.9&&e.back<LAPMAX&&e.soc<CAP){const w=Math.min(PART,(1-this.thr)*300e3)*EFF*H;e.soc+=w;e.back+=w}   // in a corner the engine has power to spare: it charges
+      if(this.brk<=.03||vf<=14)axT+=P/v*RR*(P>0?EFF:1);const w=(P>0?-P:-P*EFF)*H;if(e.soc+w>CAP)e.soc=CAP;else{e.soc=Math.max(0,e.soc+w);if(w>0)e.back+=w}e.p=P}
     let Fx=0,Fz=0,Mz=0,Fv=0,Mp=0,Mr=0;const wr=this.wr,dw=wr[0]-wr[1],lim=45+.32*Math.abs(axT),tl=cl(dw*60,-lim,lim)*.5; // differential: both sides get the same, plus what its plates hold back
     for(let w=0;w<4;w++){const fr=w<2,left=(w&1)===0,xl=(fr?TF:TR)*(left?.5:-.5),zf=fr?A:-CGZ,st=fr?FS:RS,K_=fr?KF:KB,C_=fr?CF:CB;
       const wx=this.x+cy*xl+sy*zf,wz=this.z-sy*xl+cy*zf,al=xl*-sinr+zf*cosr,la=xl*cosr+zf*sinr,d=this.d+la-.5*this.k*al*al,sw=this.s+al;
@@ -222,7 +228,7 @@ class Car extends Kart{
       const stiff=f*rad*rad/(den*KP)*H,I=fr?IFW:Iw,b=this.brk*(fr?FB:RB)*H/(I+stiff);let o=om+((fr?0:axT*.5+(left?-tl:tl))-fl*rad)*H/(I+stiff);o=Math.abs(o)<=b?0:o-Math.sign(o)*b;if(fr)this.wf[w]=o;else wr[w-2]=o;this.ang[w]+=o*H;
       const flo=fl+rr,ff=flo*cd2-ft*sd,fs=flo*sd+ft*cd2;Fz+=ff;Fx+=fs;Mz+=fs*zf-ff*xl}
     this.wa=(wr[0]+wr[1])/2;if(this.lock)this.we=Math.max(IDLE/RPM,this.wa*RT);
-    const drag=.5*RHO*CDA*this.air*(1-DRS*this.drs)*(1-this.draft)*vf*Math.abs(vf);Fz-=drag;Fz-=M*G*(this.slope*cosr+this.bk*sinr);Fx-=M*G*(this.bk*cosr-this.slope*sinr);
+    const drag=.5*RHO*CDA*this.kd*this.air*(1-DRS*this.drs)*(1-this.draft)*vf*Math.abs(vf);Fz-=drag;Fz-=M*G*(this.slope*cosr+this.bk*sinr);Fx-=M*G*(this.bk*cosr-this.slope*sinr);
     if(this.push&&fzs[0]+fzs[1]+fzs[2]+fzs[3]>M*G*.4){const y=cl(this.pushYaw,-1,1)*Math.min(1,Math.abs(vf)/3+(this.pushV>0&&!(this.grass[2]+this.grass[3])?.35:0));Fz+=cl((this.pushV-vf)*2500,-2500,3000);Mz+=cl((y-r)*20000,-20000,20000);Fx-=vl*1500} // clutch and reverse gear: it turns only as it rolls, a little more on asphalt where the rear wheels can spin
     const af=(Fz+(1-this.mk)*drag)/M,as=Fx/M;this.ax+=(af-this.ax)*.12;this.ay+=(as-this.ay)*.12;
     this.vx+=(af*sy+as*cy)*H;this.vz+=(af*cy-as*sy)*H;this.r+=(Mz-350*r)/IZ*H;if(sp<.6)this.r*=.97;
@@ -258,3 +264,5 @@ export function collide(a,b){
     const ix=nx*j+tx*jt,iz=nz*j+tz*jt;a.vx-=ix/M;a.vz-=iz/M;b.vx+=ix/M;b.vz+=iz/M;a.r-=(raz*ix-rax*iz)/IZ;b.r+=(rbz*ix-rbx*iz)/IZ}
   HIT.x=px;HIT.z=pz;HIT.nx=nx;HIT.nz=nz;const c=pen*.5;a.x-=nx*c;a.z-=nz*c;b.x+=nx*c;b.z+=nz*c;                                // separate fully: boxes never stay overlapped
   return Math.max(.001,-vn)}
+// the speed up to which the battery helps in the race on this circuit, in balance with what a lap gives back
+export const charge=(V)=>{const b=balance(V,LINES[1].K,DS,M,v=>.5*RHO*CDA*v*v*v);CUT=b.cut;return b};

@@ -4,7 +4,7 @@
 import * as THREE from 'three/webgpu';import {float,vec3,attribute,positionGeometry,smoothstep} from 'three/tsl';import {mergeGeometries} from '../lib/utils/BufferGeometryUtils.js';
 import {CS,CK} from './carclass.js';
 const N0=new THREE.Vector3(),V=THREE.Vector3,M4=THREE.Matrix4,Qt=THREE.Quaternion,Eu=THREE.Euler,PI=Math.PI,v3=(x=0,y=0,z=0)=>new V(x,y,z),cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
-export const FRONT={nat:3.91,reg:4.07,pro:4.095,cha:4.365}[CK],BACK={nat:.84,reg:.86,pro:.87,cha:.912}[CK];   // nose and tail of the car from its rear axle
+export const FRONT={nat:3.91,reg:4.07,pro:4.095,cha:4.365,gp:4.42}[CK],BACK={nat:.84,reg:.86,pro:.87,cha:.912,gp:.98}[CK];   // nose and tail of the car from its rear axle
 const CODE={S:1,M:2,H:3,W:4},ONE=v3(1,1,1);
 export function tyreCrew({root,karts,S,at,grab,go,down,relax,both,set,POSE,SK,hangq}){
   // wheel q: 0 front left, 1 front right, 2 rear left, 3 rear right; w: which side, z and x of its hub, radius, half width
@@ -13,7 +13,7 @@ export function tyreCrew({root,karts,S,at,grab,go,down,relax,both,set,POSE,SK,ha
   const ready=(g,in_)=>mat(g.x+g.w*(.86+g.hw),g.R,g.z+(g.f?in_?1.55:-.80:in_?.80:.86),0),laid=(g,in_)=>({x:g.x+g.w*(1.02+g.hw),y:g.hw+.01,z:g.z+(g.f?in_?.74:.95:-1.0)});
   // ---- the times of one corner, from the moment the car stands: nut off, wheel off, new wheel on, nut tight. A nut that sticks costs its time at the end
   const plan=(T)=>{const b=T>5?T*.94:Math.min(T,3.3);return{gun1:.22*b,off:.42*b,pick:.52*b,on:.73*b,T}};
-  const begin=(J,k)=>{const s=J.sv||k.stop,F=J.F,e=F.m.elements;J.P=(s.corner||[3,3,3,3]).map(plan);J.old=CK==='cha'?CODE[s.from]||2:0;J.new=CK==='cha'?CODE[s.to]||3:0;karts.tyres.set(k.id,{own:[null,null,null,null],codes:[J.old,J.old,J.old,J.old],set:[J.new,J.new,J.new,J.new],off:Q.map(g=>ready(g,J.sv)),x:e[12],y:e[13],z:e[14],yaw:F.yaw});
+  const begin=(J,k)=>{const s=J.sv||k.stop,F=J.F,e=F.m.elements;J.P=(s.corner||[3,3,3,3]).map(plan);J.old=(CK==='cha'||CK==='gp')?CODE[s.from]||2:0;J.new=(CK==='cha'||CK==='gp')?CODE[s.to]||3:0;karts.tyres.set(k.id,{own:[null,null,null,null],codes:[J.old,J.old,J.old,J.old],set:[J.new,J.new,J.new,J.new],off:Q.map(g=>ready(g,J.sv)),x:e[12],y:e[13],z:e[14],yaw:F.yaw});
     if(!J.sv)J.c.forEach((m,i)=>{const p=at(F,2.6+(i%4)*.8,0,i<4?Q[i].z:i===4?6:i===5?-2:5);m.put(p.x,p.z,F.yaw-PI/2)})};
   const wheels=(J,k,dt=0)=>{const F=J.F,s=J.sv||k.stop,W=karts.tyres.get(k.id),ph=!J.sv&&J.out>0||!s?'out':s.phase,t=ph==='in'?-1:ph==='work'?s.t:99,look=()=>v3(k.x,k.y+.5,k.z);J.dt+=dt;if(!W)return;
     if(ph==='work'&&!J.fixed&&!J.sv){J.fixed=1;F.yaw=k.yaw;F.m.makeRotationY(k.yaw).setPosition(k.x,F.m.elements[13],k.z);W.x=k.x;W.z=k.z;W.yaw=k.yaw}   // to the centimetre where it stopped

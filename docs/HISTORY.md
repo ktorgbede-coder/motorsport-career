@@ -2,6 +2,18 @@
 
 Times are New York time.
 
+## 27 December 2026 – 19:35: Grand Prix weekends can be watched
+- The owner sent six photos of 2026 cars (15:33), asked for differences between the teams (16:11), for liveries and sponsors of their own (16:22) and for garages and paddocks at Formula 1 scale (18:03). Pictures of the cars were sent at 17:51, of garages and paddock at 18:41.
+- Car (js/carclass.js, class `gp`): 768 kg, V6 up to 12,200 revs and 350 kW of electric power on the rear axle. js/energy.js holds the battery: 4 MJ of store, a limit per lap, charging under braking and on part throttle, overtake mode for a driver within a second. Front and rear wings open on every straight.
+- Weekend (js/carday.js, js/pitwall.js): three knockout parts, race over 305 km or two hours, two compounds compulsory. The tower shows the part, a red line above the five who would be out, and who went out when (js/hud.js).
+- Garages (js/gpgarage.js): real team garages are about 226 m2 with a ceiling of 5.60 m (Madring plan, 2026). The 184.8 m of the pit building are shared by ten teams. One geometry is drawn ten times; the shader finds team, colours and signs from the position. js/roomshine.js puts the light of the ceiling lamps on cars and people.
+- Paddock (js/gphouse.js, js/gppaddock.js): ten houses in ten styles after the size of the Lusail team buildings (two storeys, 420 m2, tilke.de).
+- Sound (js/audio.js, `hyb`): 90 degree V6 with uneven firing, one turbine, one short pipe, electric motor on top. Only measured (/test/sound), nobody has listened to it.
+- Closer racing in every car class (js/carbrain.js, `same`): drivers lifted on a straight when the car ahead, up to three seconds away, stood in a slow corner. Late in a race every car was four seconds behind the next. Now they ignore it beyond 1.25 seconds as long as the car ahead has the usual speed for its place. Same race before and after: Castelnuovo 51 and 67 passes, Auerwald National 103 and 147, 94 and 135, 76 and 103, GP Prospect at Kingsmere 177 and 201; retirements and offs at the same level (test/cars2/gpgaps.mjs, anyrace.mjs).
+- Podium: the stage of GP Challenger with a trophy of its own, 80 cm (js/podium2cups.js).
+- Electric power acted only above 30 percent throttle, so cars were slow out of corners and lost in the rain. It now follows the pedal from the start (js/physics.js). Qasr Marin: race laps 88.8 s before and 86.9 s after, wet 128 s and 108 s; locked wheels in a race at Castelnuovo 668 and 99.
+- One version of the shared game may hold 512 files at most, and this one would have had 520. The nine tables of tree shapes are now one file (a/trees.json, read in js/main.js). Gone, because nothing reads them: a/manifest.json, lib/loaders/HDRLoader.js. a/auer_CREDITS.md moved to build/CREDITS-auerwald.md. Now 509 files: join small files before adding new ones.
+
 ## 27 December 2026 – 17:50: cars stay on the road in qualifying, and each Grand Prix team has a car of its own
 - The owner saw many GP Challenger drivers leave the road at the start of qualifying with warm tyres, when coming up to slower cars (16:41), and cars that always drove down the middle of the home straight (16:51).
 - Hairpins: the planned speeds counted on more brake than a driver can use at low speed, so even a car alone ran wide where a corner tightens. `profile` in js/physics.js now asks for less pedal the slower the car is, as js/carbrain.js does.

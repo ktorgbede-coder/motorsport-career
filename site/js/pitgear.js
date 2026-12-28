@@ -3,7 +3,7 @@
 import {SIGN} from './carclass.js';
 import * as THREE from 'three/webgpu';
 import {float,vec3,texture,positionWorld,positionLocal,attribute,mix,uv,step,fract,smoothstep,time,sin} from 'three/tsl';
-import {PITS} from './pitdata.js';
+import {PITS} from './pitdata.js';import {GPT} from './surface.js';
 // front end of a single-seater: tapering nose on two pylons, wing of two elements, end plates. Tip at z=0, back at z=-1.25, wing 1.64 wide. Returns [geometry, part] with part 0 body, 1 wing, 2 dark
 let NOSE=null;const nose=()=>{if(NOSE)return NOSE;const loft=(S,n)=>{const p=[],id=[];S.forEach(([z,w,h0,y])=>{for(let i=0;i<=n;i++){const t=i/n*Math.PI*2,c=Math.cos(t),s=Math.sin(t),q=.72;p.push(Math.sign(c)*Math.abs(c)**q*w,y+Math.sign(s)*Math.abs(s)**q*h0,z)}});for(let j=0;j<S.length-1;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;id.push(a,a+1,b,b,a+1,b+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(id);g.computeVertexNormals();return g};
   const wing=(z0,ch,y0,th,wid,rise,sweep)=>{const p=[],id=[],P=[[0,0],[.12,.45],[.4,.62],[.75,.45],[1,.05],[.7,-.05],[.35,-.38],[.1,-.35]],m=P.length,n=10;for(let j=0;j<=n;j++){const u=-1+2*j/n,x=u*wid/2,a=Math.abs(u);for(const[c,t]of P)p.push(x,y0+t*th+c*rise*(.35+.65*Math.min(1,a*2.4)),z0-c*ch-a*sweep)}for(let j=0;j<n;j++)for(let i=0;i<m;i++){const a=j*m+i,b=j*m+(i+1)%m;id.push(a,a+m,b,b,a+m,b+m)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(id);g.computeVertexNormals();return g};
@@ -13,7 +13,7 @@ let NOSE=null;const nose=()=>{if(NOSE)return NOSE;const loft=(S,n)=>{const p=[],
 export function gear(H,Q){const{T,W,U,R,add,std,matte,canvas,P3,h,FONT,brands:BR,box,strut,paintG,bx,cyl,solid,nz,mergeGeometries,scene}=H,{lumT,ta,tb,G,RM,rb,cb,kb,lb,gb,CO,CL,ns,c3,hx,ZF,G0,BAY,NB,cast,YS}=Q,V3=THREE.Vector3;
   const lum=lumT,rc=(r,a,b,n,c,l)=>RM.push(paintG(cyl(r,a,b,n),c,l)),DK=[.03,.03,.033],ST=[.45,.46,.47];
   const hoseR=(r,pts,n,c,l,to)=>{const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n,r,6);(to||RM).push(paintG(g,c,l))};
-  PITS.bays.forEach((b,k)=>{const x=b.x,y=hx(x)+.05,a=ta(b.team),q=tb(b.team),p=k%2?1:-1,sx=x-p*2.35;
+  const GP=GPT.on;PITS.bays.forEach((b,k)=>{const x=b.x,y=hx(x)+.05,a=ta(b.team),q=tb(b.team),p=k%2?1:-1,sx=x-p*2.35;
     // rack with two spare noses, one above the other, tips towards the lane
     for(const[X,Z]of[[-.52,-4.3],[.52,-4.3],[-.52,-5.35],[.52,-5.35]])rc(.02,P3(sx+X,y,ZF+Z),P3(sx+X,y+1.75,ZF+Z),6,ST,.5);
     for(const e of[0,1]){const yy=y+.55+e*.80;for(const Z of[-4.3,-5.35])rc(.018,P3(sx-.52,yy,ZF+Z),P3(sx+.52,yy,ZF+Z),6,ST,.5);for(const X of[-.52,.52])rc(.018,P3(sx+X,yy,ZF-4.3),P3(sx+X,yy,ZF-5.35),6,ST,.5);for(const Z of[-4.36,-5.29])rb(.34,.05,.07,sx,yy+.04,ZF+Z,[.05,.05,.055],.5);
@@ -23,6 +23,7 @@ export function gear(H,Q){const{T,W,U,R,add,std,matte,canvas,P3,h,FONT,brands:BR
     // low trolley jack with its long handle, a quick lift for the rear, wheel guns on a stand with coiled lines
     {const X=x-p*2.12,Z=ZF-1.0;rb(.30,.07,.62,X,y+.11,Z,lum(a,.9),.3);rb(.12,.05,.34,X,y+.20,Z+.16,DK,.3);rc(.05,P3(X,y+.24,Z+.32),P3(X,y+.27,Z+.32),12,ST,.35);for(const e of[-.17,.17]){rc(.07,P3(X+e-.02,y+.07,Z+.22),P3(X+e+.02,y+.07,Z+.22),12,DK,.25);rc(.05,P3(X+e-.02,y+.05,Z-.26),P3(X+e+.02,y+.05,Z-.26),12,DK,.25)}rc(.017,P3(X,y+.16,Z-.26),P3(X-p*.05,y+1.0,Z-1.0),8,ST,.4);rc(.016,P3(X-.17,y+1.0,Z-1.0),P3(X+.17,y+1.0,Z-1.0),8,DK,.4)}
     {const X=x-p*2.75,Z=ZF-1.0;rb(.42,.70,.34,X,y+.42,Z,lum(a,.85),.35);rb(.46,.04,.38,X,y+.79,Z,DK,.4);for(const e of[-.10,.12]){rc(.045,P3(X+e,y+.90,Z-.12),P3(X+e,y+.90,Z+.12),12,e<0?[.5,.33,.02]:ST,.5);rc(.022,P3(X+e,y+.90,Z+.12),P3(X+e,y+.90,Z+.21),8,ST,.5);rc(.022,P3(X+e,y+.90,Z-.05),P3(X+e,y+.76,Z-.09),8,DK,.5)}{const pt=[];for(let i=0;i<=28;i++){const t=i/28*6.283*3.5;pt.push(P3(X-p*.24+Math.cos(t)*.012,y+.45+Math.sin(t)*.14,Z+Math.cos(t)*.14))}hoseR(.010,pt,56,[.60,.07,.03],.35)}}
+    if(GP)return;
     // helmet and gloves shelf, first-aid box, extinguisher, trays and rags on the bench, fan
     rb(.9,.03,.26,x-p*2.0,y+1.75,ZF-10.2,ST,.5);for(let e=0;e<2;e++){const g=new THREE.SphereGeometry(.13,14,10);g.scale(.92,1,1.05);g.translate(x-p*2.0-.2+e*.4,y+1.89,ZF-10.18);RM.push(paintG(g,e?lum(q,.8):lum(a,.9),.6))}rc(.075,P3(x-p*3.0,y+.55,ZF-3.1),P3(x-p*3.0,y+1.05,ZF-3.1),12,[.48,.02,.012],.45);rb(.05,.3,.3,x-p*3.1,y+1.55,ZF-7.8,[.03,.32,.12],.6);
     for(let e=0;e<5;e++)rb(.16+.05*(e%2),.07+.03*(e%3),.2,x-1.9+e*.72,y+1.0,ZF-9.9,[[.5,.33,.02],ST,[.42,.03,.02],DK,[.04,.12,.34]][(e+k)%5],.6);

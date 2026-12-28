@@ -1,0 +1,5 @@
+// node gpfield.mjs <track> <seed> <dir> [T] : all ten teams with their designs, two cars each, in qualifying: offs, spins, best lap per team
+const[,,tr,seed=1,dir='car10',T0=700]=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=true;globalThis.VKR_CLASS='gp';const D='/home/user/game/'+dir+'/js/',{Race,makeField}=await import(D+'race.js'),{choose,fxOf}=await import(D+'gpconcept.js'),{track:T}=await import(D+'track.js');
+const des=choose(+seed,0,null),F=makeField(20,+seed).map((d,i)=>({...d,team:{name:'T'+(i>>1)},fx:fxOf(des[i>>1].c)})),r=new Race(+seed,0,{entries:F,n:20,laps:12,format:{kind:'qualifying',laps:12}});let n0=0,ev={},w=[];
+while(r.t<+T0){r.step(1/30);for(;n0<r.events.length;n0++){const e=r.events[n0];ev[e.type]=(ev[e.type]||0)+1;if(/off|spin|retire|crash/.test(e.type)){const k=r.karts[e.a??e.k??e.i];w.push(`${e.type}@${r.t|0}s${k?((k.b.dist%T.L)+T.L)%T.L|0:''}`)}}}
+console.log(tr,seed,'best',r.karts.map(k=>k.best>1&&k.best<999?k.best.toFixed(1):'-').join(' '),'temp',r.karts.map(k=>k.ty.temp|0).join(' '),w.join(' '),JSON.stringify(ev));

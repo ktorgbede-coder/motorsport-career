@@ -20,10 +20,15 @@ const CHA={key:'cha',name:'GP Challenger car',model:'chacar',wb:3.135,m:790,cgz:
   gears:[10.0,7.65,6.15,5.05,4.2,3.5],burn:.55,room:.10,passBrake:.6,close:1.3,slips:.6,fuelBrake:35,brkCap:26,trail:.95,up:8650,down:8400,idle:2500,clutch:860,shift:.030,rev:9000,launch:5200,fb:3010,rb:2055,brk:{dec:34,bk:16.4,max:.86},mu:1.67,wetmu:.30,rg:1.09,load:.075,ap:.15,kp:.098,vmax:97,
   tq:[[0,0],[1500,190],[3000,405],[4000,515],[5000,556],[6000,570],[7000,554],[8000,523],[8750,506],[9000,430],[9150,0],[30000,0]],
   len:5.28,wid:1.90,mid:1.6,drs:.15,boost:0,ty:{cool:1.75,low:88,high:114,cs:2350,cc:5700,h1:150,ks:.74,wear:.0056,fade:.085,knee:.50,cliff:.26,cold:.0018,hot:.0027,bow:.0000085}};
-NAT.dz=0;REG.dz=.10;PRO.dz=.12;CHA.dz=.23; // the cockpit of the longer classes lies this much further forward
-export const CARS={nat:NAT,reg:REG,pro:PRO,cha:CHA};
+// Grand Prix: 1.6 litre turbo V6 with 400 kW and an electric motor with up to 350 kW (js/energy.js), 768 kg, 3.40 m wheelbase, flat floor, wings that both open on the straights in every lap. af: aerodynamic balance. dl, dlf: share of the load at the back and at the front that goes when the wings open. gk: grip that the planned speeds may count on against the other classes
+const GPX={key:'gp',name:'Grand Prix car',model:'gpcar',wb:3.40,m:768,cgz:1.56,cgh:.265,tf:1.61,tr:1.53,rf:.350,rr:.3515,iz:1080,ix:128,iy:1010,ieng:.055,ifw:1.45,irw:2.15,cda:1.06,cla:4.75,af:.430,kf:265000,kb:235000,cf:9800,cb:9300,
+  gears:[16.2,12.7,10.25,8.55,7.3,6.3,5.42,4.62],burn:.235,room:.08,passBrake:.5,close:1.15,slips:.5,fuelBrake:38,brkCap:38,trail:.93,flat:1,up:11800,down:11500,idle:4000,clutch:760,shift:.018,rev:12300,launch:7600,fb:3700,rb:2550,brk:{dec:47,bk:17,max:.88},mu:1.93,gk:1.13,wetmu:.30,rg:1.10,load:.070,ap:.14,kp:.095,vmax:99,
+  tq:[[0,0],[2000,150],[4000,262],[6000,340],[8000,380],[9500,396],[10500,366],[11300,340],[12000,316],[12500,150],[12700,0],[30000,0]],el:{},
+  len:5.27,wid:1.90,mid:1.62,drs:.36,dl:.52,dlf:.52,boost:0,ty:{cool:1.9,low:86,high:112,cs:2500,cc:7600,h1:150,heat:70,ks:.54,wear:.0068,fade:.080,knee:.50,cliff:.26,cold:.0018,hot:.0026,bow:.0000085}};
+NAT.dz=0;REG.dz=.10;PRO.dz=.12;CHA.dz=.23;GPX.dz=.47; // the cockpit of the longer classes lies this much further forward
+export const CARS={nat:NAT,reg:REG,pro:PRO,cha:CHA,gp:GPX};
 const ask=()=>{if(globalThis.VKR_CLASS)return globalThis.VKR_CLASS;let k=null;try{if(/^#show-(qasrmarin|castelnuovo)$/.test(location.hash))return'cha';k=new URLSearchParams(location.search).get('class')||localStorage.getItem('vkr.class')}catch{}return k};
 export const CK=CARS[ask()]?ask():'nat',CS=CARS[CK];
 // a series is meant by a number (the National ones, 0 to 2) or by class and number: 'reg0', 'reg1', 'pro0', 'cha0'
-export const kg=g=>typeof g==='number'?['nat',g]:[g.slice(0,3),+g.slice(3)];export const isCar=k=>/^(nat\d|reg\d|pro\d|cha\d|sd-|fk-|t[rp]-)/.test(k||''),classOf=k=>/^(reg|pro|cha)\d/.exec(k||'')?.[1]||{'tr-':'reg','tp-':'pro'}[(k||'').slice(0,3)]||'nat',nameOf=g=>typeof g==='number'?'nat'+g:g;
-export const SIGN={nat:'NATIONAL',reg:'REGIONAL',pro:'GP PROSPECT',cha:'GP CHALLENGER'}[CK];   // on the boards of the circuit
+export const kg=g=>typeof g==='number'?['nat',g]:g.startsWith('gp')?['gp',+g.slice(2)]:[g.slice(0,3),+g.slice(3)];export const isCar=k=>/^(nat\d|reg\d|pro\d|cha\d|gp\d|sd-|fk-|t[rp]-)/.test(k||''),classOf=k=>/^(reg|pro|cha|gp)\d/.exec(k||'')?.[1]||{'tr-':'reg','tp-':'pro'}[(k||'').slice(0,3)]||'nat',nameOf=g=>typeof g==='number'?'nat'+g:g;
+export const SIGN={nat:'NATIONAL',reg:'REGIONAL',pro:'GP PROSPECT',cha:'GP CHALLENGER',gp:'GRAND PRIX'}[CK];   // on the boards of the circuit

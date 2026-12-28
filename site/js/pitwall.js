@@ -70,7 +70,7 @@ export function pitWalls({laneOf,rng}){return{
   // the plan for one part. Most teams do a first run early and a second one near the end; a few stay out, a few come late
   qDraw(k){const w=k.wall,R=this.rq,S=this.qs.part.seconds,f=S/SECONDS,u=R(),t0=this.qs.t0,laps=S/this.par,wet=this.wet;
     w.plan=laps<6.3||u<.06+.10*wet?'long':u<.94?'two':'late';w.laps=w.plan==='two'?(R()<.62+.2*wet?2:1):9;
-    w.pre=BIG?(SECONDS>=1200?2:1):0;const pre=w.pre*this.par*1.07,room=S-pre*2-2*(this.qLane(k)+this.qOut(k))-w.laps*this.par-this.qIn(k)-TURN[1]-12;                 // how long a car with two runs can wait before the first
+    w.pre=CK==='gp'?(wet>.5?1:0):BIG?(SECONDS>=1200?2:1):0;const pre=w.pre*this.par*1.07,room=S-pre*2-2*(this.qLane(k)+this.qOut(k))-w.laps*this.par-this.qIn(k)-TURN[1]-12;                 // how long a car with two runs can wait before the first
     w.from=t0+(w.plan==='late'?f*(150+R()*70):w.plan==='long'?f*R()*30:R()*cl(room,8,78));
     // how early the last push lap should begin: late is faster because the road gets better, but a slow lap or a queue then costs everything
     w.margin=pre+4+3*w.smart+R()*44*Math.min(1,f)+(R()<.72?this.par*1.02:0)-(R()<.5*(1-w.smart)?18+14*R():0);w.off=(R()+R()-1)*5*(1-w.wq);w.go=0;w.run=0;w.tries=0;w.over=0;w.ready=t0;w.missed=0;w.rest=0},
@@ -107,8 +107,8 @@ export function pitWalls({laneOf,rng}){return{
     if(t<dl)for(const o of this.karts){const x=o.wall;if(o===k||o.out)continue;if(x.go&&!o.rail||x.go&&o.rail==='out'){if((x.phase==='out'||x.phase==='prep'||x.phase==='cool')&&Math.abs(x.eta-eta)<need)return}else if(x.phase==='push'){const g=o.lapStart+this.par-eta;if(Math.abs(g)<need*.8)return}}
     this.qGo(k)},
   qGo(k){const w=k.wall,t=this.t;w.run++;w.n1=0;w.np=0;w.go=1;w.phase='out';w.next=null;w.lost=0;w.eta=t+this.qLane(k)+this.qOut(k);k.stage='pit';k.rail='out';k.held=k.gone=0;k.e0=k.e1=0;k.pT=0;k.spot=null;k.boxed=false;this.inGarage(k,laneOf);
-    // the classes above National have a second new set for the second run, fitted while the car stands in the garage. Cold, as there are no blankets
-    const c=w.run>1&&BIG&&this.wet<.5;if(c){if(!k.svc?.done)this.qFit(k)}else this.rest(k);k.svc=null;this.mark(k,'go');this.say(k,c?'fresh':w.run>1?'again':'release','wall',null,{c:k.ty.c.name})},
+    // the classes above National have a second new set for the second run, fitted while the car stands in the garage. Cold, as there are no blankets; Grand Prix cars have them, and a new set for every part as well
+    const c=(w.run>1||CK==='gp'&&this.qs.i>0)&&BIG&&this.wet<.5;if(c){if(!k.svc?.done)this.qFit(k)}else this.rest(k);k.svc=null;this.mark(k,'go');this.say(k,c?'fresh':w.run>1?'again':'release','wall',null,{c:k.ty.c.name})},
   // the new set is on. Normally the mechanics do it while the car stands in the garage (k.svc, js/pitstop.js service), at the latest when it leaves
   qFit(k){const w=k.wall;fit(k,{wet:this.wet,care:k.careT,cmp:CMP[k.ty.key]?k.ty.key:undefined});k.ty.lap0=1;k.ty.set=w.run+(k.stage==='parked'?1:0);w.parked=0;this.mark(k,'new')},
   // the tyres lose their heat while the car stands

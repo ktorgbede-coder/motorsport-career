@@ -1,18 +1,17 @@
-# GP Challenger car: fact sheet
-A fictional single-seater one step below Grand Prix, built on the published sizes of the 2024 generation of the real class. No real name, badge or livery is on the car or in the files.
+# Grand Prix car: fact sheet
+A fictional single-seater of the top class, built on the published 2026 rules. No real name, badge or livery is on the car or in the files. Links to the sources are in docs/HISTORY.md and in the comments of js/energy.js and js/gpconcept.js.
 
 | Fact | Value | Source |
 |---|---|---|
-| Length, width, height | about 5280, 1900, 1080 mm | published car data |
-| Wheelbase | 3135 mm | published car data |
-| Tyres | 18 inch, radius 345.5 mm all round | published car data |
-| Weight with driver, without fuel | 790 kg | published minimum, rounded up |
-| Engine | 3.4 litre V6 with one turbo, about 620 hp at 8750 rpm | published car data |
-| Gears | 6 | published car data |
-| Rear flap | opens on the straights | published car data |
-| Tyres per weekend | two dry types, both compulsory in the feature race | sporting rules of the class |
+| Wheelbase | 3400 mm | published 2026 rules |
+| Width | at most 1900 mm in the rules, model 1924 mm over the tyres | published 2026 rules |
+| Weight with driver, without fuel | 768 kg | published 2026 minimum |
+| Engine | 1.6 litre V6 with one turbo, up to 12 200 rpm in the game | published 2026 rules |
+| Electric drive | 350 kW on the rear axle, less above 290 km/h; battery 4 MJ | published 2026 rules |
+| Wings | front and rear flaps open on the straights | published 2026 rules |
+| Floor | flat, small diffuser, no lower rear wing | published 2026 rules |
 
-Measured on the finished model by test/check.py: 5.277 m long, 1.92 to 1.94 m wide, 1.08 m high; 276,000, 67,000 and 10,000 triangles. All checks pass, no wheel touches the body.
+Measured on the finished model by test/check.py: lod 0 triangles 388050 bytes 8083080 length 5.408 width 1.938 height 1.082 front 4.516 rear -0.891 lowest -0.004; 96,823 triangles at level 1 and 15,236 at level 2. No wheel touches the body.
 
 ## No source, own judgement
-Tracks 1596 / 1532 mm, the shape of every surface, moments of inertia, tyre heat and wear, fuel use of 0.55 kg per kilometre.
+Tracks, the shape of every surface, moments of inertia, downforce and drag, tyre heat and wear, the size of the gains and costs of each team's choices.

@@ -257,3 +257,6 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - Tests: `node test/cars2/stops.mjs <dir> <track> <wet> <seed> <laps>` (a whole feature race: stops, retirements with reasons).
 - `gpconcept.js`: `PARTS`, `HOUSE`, `choose(seed,season,previous)`, `model(c)` for `spec.concept` of the Grand Prix car, `fxOf(c)`, `fit(circuit)`. Kept in the save as `W.gc={s,t}`; read with `gpCar(team)` of authority.js. `S.cq=[season,round]`: from when Qasr Marin counts in a season already under way.
 - `physics.js` `hold(E)`: side of the road on long straights, cars only. carbrain.js: the limits `EDGE-.1` and `HALF-1.35` for braking apply when `qw` (qualifying) is set.
+- Grand Prix (`CK==='gp'`): `GPT` in surface.js holds the sizes of the garages, `PIT.bayX(i)` the place of a car, `PIT.bays` is 20. gpgarage.js `build(H,Q)` sets `H.gpSee(camera)`, `H.gpSlot(garage)` (garage to team) and `W.gpSlots(list)`; gphouse.js `houses`, gppaddock.js `gpPaddock`. `roomShine()` is null in every other class.
+- `k.b.el` is the battery (energy.js `fresh`), moved by physics.js, decided by `manage`. `race.qs.list` holds the knockout parts, `k.wall.cut` the part a car went out in, event `part` {n,out}.
+- carbrain.js `same`: a car ahead that drives at the usual speed for its place does not slow the follower beyond 1.25 s.

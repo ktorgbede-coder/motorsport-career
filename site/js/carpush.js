@@ -4,16 +4,16 @@
 import {track as T} from './track.js';import {LINES} from './physics.js';import {CS} from './carclass.js';
 const N=T.N,L=T.L,DS=T.ds,K=LINES[1].K,mod=i=>(i%N+N)%N;
 // marked straights: [detection line, opening line, end], metres along the lap; the three longest that are worth it
-export const ZONES=(()=>{if(!CS.drs)return[];const run=[],ok=i=>Math.abs(K[mod(i)])<.0021;let s=0;while(s<N&&ok(s))s++;if(s===N)s=0;for(let i=s;i<s+N;i++){if(!ok(i))continue;let j=i;while(j<s+N&&ok(j+1))j++;const len=(j-i)*DS;if(len>430)run.push([i*DS,len]);i=j}
-  return run.sort((a,b)=>b[1]-a[1]).slice(0,3).map(([a,len])=>[((a-25)%L+L)%L,(a+Math.min(110,len*.16))%L,(a+len)%L,len]).sort((a,b)=>a[1]-b[1])})();
+export const ZONES=(()=>{if(!CS.drs)return[];const run=[],ok=i=>Math.abs(K[mod(i)])<.0021;let s=0;while(s<N&&ok(s))s++;if(s===N)s=0;for(let i=s;i<s+N;i++){if(!ok(i))continue;let j=i;while(j<s+N&&ok(j+1))j++;const len=(j-i)*DS;if(len>(CS.dlf?300:430))run.push([i*DS,len]);i=j}
+  return run.sort((a,b)=>b[1]-a[1]).slice(0,CS.dlf?6:3).map(([a,len])=>[((a-25)%L+L)%L,(a+Math.min(CS.dlf?60:110,len*.16))%L,(a+len)%L,len]).sort((a,b)=>a[1]-b[1])})();
 export const PRESSES=10,HOLD=15;
 const inside=(s,a,b)=>((s-a)%L+L)%L<((b-a)%L+L)%L;
 export function helps(ADT){return{
   flap(k,A,ag,br,corner,yel){const b=k.b,s=((b.dist%L)+L)%L,v=b.vf;let want=0;
-    if(this.wet<.15&&!yel&&!k.out&&k.errT<=0)for(let i=0;i<ZONES.length;i++){const z=ZONES[i];
-      if(inside(s,z[0],z[0]+40)){if(k.armD!==i){k.armD=i;k.armZ=i;k.arm=this.qs?k.stage==='fly'?1:0:!this.live&&!k.fin&&k.lap>=2&&A&&!A.out&&ag/Math.max(20,v)<1.0?1:0}}else if(k.armD===i)k.armD=-1;
+    if((this.wet<.15||CS.dlf)&&!yel&&!k.out&&k.errT<=0)for(let i=0;i<ZONES.length;i++){const z=ZONES[i];
+      if(inside(s,z[0],z[0]+40)){if(k.armD!==i){k.armD=i;k.armZ=i;k.arm=CS.dlf?(this.qs?k.stage==='fly'?1:0:!this.live&&!k.fin&&!this.lap0?1:0):this.qs?k.stage==='fly'?1:0:!this.live&&!k.fin&&k.lap>=2&&A&&!A.out&&ag/Math.max(20,v)<1.0?1:0}}else if(k.armD===i)k.armD=-1;
       if(k.arm&&k.armZ===i&&inside(s,z[1],z[2])&&br<=.02&&(k.flapOn||br<=0&&corner<.5&&v>30)){want=1;if(br>0)k.arm=0}else if(k.flapOn&&k.armZ===i)k.arm=0}
-    if(want&&!(k.flapOn)){k.flapOn=1;this.ev('flap',k.id)}else if(!want)k.flapOn=0;b.drs+=((want?1:0)-b.drs)*Math.min(1,ADT/(want?.09:.05));if(!want&&b.drs<.02)b.drs=0},
+    if(want&&!(k.flapOn)){k.flapOn=1;this.ev('flap',k.id)}else if(!want)k.flapOn=0;b.drs+=((want?this.wet<.15?1:.4:0)-b.drs)*Math.min(1,ADT/(want?.09:.05));if(!want&&b.drs<.02)b.drs=0},
   button(k,A,ag,B,bg,th,yel){const b=k.b;if(k.pushes===undefined){k.pushes=PRESSES;k.pushOn=0;k.pushRest=0}k.pushRest-=ADT;
     const race=!this.live&&!k.fin&&!k.out&&k.lap>=1&&this.t>20&&!yel;
     if(k.pushOn>0){k.pushOn-=ADT;if(!race||k.brkT>.4||k.pushOn<=0){k.pushOn=0;k.pushRest=2.5}}
