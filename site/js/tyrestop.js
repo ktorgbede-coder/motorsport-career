@@ -21,7 +21,7 @@ export const tyreStops=({rng})=>({
     k.crew=cl(.5+(hash((k.drv.team?.name||k.drv.team||k.id)+'/crew')-.5)*.9,0,1)},
   // every tick of the scoring: is this the lap?
   wallCalls(){if(!this.duty)return;const ld=this.order[0],end=this.limit&&ld?.lap>2?Math.min(this.end,ld.lap+Math.floor((this.limit-this.t)/Math.max(40,ld.race.avgLap))+1):this.end;for(const k of this.karts){const P=k.plan;if(!P||P.done||k.out||k.fin||k.rail||P.asked===k.lap||k.calls.some(c=>c.why==='tyres'))continue;const s=((k.b.dist%L)+L)%L;if(k.lap<(GP?1:FIRST)||s<L*.42||s>L*.62)continue;P.asked=k.lap;
-      const left=this.end-k.lap;if(left<=0)continue;const R=this.Rt,must=!(GP&&P.ok)&&end-k.lap<=(end<this.end?2:1),worn=k.ty.worn;if(GP&&P.ok&&left<4&&worn<.8)continue;let go=must||k.lap>=P.lap||worn>.66,why=must?'last':k.lap>=P.lap?'plan':'worn';
+      const left=this.end-k.lap;if(left<=0)continue;const R=this.Rt,must=!(GP&&P.ok)&&end-k.lap<=(end<this.end?2:1),worn=k.ty.worn;if(GP&&P.ok&&left<4&&worn<.8)continue;const cheap=this.sc&&/wait|out/.test(this.sc.phase)&&left>2&&(k.lap>=P.lap-Math.max(4,end*.3)||worn>.4)&&R()<.86;let go=must||k.lap>=P.lap||worn>.66||cheap,why=must?'last':k.lap>=P.lap?'plan':cheap?'safety':'worn';
       if(!go){const i=k.pos-1,A=this.order[i-1],B=this.order[i+1];
         if(A&&!A.rail&&k.lap>=P.lap-2&&k.gapAhead>0&&k.gapAhead<1.4&&R()<.34){go=true;why='undercut'}
         else if(B&&B.plan?.done&&B.lastPit>=k.lap-1&&k.lap>=P.lap-3&&R()<.42){go=true;why='cover'}}

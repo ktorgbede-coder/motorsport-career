@@ -247,12 +247,14 @@ export class Director{
     const lead=O.find(k=>!k.fin),P1=O[0];
     if(race.state==='done')return{k:P1,rival:null,why:'wrap',w:9};
     if(P1&&!P1.fin&&num(P1.lap)>=laps){const left=L-mod(num(P1.dist),L);put(P1,O[1]&&this.gapAhead(race,O[1])<1.3?O[1]:null,'last lap',left<L*.42?6:2)}
+    const C=race.sc;if(C&&lead&&P1&&!P1.fin){const p=C.phase,k=C.front&&!C.front.fin?C.front:P1; // behind the safety car: pick up, lights off, restart
+      if(p==='out'&&C.dist-(C.lap0||C.dist)<900||p==='free'||p==='in'&&mod(PIT.leave.s-C.dist)<700)put(k,O[O.indexOf(k)+1]||null,'safety car',2.4);else if(p==='go'&&race.t-C.t1<11)put(k,O[O.indexOf(k)+1]||null,'restart',4)}
     if(P1&&P1.fin&&lead){ // flag: the finishers as they come
       if(this.focus&&this.focus.fin&&mod(num(this.focus.dist),L)<26&&!this.force&&num(this.focus.v)>5)put(this.focus,this.rival,'finish',7);
       const tl=(L-mod(num(lead.dist),L))/Math.max(10,num(lead.v));if(tl<7)put(lead,O[O.indexOf(lead)+1]||null,'finish',5);}
     for(let i=0;i<O.length;i++){const k=O[i];if(k.fin&&lead)continue;const g=this.gapAhead(race,k),a=O[i-1];const rest=Math.min(1,(this.now-num(this.seen[k.id],-60))/60),pw=1-.045*i;
       let w=.28*pw+.12*rest;if(i===0)w+=.12;put(k,null,i?'on track':'leader',w);
-      if(a&&g<1.15){const near=1-g/1.15,close=cl((num(k.v)-num(a.v))*.12,-.1,.25),chain=O[i+1]&&this.gapAhead(race,O[i+1])<.5?.08:0;put(k,a,g<.32?'overtake':'battle',(.52+.5*near+close+chain)*pw+.14*rest)}}
+      if(a&&g<1.15&&!(C&&C.phase!=='go')){const near=1-g/1.15,close=cl((num(k.v)-num(a.v))*.12,-.1,.25),chain=O[i+1]&&this.gapAhead(race,O[i+1])<.5?.08:0;put(k,a,g<.32?'overtake':'battle',(.52+.5*near+close+chain)*pw+.14*rest)}}
     return b}
   storyStep(race){if(race.live&&race.state!=='done'&&(race.pit||race.state!=='grid')){return this.qualiStory(race)}const old=this.focus,K=race.karts;let n=null;
     const pick=(k,r,why,h)=>{this.focus=k;this.rival=r||null;this.story=why;this.hold=h};

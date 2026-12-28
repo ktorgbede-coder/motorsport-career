@@ -1,0 +1,5 @@
+// node outside.mjs <track> <cls> <seed> <laps> <dir>: passes tried round the inside and the outside, and what became of them
+const[,,tr,cls,seed,LP,dir,wet=0]=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=true;globalThis.VKR_CLASS=cls;const D='/home/user/game/'+dir+'/js/',{Race,makeField}=await import(D+'race.js');
+const n=cls==='gp'?20:cls==='cha'?22:28,F=makeField(n,+seed),r=new Race(+seed,+wet,{entries:F,n,laps:+LP,format:{kind:'final',laps:+LP,...(cls==='gp'||cls==='cha'?{stops:1,limit:7200}:{})}});r.scOff=1;while(r.state!=='done'&&r.t<4000)r.step(1/30);
+const H={};for(const m of r.moves){const k=(m.z<0||m.z==null&&0?'bank':m.out?'outside':'inside');const h=H[k]??={n:0,pass:0,abort:0,fail:0,lost:0,hit:0,sbs:0};h.n++;h[m.how]=(h[m.how]||0)+1;if(m.hit>1.2)h.hit++;h.sbs+=m.sbs}
+for(const k in H)H[k].sbs=+(H[k].sbs/H[k].n).toFixed(1);const C={};for(const e of r.events)C[e.type]=(C[e.type]||0)+1;console.log(tr,cls,seed,dir,JSON.stringify(H),'passes',C.overtake,'contacts',C.contact,'out',C.retire||0)

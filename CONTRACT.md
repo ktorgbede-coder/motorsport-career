@@ -260,3 +260,10 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - Grand Prix (`CK==='gp'`): `GPT` in surface.js holds the sizes of the garages, `PIT.bayX(i)` the place of a car, `PIT.bays` is 20. gpgarage.js `build(H,Q)` sets `H.gpSee(camera)`, `H.gpSlot(garage)` (garage to team) and `W.gpSlots(list)`; gphouse.js `houses`, gppaddock.js `gpPaddock`. `roomShine()` is null in every other class.
 - `k.b.el` is the battery (energy.js `fresh`), moved by physics.js, decided by `manage`. `race.qs.list` holds the knockout parts, `k.wall.cut` the part a car went out in, event `part` {n,out}.
 - carbrain.js `same`: a car ahead that drives at the usual speed for its place does not slow the follower beyond 1.25 s.
+
+## Safety car, outside passes, mistakes by age (28 December 2026)
+- `race.sc` (null without one): `phase` 'wait'|'out'|'in'|'free'|'go', `x,z,y,h` and the previous `px,pz,py`, `v`, `lamp`, `lane`. `race.scAsk=1` calls one, `race.scOff=1` forbids them (tests). Events: safety, safetyon, safetyin, safetyoff, restart.
+- `buildSafetyCar(scene,karts)` gives `{root,update(dt,race)}`; without `race.sc` the car stands at `SCPARK()`, the pit exit.
+- `k.ext` is true while a driver attacks round the outside; `k.zO` is the wish to do so in this corner.
+- style.js: `slipsOf(age,rung)`, `rungOfKey(league key)`, `HARSH[rung or car class]`.
+- The game may hold 512 files; it has 511.

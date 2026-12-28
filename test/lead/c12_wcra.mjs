@@ -1,0 +1,10 @@
+// node wcra.mjs <first seed> [seasons]: how rare are the short cuts? Car world alone, with made-up karting graduates
+import {Authority,CLASSES} from '../../car12/js/authority.js';const N=+process.argv[3]||60;let t0=Date.now(),skip=0,at17=0,filed=0,res={},ages=[],young=99,S=0,bad=0,sizes='',deb={};
+for(let q=0;q<4;q++){const seed=+process.argv[2]+q;let n=0;const c={S:{seed,season:1,round:0},D:{},ag:null,programs:Array(9).fill({name:'P'})};const W=new Authority(c,id=>({first:'F'+id,last:'L'+n++,nation:'ITA'}));W.make();
+ let x=seed*7919;const R=()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648};
+ for(let s=0;s<N;s++){for(let r=0;r<10;r++){W.round();if(r===6)filed+=W.file().length}W.council();const before=Object.fromEntries(Object.entries(W.S.d).map(([i,d])=>[i,d.k]));const come=Array.from({length:18},(_,i)=>({uid:`k${s}-${i}`,first:'K',last:`${s}-${i}`,nation:'GER',age:15+(R()<.4?1:0),sk:64+R()*12,po:74+R()*R()*25,pr:i<5?Math.floor(R()*9):null,cl:.35+R()*.6,mt:.3+R()*.6}));W.turn(come);c.S.season++;
+  for(const i in W.S.d){const d=W.S.d[i],b=before[i];if(b&&d.k!==b){const o=CLASSES.map(k=>k.key),j=o.indexOf(d.k)-o.indexOf(b);if(j>1&&s>=5)skip++;if(d.k==='gp'){if(s>=5){ages.push(d.a);deb[d.a]=(deb[d.a]||0)+1;if(d.a<18)at17++}if(d.a<17)bad++}}}
+  for(const k of CLASSES)k.groups.forEach((_,g)=>{if(W.field(k.key,g).length!==k.size){bad++;const q=k.key+g+':'+W.field(k.key,g).length;res[q]=(res[q]||0)+1}});if(s>=5)S++}
+ for(const r of W.S.rule){const t='tot '+r.kind;(global.TT??={})[t]??=[];TT[t].push(r.total)} for(const r of W.S.rule)res[r.kind+' '+r.res]=(res[r.kind+' '+r.res]||0)+1;if(!q)sizes=JSON.stringify(W.S).length}
+ages.sort((a,b)=>a-b);console.log('seasons',S,'| filed per season',(filed/(4*N)).toFixed(2),'| skipped a class: once in',(S/skip).toFixed(1),'| Grand Prix at 17: once in',(S/at17).toFixed(1),'|',JSON.stringify(res));console.log('Grand Prix debut age',JSON.stringify(deb),'median',ages[ages.length>>1],'per season',(ages.length/S).toFixed(1),'bad',bad,'save KB',(sizes/1024).toFixed(0),'ms',Date.now()-t0);
+for(const k in TT){const a=TT[k].sort((x,y)=>y-x);console.log(k,a.length,a.slice(0,40).join(' '))}

@@ -15,7 +15,7 @@ Junior karts have no clutch to hold them on a grid, so they roll. The field foll
 
 KZ2 and KZ stand on the grid: four red lights, one after the other, then up to two seconds of waiting. National cars have five.
 
-In the first corners karts run side by side, because whoever is outside hangs on. A driver whose inside is covered may try the outside, and a lost place is fought for at once.
+In the first corners karts run side by side, because whoever is outside hangs on. A driver whose inside is covered may try the outside, and a lost place is fought for at once. Fast corners, and corners followed by one the other way, tempt drivers to try the outside.
 
 ## Penalties
 - **Karts:** seconds added after the flag for jump starts, contact, pushing, weaving, track limits and passing under yellow.
@@ -62,7 +62,9 @@ Each of the nine junior programs has a head scout who keeps a notebook (js/scout
 - **Effect:** the answer counts when places are given out after round 5 and at the end of the season. The number of signings per season stays the same (six). A scout can also save a driver from being dropped, once.
 
 ## Drivers
-Fifteen abilities decide lap times, passing, starts, mistakes, tyre use and rain.
+Fifteen abilities decide lap times, passing, starts, mistakes, tyre use and rain. Children make more mistakes than grown drivers, and teams and scouts hold them against a driver less in karting than in KZ and cars.
+
+In car races a safety car may come out after a crash: the field closes up, nobody passes, and the leader starts the race again.
 
 **Style** stays for life:
 

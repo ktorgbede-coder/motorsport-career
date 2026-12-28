@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 28 December 2026 – 00:08: safety car, passes around the outside, children who make mistakes
+- The owner chose the safety car on a card (27 December, 22:16) and asked for passes around the outside and for kids' mistakes that happen more often and are judged less hard than higher up (23:21 and 23:23).
+- Safety car, car classes only (js/safety.js, js/safetycar.js): called after a crash or a car in a bad place, with a chance that differs per class, three at most in a race and none in the last three laps. The field closes up behind it, nobody passes, teams may use the cheap pit stop (js/tyrestop.js), the leader sets the pace once its lights go out. Tests: test/cars2/sc.mjs.
+- Around the outside (js/carbrain.js, js/race.js): `outer` rates a corner by its speed and by whether the next one turns the other way. The driver pulls out earlier and stays there. In one test race each, cars tried it 17 to 42 times and 2 to 12 worked; before almost nobody tried. Karts try it less often, because a kart on the ideal line leaves no room outside. Test: test/cars2/outside.mjs, kids.mjs.
+- Mistakes by age (js/style.js `slipsOf`): a 12-year-old makes 1.9 times as many as a grown driver, 13 1.65, 14 1.45, 15 1.3; KZ unchanged. Races worked out by the computer use the same numbers. Retirements stay as they were.
+- How mistakes are judged (`HARSH`): spins, offs, contact and penalties count 35% in a cadet's grade, 50% in juniors, 75% in KZ2, 90% in KZ; scouts weigh penalties the same way, and evaluation days ask a child what was learned. In cars, mistakes in a watched race cost clean-driving points at the council, more with every class.
+
 ## 27 December 2026 – 23:17: the car classes race like F4, F3, F2 and F1
 - The owner asked (22:11) for the racing from the National cars up to be closer to the real series; it felt like karting.
 - Compared with official timing (gap to the leader of places 5, 10, 15 and 20, lap by lap): F1 Bahrain, Zandvoort 2025 and Silverstone 2026, F2 Spain and Bahrain 2020, F3 Melbourne 2026 and Monaco 2024, F4 Monza 2024; plus reports of four Italian F4 races and stills of broadcasts. Videos cannot be played from the cloud.

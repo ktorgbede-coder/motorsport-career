@@ -40,3 +40,9 @@ export function weights(path,skills){const w={},A=Array.isArray(path)?path:[path
 // wt: how much each ability counts in the overall figure, so that every path is worth the same there
 export function grow(s,v,path,skills,wt){if(!v)return;if(v<0){for(const k of skills)s[k]+=v;return}const w=weights(path,skills);if(wt){let a=0,b=0;for(const k of skills){const q=wt[k]||0;a+=q*w[k];b+=q}v/=cl(a/b,.72,1.35)}const room=k=>Math.max(0,s[k]<88?88-s[k]+3:(99-s[k])*.3);let left=v*skills.length;
   for(let pass=0;pass<4&&left>.05;pass++){const O=skills.filter(k=>room(k)>.1),W=O.reduce((a,k)=>a+w[k],0);if(!W)break;let used=0;for(const k of O){const x=Math.min(room(k),left*w[k]/W);s[k]+=x;used+=x}left-=used}}
+
+// ---- mistakes and how they are judged. The youngest lock a wheel or run wide about twice as often as a grown driver, and nobody in karting holds it against them for long.
+// slipsOf: how often, by age and rung. HARSH: how much a spin, an off or a penalty counts in a grade and with the scouts; 1 is a grown driver, cars go on from there.
+export const rungOfKey=l=>/-kz2$/.test(l||'')?'kz2':/-kz$/.test(l||'')?'kz':/-cadet$/.test(l||'')?'cadet':'junior';
+export const slipsOf=(age,rung)=>rung==='kz'?1:!(age>0)?1.3:age<=12?1.9:age===13?1.65:age===14?1.45:age===15?1.3:rung==='kz2'?1.1:1.2;
+export const HARSH={cadet:.35,junior:.5,kz2:.75,kz:.9,nat:1,reg:1.15,pro:1.3,cha:1.5,gp:1.8};
