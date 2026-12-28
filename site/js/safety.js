@@ -35,7 +35,7 @@ export const safety=({ADT,STEP})=>({
     if(S.home){const left=PL-S.l;S.v=S.l<0?S.v:Math.max(0,Math.min(S.v+3*dt,Math.max(16.6,S.v-6*dt),Math.sqrt(2*3*Math.max(0,left))));S.l=Math.min(PL,S.l+S.v*dt);S.e*=Math.exp(-S.v*dt/14);S.lat=LAT*cl((S.l-PL+70)/50,0,1)+S.e}
     S.roll+=S.v*dt/.345;this.scPose()},
   scFront(){const S=this.sc;let b=1e9,f=null;for(const k of this.karts)if(!k.rail&&!k.out&&!k.park&&!k.fin){const g=mod(S.dist-k.b.dist);if(g<b){b=g;f=k}}return f},
-  scPose(){const S=this.sc,o=S.o||(S.o={});S.px=S.x;S.py=S.y;S.pz=S.z;if(S.phase==='wait'||S.home){PIT.at(PIT.thru,S.l,o);const c=Math.cos(o.h),s=Math.sin(o.h);S.x=o.x+c*S.lat;S.z=o.z-s*S.lat;S.y=o.y;S.h=o.h-Math.atan(S.home?0:0);const p=PIT.at(PIT.thru,Math.min(PIT.thruL,S.l+2),S.o2||(S.o2={}));S.pitch=Math.atan2(p.y-o.y,2);S.bank=0;S.lane=1}
+  scPose(){const S=this.sc,o=S.o||(S.o={});S.px=S.x;S.py=S.y;S.pz=S.z;if(S.phase==='wait'||S.home){PIT.at(PIT.thru,S.l,o);const c=Math.cos(o.h),s=Math.sin(o.h);S.x=o.x+c*S.lat;S.z=o.z-s*S.lat;S.y=o.y+.022;S.h=o.h-Math.atan(S.home?0:0);const p=PIT.at(PIT.thru,Math.min(PIT.thruL,S.l+2),S.o2||(S.o2={}));S.pitch=Math.atan2(p.y-o.y,2);S.bank=0;S.lane=1}
     else{T.pos(S.dist,S.d,o);const l=T.pos(S.dist,S.d+1,S.o2||(S.o2={}));S.x=o.x;S.y=o.y;S.z=o.z;S.h=o.h+Math.atan2(S.dd||0,Math.max(6,S.v));S.pitch=o.pitch;S.bank=l.y-o.y;S.lane=0}S.steer=at(K1,S.dist)},
   // does the driver have to stay behind here? k may be left out
   scHold(k){const S=this.sc;return!!S&&(S.phase!=='go'||!k||k.b.dist<(k.scL??0))},
@@ -52,4 +52,4 @@ export const safety=({ADT,STEP})=>({
   scWeave(k,me,v){const S=this.sc;if(!S||S.phase==='go'||k.fin||v<14||v>62)return 0;const c=Math.max(Math.abs(at(K1,me)),Math.abs(at(K1,me+v)),Math.abs(at(K1,me+v*2))),f=cl((.006-c)/.004,0,1)*(1-.8*cl(this.wet*2,0,1));k.wv=(k.wv||0)+(f-(k.wv||0))*ADT*1.5;k.wph=(k.wph??k.i*2.1)+ADT*(1.7+.25*Math.sin(k.i*7));return k.wv*2.1*Math.sin(k.wph)}
 });
 // where it stands when nobody needs it: at the end of the pit lane, on the garage side
-export const SCPARK=()=>{const o=PIT.at(PIT.thru,PL,{});return{x:o.x+Math.cos(o.h)*LAT,z:o.z-Math.sin(o.h)*LAT,y:o.y,h:o.h}};
+export const SCPARK=()=>{const o=PIT.at(PIT.thru,PL,{}),p=PIT.at(PIT.thru,PL-2,{});return{pitch:Math.atan2(o.y-p.y,2),x:o.x+Math.cos(o.h)*LAT,z:o.z-Math.sin(o.h)*LAT,y:o.y+.022,h:o.h}};

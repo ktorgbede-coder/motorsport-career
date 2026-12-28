@@ -266,4 +266,6 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - `buildSafetyCar(scene,karts)` gives `{root,update(dt,race)}`; without `race.sc` the car stands at `SCPARK()`, the pit exit.
 - `k.ext` is true while a driver attacks round the outside; `k.zO` is the wish to do so in this corner.
 - style.js: `slipsOf(age,rung)`, `rungOfKey(league key)`, `HARSH[rung or car class]`.
-- The game may hold 512 files; it has 511.
+- The game may hold 512 files; it has 512.
+- a/safecar_bin.json: six counts, two wheel positions, then body, front wheel, rear wheel (places, directions, colour + shade, surface, triangles). Surface w is the light: 0 none, 1 and 2 amber sides, 3 green, 4 head and tail.
+- `race.solo` (evaluation days of karts): start gaps `lap*1.04/n`.

@@ -152,3 +152,6 @@ Models, liveries, tyre lettering and engine sounds made for this game (regcar/, 
 - Skies: "Rogland Clear Night" and "Qwantani Dusk 2 (Pure Sky)", Poly Haven, CC0, regraded. Rain as in the evening at Porto Brisa.
 - Ground and walls: "sandy_gravel_02", "gravelly_sand", "rough_plaster_broken", "rock_face_03", "clay_plaster", Poly Haven, CC0.
 - Fort, date palms, palace paddock (villas, lattice dome, arcade, pool, sports cars), lattice patterns, brands and names: own work, invented for this game.
+
+## Safety car (js/safetycar.js, a/safecar_bin.json)
+- Lettering cut from "Saira Semi Condensed" ExtraBold (Omnibus-Type), SIL Open Font License 1.1. Shape, paint and lettering: own work, invented for this game.

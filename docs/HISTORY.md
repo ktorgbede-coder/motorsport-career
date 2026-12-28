@@ -2,6 +2,16 @@
 
 Times are New York time.
 
+## 28 December 2026 – 15:24: a realistic safety car
+- The owner found the first one too cartoony (14:56) and sent a photo of a real one. New model: our own sports coupe in petrol blue with orange stripes, glass, headlamps, light strip at the back, grille, splitter, diffuser, exhausts, mirrors, rear wing, a light bar with working amber and green lamps and wheels with brake discs and calipers. About 104,000 triangles.
+- The body is one formula, cut and coloured by region, then thinned (safecar/build in this repository as build/safecar: `python3 build.py && python3 out.py`; `prev.py` for pictures). The shade in hollows is worked out in advance and stored per point.
+- At the pit exit the car now stands level with a sloping road, its front tyres were a few centimetres in the ground.
+- Checked at Auerwald by day in both graphics modes and in the rain, at Qasr Marin by night. The game now holds 512 files, the most allowed: the next new file needs two small ones joined first.
+- Electric series: research only, nothing built, at the owner's wish (15:07).
+
+## 28 December 2026 – 14:57: kart evaluation days without traffic
+- The owner asked (14:52) that karters are not stuck behind others on evaluation days. Before, up to 8% of the drivers sat behind a slower kart for more than half of the session. Now the group leaves the pits evenly spread round the circuit and keeps that room (`solo` in js/race.js). Nobody was held up on any of the eight kart circuits or at Valdoro in the rain. Test: `EV=test` or `EV=fk` with test/cars2/kq.mjs.
+
 ## 28 December 2026 – 14:43: overall in a new class, evaluation days, kart qualifying
 - A driver who moves up to a new car class now clearly starts lower and catches up at their own pace: naturals lose about 2 points of overall, slow learners 6 to 10, and it takes 3 to 16 rounds by class and type (`CARS`, `carGap` in js/adapt.js, `lost` in js/authority.js). A test day in that class before the season counts as one round. The driver page says what the overall is now and what it will be.
 - Evaluation days show the overall for the car of the day beside the one in the own class (`inNew` in js/stepday.js, `inCar` in js/seatday.js), and pace, craft and consistency come from the same figure. It rises over the runs of the day. Measured over three seasons: Grand Prix rookies 96 at home, 89 at the start of the test, 92 at its end; first laps 2.5 s off the regulars, 0.5 s after six laps. Test: test/cars2/evalpace.mjs.
