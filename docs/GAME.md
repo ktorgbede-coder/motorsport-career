@@ -187,3 +187,6 @@ The race can be watched at two or four times the speed.
 ## Opening the game
 
 The game opens on the menu (Home). Cards show every series that can be watched this weekend, with the circuit and the next session; nothing is prepared before the viewer picks one. With own drivers or a weekend already begun, the usual banner follows below. Links that ask for a certain race or ceremony still go straight there.
+
+## How the car classes race
+From the National cars up, drivers do not sit on a gearbox for a whole lap. In fast corners the air of the car ahead costs grip, so they hang back about half a second, close up on the straight, and attack for a lap or two before they let tyres and battery recover. A driver who is not alongside at the corner gives it up. The gaps follow official timing of real F1, F2, F3 and F4 races: after the first lap of a Grand Prix the fifth car is about 2.5 seconds behind the leader and the last one about 14.

@@ -15,7 +15,7 @@ export function plans(ADT){return{
   manage(k,A,ag,B,bg,th,br,v,lapPos){const b=k.b,e=b.el;if(!e)return;const lap=Math.floor(Math.max(0,b.dist)/this.LL);
     if(lap!==e.lap){e.lap=lap;e.back=0;e.over=!this.live&&!k.fin&&k.lap>=1&&A&&!A.out&&this.wet<.5&&ag/Math.max(20,v)<1?1:0;e.bonus=e.over?EXTRA:0}
     const quick=this.qs&&k.stage==='fly',slow=k.fin||k.stage==='out'||k.stage==='in'||k.stage==='cool'||this.lap0,full=e.soc/CAP,push=!this.live&&(k.ph>0||k.run||B&&bg<v*.3&&B.b.vf>v-1);
-    let cut=this.W.cut;if(quick)cut=60+44*Math.max(0,full-.9*(1-lapPos)*.75+.12);else cut+=(full-.52)*(full<.52?46:26)+(push?9:0)+(e.over&&push?7:0);
+    let cut=this.W.cut;if(quick)cut=60+44*Math.max(0,full-.9*(1-lapPos)*.75+.12);else cut+=(full-.52)*(full<.52?46:26)+(push?9:0)+(e.over&&(push||A&&ag<v*1.1)?14:0)+(k.att?4:-4)*(k.lap>=1?1:0);   // an attack is paid with energy saved in the laps before
     let u=slow?0:cl((cut-v)/3,0,1);if(v<12||br>.02||full<.03)u=0;
     if(!slow&&!quick&&u===0&&th>.98&&v>55&&full<(push?.10:.30)&&e.back<LAPMAX)u=-1;if(slow&&th>.5&&v>30&&full<.98)u=-.6;                         // charge on the straight
     e.use+=(u-e.use)*Math.min(1,ADT/.12)}

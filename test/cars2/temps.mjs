@@ -1,0 +1,4 @@
+const[,,tr,cls,seed,laps,dir]=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=true;globalThis.VKR_CLASS=cls;const D='/home/user/game/'+dir+'/js/',{Race,makeField}=await import(D+'race.js');
+const N=cls==='cha'?22:cls==='gp'?20:28,F=makeField(N,+seed).map((d,i)=>({...d,team:{name:'T'+(i>>1)}})),r=new Race(+seed,0,{entries:F,n:N,laps:60});r.end=60;let nx=0;
+const k0=r.karts[0];console.log(Object.keys(k0).join(' ').slice(0,1500));console.log(Object.keys(k0.ty).join(' '),JSON.stringify(k0.ty.c).slice(0,300));
+while(r.t<+laps*92){r.step(1/30);if(r.t>nx){nx+=45;const o=[...r.karts].sort((a,b)=>b.b.dist-a.b.dist);console.log((r.t|0)+' S',o.map(k=>Math.round((k.ty.S[0]+k.ty.S[1]+k.ty.S[2]+k.ty.S[3])/4)).join(' ')+' | C '+o.map(k=>Math.round((k.ty.C[0]+k.ty.C[3])/2)).join(' ')+' | c '+o.map(k=>k.ty.c.name?.[0]||k.ty.c.id).join(' ')+' | fuel '+o.slice(0,3).map(k=>(k.b.fuel||0).toFixed(0))),o.map(k=>(k.ty.f*100|0)).join(' ')}}

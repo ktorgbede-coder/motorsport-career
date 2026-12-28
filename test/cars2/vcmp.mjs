@@ -1,0 +1,4 @@
+const[,,tr,cls,seed,dir,A=1,B=12]=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=true;globalThis.VKR_CLASS=cls;const D='/home/user/game/'+dir+'/js/',{Race,makeField}=await import(D+'race.js'),{track:T}=await import(D+'track.js');
+const N=20,F=makeField(N,+seed).map((d,i)=>({...d,team:{name:'T'+(i>>1)}})),r=new Race(+seed,0,{entries:F,n:N,laps:60});r.end=60;const V=new Map();
+while(r.t<560){r.step(1/30);for(const k of r.karts){const l=k.lap,s=Math.floor((((k.b.dist%T.L)+T.L)%T.L)/150);if(l==2||l==3||l==5){const m=V.get(k.i+'/'+l+'/'+s)??[0,0,0,0,0];m[0]++;m[1]+=k.b.vf;m[2]+=k.b.thrC;m[3]+=k.b.brkC;m[4]+=k.b.push||k.b.el?.p||0;V.set(k.i+'/'+l+'/'+s,m)}}}
+for(const l of[2,5]){console.log('lap',l);for(let s=0;s<T.L/150;s++){console.log(s*150,[A,B].map(p=>{const m=V.get(p+'/'+l+'/'+s);return m?`${(m[1]/m[0]).toFixed(1)} thr${(m[2]/m[0]).toFixed(2)} brk${(m[3]/m[0]).toFixed(2)} e${(m[4]/m[0]).toFixed(2)} ${(m[0]/30).toFixed(2)}s`:'-'}).join('   '))}}

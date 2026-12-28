@@ -99,6 +99,7 @@ function planCars(){const O=HALF+RUN,R=Math.round,ds=T.ds,P=[],add=(name,type,wi
 const inStreet=(s,d)=>{const a=Math.abs(d);if(RIM&&a>HALF+1){const F=RIM[d>0?0:1][T.m(Math.round(s/T.ds))];return F>HALF+RUN||a>HALF+RUN?d:Math.sign(d)*(F+1.3)}if(!STREET||a<HALF+1)return d;const F=STREET[d>0?0:1][T.m(Math.round(s/T.ds))],O=HALF+RUN;return Math.sign(d)*(a>O-10?F+Math.max(1,1.2+(a-O)*.5):a>HALF+3.9?F+1.6:a===HALF+3.2?F+1:Math.min(a,F-1.3))};
 const PLAN=CAR?planCars():T.info&&T.info.id!=='valdoro'?planFor():VALDORO;
 const TREE={jac:[11.6,10.2,1.6,19.8,.42],isl:[2.6,2.6,.62,5.1,.09],sml:[2.2,2.2,1.3,4.8,.09],fir:[4.2,4.2,1.5,20,.3]}; // crown radii, bottom, top, trunk radius per unit scale
+const TELE=CAR?1.7:6;   // the longest lens in degrees. The cameras at car races have box lenses of 100 times and more: a car 400 m away still fills the picture, and the field stacks up behind it
 const MOVERS=['drone','lead','heli','chase','hoop','nose','helmet'],LABEL={drone:'Drone',lead:'Drone, looking back',heli:'Helicopter',chase:'Chase camera',hoop:'Onboard',nose:'Onboard, rear facing',helmet:'Helmet camera',grid:'Grid walk',lights:'Start lights',files:'Rolling start',orbit:'Parc fermé',queue:'Pit lane',head:'Pit lane, head-on',pad:'Paddock',visit:'Paddock',bay:'Garage',slide:'Pit lane',work:'Garage',aside:'Recovery',after:'Paddock'};
 // slow shots through the paddock (js/paddock.js): from, to, what the lens looks at from there and at the end, field of view
 const PADS=[{p:[-31,1.75,-100.2],q:[-22,1.70,-101.2],a:[-14,1.7,-109],b:[-5,1.6,-109.5],f:42},{p:[84.6,1.8,-88.4],q:[74,1.65,-88.1],a:[60,1.5,-88.0],b:[48,1.4,-88.4],f:36},{p:[-46,6.4,-98.6],q:[-41,3.4,-101.6],a:[-66,1.2,-100],b:[-66,1.5,-104],f:46},{p:[13,2.0,-99.2],q:[24,1.7,-100.6],a:[22,1.8,-109],b:[35,1.7,-109.5],f:42}];
@@ -413,7 +414,7 @@ export class Director{
     if(r&&r!==k){const q=this.pose(r,this.pa),ax=q.x-o.x,ay=q.y+.5-o.y,az=q.z-o.z,h2=Math.hypot(ax,az)||.01,h1=Math.hypot(tx-o.x,tz-o.z)||.01,d2=Math.hypot(h2,ay),pad=(CAR?2.7:1.5)*(1/D+1/d2);
       const across=Math.abs(wrap(Math.atan2(ax,az)-Math.atan2(tx-o.x,tz-o.z)))*h1/D+pad*1.5,down=Math.abs(Math.atan2(ay,h2)-Math.atan2(ty-o.y,h1))+pad*.9,both=Math.max(2*Math.atan(Math.tan(Math.min(1.4,across)*.56)/asp),down*1.15);
       if(d2>2.5&&both<Math.min(need*1.9,.75)&&Math.hypot(q.x-p.x,q.z-p.z)<24*NEAR){w2=.5;need=Math.max(need,both)}qx=q.x;qy=q.y+.5;qz=q.z}
-    if(fixedFov)need=fixedFov*DEG;need=cl(need,6*DEG,wide*DEG);if(c.kind==='heli')need=Math.max(need,14*DEG);
+    if(fixedFov)need=fixedFov*DEG;need=cl(need,TELE*DEG,wide*DEG);if(c.kind==='heli')need=Math.max(need,14*DEG);
     const step=Math.min(1,1-Math.exp(-dt*2.2));op.w2=op.first?w2:op.w2+(w2-op.w2)*step;if(r&&op.w2>.001){tx+=(qx-tx)*op.w2;ty+=(qy-ty)*op.w2;tz+=(qz-tz)*op.w2}else if(!r)op.w2=0;
     const dx=tx-o.x,dy=ty-o.y,dz=tz-o.z,H=Math.hypot(dx,dz)||.01;let ya=Math.atan2(dx,dz),pi=Math.atan2(dy,H);
     // lead room: look ahead of the kart, in the direction it crosses the frame
@@ -427,6 +428,6 @@ export class Director{
         op.ra+=(W*W*wrap(a1-op.a)+2*z*W*(op.fa-op.ra))*h;op.rb+=(W*W*(b1-op.b)+2*z*W*(op.fb-op.rb))*h;const mx=whip?4.5:3.2;op.ra=cl(op.ra,-mx,mx);op.rb=cl(op.rb,-2,2);op.a+=op.ra*h;op.b+=op.rb*h;
         op.rf+=(wf*wf*(lf-op.lf)-2*.85*wf*op.rf)*h;op.lf+=op.rf*h}
       op.a=wrap(op.a);op.ta=wrap(ya);op.tb=pi;if(op.whip>0)op.whip-=dt}
-    let fov=cl(Math.exp(op.lf),6,wide);const near=c.type==='kerb'?sm(12,3,D)*.9:0,am=fov*DEG*(.0042*shake+.010*near*sm(4,20,v)),sa=this.shake(time,.9)*am,sb=this.shake(time+31,1.05)*am*.8;
+    let fov=cl(Math.exp(op.lf),TELE,wide);const near=c.type==='kerb'?sm(12,3,D)*.9:0,am=fov*DEG*(.0042*shake+.010*near*sm(4,20,v)),sa=this.shake(time,.9)*am,sb=this.shake(time+31,1.05)*am*.8;
     const a=op.a+sa,b=cl(op.b+sb,-1.45,1.45),cb=Math.cos(b);this.up.set(0,1,0);this.put(o.x+Math.sin(a)*cb*20,o.y+Math.sin(b)*20,o.z+Math.cos(a)*cb*20,fov,D>12?.25:.1)}
 }

@@ -2,6 +2,14 @@
 
 Times are New York time.
 
+## 27 December 2026 – 23:17: the car classes race like F4, F3, F2 and F1
+- The owner asked (22:11) for the racing from the National cars up to be closer to the real series; it felt like karting.
+- Compared with official timing (gap to the leader of places 5, 10, 15 and 20, lap by lap): F1 Bahrain, Zandvoort 2025 and Silverstone 2026, F2 Spain and Bahrain 2020, F3 Melbourne 2026 and Monaco 2024, F4 Monza 2024; plus reports of four Italian F4 races and stills of broadcasts. Videos cannot be played from the cloud.
+- What was wrong: cars sat 0.2 to 0.3 seconds apart everywhere, attacked in every corner and swapped straight back; and from half a second to 1.25 seconds behind another car a driver braked far too early for a hard corner, so in Grand Prix races every place further back lost about half a second a lap (Qasr Marin: place 20 was 9 seconds a lap slower than the leader on lap 3).
+- js/carbrain.js: following distance by corner speed and class (`fol`), attacks in waves of one or two laps with calm laps between (`k.att`, `k.fd`), braking where the car ahead braked once the gap is half a second (`far`), no wandering on straights, a driver who is not alongside at the corner gives it up (`yld`), more room to the gearbox ahead (`mrg`). Values per class in js/carclass.js. js/energy.js: battery saved in calm laps, spent in attacks. js/director.js: lenses down to 1.7 degrees.
+- Numbers: Grand Prix gaps after lap one at Qasr Marin 2.4, 6.2, 9.9, 13.9 s (British Grand Prix 2.5, 7.7, 9.5, 13.3; before 6.1, 11.1, 15.5, 18.9). Passes at Qasr Marin 8 before, 26 to 40 now; Castelnuovo 124 to 172 in 40 laps. GP Prospect at Kingsmere in the rain: 14 and 15 of 28 retired before, 7 to 10 now.
+- Tests: test/cars2/feel.mjs, runs.mjs, why.mjs, hitlist.mjs, laps.mjs, vcmp.mjs.
+
 ## 27 December 2026 – 19:35: Grand Prix weekends can be watched
 - The owner sent six photos of 2026 cars (15:33), asked for differences between the teams (16:11), for liveries and sponsors of their own (16:22) and for garages and paddocks at Formula 1 scale (18:03). Pictures of the cars were sent at 17:51, of garages and paddock at 18:41.
 - Car (js/carclass.js, class `gp`): 768 kg, V6 up to 12,200 revs and 350 kW of electric power on the rear axle. js/energy.js holds the battery: 4 MJ of store, a limit per lap, charging under braking and on part throttle, overtake mode for a driver within a second. Front and rear wings open on every straight.
