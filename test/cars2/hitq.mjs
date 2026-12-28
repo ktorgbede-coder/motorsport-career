@@ -1,0 +1,7 @@
+// node hitq.mjs <dir> <track> <seed> [trace]: first part of Grand Prix qualifying, who gets hit by whom
+const[,,dir,tr,seed,tc]=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=true;globalThis.VKR_CLASS='gp';const D='/home/user/game/'+dir+'/js/',{Race,makeField}=await import(D+'race.js'),{track:T}=await import(D+'track.js');
+const F=makeField(20,+seed).map((d,i)=>({...d,team:{name:'T'+(i>>1)}})),r=new Race(+seed,0,{entries:F,n:20,laps:3,format:{kind:'qualifying',laps:3,parts:[{seconds:1080,drop:5},{seconds:900,drop:5},{seconds:780,drop:0}]}});let n0=0,H=new Map(),al=0,hi=0,out=[];let st=0;
+const D0=k=>((k.b.dist%T.L)+T.L)%T.L;
+while(r.t<1150&&r.state!=='done'){r.step(1/30);if(++st%5===0)for(const k of r.karts){const b=k.b,h=H.get(k)||[];let o=null,g=99;for(const x of r.karts)if(x!==k&&!x.rail&&!x.out){const d=((D0(x)-D0(k)+T.L*1.5)%T.L)-T.L/2;if(Math.abs(d)<Math.abs(g)){g=d;o=x}}h.push([D0(k)|0,b.vf*3.6|0,+b.d.toFixed(1),k.asd||0,k.stage,o&&[o.id,+g.toFixed(0),o.b.vf*3.6|0,+o.b.d.toFixed(1),o.asd||0,o.stage]]);if(h.length>16)h.shift();H.set(k,h)}
+for(;n0<r.events.length;n0++){const e=r.events[n0];if(/^(spin|off)$/.test(e.type)){const k=r.karts.find(k=>k.id===e.id),h=H.get(k)||[],near=h.slice(-7).find(x=>x[5]&&Math.abs(x[5][1])<7);if(near){hi++;out.push(`${e.type}${k.id} ${r.t|0}s `+(tc?h.map(x=>x.flat().join(',')).join(' | '):`${near[4]}${near[3]} v${near[1]} by ${near[5]}`))}else al++}}}
+console.log(dir,tr,seed,'hit',hi,'alone',al);for(const o of out)console.log('  ',o);
