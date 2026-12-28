@@ -12,7 +12,7 @@ export const CLASSES=[
  {key:'gp',name:'Grand Prix',size:20,groups:['Grand Prix World Championship'],age:18,need:40,cars:2,lp:[],sk:90,pay:6000,text:'40 licence points, two seasons in cars and a theory test'}];
 import {GP,homeTeam,onLoan,ready,contracts,constructors} from './grandprix.js';
 import {choose,fit,sheet,reason,model,fxOf} from './gpconcept.js';
-import {SERIES,SER,ROLES,suits,offers,woman,WORKS,worksOf} from './series.js';import {adapts,missing,reading} from './adapt.js';
+import {SERIES,SER,ROLES,suits,offers,woman,WORKS,worksOf} from './series.js';import {adapts,carGap,reading} from './adapt.js';
 const ALL=[...CLASSES,...SERIES],BY=Object.fromEntries(ALL.map(c=>[c.key,c])),AT=Object.fromEntries(CLASSES.map((c,i)=>[c.key,i])),PTS=[25,18,15,12,10,8,6,4,2,1];
 // Grand Prix teams. The first eight belong to a junior program (same order as PROGRAMS in career.js), the ninth program only has a GP Challenger team
 export const GPTEAMS=['Aurelio Corse','Norvane','Kronberg','Meridian','Castellane','Highmoor','Tessara','Akagane','Varnholt','Solenti']; // same order as GP in grandprix.js
@@ -75,9 +75,9 @@ export class Authority{
   // one race weekend for every class
   round(){const W=this.S;if(!W||W.r>=RACES)return;this.run(ALL,W.r);this.stand();W.r++}
   run(K,r){const W=this.S;for(const k of K)k.groups.forEach((_,g)=>{const F3=/^(nat|reg|pro|cha|gp)$/.test(k.key);if(F3)for(const[,d]of this.field(k.key,g))if((d.qx||0)<30)d.qx=(d.qx||0)+1;const seen=F3&&W.ev?.[k.key==='nat'?g:k.key+g];if(k.key==='cha')this.weekend2(g,r,seen?.s===W.s&&seen.r===r?seen:null);if(seen?.res&&seen.s===W.s&&seen.r===r){const at=new Map(seen.res.map((x,i)=>[x[0],i+1]));let n=seen.res.length;for(const[id,d]of this.field(k.key,g))d.p.push(at.get(id)??++n);return}const R=rng(hash(`${this.c.S.seed}/${W.s}/${r}/${k.key}${g}`)),F=this.field(k.key,g),x=F.map(([id,d])=>[id,d,d.sk+(this.car(d)-.5)*(k.key==='gp'?9:4)+(k.key==='gp'?this.gpFit(d.t,r):0)+bell(R)*(k.luck||3.3)-(R()<.05?25:0)+this.own(id)-this.lost(id,d,r)]);if(k.pair){const T={};for(const q of x)(T[q[1].t]||(T[q[1].t]=[])).push(q);const C=Object.values(T).map(q=>[q,mean(q.map(z=>z[2]))]).sort((a,b)=>b[1]-a[1]);C.forEach(([q],i)=>q.forEach(z=>z[1].p.push(i+1)))}else x.sort((a,b)=>b[2]-a[2]).forEach(([,d],i)=>d.p.push(i+1))})}
-  // a driver who is new in a class: d.nw=[season, step]. A car driver has one figure for speed, so half of what a kart driver loses in single stats
-  lost(id,d,r){const w=d.nw;return w?missing(adapts(d.o||id,d.ad),w[1],(this.S.s-w[0])*RACES+r)*.42:0}
-  adapting(id){const d=this.S?.d[id],w=d?.nw;if(!w)return null;const n=(this.S.s-w[0])*RACES+this.S.r;return{...reading(d.o||id,d.ad,w[1],n),step:w[1],n}}
+  // a driver who is new in a class: d.nw=[season, step, rounds of learning a test has saved]
+  lost(id,d,r){const w=d.nw;return w?carGap(adapts(d.o||id,d.ad),w[1],(this.S.s-w[0])*RACES+r+(w[2]||0)):0}
+  adapting(id){const d=this.S?.d[id],w=d?.nw;if(!w)return null;const n=(this.S.s-w[0])*RACES+this.S.r;return{...reading(d.o||id,d.ad,w[1],n+(w[2]||0),true),step:w[1],n}}
   // now and then a Grand Prix driver is ill or hurt and the reserve races
   stand(){const W=this.S;if(!W.staff)return;const R=rng(hash(`${this.c.S.seed}/${W.s}/${W.r}/reserve`));for(let t=0;t<10;t++){const u=R(),v=R(),r=W.staff[t]?.r;if(u>.035||!r||!W.d[r])continue;const F=this.field('gp').filter(([,d])=>d.t===t),q=F[v<.5?0:1];if(!q)continue;const was=q[1].p.at(-1),pos=Math.round(cl(was+(q[1].sk-W.d[r].sk)*.6+1+R()*5,1,20)),o=this.field('gp').find(([,d])=>d!==q[1]&&d.p.at(-1)===pos);if(o)o[1].p[o[1].p.length-1]=was;q[1].p[q[1].p.length-1]=21;W.sub.push([W.s,W.r+1,t,r,W.d[r].f+' '+W.d[r].l,q[1].f+' '+q[1].l,pos]);if(W.sub.length>30)W.sub.shift();if(this.c.ag?.has(r))this.c.ag.write(r,`Raced for ${GP[t].name} as reserve and finished P${pos}`,'good',null)}}
   // the three jobs beside the race seats, given out before every season. A reserve needs a Grand Prix licence, a development driver is a junior
@@ -159,7 +159,7 @@ export class Authority{
     // a factory does not let a good junior wait for years: with somebody else in line, the one who has done two seasons in GP Challenger or GP Prospect goes to a works team
     for(let p=0;p<9;p++){const t=homeTeam(p),J=Object.entries(D).filter(([id,d])=>d.pr===p&&(d.k==='cha'||d.k==='pro')&&d.new!==W.s+1);if(J.length<2||!WORKS[t].length)continue;const x=J.filter(([id,d])=>!own(id)&&d.a>=19&&d.y>=2&&WORKS[t].some(([k])=>suits(SER[k],d,0)>=0)).sort((a,b)=>b[1].a-a[1].a||a[1].sk-b[1].sk)[0];if(!x)continue;left.push(x);delete D[x[0]];const k=BY[x[1].k],n=this.spawn(x[1].k,x[1].g,true);n.sk=r1(n.sk-2)}
     this.others(left,own,R);
-    for(const id in D){const d=D[id],k=K0[id];if(k&&k!==d.k)d.nw=[W.s+1,d.k==='gp'?'gp':SER[d.k]?'side':'up'];else if(d.nw&&d.nw[0]<W.s)delete d.nw}
+    for(const id in D){const d=D[id],k=K0[id];if(k&&k!==d.k){d.nw=[W.s+1,d.k==='gp'?'gp':SER[d.k]?'side':'up'];if((this.c.S.td?.d||[]).some(x=>x.cl===d.k&&x.u.includes(id)))d.nw[2]=1}else if(d.nw&&d.nw[0]<W.s)delete d.nw}
     W.s++;W.r=0;W.ap=[];for(const id in D)if(D[id].new<W.s)delete D[id].new}
   // the end of the season in the other series: who stops, and who of the drivers without a seat finds one there
   move(id,d,t,key,team){const F=this.S.fac||(this.S.fac=[]);F.push([this.S.s+1,t,id,d.f+' '+d.l,d.k,key,team]);if(F.length>30)F.shift()}

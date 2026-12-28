@@ -1,0 +1,7 @@
+// node evalpace.mjs <dir> <seed> <seasons>: evaluation days: overall shown, and seconds to the quickest regular on the first lap, after six laps, on new tyres and in the long run
+const[,,dir,seed,N]=process.argv;globalThis.location={search:'',hash:''};const D='/home/user/game/'+dir+'/js/',{Career}=await import(D+'career.js'),c=new Career({store:null,seed:+seed}),R={},mean=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+const add=(k,o)=>{const r=R[k]||(R[k]={});for(const q in o)if(Number.isFinite(o[q]))(r[q]||(r[q]=[])).push(o[q])};
+for(let s=0;s<+N;s++){while(!c.over){c.playRound();if(c.S.sd&&!c.S.sd.v&&c.S.sd.r===c.S.round&&c.S.sd.s===c.S.season){const v0=c.seatView();c.seatSkip(true);for(const o of c.seatView().who){const q=v0.who.find(x=>x.uid===o.uid),d=c.S.sd.run;add('kart->nat',{kart:q.ovr0,here:q.ovr,after:o.ovr,first:o.first,six:o.end,tyres:o.gap,long:mean(d.C[o.uid].l)-81.6})}}}
+ for(const v of c.testViews()){const k=v.k+' '+v.cl;c.testSkip(v.i,true);const w=c.testViews().find(x=>x.i===v.i),d=c.testDay(v.i),b=d.run.C&&Math.min(...d.b.map(u=>mean(d.run.C[u].l)));for(const o of w.who){const q=v.who.find(x=>x.uid===o.uid);add(k,{home:q.ovr0,here:q.ovr,after:o.ovr,first:o.first,six:o.end,tyres:o.gap,long:b?mean(d.run.C[o.uid].l)-b:NaN})}}
+ c.rollover()}
+for(const k in R)console.log(k.padEnd(10),Object.entries(R[k]).map(([q,a])=>{a.sort((x,y)=>x-y);return`${q} ${mean(a).toFixed(1)} (${a[a.length*.1|0].toFixed(1)}..${a[a.length*.9|0].toFixed(1)})`}).join('  '));

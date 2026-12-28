@@ -1,7 +1,7 @@
 // The single-seater day: twice a season a junior program puts six karters into a National car. Four runs, all of them can be watched, or worked out from the abilities
 // when nobody looks. Pure logic, runs in node. Installed on Career by career.js. S.sd = the day in hand or the last one, S.sh = short notes of earlier days.
 // What a newcomer lacks in the car (braking, trust in the wings, throttle) and how fast it comes is in fresh(); race.js and carbrain.js drive with it.
-import {STATS} from './race.js';import {SCOUTS,freePlaces,candidates} from './scouting.js';import {programInfo,fit} from './teams.js';import {TRACKS} from './tracks.js';import {styleOf} from './style.js';import {lacks} from './newcar.js';
+import {STATS} from './race.js';import {SCOUTS,freePlaces,candidates} from './scouting.js';import {programInfo,fit} from './teams.js';import {TRACKS} from './tracks.js';import {styleOf} from './style.js';import {lacks} from './newcar.js';import {OVERALL} from './race.js';import {adapts,carGap} from './adapt.js';
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0},u01=s=>hash(s)/4294967296,cl=(x,a,b)=>x<a?a:x>b?b:x,mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,r3=x=>Math.round(x*1000)/1000,r2=x=>Math.round(x*100)/100,min=a=>a.length?Math.min(...a):0;
 export const WHERE='auerwald',AFTER=[4,9];
 export const RUNS=[{id:'A',name:'First laps',laps:6,live:1,at:'09:30',text:'Six laps each. The program\'s own junior sets the time to aim for. After three laps the engineer asks for one change.'},
@@ -32,12 +32,14 @@ const M={
   // the kart driver in the National car: the same person, a point or two below the abilities in a kart, and nothing known about tyres that have to last
   seatRacer(uid,i,used){const S=this.S,d=S.sd,e=this.E[uid],P=this.programs[d.p],C=programInfo(d.p).colour,o=this.racer(e),s={...o.stats};for(const t of STATS)if(t.kind==='skill')s[t.key]=Math.round(cl(.9*s[t.key]+4.6,25,99));s.tyres=Math.round(cl(s.tyres-8,25,99));let code=o.code||o.last.slice(0,3).toUpperCase();while(used.has(code))code=code.slice(0,2)+String.fromCharCode(65+used.size);used.add(code);
     return{...o,cls:'car',code,num:i+1,stats:s,prep:.2,momentum:50,pace:Math.round((s.racePace*2+s.qualifying+s.cornering)/4),craft:Math.round((s.overtaking+s.defending+s.awareness)/3),cons:s.consistency,brave:Math.round((s.braking+s.aggression)/2),nc:fresh(uid,e.driver.stats),team:{name:P.name,a:C[0],b:C[1]},gear:this.seatGear(P,C)}},
+  // his overall in this car, for the first time in his life: below the one in a kart, and closer from run to run
+  inCar(uid,o,run){const g=carGap(adapts(uid,this.adapt0(uid)),'car',0)*({A:1,B:.85,C:.7,D:.6}[run]??1);return{...o,ovr:Math.round(OVERALL(o)-g),pace:Math.round(o.pace-g*1.1),craft:Math.round(o.craft-g*.6),cons:Math.round(o.cons-g*.8)}},
   seatGear(P,C){return{level:3,col:[C[0],C[1],'#f2f2ef'],suit:C[0],team:P.name,sponsor:[P.short.toUpperCase(),''],pat:hash(P.name+'/car')%5,badge:{name:P.name,short:P.short,a:C[0],b:C[1]},wear:.05}},
   // laps in the car before a run begins
   seatBefore(id){let n=0;for(const r of RUNS){if(r.id===id)break;n+=r.laps+1}return n},
   seatNext(){const d=D_(this);return d&&!d.v?RUNS.find(r=>!d.run[r.id])||null:null},
   // the day as a session for the race. key: sd-A to sd-D
-  seatSession(key){this.flush();const d=D_(this),r=runOf(key.split('-')[1]);if(!d||d.v||!r||d.run[r.id]||this.seatNext()?.id!==r.id||d.u.some(u=>!this.E[u]))return null;const used=new Set(),F=d.u.map((u,i)=>this.seatRacer(u,i,used)),n0=this.seatBefore(r.id),P=this.programs[d.p];for(const f of F)f.nc={...f.nc,n0,told:n0>6?.9:0};
+  seatSession(key){this.flush();const d=D_(this),r=runOf(key.split('-')[1]);if(!d||d.v||!r||d.run[r.id]||this.seatNext()?.id!==r.id||d.u.some(u=>!this.E[u]))return null;const used=new Set(),F=d.u.map((u,i)=>this.inCar(u,this.seatRacer(u,i,used),r.id)),n0=this.seatBefore(r.id),P=this.programs[d.p];for(const f of F)f.nc={...f.nc,n0,told:n0>6?.9:0};
     if(r.id==='A'&&d.b&&this.wc.S.d[d.b]){const b=this.carRacer(d.b,this.wc.S.d[d.b],{n:new Set([1,2,3,4,5,6]),c:used});b.team={name:P.name,a:programInfo(d.p).colour[0],b:programInfo(d.p).colour[1]};b.gear=this.seatGear(P,programInfo(d.p).colour);b.num=77;b.bench=1;F.unshift(b)}
     let grid=F.map((_,i)=>i);if(!r.live){const B=d.run.B||{};grid=F.map((f,i)=>[i,B[f.uid]?.b||999]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}const t=TRACKS[WHERE];
     return{id:r.id,kind:r.live?'qualifying':'final',name:r.name,laps:r.laps,round:Math.min(10,d.r+1),season:d.s,wet:d.wet,track:t.id,place:t.place,trackName:t.name,league:'seat',leagueName:'Single-seater day',format:{laps:r.laps,kind:r.live?'qualifying':'final'},entries:F,grid,relations:null,cars:true,seat:{run:r.id,task:d.task,long:r.id==='C'},program:P.name,scout:SCOUTS[d.p].name}},
@@ -78,7 +80,7 @@ const M={
       if(this.ag.has(o.uid)){const m=this.ag.S.m[o.uid];this.ag.move(o.uid,'mo',{sign:9,back:4,watch:0,no:-7}[k],`Single-seater day: ${word}`,'sd');m.name=r2(cl(m.name+{sign:1.2,back:.5,watch:.15,no:-.1}[k],0,2));this.ag.write(o.uid,`Single-seater day: ${word}`,k==='no'?'bad':k==='watch'?'plain':'good',null)}
       return{uid:o.uid,n:o.n,k,t:say.slice(1,-1),name:o.name,word,tone:{sign:'good',back:'good',watch:'plain',no:'bad'}[k]}});d.scout=W.name;this.V++;this.save();return d.v},
   // for the page
-  seatView(){const d=D_(this);if(!d)return null;const P=this.programs[d.p];return{...d,program:P.name,scout:SCOUTS[d.p].name,colour:programInfo(d.p).colour,free:freePlaces(this,d.p),bench:this.wc.S.d[d.b]?this.wc.S.d[d.b].f+' '+this.wc.S.d[d.b].l:null,benchT:d.run.A?.[d.b]?.b||0,now:d.s===this.S.season&&(d.r===this.S.round),next:this.seatNext(),runs:RUNS,taskInfo:TASKS[d.task],who:d.u.map(u=>this.seatSheet(u)).filter(Boolean)}},
+  seatView(){const d=D_(this);if(!d)return null;const P=this.programs[d.p];return{...d,program:P.name,scout:SCOUTS[d.p].name,colour:programInfo(d.p).colour,free:freePlaces(this,d.p),bench:this.wc.S.d[d.b]?this.wc.S.d[d.b].f+' '+this.wc.S.d[d.b].l:null,benchT:d.run.A?.[d.b]?.b||0,now:d.s===this.S.season&&(d.r===this.S.round),next:this.seatNext(),runs:RUNS,taskInfo:TASKS[d.task],who:d.u.map((u,i)=>{const o=this.seatSheet(u);if(o){const k=this.seatRacer(u,i,new Set());o.ovr=this.inCar(u,k,this.seatNext()?.id||'D').ovr;o.ovr0=OVERALL(this.E[u].driver)}return o}).filter(Boolean)}},
 };
 delete M.seatRun;
 export const install=P=>{for(const k in M)P[k]=M[k]};

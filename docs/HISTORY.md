@@ -2,6 +2,11 @@
 
 Times are New York time.
 
+## 28 December 2026 – 14:43: overall in a new class, evaluation days, kart qualifying
+- A driver who moves up to a new car class now clearly starts lower and catches up at their own pace: naturals lose about 2 points of overall, slow learners 6 to 10, and it takes 3 to 16 rounds by class and type (`CARS`, `carGap` in js/adapt.js, `lost` in js/authority.js). A test day in that class before the season counts as one round. The driver page says what the overall is now and what it will be.
+- Evaluation days show the overall for the car of the day beside the one in the own class (`inNew` in js/stepday.js, `inCar` in js/seatday.js), and pace, craft and consistency come from the same figure. It rises over the runs of the day. Measured over three seasons: Grand Prix rookies 96 at home, 89 at the start of the test, 92 at its end; first laps 2.5 s off the regulars, 0.5 s after six laps. Test: test/cars2/evalpace.mjs.
+- Kart qualifying: passing was switched off for the whole session, so a quicker driver could only follow. Now a driver leaves more room on the out lap when the kart ahead is slower, passes it when it costs time, and lifts before the line to start afresh when a lap is spoiled anyway. At Valdoro drivers who sat behind a slower kart for more than half the session fell from 6% to 1%, in the rain from 10% to 7%. Races are unchanged. Test: test/cars2/kq.mjs (every session driven twice, with and without traffic).
+
 ## 28 December 2026 – 00:22: Grand Prix rookie test
 - After the last round the ten Grand Prix teams each put one driver without a Grand Prix start (aged 17 to 26, from GP Challenger or GP Prospect) into their car, at Qasr Marin, Castelnuovo or Sakurano in turn. Two regular Grand Prix drivers set the times to aim for. Three runs as on the other test days: first laps with the engineer's task, new tyres, a long run.
 - Every team answers: on the list for a race seat, a test role, stays in touch, or no. The answer counts for one season when race seats, reserve and test roles are given out (js/authority.js `val`, `hire`).

@@ -6,7 +6,8 @@
 Cadet karts, junior karts, KZ2 and KZ gearbox karts, then National cars, Regional cars, GP Prospect, GP Challenger and Grand Prix. Drivers who do not reach Grand Prix can race in endurance, open-wheel, electric or Aurora (women, 16 to 25) series or work for a Grand Prix team as reserve, development or simulator driver. Skipping a class is possible through an appeal to the governing body and stays rare on purpose.
 
 ## A race weekend
-- **Karts:** 100 to 126 drivers per series, qualifying from the pit lane, heats, finals with up to 36 karts.
+- **Karts:** 100 to 126 drivers per series, qualifying from the pit lane, heats, finals with up to 36 karts. In qualifying a driver leaves room behind a slower kart, passes it if it costs time, and gives up a spoiled lap to start the next one with a gap.
+- **New in a class:** the overall drops when a driver changes to a car they have never raced and comes back at their own pace (natural, quick, steady or slow). Evaluation days show both figures: in the car of the day and in the own class.
 - **National cars:** three series of 28 cars, a 12-minute qualifying against the clock, a race of nine laps. Ten rounds at ten different circuits (`natPlace` in js/authority.js). Only circuits that are drawn can be watched, the computer runs the others. Every season starts at another circuit. The classes above also never visit a circuit twice in a season.
 
 ## The start

@@ -16,9 +16,12 @@ const STEP={junior:{big:.8,what:'A heavier kart with more power and grip',k:{cor
 export const stepOf=k=>STEP[k]||STEP.up;
 // points missing after n rounds in the class. Learning is quick at first
 export const missing=(type,step,n)=>{const T=TYPES[type],q=cl(1-n/T.rounds,0,1);return T.lose*stepOf(step).big*q**1.3};
+// the same for cars, where one figure stands for speed: nobody is at home in a car he has never raced, not even the quick learners. n may start above 0 for somebody who has tested the car
+const CARS=[[1.8,3],[4,6],[6.4,10],[8.8,16]];
+export const carGap=(type,step,n)=>{const[a,r]=CARS[type],q=cl(1-n/r,0,1);return a*stepOf(step).big*q**1.3};
 // {stat: points} for a kart driver, or null
 export function costs(uid,stat,step,n){const v=missing(adapts(uid,stat),step,n);if(v<.4)return null;const K=stepOf(step).k,o={};for(const k in K)o[k]=-v*K[k];return o}
 // what people around the driver can say after n rounds: they do not know before they have seen some
-export function reading(uid,stat,step,n){const t=adapts(uid,stat),T=TYPES[t],left=Math.max(0,T.rounds-n),v=missing(t,step,n),S=stepOf(step);
+export function reading(uid,stat,step,n,car){const t=adapts(uid,stat),T=TYPES[t],left=Math.max(0,(car?CARS[t][1]:T.rounds)-n),v=car?carGap(t,step,n):missing(t,step,n),S=stepOf(step);
   return{type:n<2?null:T.key,name:n<2?'Too early to say':T.name,what:S.what,left,pace:v,
-    text:n<2?`${S.what}. Nobody knows yet how fast the change will go.`:v<.4?(t===0?`${T.text}`:'The change is behind them.'):`${T.text} ${v>5?'Still a long way from full speed.':v>2?'Getting closer every round.':'Almost there.'}`}}
+    text:n<2?`${S.what}. Nobody knows yet how fast the change will go.`:v<.4?(t===0?`${T.text}`:'The change is behind them.'):`${car?T.text.replace('new kart','new car'):T.text} ${v>5?'Still a long way from full speed.':v>2?'Getting closer every round.':'Almost there.'}`}}
