@@ -1,0 +1,9 @@
+// an invitation accepted while a race weekend is running: team, suit, kart and program must follow after that round. node midweek.mjs <dir> [dir that wrote the save]
+const [,,dir='car24',old]=process.argv;const load=d=>import(new URL(`../../${d}/js/career.js`,import.meta.url).href);const{Career}=await load(old||dir),N=(await load(dir)).Career;
+let bad=0,n=0,kinds={};for(const seed of[31,8,40,3,17,22]){const mem={d:{},getItem(k){return this.d[k]??null},setItem(k,v){this.d[k]=v},removeItem(k){delete this.d[k]}};const c=new Career({store:mem,seed}),A=c.ag;
+ while(!c.over){for(const x of A.scouts().sort((p,q)=>(p.rank??99)-(q.rank??99)))if(A.ids.length<3)A.sign(x.uid);A.fill();let g=0;while(!A.toWeekend(false)&&g++<50){const q=A.S.scene;if(q)A.answer(q.def)}
+  const W=[];if(c.S.round===5&&A.ids[0]&&!A.letters(A.ids[0])&&c.S.prog[A.ids[0]]==null){A.S.iv||={};A.S.iv[A.ids[0]]={s:c.S.season,r:5,to:6,win:0,L:[{k:'p',p:7}],no:[]}}
+  for(const u of A.ids){const x=A.letters(u);if(!x||x.yes!=null)continue;const o=x.L[x.fav],name=x.V[x.fav].name,was=c.E[u].team.name;if(A.accept(u,x.fav)){W.push([u,o,name]);kinds[o.k]=(kinds[o.k]||0)+1;if(c.E[u].team.name!==was)console.log('too early',was,c.E[u].team.name)}}
+  c.playRound();for(const u of A.ids)A.S.m[u].tr=Math.max(A.S.m[u].tr,55);c.save();const c2=old?new N({store:mem,seed:1}):c;
+  for(const[u,o,name]of W){const e=c2.E[u];if(!e)continue;n++;const r=c2.racer(e),ok=o.k==='p'?e.program===o.p&&e.status!=='i'&&!!r.gear.badge:e.team.name===name&&e.status==='t'&&r.team.name===name&&r.gear.team===name;if(!ok){bad++;console.log('BAD',seed,c.S.round,name,e.status,e.team.name,e.program,r.gear)}else if(n<4)console.log(name,'->',e.team.name,JSON.stringify(r.gear).slice(0,170))}}}
+console.log('accepted in a running weekend',n,JSON.stringify(kinds),'bad',bad)

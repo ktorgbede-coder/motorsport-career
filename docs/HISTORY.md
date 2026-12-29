@@ -2,6 +2,11 @@
 
 Times are New York time.
 
+## 29 December 2026 – 11:27: accepted contracts begin after the weekend
+- Reported 11:19: after round 5 an accepted offer did not change team, suit or kart. An invitation accepted while a weekend was running was written down for the next round, but nobody applied it when the round ended (only a reload did).
+- js/career.js: `changeOver()` runs right after the round counter goes up; `S.tc[uid]` now also holds the round it begins and the old team, so a driver who already has a team keeps it until the weekend is over. `joining(uid)` feeds a line on My drivers.
+- Test: test/bond/midweek.mjs (old version 12 of 15 wrong, now 0, also from old saves).
+
 ## 29 December 2026 – 10:21: junior team and engineer reports
 - Asked 10:06: the scouting report goes away once a driver is in cars; the junior team, or the engineer without a program, should say something instead.
 - js/carsheet.js: `teamReport(c,id)` (pure) and `teamViews` (page part). A junior is judged by the program with its real limits (first 12, or 14 in GP Challenger; age 22), everybody has a race engineer with a name. Texts come from results, team mate, expected place, abilities, style, new class and rivals.
