@@ -269,3 +269,8 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - The game may hold 512 files; it has 512.
 - a/safecar_bin.json: six counts, two wheel positions, then body, front wheel, rear wheel (places, directions, colour + shade, surface, triangles). Surface w is the light: 0 none, 1 and 2 amber sides, 3 green, 4 head and tail.
 - `race.solo` (evaluation days of karts): start gaps `lap*1.04/n`.
+
+### Sponsors of the agency (js/bond.js)
+`S.ag.m[uid].sp=[{f firm,pay,s season,r signed before round (0-based),to last round,got,one}]`. The round of the signature is paid at once, `instalment` pays later rounds in `settle`. `backed` = agency or family sponsor, used by the promise and the "money" meter. `fx.sp={f,pay,n,one}` in an answer signs one. `m.deal` is gone (`mend` converts old saves once, flag `S.ag.sm`).
+### Cars in the championship tables
+`carsOn` in js/report.js (view leagues, rung cars); league keys are class key + group (`nat0`, `gp0`, `end1`).

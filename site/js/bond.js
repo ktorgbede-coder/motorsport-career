@@ -1,6 +1,6 @@
 // What a driver wants from the manager: tastes, promises, rival agencies, and every move of trust and confidence with its reason.
 // Pure logic like days.js, which calls it (a = the Agency). Per driver: m.why [[meter,change,text,season,round,id]], m.pr promises, m.rv rival agency, m.seen days without a meeting, m.kn what you have found out, m.tg last answers
-import {STATS} from './race.js';
+import {STATS} from './race.js';import {FIRMS} from './families.js';
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0},u01=s=>hash(s)/4294967296;
 const cl=(x,a,b)=>x<a?a:x>b?b:x,r2=x=>Math.round(x*100)/100,fin=Number.isFinite,mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,pick=(A,s)=>A[Math.floor(u01(s)*A.length)];
 const SKILL=STATS.filter(s=>s.kind==='skill'&&s.key!=='experience');
@@ -31,7 +31,7 @@ export const PROM={
   calls:{want:'time',tag:'care',offer:'A meeting every round, good results or bad',name:'A meeting every round',span:4,good:8,bad:-10,each:x=>x.talks>=1},
   rest:{want:'time',tag:'care',offer:'Enough rest: energy of 50 or more at every race',name:'Energy of 50 or more at every race',span:4,good:6,bad:-8,each:x=>x.en>=50},
   tests:{want:'track',tag:'plan',offer:'Two test days in the next three rounds',name:'Two test days',span:2,good:8,bad:-12,need:2,add:x=>x.tests},
-  sponsor:{want:'money',tag:'money',offer:'A sponsor for every round, within four rounds',name:'A sponsor who pays every round',span:3,good:9,bad:-11,done:x=>x.deal>0},
+  sponsor:{want:'money',tag:'money',offer:'A sponsor within four rounds',name:'A sponsor',span:3,good:9,bad:-11,done:x=>x.backed},
   school:{want:'school',tag:'school',offer:'School stays above 55, or we stop testing',name:'School above 55',span:9,good:7,bad:-9,each:x=>x.sc>=55},
   seat:{want:'seat',tag:'push',offer:'A place in a kart team before next season',name:'A place in a kart team',end:true,good:11,bad:-12,done:x=>x.seat},
   program:{want:'program',tag:'push',offer:'A place in a junior program before next season',name:'A place in a junior program',end:true,good:14,bad:-14,done:x=>x.program}};
@@ -39,10 +39,28 @@ const frac=(a,e)=>a.rank(e)/a.size(e);
 // how likely it is that the word can be kept, 0 to 1
 export function real(a,uid,k){const e=entry(a,uid),f=frac(a,e),g=mean(e.grades.filter(fin))||6,A=e.driver.age;return k==='program'?cl((.3-f)*2.4+(g-6)*.12+(A<=14?.15:A===15?0:-.35),0,1):k==='seat'?e.status!=='i'?1:cl(.75-f*.9+(g-6)*.1,.05,.95):k==='sponsor'?cl(.75-f*.5,.2,.8):k==='school'?cl(((a.S?.m[uid]?.sc??70)-48)/20,0,1):.85}
 const chance=v=>v>.6?'You can probably keep this':v>.3?'Hard to keep':'You will probably break this';
-export const may=(a,uid,k)=>{const e=entry(a,uid);return!(k==='seat'&&(e.cars||e.status!=='i')||k==='program'&&(e.cars||e.program!=null||e.driver.age>16)||k==='school'&&e.driver.age>16||k==='sponsor'&&(a.S?.m[uid]?.deal>0||e.program!=null)||(a.S?.m[uid]?.pr||[]).some(p=>p.k===k&&!p.st))};
+export const may=(a,uid,k)=>{const e=entry(a,uid);return!(k==='seat'&&(e.cars||e.status!=='i')||k==='program'&&(e.cars||e.program!=null||e.driver.age>16)||k==='school'&&e.driver.age>16||k==='sponsor'&&(backed(a,uid)||e.program!=null)||(a.S?.m[uid]?.pr||[]).some(p=>p.k===k&&!p.st))};
 export function promise(a,uid,k){const S=a.S,m=S?.m[uid],P=PROM[k];if(!m||!may(a,uid,k))return null;const r=S.r+(a.locked?1:0),p={k,s:S.s,r,to:P.end?9:Math.min(9,r+P.span),n:0,st:0};(m.pr||(m.pr=[])).push(p);if(m.pr.length>8)m.pr.splice(m.pr.findIndex(x=>x.st),1);return p}
 const close=(a,uid,p,ok,why)=>{const P=PROM[p.k],F=entry(a,uid).driver.first;p.st=ok?1:2;move(a,uid,'tr',ok?P.good:P.bad,ok?`You kept your word: ${P.name[0].toLowerCase()+P.name.slice(1)}`:`Broken promise: ${P.name[0].toLowerCase()+P.name.slice(1)}${why?' '+why:''}`,'p'+p.k);if(!ok)move(a,uid,'mo',-3,'Let down by a broken promise','pb');fame(a,ok?3:-4);a.write(uid,ok?`Promise kept: ${P.name}`:`Promise broken: ${P.name}. ${F} will not forget it`,ok?'good':'bad',null);if(!ok)a.S.m[uid].hurt=p.k};
-const facts=(a,uid)=>{const e=entry(a,uid);return{seat:e.cars||e.status!=='i'||e.program!=null,program:e.program!=null,deal:a.S.m[uid].deal||0}};
+const facts=(a,uid)=>{const e=entry(a,uid);return{seat:e.cars||e.status!=='i'||e.program!=null,program:e.program!=null,backed:backed(a,uid)}};
+// ---- sponsors the agency has found. m.sp=[{f:firm,pay (every round),s:season,r:round it was signed in,to:last round it pays,got:paid so far,one:1 for a single payment}]. The first payment comes on the day of the signature
+const BIG=['Norhaven Freight','Castellan Tools','Oriel Clocks','Tamsin Insurance','Verano Cruises','Kordt Machinery','Halden Foods','Brisk Telecom','Solvey Lighting','Marrow & Pike'];
+export const firmFor=(a,uid,k)=>{const L=entry(a,uid).cars?BIG:FIRMS.map(f=>f[0]),used=(a.S.m[uid]?.sp||[]).map(p=>p.f).concat(family(a,uid)),F=L.filter(f=>!used.includes(f));return pick(F.length?F:L,uid+'/firm/'+k)};
+const family=(a,uid,r)=>{const f=entry(a,uid)?.cars?null:a.c.family?.(uid,r);return(f?.now||[]).map(d=>d.firm)};
+export const sponsors=(a,uid,r=a.S?.r)=>{const S=a.S;return(S?.m[uid]?.sp||[]).filter(p=>p.s===S.s&&r<=p.to)};
+// is anybody paying, the agency's sponsor or one the family has found?
+export const backed=(a,uid,r)=>sponsors(a,uid,r).length>0||family(a,uid,r).length>0;
+export const signSponsor=(a,uid,x)=>{const S=a.S,m=S.m[uid],p={f:x.f,pay:x.one?0:x.pay,s:S.s,r:S.r,to:Math.min(9,S.r+x.n-1),got:x.pay,...(x.one?{one:1}:{})};(m.sp||(m.sp=[])).push(p);if(m.sp.length>8)m.sp.shift();S.money+=x.pay;settled(a,uid);return p};
+// what they pay for round r; the round they signed in has been paid already
+export const full=(a,uid)=>sponsors(a,uid).filter(p=>p.pay).length>=3;
+export const instalment=(a,uid,r)=>{let v=0;const who=[];for(const p of sponsors(a,uid,r))if(p.pay&&r>p.r){v+=p.pay;p.got+=p.pay;who.push(p.f)}return{v,who}};
+export const sponsorText=p=>p.one?`${p.f} paid ${eur(p.got)} for a day at the races`:p.r===p.to?`${p.f} paid ${eur(p.got)}`:`${p.f} pays ${eur(p.pay)} a round until ${p.to>8?'the season ends':'round '+(p.to+1)}${p.got?`, ${eur(p.got)} so far`:''}`;
+// a sponsor was promised and is there now: the promise is settled on the spot
+export function settled(a,uid){const m=a.S?.m[uid];if(!m||!backed(a,uid))return;for(const p of m.pr||[])if(p.k==='sponsor'&&!p.st)close(a,uid,p,true);if(m.hurt==='sponsor'){m.hurt=null;move(a,uid,'tr',5,'The sponsor came after all, later than promised','late')}}
+// the season is over: a sponsor for the whole season stays when the results were good
+export function renew(a,uid,s){const m=a.S.m[uid],g=mean(entry(a,uid)?.grades?.filter(fin)||[]),L=(m.sp||[]).filter(p=>p.s===a.S.s&&p.pay&&p.to>8&&p.to>p.r+3);m.sp=[];for(const p of L){const ok=g>=6.2;if(ok)m.sp.push({f:p.f,pay:p.pay,s,r:-1,to:9,got:0});a.write(uid,ok?`${p.f} stays as a sponsor for another season`:`${p.f} does not go on as a sponsor. They had hoped for better results`,ok?'good':'bad',null)}}
+// saves from before 29 December 2026: a one-off payment did not count as a sponsor, and a family's own sponsor neither
+export function mend(a){const S=a.S;if(!S||S.sm)return;S.sm=1;for(const uid of a.ids){const m=S.m[uid],K=(S.log||[]).filter(x=>x[5]===uid&&x[0]===S.s&&/(They agree on the spot|They pay for the day and love it)\./.test(x[3]));if(m.deal>0)(m.sp||(m.sp=[])).push({f:firmFor(a,uid,'old'),pay:m.deal,s:S.s,r:S.r-1,to:9,got:0});else if(K.length)(m.sp||(m.sp=[])).push({f:firmFor(a,uid,'old'),pay:entry(a,uid).cars?190:110,s:S.s,r:S.r-1,to:Math.min(9,S.r+3),got:0});delete m.deal;if(!backed(a,uid)&&!K.length)continue;let n=0;for(const p of m.pr||[])if(p.k==='sponsor'&&p.s===S.s){if(p.st===2){p.st=1;n++;move(a,uid,'tr',14,'The sponsor counts after all','psponsor');fame(a,7)}else if(!p.st)close(a,uid,p,true)}if(n){if(m.hurt==='sponsor')m.hurt=null;a.write(uid,'The sponsor counts after all, and the promise is kept','good',null)}}}
 // promises about next season, once the places have been given out
 export function overWinter(a){const S=a.S;for(const uid of a.ids)for(const p of S.m[uid].pr||[])if(!p.st&&p.s<S.s){const P=PROM[p.k],x=facts(a,uid);if(P.end)close(a,uid,p,P.done(x),'');else p.st=3}}
 // ---- a day has passed
@@ -59,7 +77,7 @@ export function round(a,uid,x){const S=a.S,m=S.m[uid],e=entry(a,uid),F=e.driver.
   if(x.en<42)move(a,uid,'tr',-3.5,`Sent into ${t} with energy ${Math.round(x.en)}`,'enT');
   const talks=cnt('talk'),tests=cnt('test');
   if(!fresh){W.forEach((w,i)=>{const q=i?.55:1,go=(v,s)=>move(a,uid,'tr',v*q,s,'w'+w);if(w==='time')talks>1?go(3,'You took your time twice'):talks?go(1,'You made time for a meeting'):go(-3.5,'Not one meeting with you before '+t);
-      if(w==='track')tests?go(2.5,'A test day, the thing '+F+' likes best'):m.tests>=9||go(-2.5,'No test day before '+t);if(w==='money'&&e.program==null&&!e.cars)m.deal||cnt('sponsor')?go(2,'You work on the money'):go(-2.5,'The family pays alone, and nobody looks for a sponsor');
+      if(w==='track')tests?go(2.5,'A test day, the thing '+F+' likes best'):m.tests>=9||go(-2.5,'No test day before '+t);if(w==='money'&&e.program==null&&!e.cars)backed(a,uid,x.r)||cnt('sponsor')?sponsors(a,uid,x.r).length?go(2.5,sponsors(a,uid,x.r)[0].f+' helps to pay, thanks to you'):cnt('sponsor')&&go(2,'You went looking for a sponsor'):go(-2.5,'The family pays alone, and nobody looks for a sponsor');
       if(w==='seat'&&!e.cars&&e.status==='i')cnt('scout')?go(3,'You talked to a kart team'):go(-2.5,'No talks with kart teams before '+t);if(w==='program'&&!e.cars&&e.program==null)cnt('evaluation')?go(4,'You brought a junior program to the track'):P.filter(k=>['gym','sim','coach','test'].includes(k)).length>5?go(.8,'Works hard towards a junior program'):go(-2,'Little training for somebody who wants into a junior program');
       if(w==='school'&&e.driver.age<=16)m.sc>=62?go(2,'School goes well next to the racing'):m.sc<52&&go(-3.5,'School suffers, and the parents notice')});
     const mine=P.filter(k=>a.isYou(k)).length;for(const o of a.ids)if(o!==uid){const n=Object.values(S.m[o].plan).filter(k=>a.isYou(k)).length;if(n-mine>=2)move(a,uid,'tr',-2.5,`You gave ${n} days to ${entry(a,o).driver.last} and ${mine||'none'} to ${F}`,'oth')}}

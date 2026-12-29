@@ -1,0 +1,8 @@
+// sponsors: every yes pays at once, shows, settles the promise; and an old save is put right
+import {Career} from '../../car15/js/career.js';import * as BO from '../../car15/js/bond.js';import {money} from '../../car15/js/days.js';
+const mem={d:{},getItem(k){return this.d[k]??null},setItem(k,v){this.d[k]=v},removeItem(k){delete this.d[k]}};
+let c=new Career({store:mem,seed:+process.argv[2]||31}),A=c.ag;c.playRound();
+for(const x of A.scouts().slice(0,3)){A.negotiate(x.uid);let g=0;while(A.asking&&g++<9)A.reply(0)}for(const x of A.scouts())if(A.ids.length<2)A.sign(x.uid);
+const say=[];for(const u of A.ids)BO.promise(A,u,'sponsor');console.log(A.ids.length,'drivers, promises',A.ids.map(u=>BO.list(A.S.m[u]).map(p=>p.name+p.st).join()));
+let want=0;while(!c.over){for(const [j,u] of A.ids.entries())for(const i of [3+j*2])if(A.free[i])A.plan(u,i,'sponsor');let g=0;while(!A.toWeekend(false)&&g++<40){const q=A.S.scene;if(!q)continue;if(q.kind==='sponsor'){const i=want++%q.options.length,b=A.S.money,t=A.S.m[q.uid].tr;const r=A.answer(i);say.push([c.round+1,q.title,q.options[i].text,q.options[i].odds,r.say,A.S.money-b,(A.S.m[q.uid].tr-t).toFixed(1),JSON.stringify(r.effects.map(x=>x[0]))].join(' | '))}else A.answer(q.def)}c.playRound();for(const u of A.ids)say.push('   '+c.E[u].driver.last+': '+A.view(u).backers.join('; ')+' // '+A.view(u).promises.map(p=>p.name+':'+p.st).join(','))}
+console.log(say.join('\n'));console.log(A.S.log.filter(x=>/Round/.test(x[3])).slice(-3).map(x=>x[3]).join('\n'));c.rollover();console.log(A.S.log.slice(-6).map(x=>x[3]).join('\n'));for(const u of A.ids)console.log(A.view(u).backers,A.view(u).deal,BO.backed(A,u))

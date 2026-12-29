@@ -1,6 +1,6 @@
 # Status
 
-Last updated 28 December 2026, 15:24 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, the most allowed: join small files before adding any.
+Last updated 28 December 2026, 23:01 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, the most allowed: join small files before adding any.
 
 ## Live
 

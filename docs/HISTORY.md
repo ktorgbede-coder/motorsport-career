@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 28 December 2026 – 23:01: sponsors that count, and the Cars table
+- The owner (22:50): sponsors agree to pay, nothing seems to happen, and a driver still complains that there is none. Cause: only one of the three answers on a sponsor day was written down as a sponsor, the other two paid once without a trace, a sponsor found by the family did not count either, and the money of a round was hidden in the share.
+- Now every yes is a contract with a named firm (`m.sp` in js/bond.js: `signSponsor`, `sponsors`, `backed`, `instalment`, `renew`). The amounts stand on the answers, the first money comes on the day, the log of each round names the sponsor and the sum, the firm's name goes on the kart or car, and a promised sponsor is settled on the spot. Three paying sponsors at most. A sponsor for the whole season stays when the average grade was 6.2 or better.
+- Old saves: sponsors that had agreed this season go on paying for four rounds, and a promise broken because of this counts as kept, with the trust given back (`mend`). Tests: test/bond/spons.mjs, sponsold.mjs.
+- The owner (22:53): open "Cars" in the championship tables. It now lists the five single-seater classes (eight series) and the other car series with team, points, wins, podiums and licence points; beside it the driver with results per circuit, licence, road to Grand Prix, team page and full profile (`carRows`, `carDetail` in js/council.js).
+
 ## 28 December 2026 – 15:24: a realistic safety car
 - The owner found the first one too cartoony (14:56) and sent a photo of a real one. New model: our own sports coupe in petrol blue with orange stripes, glass, headlamps, light strip at the back, grille, splitter, diffuser, exhausts, mirrors, rear wing, a light bar with working amber and green lamps and wheels with brake discs and calipers. About 104,000 triangles.
 - The body is one formula, cut and coloured by region, then thinned (safecar/build in this repository as build/safecar: `python3 build.py && python3 out.py`; `prev.py` for pictures). The shade in hollows is worked out in advance and stored per point.
