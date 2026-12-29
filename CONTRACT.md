@@ -311,3 +311,6 @@ Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after l
 - `T.deck` (track.js): the upper road of the viaduct, `T.LEVEL[i]=1` on it. surface.js closes the barriers in (`DECKW`), director.js keeps cameras out of the bridge, race.js never parks a car on it.
 - `KP` = clearings at the stands: neither trees nor vines grow there. A venue that builds on serra.js must empty `H.keep` first.
 - `V.view` sets the far end of the camera (`camera.userData.far`); director.js and ceremony.js keep to it.
+
+## Season history (js/resume.js)
+`Career.resume(id)` gives {rows, here, total, rookie, cls, line} for kart and car drivers, newest season first. `sinceLine(c,id)` and `seasons(c,id,most)` are the page parts (class rsl, rsm in menu.css and hud.css). Written at the turn of the year by `keepYear` before anybody changes seats; `dropYears` forgets drivers who left. A team is an index in the league's list, -1 the family, a string a factory team. Invented seasons with number 1 or higher (drivers who arrive later) name races abroad without a result. Test: test/resume/look.mjs <dir> <seed> <seasons>, old.mjs, ui.cjs.

@@ -1,0 +1,10 @@
+// pictures of the season tables. node ui.cjs <car dir> <save.json> <out>
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const[,,dir,save,out]=process.argv;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await(await b.newContext({viewport:{width:1280,height:900}})).newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>/error|warning/.test(m.type())&&!/GPU|GL/.test(m.text())&&console.log('con',m.text().slice(0,200)));
+const t=fs.readFileSync(save,'utf8');await p.addInitScript(t=>{if(!localStorage.getItem('vkr.career2'))localStorage.setItem('vkr.career2',t)},t);
+await p.goto(`http://localhost:8124/${dir}/index.html?gl&manual&q=low&px=.3&track=valdoro`);await p.waitForFunction('window.__ready||window.__err',null,{timeout:110000});
+const ev=s=>p.evaluate(s),shot=async n=>{await p.waitForTimeout(400);await p.screenshot({path:out+n+'.png'})},see=(root,n)=>ev(`(()=>{const e=${root}.querySelector('${n}');if(e)e.scrollIntoView({block:'center'});return !!e})()`);
+await ev(`__g.hud.begin(false);var M=__g.hud.menu,C=M.c,W=C.wc.S.d,K=Object.values(C.E),of=r=>K.filter(e=>C.L[e.league].rung===r),kz=of('kz').sort((a,b)=>b.driver.age-a.driver.age)[3].uid,cad=of('cadet').find(e=>C.resume(e.uid).rookie).uid,gp=Object.keys(W).filter(i=>W[i].k==='gp').sort((a,b)=>W[b].a-W[a].a)[0],nat=Object.keys(W).find(i=>W[i].k==='nat'&&W[i].h.length>1)||Object.keys(W).find(i=>W[i].k==='nat');M.open('home')`);
+for(const[n,u]of[['kz','kz'],['cad','cad'],['gp','gp'],['nat','nat']]){await ev(`M.see(${u})`);await shot(n+'a');console.log(n,await see('M.sh','.rsm'),await ev(`JSON.stringify(C.resume(${u}).line)`));await shot(n+'b')}
+await ev(`M.pad('leagues',x=>x.openDriver(kz))`);await shot('pad1');console.log('pad',await see('document','.rsm'));await shot('pad2');
+await ev(`__g.hud.paddock.close();(()=>{const k=__g.hud.race?.karts?.[3];if(k)__g.hud.profile(k.id)})()`);await shot('race1');console.log('race',await see('document','.p-deal .rsm'));await shot('race2');
+await b.close()})().catch(e=>{console.log(e.message);process.exit(1)});

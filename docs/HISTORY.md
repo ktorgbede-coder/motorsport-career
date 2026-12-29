@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 29 December 2026 – 09:15: season by season
+- Asked 08:54: hard to tell whether a driver is new in a series; show season history and earlier teams.
+- js/resume.js: every driver page has a table with year, series, team and finish of every season, and a line such as "First season in Junior" or "Fourth season in Grand Prix, 18th year of racing" at the top (scouts' panels, My drivers, Full profile, race panel, Authority). The car tables have a column "Season here".
+- Seasons are written down for good at the turn of the year (`S.yr`, `d.h` with team, wins and group). What lies before a driver's first season in the game is invented from the seed and never changes. Old saves know up to three seasons; their team was not stored, so it is today's team in the same league and a drawn one elsewhere.
+- Repaired: "Full profile" did nothing for drivers outside Junior until the big window had been opened once.
+- qasr_paddock.js joined into qasr.js. Tests in test/resume (2,350 drivers over several seasons, an old save, pictures).
+
 ## 29 December 2026 – 08:44: Dunmarrow Head, the Irish coast
 - First three layouts rejected at 07:22; at 07:30 the owner chose "The double back". 5.2 km, 36 m of climb, counter-clockwise, start straight in the middle. National, Regional and GP Prospect.
 - js/venues/dun.js and dun_land.js: sea cliffs of layered rock with gullies, stacks in the water, 1,800 fields between dry stone walls, village, church, round tower with abbey ruin, lighthouse, sheep, cattle, gulls. All invented, no map data.
