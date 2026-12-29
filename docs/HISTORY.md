@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 29 December 2026 – 07:08: Montefiore, the marble quarry
+- Montefiore is in (layout "The quarry" chosen 02:46, "Yes, put it in" 07:02): 4.98 km from the rim down to the floor of a marble quarry, 46 m below, and back up. National, Regional and GP Prospect.
+- The walls are cut steps of 7 m (js/venues/monte.js, one generator for all terraces); real mountains above Carrara behind them (build/monte_hills.py), the sea behind the paddock, a hill town built with the hands of Castelnuovo, olive terraces, derrick, gantry crane, block yard and pool.
+- Rain in the car classes: drivers leave a longer gap and light contacts hurt less. Wet Regional races at Lac Vernier, Kingsmere and Montefiore lost about 8 of 28 cars before, 4 now.
+- Tested: 17 races at Montefiore dry and wet, the page in both graphics modes, every grandstand looked at, Castelnuovo and Serra Alta compared with before, karts and Lac Vernier loaded. Five small files were joined into others (511 files).
+
 ## 29 December 2026 – 01:45: the pit lane menu, your agency, Lac Vernier
 - The owner (29 December, 00:21): money should lead to an agency paddock behind the pit lane menu, with assistants and sizes. At 00:53 they chose "Build both" after a clickable mockup.
 - The game opens on the pit lane (js/lane.js): eight numbered places, the next race and what waits. Points, Calendar and News have pages of their own.

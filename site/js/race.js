@@ -4,10 +4,42 @@
 import {CS} from './carclass.js';
 import {track as T,HALF} from './track.js';
 import {KERBS,PIT,POSTS,BIG,RUN,STREET} from './surface.js';import {carBrain,LEN as CLEN} from './carbrain.js';import {formUp} from './formup.js';import {Ride} from './scooter.js';
-import {pitRace,bend} from './pitstop.js';import {pitWalls,NATIONAL} from './pitwall.js';import {fit} from './tyres.js';import {blocking} from './blocked.js';import {tyreStops} from './tyrestop.js';import {safety} from './safety.js';
+import {pitRace,bend} from './pitstop.js';import {pitWalls,NATIONAL} from './pitwall.js';import {fit} from './tyres.js';import {tyreStops} from './tyrestop.js';import {safety} from './safety.js';
 import {decide,classify} from './stewards.js';import {styleOf,slipsOf,rungOfKey} from './style.js';
 import {choose,fxOf,model} from './gpconcept.js';import {LOOK as GPL} from './gpteams.js';
 import {charge,banked,Body,collide,HIT,LINES,WALLD,groundOff,profile,muRoad,H,M,G,CGZ,WB,AP,BRK,GEARS,KZ,CAR,RF,RR} from './physics.js';
+// ---- from here: blocked.js, with names of its own
+const {blocking}=(()=>{
+// Held up in qualifying: the team of the car on the fast lap reports it, the stewards look at it after the flag and may move the offender back on the grid.
+// As in real single-seater racing the penalty is places on the grid, usually three, because a qualifying session has no race time to add seconds to.
+// Pure logic, mixed into Race by race.js next to pitwall.js.
+//   w.bk      Map id -> {lost, aside, t}: seconds this car lost behind somebody on a slow lap, and how much of that time the other one was off the line
+//   race.claims [{id: offender, other: victim, lap, t, lost, moved, warned, hit, own}]   own: seen by race control, nobody had to report it
+//   race.blocks() -> [{...claim, places, res: 'grid'|'warn'|'none'}]   race.gridAfter() -> the cars in the order of the grid, after the penalties
+const cl=(x,a,b)=>x<a?a:x>b?b:x,hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return(h>>>0)/4294967296};
+const KEEP=.9,BACK=3,HARD=5;                                      // seconds that are worth a report, places for blocking, places when it ended in a crash or happened again
+const blocking={
+  // called by the driver's brain while a fast lap loses time behind car o
+  qHeld(k,o,s){if(o.stage==='fly'||o.out||o.rail||o.spin)return;const w=k.wall,M=w.bk||(w.bk=new Map());let b=M.get(o.id);if(!b)M.set(o.id,b={lost:0,aside:0,warned:false});b.lost+=s;if(o.asd)b.aside+=s;if(this.t-(o.wall?.warnT??-99)<20)b.warned=true},
+  // a fast car and a slow one have touched
+  qTouch(a,b,force){if(!this.qs||force<3)return;const p=x=>x.wall?.phase==='push',k=p(a)?a:p(b)?b:null,o=k===a?b:a;if(!k||p(o)||o.rail||k.rail)return;const w=k.wall,M=w.bk||(w.bk=new Map());let x=M.get(o.id);if(!x)M.set(o.id,x={lost:0,aside:0,warned:false});x.hit=Math.max(x.hit||0,force);
+    // off the line: at the edge of the road or beyond. Then the fast one was the careless one
+    x.edge=!!o.asd&&Math.abs(o.b.d)>3.4;this.qReport(k)},
+  // the lap is over, given up or ruined: does the team go to the stewards?
+  qReport(k){const w=k.wall,M=w.bk;w.bk=null;if(!M)return;let id=null,b=null;for(const[i,x]of M)if(!b||x.lost+(x.hit?9:0)>b.lost+(b.hit?9:0)){id=i;b=x}if(!b||!(b.hit&&!b.edge)&&b.lost<KEEP)return;
+    const C=this.claims||(this.claims=[]);if(C.some(c=>c.id===id&&c.other===k.id&&c.lap===k.lap))return;
+    const own=!!b.hit||b.lost>1.6;if(!own&&hash(this.seed+'/'+k.id+'/'+k.lap+'/claim')>.45+.5*w.wq)return;                                    // a weaker pit wall lets it pass
+    C.push({id,other:k.id,lap:k.lap,t:this.t,lost:b.lost,moved:b.lost>0?cl(b.aside/b.lost,0,1):0,warned:b.warned,hit:b.hit||0,edge:!!b.edge,own});this.ev('claim',k.id,id,{lost:b.lost,hit:!!b.hit,own});this.say(k,b.hit?'crashed':'report','wall',id,{x:this.karts.find(x=>x.id===id)?.drv.last||'that car'})},
+  // after the flag. The later cases of a driver weigh more than the first one
+  blocks(){if(this.ruled_&&this.ruled_.n===(this.claims||[]).length)return this.ruled_.R;const seen={},R=[];
+    for(const c of(this.claims||[]).slice().sort((a,b)=>a.t-b.t)){const again=seen[c.id]||0;let v=c.hit?(c.edge?.2:1.0):.50*c.lost-.40*c.moved+(c.warned?.12:0);v+=.35*again+.24*(hash(this.seed+'/'+c.id+'/'+c.other+'/'+c.lap)-.5);
+      const res=v>=.80?'grid':v>=.52?'warn':'none',places=res==='grid'?(c.hit&&!c.edge||again?HARD:BACK):0;if(res!=='none')seen[c.id]=again+1;R.push({...c,res,places})}
+    this.ruled_={n:(this.claims||[]).length,R};return R},
+  gridAfter(){const P={};for(const b of this.blocks())if(b.places)P[b.id]=Math.min(10,(P[b.id]||0)+b.places);const n=this.order.length,G=Array(n).fill(null),rest=[];
+    // everybody with a penalty takes the place he qualified in plus the penalty; the others fill the free places in their order
+    this.order.forEach((k,i)=>{if(!P[k.id])return rest.push(k);let j=Math.min(n-1,i+P[k.id]);while(j<n&&G[j])j++;if(j>=n){j=n-1;while(G[j])j--}G[j]=k});for(let j=0;j<n;j++)G[j]||=rest.shift();return G}};
+return{blocking}})();
+// ---- end of blocked.js
 export function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 const cl=(x,a,b)=>x<a?a:x>b?b:x;
@@ -78,7 +110,7 @@ const FS=M*G*CGZ/WB/2,RS=M*G*(WB-CGZ)/WB/2,STEP=4,ADT=STEP*H,LEN=CAR?CLEN:1.86,G
 // how hungry the drivers are, most of all in the first lap and the last two (in between they sit in the tow and get away together): outside karts hang on, attacks begin in the first corner, covered karts are tried round the outside, a lost place is fought for at once
 const X1=.010,X2=3,X3=.25,X4=.5,X5=1,X6=.9,X7=.25,X8=1.2;const QP=globalThis.XP??.0012,QO=globalThis.XO??1.5;
 const E0=LINES[0].E,E1=LINES[1].E,E2=LINES[2].E,K1=LINES[1].K,SEP=1.84;                            // SEP: room left between two karts side by side
-const WX=[-.03,-.06,.03];                                                                              // rain: following gap in s and m, grip read from the kart ahead
+const WX=CAR?[.07,.9,.03]:[-.03,-.06,.03];                                                                              // rain: following gap in s and m, grip read from the kart ahead
 const PREP=.001;                                                                                         // how well the kart is prepared: drv.prep -0.7 (worn) .. 0 (normal) .. 1 (factory)
 const BX=2.8;                                                                                          // same lane within this many metres counts as blocked
 // how much a corner invites a pass around the outside: a fast one, or one with the next corner the other way, where the outside becomes the inside
@@ -300,7 +332,7 @@ export class Race{
   // ------------------------------------------------------------------------------------------------- damage
   // c: closing speed in m/s, (nx,nz): from this kart towards what it hit
   hurt(k,c,x,z,nx,nz){const b=k.b,D=k.dmg,R=this.R2,s=Math.sin(b.yaw),q=Math.cos(b.yaw),fw=nx*s+nz*q,le=nx*q-nz*s,lz=(x-b.x)*s+(z-b.z)*q,part=fw>.7?'nose':fw<-.7?'rear':le>0?'left':'right';
-    if(k.out&&k.park)return;const care=1-.12*cl(k.q.exp,-1,1)-.10*cl(k.q.aw,-1,1),e=c*care*(1+.35*this.wet)*(.75+.5*R());
+    if(k.out&&k.park)return;const care=1-.12*cl(k.q.exp,-1,1)-.10*cl(k.q.aw,-1,1),e=c*care*(1+(CAR?.10:.35)*this.wet)*(.75+.5*R());
     this.wear(k,part,.008*Math.min(e,3)+(e>2?.060*(e-2)**1.35:0),e,x,z);
     if(part==='nose'){
       if(!D.noseOff&&e>2.7&&R()<(e-2.7)*.45){this.noseOff(k,e>7?2:1,e,x,z)}else if(D.noseOff===1&&e>2.6)this.noseOff(k,2,e,x,z)}

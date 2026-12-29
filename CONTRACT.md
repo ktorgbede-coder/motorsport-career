@@ -291,6 +291,14 @@ Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after l
 - Pictures: a/lane.jpg (places in `LANE` are per cent of it), a/agency.jpg (five sizes below each other, made by test/agency/build.mjs and shot.cjs).
 - Tests: test/agency/seasons.mjs (money over many seasons), broke.mjs and below.mjs (no money), old.mjs (older saves), ui.cjs (pages), place.cjs (the paddock).
 
+## Montefiore (js/venues/monte.js, monte_land.js, a/monte_geo_bin.json)
+- `monte_land.js`: pure heights. `cave(x,z)` the land of the road, `field(x,z)` how far the mountain stands above the road and where marble was cut (table OFF), `outside` the mountain without its terraces.
+- `terraces(H)` in monte.js makes all steps on a 2 m grid (`top`, `id`): rows of blocks, 7 m each, spread so that the last one meets the mountain; holes closed; clearings of stands (H.keep) squared off. `CUT.at(x,z)` height of a step or -999, `CUT.sink` lowers the land mesh below. `groundAt(x,z)` is the real height with steps.
+- `stoneMat` needs the attribute `q` (metres above foot, below edge, chance, 1 = top). No uv on the terraces, so no `normalMap` there.
+- `V.sinkN`: the land mesh takes its normals from the lowered heights (carworld.js). Other circuits keep the old way.
+- castel_land.js and castel_town.js serve both Castelnuovo and Montefiore (`MO`); Castelnuovo's order of random numbers must not change. serra.js serves Serra Alta, Lac Vernier (`LAKE`) and Montefiore (`APU`).
+- build/monte_hills.py bakes sun shadows for the two suns and leaves out hills no eye can see: add eyes there when a hole shows in the mountains.
+
 ## Lac Vernier (js/venues/vernier.js, vernier_land.js, a/vernier_geo_bin.json)
 - Ground, woods and mountains use the shaders of serra.js (`LAKE`); heights of the land and of the Bernese Alps are Copernicus GLO-30 (build/vernier_hills.py), the credit line in the settings covers them.
 - `T.deck` (track.js): the upper road of the viaduct, `T.LEVEL[i]=1` on it. surface.js closes the barriers in (`DECKW`), director.js keeps cameras out of the bridge, race.js never parks a car on it.

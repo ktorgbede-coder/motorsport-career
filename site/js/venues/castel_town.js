@@ -1,7 +1,7 @@
 // Castelnuovo: the old walled town with its castle on the hill inside the banked curve, the terraces below its walls, the road up, and the farms and far villages of the wine country.
 // The town is built on rings of equal hillT (castel_land.js): lane, a row of houses whose backs hold up the next lane, lane, and so on up to the square, the church and the castle.
 import {vec2,vec3,vec4,float,texture,attribute,mix,smoothstep,step,uv,abs,fract,floor,sin,max,min,dot,positionWorld,normalWorldGeometry,cameraPosition,length,normalMap} from 'three/tsl';import {uniform} from '../shared.js';
-import {HILL,HS,hillT,BC,wob,wobK} from './castel_land.js';
+import {HILL,HS,hillT,BC,wob,wobK,MO} from './castel_land.js';   // MO: Montefiore (monte.js) builds its hill town with the same hands: no castle, painted houses, a slim tower
 const PI=Math.PI,[CX,CZ]=HILL,D2=PI/180;
 const PT=(r,a)=>{const q=r*HS(a);return[CX+Math.cos(a)*q,CZ+Math.sin(a)*q]},ANG=(x,z)=>Math.atan2(z-CZ,x-CX);
 // lanes: radius of their middle, half width, height above the plain
@@ -11,8 +11,8 @@ const laneY=(k,a)=>BC+LH[k]+wob(a)*wobK(LR[k]);
 const GATE=183*D2,GATE2=8*D2;
 const spline=(P,st)=>{const o=[];for(let i=0;i<P.length-1;i++){const p=k=>P[Math.max(0,Math.min(P.length-1,k))],[a,b,c,d]=[p(i-1),p(i),p(i+1),p(i+2)],n=Math.max(1,Math.round(Math.hypot(c[0]-b[0],c[1]-b[1])/st));for(let k=0;k<n;k++){const t=k/n,f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);o.push([f(0),f(1)])}}o.push(P.at(-1).slice());return o};
 const ROADP=[[159,196],[148,205],[138,216],[129,227],[121.5,236],[115.5,238.5],[111.5,234],[109.5,225],[108.6,214],[107.6,203],[105.8,193],[102,186],[95,183]].map(([r,a])=>PT(r,a*D2)),ROAD=spline(ROADP,2.2);
-const FARM=[[330,226,.4],[150,250,2.2],[-250,190,1.2],[-120,335,.2],[455,740,2.7],[-300,700,.9],[-790,360,-1.2],[1100,470,-1.9]];
-export const LANES=[[[-300,-262],[-60,-300],[330,-292],[470,-250],[560,-215]],
+const FARM=MO?[[-330,66,1.9],[318,96,2.5],[-410,-236,.3],[352,-238,-.2]]:[[330,226,.4],[150,250,2.2],[-250,190,1.2],[-120,335,.2],[455,740,2.7],[-300,700,.9],[-790,360,-1.2],[1100,470,-1.9]];
+export const LANES=MO?[[[-660,-236],[-420,-262],[-60,-300],[330,-292],[470,-250],[560,-215]],[[-470,-150],[-640,-160],[-738,-70],[-762,90],[-742,230],[-748,330],ROADP[0]],ROAD.filter((_,i)=>i%8===0&&i<ROAD.length-22),[[-300,-262],[-330,-160],[-470,-150]],[[-330,62],[-470,60],[-560,70],[-600,40]]]:[[[-300,-262],[-60,-300],[330,-292],[470,-250],[560,-215]],
   [[262,-20],[276,40],[312,110],[352,170],[412,206],[470,218],[506,214],ROADP[0]],ROAD.filter((_,i)=>i%8===0&&i<ROAD.length-22),
   [[312,110],[250,170],[166,232]],[[352,170],[340,205]],[[166,232],[40,240],[-110,262],[-128,318]],[[-110,262],[-190,214],[-238,200]]];
 export const laneD=(x,z)=>{let m=1e9;for(const l of LANES)for(let i=1;i<l.length;i++){const[a,b]=l[i-1],[c,d]=l[i],u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));m=Math.min(m,Math.hypot(x-a-u*t,z-b-v*t))}return m};
@@ -40,7 +40,7 @@ function build(H){const{THREE,A,U,T,nz,matte,add,W,h,gy}=H,R=H.castelR=H.rng(774
   const stamp=(F,x0,x1,z0,z1,f)=>{const n=Math.max(1,Math.ceil((x1-x0)/.42)),m=Math.max(1,Math.ceil((z1-z0)/.42));for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const a=x0+(x1-x0)*i/n,b=z0+(z1-z0)*j/m,q=F(a,typeof f==='function'?f(a,b):f,b);put(q[0],q[2],q[1])}};
   const LAMPS=[];
   // ================================================================ colours: what the stone, the plaster and the wood reflect
-  const HONEY=[[.44,.305,.150],[.47,.345,.185],[.40,.270,.130],[.45,.325,.185],[.425,.285,.135],[.36,.255,.140]],ASH=[.50,.385,.230],PLAS=[[.46,.325,.150],[.42,.265,.145],[.47,.370,.220],[.43,.295,.125],[.45,.340,.190],[.375,.225,.135],[.48,.395,.265],[.44,.315,.160]],
+  const HONEY=MO?[[.47,.41,.33],[.50,.45,.38],[.43,.37,.29],[.48,.42,.35],[.45,.39,.31],[.39,.33,.26]]:[[.44,.305,.150],[.47,.345,.185],[.40,.270,.130],[.45,.325,.185],[.425,.285,.135],[.36,.255,.140]],ASH=MO?[.66,.645,.61]:[.50,.385,.230],PLAS=MO?[[.52,.345,.125],[.49,.225,.125],[.54,.42,.24],[.50,.27,.185],[.55,.40,.15],[.42,.175,.10],[.56,.48,.36],[.52,.33,.22]]:[[.46,.325,.150],[.42,.265,.145],[.47,.370,.220],[.43,.295,.125],[.45,.340,.190],[.375,.225,.135],[.48,.395,.265],[.44,.315,.160]],
     SHUT=[[.055,.115,.065],[.05,.10,.075],[.12,.065,.035],[.17,.10,.055],[.10,.14,.13],[.20,.155,.10]],DARK=[.035,.026,.02],IRON=[.030,.030,.032],WOOD=[.12,.072,.040],TILE=()=>{const t=rr(.66,1.10),q=rr(-.04,.10);return[t+q,t*.97,t*.93-q]};
   const V=c=>c.map(v=>v*rr(.93,1.07));
   // ================================================================ walls with openings; the face is cut round them so that the panes sit in the depth of the wall. ops: [x, y, w, h]
@@ -79,7 +79,7 @@ function build(H){const{THREE,A,U,T,nz,matte,add,W,h,gy}=H,R=H.castelR=H.rng(774
   const lamp=(F,x,y,z,C)=>{const p=F(x,y,z);bar(FINE.PA,F(x,y+.35,z-.75),F(x,y+.42,z),.018,IRON,4);bar(FINE.PA,F(x,y-.15,z-.75),F(x,y+.40,z-.2),.014,IRON,4);const G=sub(F,x,y,z,0);ring(K.GL,G,-.30,.075,.08,.13,4,[1,1,1,2],{flat:1,a0:PI/4,a1:PI/4+2*PI});ring(FINE.PA,G,.08,.18,.24,.02,4,IRON,{flat:1,a0:PI/4,a1:PI/4+2*PI});LAMPS.push([...p])};
   // ================================================================ a house. Origin on the lane in front, x along it, z to the valley. o.w o.d half width and depth, o.back height of the ground behind, o.fl storeys above that
   const FL=3.0;let HOUSES=0;
-  const house=(F,o_)=>{HOUSES++;const w=o_.w,d=o_.d,bk=o_.back||0,hE=o_.h??bk+FL*(o_.fl||2)+rr(-.2,.5),kind=o_.kind||'x',pit=o_.pit||rr(.30,.40),st=o_.stone??(R()<.60),C=st?[...V(pick(HONEY)),0]:[...V(pick(PLAS)),2],TC=o_.tile||TILE(),u=R()*30,SH=pick(SHUT),v=o_.v||0,foot=o_.foot??-2.2,sur=R()<.55,surC=R()<.7?ASH:HONEY[2],RV=C.slice(0,3).map(q=>q*.86),nf=Math.max(1,Math.floor((hE-.3)/FL)),f0=(hE-.25)/nf;
+  const house=(F,o_)=>{HOUSES++;const w=o_.w,d=o_.d,bk=o_.back||0,hE=o_.h??bk+FL*(o_.fl||2)+rr(-.2,.5),kind=o_.kind||'x',pit=o_.pit||rr(.30,.40),st=o_.stone??(R()<(MO?.20:.60)),C=st?[...V(pick(HONEY)),0]:[...V(pick(PLAS)),2],TC=o_.tile||TILE(),u=R()*30,SH=pick(SHUT),v=o_.v||0,foot=o_.foot??-2.2,sur=R()<.55,surC=R()<.7?ASH:HONEY[2],RV=C.slice(0,3).map(q=>q*.86),nf=Math.max(1,Math.floor((hE-.3)/FL)),f0=(hE-.25)/nf;
     const face=(g,half,y0,sd)=>{const ops=[],q=[],n=Math.max(1,Math.round(half*2/rr(2.4,3.0))),dn=sd==='f'?Math.floor(R()*n):sd==='b'&&bk>0?Math.floor(R()*n):-1,base=sd==='b'?bk:0,fine=sd!=='s';
       for(let k=0;k<nf;k++){const yy=k*f0;if(yy<base-.8)continue;const first=yy<base+.8,topf=k===nf-1&&nf>2,ww=topf?.75:first&&sd!=='b'?.7:.92,hh=topf?rr(.8,1.0):first?.95:rr(1.35,1.5);for(let i=0;i<n;i++){const x=(i+.5)/n*2*half-half+(fine?0:rr(-.3,.3));if(first&&i===dn){const dw=R()<.25?1.9:1.1,ah=R()<.6;if(x-dw/2<-half+.2||x+dw/2>half-.2)continue;const y1=base+(yy<base?0:0),hs=2.05,H_=ah?hs+dw/2*.9:hs+.15;ops.push([x,y1,dw,H_]);q.push({door:V(R()<.6?WOOD:SH),deep:.28,sill:false,arch:ah?hs:0,dw});continue}
           if(R()<(first?.38:sd==='s'?.62:.10)||y0>yy)continue;const oy=yy+(first?1.35:topf?1.05:.95);if(oy+hh>hE-.25)continue;ops.push([x,oy,ww,hh]);const cl=R()<.27;q.push({shut:first&&R()<.6?null:R()<.86?SH:null,closed:cl,sur:sur&&R()<.95,surC,lintel:!sur,box:!cl&&!first&&R()<(o_.flow??.22),rev:RV,fr:R()<.5?[.45,.42,.36]:[.20,.12,.07]});if(cl&&!q.at(-1).shut)q.at(-1).closed=false}}
@@ -140,7 +140,7 @@ function town(H,Q){const{THREE,T,W,gy}=H,{frame,sub,box,quad,ring,bar,wall,fill,
       a+=A}}};
   // ---- the castle stands behind the square; ez points from it over the square to the start straight, ex along the hill
   const ang=Math.atan2(-.87,-.49),ez=[Math.sin(ang),Math.cos(ang)],ex=[Math.cos(ang),-Math.sin(ang)],XY=(a,b)=>[CX+ex[0]*a+ez[0]*b,CZ+ex[1]*a+ez[1]*b],TF=(a,b,r=0,y=0)=>{const[x,z]=XY(a,b);return frame(x,BC+TOP+y,z,ang+r)};
-  const BL=[[-23,23,-34,6],[9,40,7,25],[8,16,22,32],[-39,-17,2,20]],clear=(x,z,m=1)=>{const u=x-CX,v=z-CZ,a=u*ex[0]+v*ex[1],b=u*ez[0]+v*ez[1];return!BL.some(q=>a>q[0]-m&&a<q[1]+m&&b>q[2]-m&&b<q[3]+m)};
+  const BL=[...(MO?[]:[[-23,23,-34,6]]),[9,40,7,25],[8,16,22,32],[-39,-17,2,20]],clear=(x,z,m=1)=>{const u=x-CX,v=z-CZ,a=u*ex[0]+v*ex[1],b=u*ez[0]+v*ez[1];return!BL.some(q=>a>q[0]-m&&a<q[1]+m&&b>q[2]-m&&b<q[3]+m)};
   // houses on the rim of the top, fronts to the uppermost lane
   const rim=()=>{const r1=LR[3]-LW;let a=0;while(a<2*PI-.12){const w=rr(3.6,5.4),r0=r1-8.6,rm=(r1+r0)/2*HS(a),A=2*w/rm,mid=a+A/2,[x,z]=PT((r1+r0)/2,mid),ok=[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]].every(([i,j])=>{const q=frame(x,0,z,nrm(r1,mid))(i*w,0,j*4.4);return clear(q[0],q[2],.3)});if(!ok){a+=.05;continue}const lo=laneY(3,mid);
       if(R()<.12){trees.push(['cyp',x,BC+TOP,z]);a+=A*.5;continue}const F=frame(x,lo,z,nrm((r1+r0)/2,mid));house(F,{w:w+.1,d:4.35*HS(mid),back:BC+TOP-lo,fl:R()<.5?2:R()<.6?1.5:2.6,kind:pick(['x','x','z','hip'])});occ[3].push([a,a+A]);a+=A*1.01}};
@@ -180,7 +180,8 @@ function town(H,Q){const{THREE,T,W,gy}=H,{frame,sub,box,quad,ring,bar,wall,fill,
   {const[a,b]=[LANES[1][0],LANES[1][1]],r=Math.atan2(b[0]-a[0],b[1]-a[1]),F=frame(a[0],gy(...a),a[1],r);for(const s of[-1,1]){box(K.ST,F,s*3-.4,s*3+.4,-.8,2.5,.6,1.4,WC);box(K.ST,F,s*3-.5,s*3+.5,2.5,2.65,.5,1.5,[...ASH,1],{bottom:1});{const B=sub(F,s*3,2.65,1,0);[[0,.12],[.12,.3],[.32,.36],[.52,.28],[.68,.03]].reduce((p,q)=>{ring(K.ST,B,p[0],p[1],q[0],q[1],10,[...ASH,1]);return q})}box(K.ST,F,s>0?3.4:-9,s>0?9:-3.4,-.9,1.15,.8,1.2,WC);
       const g=sub(F,s*2.6,0,1,s>0?-1.35:0);for(let k=0;k<=9;k++){const x=-s*k*.28;bar(K.PA,g(x,.12,0),g(x,1.5+.35*Math.sin((9-k)/9*PI/2),0),.018,IRON,4)}for(const y of[.2,1.35])bar(K.PA,g(0,y,0),g(-s*2.52,y,0),.025,IRON,4)}}
   // ---- the castle
-  {const F=TF(0,-14),w=18,d=15,yc=4,top=12,C=[...HONEY[0],0],C2=[...HONEY[3],0],f0=-3,bt=4.6;
+  if(MO){for(const[a,b,w,d,r]of[[-17,-22,4.6,4.4,0],[-6,-23,5,4.2,0],[5.5,-22,4.8,4.4,0],[17,-20,4.6,4.6,0],[-25,-11,4.4,4.2,PI/2],[-9,-9,5.2,4.2,PI],[4,-8.6,4.8,4.4,PI],[24,-8,4.6,4.4,-PI/2]])if(hillT(...XY(a,b))<39)house(TF(a,b,r),{w,d,fl:R()<.5?2.3:3,kind:pick(['x','x','hip','z']),stone:R()<.2});sq_(TF(14.5,-7.5),2.9,2.9,-1.5,25,[...HONEY[1],0],{foot:.5,by:3,tail:false,mh:1.2,ph:.9,out:.5,slits:5});flag(...TF(14.5,-7.5)(0,25.4,0),5,.7)}
+  else{const F=TF(0,-14),w=18,d=15,yc=4,top=12,C=[...HONEY[0],0],C2=[...HONEY[3],0],f0=-3,bt=4.6;
     for(let s=0;s<4;s++){const[W_,D]=s%2?[d,w]:[w,d],g=sub(F,0,0,0,s*PI/2),G=(a,b,c)=>g(a,b,D+c),gt=s===0;
       if(gt){for(const e of[-1,1])quad(K.ST,G(e<0?-W_:3.4,f0,1.5),G(e<0?-3.4:W_,f0,1.5),G(e<0?-3.4:W_,bt,0),G(e<0?-W_:3.4,bt,0),C,e*9,0)}else quad(K.ST,G(-W_,f0,1.7),G(W_,f0,1.7),G(W_,bt,0),G(-W_,bt,0),C,s*13,0);
       wall(K.ST,G,-W_,W_,bt,top,[],C,s*13,7);box(FINE.ST,G,-W_,W_,bt-.05,bt+.2,-.05,.18,[...ASH,1],{bottom:1,noback:1});crown(G,-W_+3.6,W_-3.6,top,C,{u:s*7});

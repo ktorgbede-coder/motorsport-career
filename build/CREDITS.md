@@ -155,3 +155,4 @@ Models, liveries, tyre lettering and engine sounds made for this game (regcar/, 
 
 ## Safety car (js/safetycar.js, a/safecar_bin.json)
 - Lettering cut from "Saira Semi Condensed" ExtraBold (Omnibus-Type), SIL Open Font License 1.1. Shape, paint and lettering: own work, invented for this game.
+- Montefiore, marble: "Marble Cliff 04" (Amal Kumar) and "Marble Rock 02", Poly Haven, CC0, packed into monte_mar.jpg and monte_mar_n.jpg. Mountains: Copernicus GLO-30 heights, as credited above.
