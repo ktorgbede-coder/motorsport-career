@@ -320,3 +320,6 @@ On a straight (`calm`), closing at more than 0.7 m/s with 1.1 s to the brakes (`
 
 ## Rivals in cars (js/resume.js, installFeuds)
 `S.wc.rl['a|b']=[heat, respect, peak, races, [season, series], history]`; series is class plus group ('nat0') or a kart league. `carFeuds(r)` runs in Authority.round after the places are set; `carPairs(race)` gives `ev.pr` of a watched race; `moveFeuds(left)` at the turn of the year; `feudBook()` builds the book for old saves. `relationships(uid)` and `relations(ids)` cover karts and cars. At most 1,100 pairs, about 90 KB. Page part `rivals(c,id,go,most,past)`, classes rvl/rv/rvb. Short class names such as `cut`, `h` and `hot` are taken in hud.css or menu.css: use a prefix. Tests: test/resume/feud.mjs, feudrace.mjs, feudui.cjs.
+
+## Reports on drivers in cars (js/carsheet.js)
+`teamReport(c,id)` gives `{views:[{who,role,level,tone,text,plan,kind:'jun'|'eng'}],work,good,weak}`, `teamViews(c,id,most,brief)` the page part (classes trp, tr1, trh, trt, trs), `TITLE(d)` its heading. Program limits repeat authority.js: change both. hud.js must import career.js before carsheet.js, otherwise the import circle breaks the start of the game.

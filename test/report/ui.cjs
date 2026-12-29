@@ -1,0 +1,11 @@
+// pictures of the report block. node ui.cjs <dir> menu|race <save> <out>
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const[,,dir,what,save,out]=process.argv;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await(await b.newContext({viewport:{width:1280,height:900}})).newPage();p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,400)));p.on('console',m=>{if(m.type()==="error"||/Error/.test(m.text()))console.log(m.text().slice(0,300))});
+const t=fs.readFileSync(save,'utf8');await p.addInitScript(t=>{if(!localStorage.getItem('vkr.career2'))localStorage.setItem('vkr.career2',t)},t);
+await p.goto(`http://localhost:8124/${dir}/index.html?gl&manual&q=low&px=.2&track=${what==='race'?'auerwald&class=nat':'valdoro'}`);await p.waitForFunction('window.__ready||window.__err',null,{timeout:200000});
+const ev=s=>p.evaluate(s),shot=async n=>{await p.waitForTimeout(350);await p.screenshot({path:out+n+'.png'})},see=q=>ev(`(()=>{const e=${q};if(e)e.scrollIntoView({block:'center'});return e?e.textContent.slice(0,200):null})()`);
+await ev(`__g.hud.begin(false);var M=__g.hud.menu,C=M.c,W=C.wc.S.d,one=(k,j)=>Object.keys(W).find(u=>W[u].k===k&&(W[u].pr!=null)===j)`);
+if(what==='race'){await ev(`(()=>{M.close();const k=__g.hud.race.karts[3];k.drv.uid=one('nat',true);__g.hud.profile(k.id)})()`);console.log(await see(`document.querySelector('.p-deal .trp')`));await shot('t_race')}
+else{await ev(`M.open('home');M.see(one('cha',true))`);if(process.env.CHA)console.log(await see(`M.sh.querySelector('.trp')`));await shot('t_cha');await ev(`M.see(one('gp',false)||one('gp',true))`);console.log(await see(`M.sh.querySelector('.trp')`));await shot('t_gp');
+ await ev(`(()=>{const a=C.ag,id=one('nat',true)||one('nat',false),S=a.S||a.make();S.s=C.S.season;S.r=C.S.round;S.m[id]={g:{},en:80,mo:50,tr:70,sc:50,know:{},kit:0,name:0,plan:{},foc:'racePace',tests:0,deal:0};C.V++;M.d=null;M.go('drivers',{me:id,sign:false})})()`);console.log('mine',await see(`M.sh.querySelector('.trp')`));await shot('t_mine');
+ await ev(`M.pad('leagues',x=>{x.pick('cars')});__g.hud.paddock.select(one('nat',true))`);console.log(await see(`document.querySelector('.pd-det .trp')`));await shot('t_pad')}
+await b.close()})().catch(e=>{console.log(e.message.slice(0,500));process.exit(1)});

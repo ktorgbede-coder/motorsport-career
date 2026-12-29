@@ -2,6 +2,11 @@
 
 Times are New York time.
 
+## 29 December 2026 – 10:21: junior team and engineer reports
+- Asked 10:06: the scouting report goes away once a driver is in cars; the junior team, or the engineer without a program, should say something instead.
+- js/carsheet.js: `teamReport(c,id)` (pure) and `teamViews` (page part). A junior is judged by the program with its real limits (first 12, or 14 in GP Challenger; age 22), everybody has a race engineer with a name. Texts come from results, team mate, expected place, abilities, style, new class and rivals.
+- On My drivers, the driver pages, the championship tables, the Authority pages and, short, in the race panel. Test: test/report/team.mjs, pictures test/report/ui.cjs.
+
 ## 29 December 2026 – 10:03: rivalries in cars
 - Reported 09:53: rivalries only show for karters. Car races never recorded any, and what a pair had from karting was deleted when one of them moved up.
 - js/resume.js, `installFeuds`: a book of pairs for all car series (`S.wc.rl`): heat, respect and what happened. A watched race writes down its real contacts, passes and finishes; a race the computer runs a few moments that fit its result. Title fights count from round 8. Kart history moves along, drivers who meet again after years are noted.
