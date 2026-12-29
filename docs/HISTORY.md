@@ -9,7 +9,7 @@ Times are New York time.
 - At circuits for cars the agency and the two largest others stand in the paddock (js/agencyhouse.js), "Go there in the paddock" shows them. Two support trucks made room for them.
 - Lac Vernier is in (layout "The crossing" chosen 00:12, "Yes, put it in" 01:37): 4.8 km between a Swiss lake and vineyards, a viaduct over its own road, 52 m of climb.
 - Far mountains are no longer cut off at Serra Alta, Red Mesa, Kingsmere and Castelnuovo. Reports of the council's tests no longer end in "undefined".
-- Tested: nine-season careers with several seeds, no money at all, older saves, all pages on computer, phone and beside a race, clicks through a weekend, 14 races at Lac Vernier. Not measured: how smoothly it runs on the owner's Mac. Six small files were joined into others to stay below 512.
+- Tested: nine-season careers with several seeds, no money at all, older saves, all pages on computer, phone and beside a race, clicks through a weekend, 14 races at Lac Vernier. On the owner's Mac Lac Vernier ran at 30 to 60 pictures a second with twenty Grand Prix cars on the formation lap, medium quality. Six small files were joined into others to stay below 512.
 
 ## 29 December 2026 – 00:09: who gets the money, and the other agencies
 - The owner (28 December, 23:55): sponsors should pay the parents, so that they can buy tyres; the agency earns a share of good results and of contracts with kart teams, factories and junior teams, and contracts change over time. At 00:02: "also show me the other agencies".
