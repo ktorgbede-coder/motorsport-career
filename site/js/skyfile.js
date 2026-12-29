@@ -18,10 +18,10 @@ async function png(buf){
       else if(f===4){const c=x>3&&y?p[u+x-4]:0,e=a+b-c,A=Math.abs(e-a),B=Math.abs(e-b),C=Math.abs(e-c);v+=A<=B&&A<=C?a:B<=C?b:c}
       p[q+x]=v}}
   return{w,h,p}}
-export async function loadSky(url){
+export async function loadSky(url,roll=0){   // roll: turns the picture round the upright axis, in parts of a full circle
   const res=await fetch(url);if(!res.ok)throw new Error(url+' '+res.status);
   const{w,h,p}=await png(await res.arrayBuffer()),H=new Uint16Array(w*h*4),half=THREE.DataUtils.toHalfFloat,one=half(1);
-  for(let i=0;i<p.length;i+=4){const k=2**(p[i+3]-128)/255;for(let c=0;c<3;c++)H[i+c]=half(Math.min(p[i+c]*k,65504));H[i+3]=one}
+  const R=Math.round(roll*w);for(let i=0;i<p.length;i+=4){const k=2**(p[i+3]-128)/255,y=Math.floor(i/4/w),o=(y*w+(i/4-y*w+R)%w)*4;for(let c=0;c<3;c++)H[o+c]=half(Math.min(p[i+c]*k,65504));H[o+3]=one}
   const t=new THREE.DataTexture(H,w,h,THREE.RGBAFormat,THREE.HalfFloatType);
   t.colorSpace=THREE.LinearSRGBColorSpace;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.flipY=true;t.needsUpdate=true;
   t.mapping=THREE.EquirectangularReflectionMapping;return t}

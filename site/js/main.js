@@ -22,7 +22,7 @@ let warming=false,hitch=false,began=false,fps=60,race,dir,hud,snd,world,karts,fx
 let V=valley; // the venue: sky, light, ground, trees and surroundings of the circuit that is loaded (js/venues, see CONTRACT.md)
 const venue=async t=>{if(t==='valley')return valley;try{return(await import(`./venues/${t}.js`)).default}catch(e){console.warn('venue '+t+' is not usable, showing the valley instead:',e.message);return valley}};
 const sunDir=new THREE.Vector3();
-async function weather(w,first){S.weather=w;const c=V.weather[w];sky[c.sky]??=await again(()=>loadSky('a/'+c.sky));scene.background=scene.environment=sky[c.sky];scene.environmentIntensity=c.env;scene.backgroundIntensity=1;
+async function weather(w,first){S.weather=w;const c=V.weather[w];sky[c.sky]??=await again(()=>loadSky('a/'+c.sky,c.roll));scene.background=scene.environment=sky[c.sky];scene.environmentIntensity=c.env;scene.backgroundIntensity=1;
   const a=(c.u-.5)*2*Math.PI,e=c.el*Math.PI/180;sunDir.set(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e));sun.color.set(c.c);sun.intensity=c.I;renderer.toneMappingExposure=c.exp;U.wet.value=c.wet;U.sun.value.copy(sunDir);U.hazeCol.value.setRGB(...c.haze);U.haze.value=c.hd;world?.shade?.(sunDir);world?.setWeather?.(w);if(fx)fx.light.value.setRGB(...c.fx);post?.u.warm.value.setRGB(...c.warm);if(!first)restart()}
 // opt says who races and what kind of session it is; without it the last one is run again
 // another circuit: all tables are worked out when the page loads, so remember where we go and load again; the career itself is saved

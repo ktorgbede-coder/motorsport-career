@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 29 December 2026 – 08:44: Dunmarrow Head, the Irish coast
+- First three layouts rejected at 07:22; at 07:30 the owner chose "The double back". 5.2 km, 36 m of climb, counter-clockwise, start straight in the middle. National, Regional and GP Prospect.
+- js/venues/dun.js and dun_land.js: sea cliffs of layered rock with gullies, stacks in the water, 1,800 fields between dry stone walls, village, church, round tower with abbey ruin, lighthouse, sheep, cattle, gulls. All invented, no map data.
+- carworld.js: `V.cut` ends the near ground at an edge; grass blades beyond the verge stand on the real ground. Skies can be turned (`roll`). Records of Montefiore have a key of their own (they shared one with Qasr Marin).
+- Tested: 12 races dry and wet, day, evening, rain, both graphics modes, every grandstand. mesa_site.js was joined into mesa.js (512 of 512 files).
+
 ## 29 December 2026 – 07:08: Montefiore, the marble quarry
 - Montefiore is in (layout "The quarry" chosen 02:46, "Yes, put it in" 07:02): 4.98 km from the rim down to the floor of a marble quarry, 46 m below, and back up. National, Regional and GP Prospect.
 - The walls are cut steps of 7 m (js/venues/monte.js, one generator for all terraces); real mountains above Carrara behind them (build/monte_hills.py), the sea behind the paddock, a hill town built with the hands of Castelnuovo, olive terraces, derrick, gantry crane, block yard and pool.

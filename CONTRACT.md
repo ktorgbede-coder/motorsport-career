@@ -291,6 +291,13 @@ Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after l
 - Pictures: a/lane.jpg (places in `LANE` are per cent of it), a/agency.jpg (five sizes below each other, made by test/agency/build.mjs and shot.cjs).
 - Tests: test/agency/seasons.mjs (money over many seasons), broke.mjs and below.mjs (no money), old.mjs (older saves), ui.cjs (pages), place.cjs (the paddock).
 
+## Dunmarrow Head (js/venues/dun.js, dun_land.js)
+- `dun_land.js`: pure plan. `coastD(x,z)` metres to the edge (+ land, - sea), `EDGE` the edge as points with outward normals, `STACKS`, `FIELDS` (fields and walls, cut from rectangles), `LANES`, `lie` the height. The road uses `cave` of monte_land.js.
+- `V.cut(x,z)` (carworld.js): the near land mesh leaves out cells with a corner beyond the edge; `cliffs(H)` lays a strip of turf over the last 30 m and draws the rock from beds (`BEDS`) with gullies and buttresses.
+- `maps(H)`: the fields as pictures (colour, roughness; metres to lane, edge, wall), read by the land shader. One country far away is a second mesh with cells snapped to the edge (`farLand`).
+- `weather.roll` (main.js, skyfile.js): turns a sky picture round the upright axis, so that the sun stands over the sea; `ROLL` turns the sharp band the same way.
+- The sea is the lake shader of vernier.js with foam at the rock, no Copernicus data here: the coast is invented.
+
 ## Montefiore (js/venues/monte.js, monte_land.js, a/monte_geo_bin.json)
 - `monte_land.js`: pure heights. `cave(x,z)` the land of the road, `field(x,z)` how far the mountain stands above the road and where marble was cut (table OFF), `outside` the mountain without its terraces.
 - `terraces(H)` in monte.js makes all steps on a 2 m grid (`top`, `id`): rows of blocks, 7 m each, spread so that the last one meets the mountain; holes closed; clearings of stands (H.keep) squared off. `CUT.at(x,z)` height of a step or -999, `CUT.sink` lowers the land mesh below. `groundAt(x,z)` is the real height with steps.
