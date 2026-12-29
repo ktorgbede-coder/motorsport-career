@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 29 December 2026 – 00:09: who gets the money, and the other agencies
+- The owner (28 December, 23:55): sponsors should pay the parents, so that they can buy tyres; the agency earns a share of good results and of contracts with kart teams, factories and junior teams, and contracts change over time. At 00:02: "also show me the other agencies".
+- Sponsors found by the agency pay the family: 60 % entries and new tyres (up to two extra sets a round), 40 % a fund for test days, coaching, simulator and the first car seat. The family pays half of all training.
+- Contracts of one to three seasons with a review after round 5, a yearly step and a new agreement at the end. The agency gets 15 % (12 % in GP Challenger, Open-Wheel and Electric, 8 % in Grand Prix), plus prize shares.
+- New page "Agencies": five rivals with real clients from the whole driver pool, ranked by earnings beside the owner's agency. Drivers with a manager cannot be signed; one who leaves for a rival is seen there.
+- Tested: careers of three seasons with several seeds (no negative account, no bad texts), old careers, saving and loading. Percentages and sums are own choices, not researched figures.
+
 ## 28 December 2026 – 23:56: Red Mesa
 - The owner (28 December, 22:40): finish the last National and Regional circuits, Red Mesa first, counter-clockwise, after Spa or the Red Bull Ring. Of three layouts they chose "The wash" (22:44) and approved the pictures (23:51).
 - 4,515 m, 44 m of height, 11 corners: flat out down through a dry river, up the climb, a long straight to the rim of a canyon, back down. National about 96 s, Regional 91 s, GP Prospect 86.5 s. Races of eight laps with 28 cars, dry and wet: at most two cars out, nobody off the road in qualifying.

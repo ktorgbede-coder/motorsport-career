@@ -13,7 +13,7 @@ const LEANS=.8;                                       // a round on used tyres c
 export function parents(seed,uid){const R=rng(`${seed}/${uid}/parents`),u=R(),who=u<.43?'father':u<.8?'mother':u<.92?'grandfather':'aunt',j=JOBS[Math.floor(R()*JOBS.length)];return{who,job:j[0],knows:j[1],keen:.7+R()*.6,wealth:R()}}
 
 /* One season of one family up to round r (0-based, not included). o: {seed,season,uid,pos (places so far),size,like 0..1,home (ordinary|funded|racing), seat: begins the season in a team, solo(q) is on its own money in round q,
-   from: first round the rules apply to, keep: [firm,left] a deal carried over from last season, mine(q): a driver of the viewer in round q, who never stays at home}
+   from: first round the rules apply to, keep: [firm,left] a deal carried over from last season, mine(q): a driver of the viewer in round q, who never stays at home, help(q): what sponsors found by the agency add in round q, in rounds}
    r-1 is the round about to be driven, so its search and its choice are known. Returns {deals:[{firm,kind,value,from,to,end}],lean[],gone[],asked,no,left (money in rounds),short} */
 export function season(o,r){const P=parents(o.seed,o.uid),A=[],lean=[],gone=[],rich=o.home!=='ordinary',f=Math.min(o.from||0,ROUNDS),log=[];let asked=0,no=0;
   let money=(rich?1.6:.76+.42*P.wealth+.10*rng(`${o.seed}/${o.season}/${o.uid}/year`)()+(o.seat?.17:0))*(ROUNDS-f);
@@ -26,7 +26,7 @@ export function season(o,r){const P=parents(o.seed,o.uid),A=[],lean=[],gone=[],r
     const n=live(q).length,tries=2+Math.floor(R()*3*P.keen);if(n<2){const p=cl((.002+.011*P.knows+.007*o.like+(best<=3?.1:best<=o.size*.12?.05:best<=o.size/4?.02:0))*(n?.45:1)*(o.home==='racing'?1.5:1),0,.3);let hit=-1;
       for(let k=0;k<tries&&hit<0;k++){asked++;if(R()<p)hit=Math.floor(R()*FIRMS.length);else no++}
       if(hit>=0&&!A.some(d=>d.i===hit)){const d=sign(q,hit,3+Math.floor(R()*6));log.push({round:q,key:'spon',i:hit,n:d.to-q})}}
-    const D=live(q),help=D.reduce((a,d)=>a+d.value,0),tyres=D.some(d=>d.kind==='tyres'),solo=o.solo(q);money+=help;
+    const D=live(q),help=D.reduce((a,d)=>a+d.value,0),tyres=D.some(d=>d.kind==='tyres'),solo=o.solo(q);money+=help+(o.help?.(q)||0);
     if(!solo||rich){money-=1;continue}
     const a=money/(ROUNDS-q);   // what is there for each round still to come
     if(!o.mine(q)&&q>=3&&a<.62&&q<ROUNDS-1&&gone.at(-1)!==q-1&&R()<.55){gone.push(q);continue}

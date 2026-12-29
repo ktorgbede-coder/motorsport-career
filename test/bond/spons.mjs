@@ -1,5 +1,5 @@
 // sponsors: every yes pays at once, shows, settles the promise; and an old save is put right
-import {Career} from '../../car15/js/career.js';import * as BO from '../../car15/js/bond.js';import {money} from '../../car15/js/days.js';
+import {Career} from '../../car18/js/career.js';import * as BO from '../../car18/js/bond.js';import {money} from '../../car18/js/days.js';
 const mem={d:{},getItem(k){return this.d[k]??null},setItem(k,v){this.d[k]=v},removeItem(k){delete this.d[k]}};
 let c=new Career({store:mem,seed:+process.argv[2]||31}),A=c.ag;c.playRound();
 for(const x of A.scouts().slice(0,3)){A.negotiate(x.uid);let g=0;while(A.asking&&g++<9)A.reply(0)}for(const x of A.scouts())if(A.ids.length<2)A.sign(x.uid);

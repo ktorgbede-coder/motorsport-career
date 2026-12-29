@@ -276,6 +276,9 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 `c.heart(uid)` -> `{hero,team,track,habit,hobby,kin}`; `c.about(uid)` -> lines for a screen. Nothing of it is saved.
 
 ### Sponsors of the agency (js/bond.js)
+Since 29 December 2026 sponsor money never reaches `S.ag.money`. `S.ag.fl[uid]={s,q[10]}` holds the euros paid per round (written at the signature, kept after a release, so past rounds can be written again); `helpOf` feeds it into `families.js season` (`o.help`), `setsOf` gives the extra tyre sets (`+.08` kit each in `days.js live`), `m.fu` is the family's fund, `ag.bill(uid,k)` -> `{fam,fund,you}`.
+Contracts: `deal(a,uid,quiet)` brings `m.ct={k,key,who,b,v,s,r,n,ys,h}` up to date (daily, at settle, at the new season); `income` pays prize and contract share; `m.inc={s,p,c}`; `ag.purse(uid)` is the view for the menu. Rates in `RATE`, values in `TEAMV`, `CARV`.
+Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after leaving you), `ag.agencies()` the ranked list, texts in `HOUSE`. Test: test/bond/purse.mjs <car dir> <seed> <seasons>.
 `S.ag.m[uid].sp=[{f firm,pay,s season,r signed before round (0-based),to last round,got,one}]`. The round of the signature is paid at once, `instalment` pays later rounds in `settle`. `backed` = agency or family sponsor, used by the promise and the "money" meter. `fx.sp={f,pay,n,one}` in an answer signs one. `m.deal` is gone (`mend` converts old saves once, flag `S.ag.sm`).
 ### Cars in the championship tables
 `carsOn` in js/report.js (view leagues, rung cars); league keys are class key + group (`nat0`, `gp0`, `end1`).

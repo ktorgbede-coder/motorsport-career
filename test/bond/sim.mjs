@@ -1,5 +1,5 @@
 // seasons under three kinds of manager: idle (plans nothing), fill (assistant's plan, random answers), good (reads the driver)
-import {Career} from '../../car15/js/career.js';import * as BO from '../../car15/js/bond.js';
+import {Career} from '../../car18/js/career.js';import * as BO from '../../car18/js/bond.js';
 const N=+process.argv[2]||2,SE=+process.argv[3]||2,style=process.argv[4]||'fill';const st={up:{},dn:{}},add=(o,k,v)=>{(o[k]||(o[k]=[0,0]))[0]+=v;o[k][1]++};let neg={},left={},trs=[],mos=[],prom=[0,0,0,0],txt=new Set(),end=0,ans=[0,0,0],calls=0,seas=0,fam=[];const bad=[];
 const chk=t=>{if(/undefined|NaN|null|\{F\}|\[object/.test(t))bad.push(t);txt.add(t.replace(/[A-Z][\wéáíóúöüäñç'-]+/g,'*').replace(/\d+/g,'#'))};
 for(let z=0;z<N;z++){const c=new Career({store:null,seed:1000+z*77});const A=c.ag;let k=0;const rnd=()=>{k=(k*16807+z*31+7)%2147483647;return k/2147483647};

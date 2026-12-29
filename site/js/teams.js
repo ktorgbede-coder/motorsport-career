@@ -27,7 +27,7 @@ export const fit=(c,e,i)=>mean(PROG[i].like.map(k=>(e.driver.stats[k]??70)-avg(c
 
 // ---- what a season costs, by item, for a Junior driver in a middling team; alone; and how the other steps compare
 const ITEMS=[['entry','Entries and licence',3500,3500],['tyres','Tyres',7500,3900],['engine','Engines, leased and rebuilt',9500,3600],['chassis','Chassis and parts',8000,2600],['crew','Mechanics',9500,600],['place','Awning, truck and tools',6000,900],['data','Data and coaching',5000,0],['test','Test days',7000,1500],['travel','Travel and hotels',6500,4200]];
-const STEP={cadet:.6,junior:1,kz2:1.35,kz:1.9},TIER=[0,.76,1,1.38],MORE={entry:0,travel:.35,tyres:.6};
+export const STEP={cadet:.6,junior:1,kz2:1.35,kz:1.9},TIER=[0,.76,1,1.38],MORE={entry:0,travel:.35,tyres:.6};
 const near=n=>Math.round(n/100)*100;
 export const TIERNAME=['','Small team','Established team','Front-running team'];
 
@@ -76,7 +76,7 @@ export function funding(c,uid){const e=c.E[uid];if(!e)return null;const lg=c.L[e
   else if(st==='t')put(name,'team',pr!=null?left*.4*m:total*(bg.key==='funded'?0:bg.key==='racing'?.05+.3*m:.05+.45*m));
   // what the parents have found: each firm for the rounds it helps. Before families.js decided it, and for works drivers, a rough share
   const F=c.family(uid),deals=F?F.deals.map(d=>({...d,rounds:d.end-d.from,worth:near(left/10*d.value*(d.end-d.from))})):[];
-  if(F){const v=sum(deals.map(d=>d.worth));if(v)put(deals.length===1?deals[0].firm:'Sponsors','sponsor',v)}else{const sponsor=left>0?left*cl((st==='i'?.05:.07)+R*.12+Math.min(.16,wins*.03),0,.35):0;if(sponsor>=300)put('Personal sponsors','sponsor',sponsor)}
+  const mine=(c.ag?.S?.fl?.[uid]?.s===c.S.season?sum(c.ag.S.fl[uid].q):0);if(F||mine){const v=sum(deals.map(d=>d.worth))+mine;if(v)put(deals.length===1&&!mine?deals[0].firm:'Sponsors','sponsor',v)}else{const sponsor=left>0?left*cl((st==='i'?.05:.07)+R*.12+Math.min(.16,wins*.03),0,.35):0;if(sponsor>=300)put('Personal sponsors','sponsor',sponsor)}
   if(left>0){pay.family={who:rich?'Family':'Family savings',kind:'family',amount:left};left=0}
   const payers=['program','maker','team','sponsor','family'].filter(q=>pay[q]).map(q=>({...pay[q],share:pay[q].amount/total})),lean=e.pos.map((_,i)=>c.lean(e,i)?i+1:0).filter(Boolean),fam=pay.family?.amount||0;
   const helped=sum(payers.filter(p=>/program|maker|team/.test(p.kind)).map(p=>p.amount));

@@ -1,5 +1,5 @@
 // invitations over several seasons: how many, how good, what the answers do. node invite.mjs <seed> <seasons> <yes|no|mute>
-import {Career} from '../../car15/js/career.js';import * as BO from '../../car15/js/bond.js';
+import {Career} from '../../car18/js/career.js';import * as BO from '../../car18/js/bond.js';
 const mem={d:{},getItem(k){return this.d[k]??null},setItem(k,v){this.d[k]=v},removeItem(k){delete this.d[k]}};let c=new Career({store:mem,seed:+process.argv[2]||31});const how=process.argv[4]||'yes';let A=c.ag,n=0,det=0;const tot={p:0,t:0,sets:0,multi:0};
 for(let s=0;s<(+process.argv[3]||2);s++){for(;;){
   if(!c.over)for(const x of A.scouts().sort((p,q)=>(p.rank??99)-(q.rank??99)))if(A.ids.length<3)A.sign(x.uid);
