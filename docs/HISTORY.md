@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 28 December 2026 – 23:56: Red Mesa
+- The owner (28 December, 22:40): finish the last National and Regional circuits, Red Mesa first, counter-clockwise, after Spa or the Red Bull Ring. Of three layouts they chose "The wash" (22:44) and approved the pictures (23:51).
+- 4,515 m, 44 m of height, 11 corners: flat out down through a dry river, up the climb, a long straight to the rim of a canyon, back down. National about 96 s, Regional 91 s, GP Prospect 86.5 s. Races of eight laps with 28 cars, dry and wet: at most two cars out, nobody off the road in qualifying.
+- All rock is made by one generator (canyon with its river, thirty mesas, needles, an arch, boulders). By people: two camps with trailers, motorhomes and fires, a car park, a trading post, a water tower, small stands under shade sails, a look-out on the canyon rim, a culvert below the road, balloons on dry days. Day, sunset and rain.
+- Tyres: brake ducts per class (`DUCT`), hard compound for GP Prospect. Checked in both graphics modes; the frame rate on the owner's Mac is not measured yet.
+- For the limit of 512 files `build/join.py` puts small modules into the file that uses them: sakurano_party_sound.js, qasr_fort.js, serra_land.js (now in kingsmere_land.js). New test pictures: test/cars2/racepics.cjs, race counts: test/cars2/raceall.mjs.
+
 ## 28 December 2026 – 23:15: invitations, favourites and racing siblings
 - The owner (22:59): drivers can interest several teams or programs, so the agent (or the parent) should get an invitation to accept or decline; and drivers should have favourite teams, heroes, and brothers and sisters who race.
 - Junior programs and kart teams now write to the drivers of the agency (after rounds 3, 5 and 7, and before a new season), up to four at once. Each letter shows who writes, what is paid or costs, where it leads, coach, school and when it starts, and what the driver thinks. Nobody is signed without an answer any more. Yes to the favourite raises trust and confidence, another choice or a no can cost them. A letter nobody answers is decided by the family, which costs trust. Whoever was turned down does not write again that season. Drivers without an agency are signed by their families as before, with a leaning to the favourite Grand Prix team. An evaluation day is also accepted or declined.

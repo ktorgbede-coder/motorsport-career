@@ -1,19 +1,20 @@
 # Status
 
-Last updated 28 December 2026, 23:15 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, the most allowed: join small files before adding any.
+Last updated 28 December 2026, 23:56 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, the most allowed: join small files before adding any.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
 | Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars, Regional cars, GP Prospect and GP Challenger when a series visits Auerwald, Kingsmere, Serra Alta, Sakurano or Castelnuovo, with a qualifying run from the pit wall (12 minutes National, 20 minutes the others); GP Challenger with qualifying, sprint and feature race; test days of kart factory teams |
-| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta, Sakurano, Castelnuovo, Qasr Marin (cars) |
+| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta, Red Mesa, Sakurano, Castelnuovo, Qasr Marin (cars) |
 | Spare karts | Faults before the start, spare karts by size of team, repairs, missed sessions; on the grid sheet, in the report and in the team offers (js/spares.js) |
 | Starts | Rolling start with formation lap for junior karts, four lights and standing start for KZ2 and KZ. National cars drive a formation lap with weaving and a burnout, take their places and start on five lights |
 | Single-seaters | Four classes with their own car, physics, tyres and sound: National, Regional (turbo engine, overtaking button), GP Prospect (V6, rear wing that opens, three tyre compounds), GP Challenger (turbo V6, 18 inch wheels, ground-effect floor, bare metal halo, tyre stops). js/carclass.js, facts in cars2/SPEC.md |
 | GP Challenger weekend | 20 minutes of qualifying, sprint (120 km or 45 minutes, top ten reversed), feature race (170 km or 60 minutes) with one compulsory tyre stop and both dry tyre types; fuel load, tyre types and stops on the timing tower, pit wall that stops early, covers a rival or stays out (js/tyrestop.js, js/pittyres.js, js/carday.js) |
 | Teams in cars | Fourteen teams with two cars each per series, eleven in GP Challenger, on the Teams page with background, ties to Grand Prix teams, scouts' reports and names for next season (js/carteams.js); "Visit the team" in the driver panel shows the garage and the truck, painted for the teams in the race |
 | GP Challenger paddock | A street with a place for each of the eleven teams, the cars on stands, offices above, tyre ground, technical tent (js/chapaddock.js); visit it from the driver panel |
+| Red Mesa | 4.5 km counter-clockwise through red canyon country, down through a dry river and up to the rim of a canyon; National, Regional and GP Prospect (js/venues/mesa*.js, redmesa_land.js) |
 | Qasr Marin | Desert circuit at night and dusk round a floodlit fort, with a palace paddock (js/venues/qasr*.js); GP Challenger only, later Grand Prix |
 | Grand Prix weekend | Ten teams with two cars each at Auerwald, Kingsmere, Sakurano, Castelnuovo and Qasr Marin: qualifying in three knockout parts (18, 15 and 13 minutes, five cars out after each of the first two), a race over 305 km or two hours, three compounds with two to be used, tyre blankets, one or two stops (js/carday.js, js/tyrestop.js) |
 | Grand Prix car | Hybrid V6 with battery and electric drive, overtake mode, wings that open on every straight (js/energy.js, js/carpush.js, js/carclass.js); six choices of the engineers per team and season, visible on the car and felt on track (js/gpconcept.js); ten liveries with invented sponsors (js/gpteams.js); own engine sound |
@@ -42,7 +43,7 @@ Rounds at circuits that are not drawn yet are calculated by the computer.
 | Item | State |
 |---|---|
 | Port Aurelle, Lagoa Alta, Valmont Park (GP Challenger, later Grand Prix) | Not drawn yet; a layout is shown before each is built |
-| Lac Vernier and six more car circuits | On hold since 26 December, 14:27, on the owner's wish: first the Regional and GP Prospect cars, then Castelnuovo, then GP Challenger (all three done). Lac Vernier has a layout, the others not |
+| Lac Vernier, Montefiore, Dunmarrow, Harbour Point, Port Selene, Ostermoor | Taken up again on 28 December, 22:40, after Red Mesa: a card with three layouts for each, then the building, pictures before it goes in |
 
 ## Planned
 
@@ -51,7 +52,7 @@ Rounds at circuits that are not drawn yet are calculated by the computer.
 - Scenes after National qualifying: drivers climb out in the garage and talk with the engineer, mechanics start the race setup
 
 0. Undecided: more realistic faces (MetaHuman) and walking from recorded motion (100STYLE). Asked about by the owner on 25 December, nothing changed yet
-1. More car circuits, Lac Vernier first (on hold until the owner asks). Layout and setting of each are shown before it is built
+1. The last six National and Regional circuits, Lac Vernier first. Layout and pictures of each are shown before it goes in
 
 ## On hold
 

@@ -21,7 +21,7 @@ export function carWorld(A,scene,V){
   const nz=(p,s)=>texture(A.nz,p.div(s)).rgb.mul(2.45).sub(1.225),h=height;
   const H={A,U,nz,T,HALF},solid=(x0,x1,z0,z1,h)=>W.solids.push({x0,x1,z0,z1,h});
   // ---------------------------------------------------------------- one map for all shadows outside the live one, a single channel
-  const bx0=Math.min(...T.X)-80,bx1=Math.max(...T.X)+80,bz0=-262,bz1=Math.max(...T.Z)+80,MW=bx1-bx0,MH=bz1-bz0,SK=Math.min(3.6,8000/MW),SWd=Math.round(MW*SK/4)*4,SHt=Math.round(MH*SK/4)*4;
+  const PD=V.pad||80,bx0=Math.min(...T.X)-PD,bx1=Math.max(...T.X)+PD,bz0=Math.min(-262,Math.min(...T.Z)-PD),bz1=Math.max(...T.Z)+PD,MW=bx1-bx0,MH=bz1-bz0,SK=Math.min(V.shadeK||3.6,8000/MW),SWd=Math.round(MW*SK/4)*4,SHt=Math.round(MH*SK/4)*4;
   const sdat=new Uint8Array(SWd*SHt),shadeT=new THREE.DataTexture(sdat,SWd,SHt,THREE.RedFormat,THREE.UnsignedByteType);shadeT.minFilter=THREE.LinearMipmapLinearFilter;shadeT.magFilter=THREE.LinearFilter;shadeT.generateMipmaps=true;shadeT.unpackAlignment=4;shadeT.anisotropy=4;
   const shadeOf=p=>{const rel=positionWorld.sub(U.focus),r=length(rel.sub(U.sun.mul(dot(rel,U.sun)))),q=p.sub(vec2(bx0,bz0)).div(vec2(MW,MH)),inb=step(abs(q.x.sub(.5)),.499).mul(step(abs(q.y.sub(.5)),.499));
     return texture(shadeT,q).r.mul(inb).mul(smoothstep(U.shadowR.sub(7),U.shadowR,r)).mul(U.wet.mul(.75).oneMinus()).mul(.80).oneMinus()};
