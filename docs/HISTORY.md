@@ -2,12 +2,20 @@
 
 Times are New York time.
 
-## 29 December 2026 – 09:50: out of the slipstream
+## 29 December 2026 – 10:03: rivalries in cars
+- Reported 09:53: rivalries only show for karters. Car races never recorded any, and what a pair had from karting was deleted when one of them moved up.
+- js/resume.js, `installFeuds`: a book of pairs for all car series (`S.wc.rl`): heat, respect and what happened. A watched race writes down its real contacts, passes and finishes; a race the computer runs a few moments that fit its result. Title fights count from round 8. Kart history moves along, drivers who meet again after years are noted.
+- Existing saves: the rounds of this season are gone through once, plus who shared the first two places of past championships.
+- The book also goes into car races: drivers attack and defend harder against a rival, as in karts.
+- Section "Rivals and respect" on all driver pages, My drivers, Full profile, the Authority pages and the race panel.
+- Repaired: in Full profile the first season of each series was missing from the season table (style name clash).
+
+## 29 December 2026 – 09:47: out of the slipstream
 - Reported 09:07: National and GP Prospect cars run up behind another in the tow, then brake instead of moving to the inside or outside.
 - Cause: a driver only pulled out when the sums said the pass would be finished by the brakes. js/carbrain.js now has a "swing": carried up to a car on a straight with road left, a driver goes to the free side (inside first, outside when that is covered). Who is not alongside by the next brakes falls in behind. All five car classes.
 - Measured (test/cars2/tow.mjs, towall.sh, 20 short races each): of the cars that caught another on a straight, those that braked or lifted behind it fell from 28 to 7 in 100, those that pulled out rose from 46 to 75. Contacts 175 before, 178 after; cars out 6 before, 10 after (two of the ten pairings changed in between). Karts unchanged.
 
-## 29 December 2026 – 09:15: season by season
+## 29 December 2026 – 09:13: season by season
 - Asked 08:54: hard to tell whether a driver is new in a series; show season history and earlier teams.
 - js/resume.js: every driver page has a table with year, series, team and finish of every season, and a line such as "First season in Junior" or "Fourth season in Grand Prix, 18th year of racing" at the top (scouts' panels, My drivers, Full profile, race panel, Authority). The car tables have a column "Season here".
 - Seasons are written down for good at the turn of the year (`S.yr`, `d.h` with team, wins and group). What lies before a driver's first season in the game is invented from the seed and never changes. Old saves know up to three seasons; their team was not stored, so it is today's team in the same league and a drawn one elsewhere.

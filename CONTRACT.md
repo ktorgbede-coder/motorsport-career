@@ -317,3 +317,6 @@ Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after l
 
 ## Out of the tow (js/carbrain.js, `mvr.swing`)
 On a straight (`calm`), closing at more than 0.7 m/s with 1.1 s to the brakes (`nb`), a driver pulls out also when the pass may not come off. The move ends at `nb<v*.3` when not alongside; until then it gets less than half the late braking of a planned pass. Check with test/cars2/tow.mjs <dir> <class> <track> <seed> <laps> (counts only straights) and towhit.mjs (who touched whom). `globalThis.TOWLOG` is for these tests only.
+
+## Rivals in cars (js/resume.js, installFeuds)
+`S.wc.rl['a|b']=[heat, respect, peak, races, [season, series], history]`; series is class plus group ('nat0') or a kart league. `carFeuds(r)` runs in Authority.round after the places are set; `carPairs(race)` gives `ev.pr` of a watched race; `moveFeuds(left)` at the turn of the year; `feudBook()` builds the book for old saves. `relationships(uid)` and `relations(ids)` cover karts and cars. At most 1,100 pairs, about 90 KB. Page part `rivals(c,id,go,most,past)`, classes rvl/rv/rvb. Short class names such as `cut`, `h` and `hot` are taken in hud.css or menu.css: use a prefix. Tests: test/resume/feud.mjs, feudrace.mjs, feudui.cjs.

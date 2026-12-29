@@ -1,5 +1,5 @@
 // Television graphics and controls for the Veltro Junior Cup. Plain DOM; everything changes only when its value changes.
-import {sinceLine,seasons} from './resume.js';import {track as T} from './track.js';
+import {sinceLine,seasons,rivals} from './resume.js';import {track as T} from './track.js';
 import * as RC from './race.js';import {paddock as padOf} from './teams.js';
 const L=T.L,cl=(x,a,b)=>x<a?a:x>b?b:x,mod=(a,n)=>((a%n)+n)%n,num=(x,d=0)=>Number.isFinite(x)?x:d,NBSP='\u00a0';
 // on circuits for cars every text says car; the kart leagues keep their word
@@ -402,8 +402,8 @@ export class HUD{
     const u=!two&&this.career&&this.paddock&&this.career.E[a.drv.uid]?a.drv.uid:null;if(u!==this.dealU||u&&this.dealV!==this.career.V){this.dealU=u;this.dealV=u&&this.career.V;this.pDeal.replaceChildren();if(u)try{this.pDeal.append(this.paddock.brief(u));this.sinceTo(this.pDeal,u)}catch(e){console.warn(e)}}
     if(!u){const w=two?null:this.career?.wc?.S?.d[a.drv.uid],key=w?a.drv.uid+'/'+this.career.V:null;if(this.carU!==key){this.carU=key;this.pDeal.replaceChildren();if(w)this.pDeal.append(this.carBrief(a.drv.uid,w))}}else this.carU=null;
     this.t10=0;this.profileLive(this.race)}
-  // how long in this class, and the last three seasons
-  sinceTo(D,id){D.append(sinceLine(this.career,id),seasons(this.career,id,3))}
+  // how long in this class, the last three seasons and the drivers this one has a history with
+  sinceTo(D,id){const c=this.career;D.append(sinceLine(c,id),seasons(c,id,3));if(c.relationships(id,1).length)D.append(el('b','rvt','Rivals and respect'),rivals(c,id,u=>this.menu?.see(u,true),2,1))}
   // a driver of the car world: team, program, place in the championship, and the way to the full page
   carBrief(id,d){const c=this.career,D=el('div','p-deal'),x=c.wc.table(d.k,d.g),i=x.findIndex(q=>q.id===id),P=(t,b)=>{const p=el('p');p.append(el('b','',b+' '),t);D.append(p)};{const tm=c.wc.team(d),M=this.race.karts.filter(k=>k.drv.uid!==id&&k.drv.team?.name===this.race.karts.find(q=>q.drv.uid===id)?.drv.team?.name);P(tm,'Team');if(M.length)P(M.map(k=>`${k.drv.first} ${k.drv.last}`).join(', '),M.length>1?'Team mates':'Team mate')}P(d.pr!=null?c.programs[d.pr].name:'None','Junior program');P(d.p.length?`${i+1}${(i+1)%100>10&&(i+1)%100<14?'th':['th','st','nd','rd'][(i+1)%10]||'th'} with ${x[i].pts} points`:'First round of the season','Championship');this.sinceTo(D,id);D.append(this.btn('Full profile','link',()=>this.menu?.see(id,true)));D.append(this.btn('Team page','link',()=>this.menu?.crew(id)));if(this.canVisit('car/'+id))D.append(this.btn('Visit the team','link',()=>this.visit('car/'+id,c.wc.team(d)),{title:'A look at the garage and the truck of the team'}));return D}
   duel(r,x,y,d){set(r.a,x);set(r.b,y);cls(r.a,'best',d>0);cls(r.b,'best',d<0);cls(r.a,'less',d<0);cls(r.b,'less',d>0)}
