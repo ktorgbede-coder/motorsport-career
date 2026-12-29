@@ -116,7 +116,7 @@ const funded=(c,u)=>c.background(u).key==='funded';
 
 // ---- lists for the screen -------------------------------------------------------------------------------------------
 const drv=(c,e)=>({uid:e.uid,first:e.driver.first,last:e.driver.last,num:e.num,age:e.driver.age,rank:rankOf(c,e),league:e.league,leagueName:c.L[e.league].name});
-const price=(L,t)=>near(sum(ITEMS.map(([key,,full])=>full*(1+(TIER[t]-1)*(MORE[key]??1))))*STEP[L.rung]);
+export const price=(L,t)=>near(sum(ITEMS.map(([key,,full])=>full*(1+(TIER[t]-1)*(MORE[key]??1))))*STEP[L.rung]);
 // all setups that run drivers in a league: programs with a driver there, makers, teams. Independents are one entry
 export function teams(c,key){const L=c.L[key],G=new Map();for(const e of L.entries){const id=setupId(c,e);if(id[0]==='i')continue;(G.get(id)||G.set(id,[]).get(id)).push(e)}
   const o=[];for(const[id,E]of G)o.push(card(c,id,E,L));

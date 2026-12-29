@@ -1,6 +1,6 @@
 # Status
 
-Last updated 28 December 2026, 23:01 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, the most allowed: join small files before adding any.
+Last updated 28 December 2026, 23:15 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, the most allowed: join small files before adding any.
 
 ## Live
 
@@ -29,6 +29,7 @@ Last updated 28 December 2026, 23:01 New York time. `main` holds what is live, `
 | Your agency | Up to three drivers, day planner, evaluation days, scouts who remember, build relationships and speak up for drivers |
 | Drivers | Six driving styles, seven development paths, eyes and body that lead into corners |
 | Helmets | Designs by the drivers and by eight studios (one from GP Challenger on, one only for Grand Prix), one-off helmets for home races (eight designs, one with a pattern for each of 28 countries), milestones, champions, finales and Sakurano, seen on track, on the podium and on every driver card; ordered in My drivers |
+| Invitations and family | Programs and kart teams write to the agency, accept or decline; hero, favourite team and circuit, racing siblings (js/bond.js, js/families.js) |
 | Money | Teams, junior programs, sponsors found by families, who pays what and why |
 | Driver pages | Karters under Prospects with grades, scouts and abilities; every driver in cars, from National cars to Grand Prix and the other series, with standings, results per round, abilities against the class, style, scouts and karting years (js/carsheet.js) |
 | Sound | Volume slider beside the sound button and in the settings, keys + and −, M for off; remembered in the browser |

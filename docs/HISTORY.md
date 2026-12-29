@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 28 December 2026 – 23:15: invitations, favourites and racing siblings
+- The owner (22:59): drivers can interest several teams or programs, so the agent (or the parent) should get an invitation to accept or decline; and drivers should have favourite teams, heroes, and brothers and sisters who race.
+- Junior programs and kart teams now write to the drivers of the agency (after rounds 3, 5 and 7, and before a new season), up to four at once. Each letter shows who writes, what is paid or costs, where it leads, coach, school and when it starts, and what the driver thinks. Nobody is signed without an answer any more. Yes to the favourite raises trust and confidence, another choice or a no can cost them. A letter nobody answers is decided by the family, which costs trust. Whoever was turned down does not write again that season. Drivers without an agency are signed by their families as before, with a leaning to the favourite Grand Prix team. An evaluation day is also accepted or declined.
+- Every driver has a hero, a favourite Grand Prix team, a favourite circuit, a habit and something away from racing (`heart` in js/families.js, worked out from the career, nothing stored). About one kart driver in six has a brother or sister who races, others a cousin, aunt or uncle. Siblings in the same race, a sibling on a podium, the hero winning and the favourite circuit move the confidence; both subjects come up in meetings.
+- Shown on My drivers, in Prospects, in the driver panels of karts and cars, and under "Waiting for you" at Home. Tests: test/bond/invite.mjs, sim.mjs; an old save goes on.
+
 ## 28 December 2026 – 23:01: sponsors that count, and the Cars table
 - The owner (22:50): sponsors agree to pay, nothing seems to happen, and a driver still complains that there is none. Cause: only one of the three answers on a sponsor day was written down as a sponsor, the other two paid once without a trace, a sponsor found by the family did not count either, and the money of a round was hidden in the share.
 - Now every yes is a contract with a named firm (`m.sp` in js/bond.js: `signSponsor`, `sponsors`, `backed`, `instalment`, `renew`). The amounts stand on the answers, the first money comes on the day, the log of each round names the sponsor and the sum, the firm's name goes on the kart or car, and a promised sponsor is settled on the spot. Three paying sponsors at most. A sponsor for the whole season stays when the average grade was 6.2 or better.

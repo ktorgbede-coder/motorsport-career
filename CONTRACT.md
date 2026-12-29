@@ -270,6 +270,10 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - a/safecar_bin.json: six counts, two wheel positions, then body, front wheel, rear wheel (places, directions, colour + shade, surface, triangles). Surface w is the light: 0 none, 1 and 2 amber sides, 3 green, 4 head and tail.
 - `race.solo` (evaluation days of karts): start gaps `lap*1.04/n`.
 
+### Invitations (js/bond.js) and the heart of a driver (js/families.js)
+`S.ag.iv[uid]={s,r written before round,to last round,win 1 for next season,L:[{k:'p',p}|{k:'t',i,n,tier,lg}],no:[declined],yes}`; `S.ag.nv[uid]` who was turned down this season. career.js creates them (`teamLetters` rounds 3, 7, `review(true)` round 5, `winterLetters` after round 10), `joinNow` applies a yes in mid season, `review(false)` one for next season. `S.tc[uid]=[team,tier,league,from season]` keeps a chosen kart team. `overdue` lets the family decide. Screens use `ag.letters(uid)`, `accept`, `decline`, `toEval`.
+`c.heart(uid)` -> `{hero,team,track,habit,hobby,kin}`; `c.about(uid)` -> lines for a screen. Nothing of it is saved.
+
 ### Sponsors of the agency (js/bond.js)
 `S.ag.m[uid].sp=[{f firm,pay,s season,r signed before round (0-based),to last round,got,one}]`. The round of the signature is paid at once, `instalment` pays later rounds in `settle`. `backed` = agency or family sponsor, used by the promise and the "money" meter. `fx.sp={f,pay,n,one}` in an answer signs one. `m.deal` is gone (`mend` converts old saves once, flag `S.ag.sm`).
 ### Cars in the championship tables
