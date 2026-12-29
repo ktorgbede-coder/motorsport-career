@@ -314,3 +314,6 @@ Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after l
 
 ## Season history (js/resume.js)
 `Career.resume(id)` gives {rows, here, total, rookie, cls, line} for kart and car drivers, newest season first. `sinceLine(c,id)` and `seasons(c,id,most)` are the page parts (class rsl, rsm in menu.css and hud.css). Written at the turn of the year by `keepYear` before anybody changes seats; `dropYears` forgets drivers who left. A team is an index in the league's list, -1 the family, a string a factory team. Invented seasons with number 1 or higher (drivers who arrive later) name races abroad without a result. Test: test/resume/look.mjs <dir> <seed> <seasons>, old.mjs, ui.cjs.
+
+## Out of the tow (js/carbrain.js, `mvr.swing`)
+On a straight (`calm`), closing at more than 0.7 m/s with 1.1 s to the brakes (`nb`), a driver pulls out also when the pass may not come off. The move ends at `nb<v*.3` when not alongside; until then it gets less than half the late braking of a planned pass. Check with test/cars2/tow.mjs <dir> <class> <track> <seed> <laps> (counts only straights) and towhit.mjs (who touched whom). `globalThis.TOWLOG` is for these tests only.

@@ -1,0 +1,2 @@
+# bash towall.sh <dir> <out> <laps> G... : slipstream runs over classes and tracks, four at a time
+d=$1;o=$2;l=$3;shift 3;mkdir -p $o;{ for a in "nat auerwald 11" "nat dunmarrow 12" "nat kingsmere 13" "reg montefiore 14" "reg redmesa 15" "pro kingsmere 16" "pro dunmarrow 17" "pro montefiore 18" "cha castelnuovo 19" "gp qasrmarin 20";do echo "$a";done; } | xargs -P4 -I{} bash -c 'set -- {}; timeout 170 node /home/user/game/test/cars2/tow.mjs '$d' $1 $2 $(($3+${OFF:-0})) '$l' '"$*"' > '$o'/$1_$2.txt 2>&1'

@@ -2,6 +2,11 @@
 
 Times are New York time.
 
+## 29 December 2026 – 09:50: out of the slipstream
+- Reported 09:07: National and GP Prospect cars run up behind another in the tow, then brake instead of moving to the inside or outside.
+- Cause: a driver only pulled out when the sums said the pass would be finished by the brakes. js/carbrain.js now has a "swing": carried up to a car on a straight with road left, a driver goes to the free side (inside first, outside when that is covered). Who is not alongside by the next brakes falls in behind. All five car classes.
+- Measured (test/cars2/tow.mjs, towall.sh, 20 short races each): of the cars that caught another on a straight, those that braked or lifted behind it fell from 28 to 7 in 100, those that pulled out rose from 46 to 75. Contacts 175 before, 178 after; cars out 6 before, 10 after (two of the ten pairings changed in between). Karts unchanged.
+
 ## 29 December 2026 – 09:15: season by season
 - Asked 08:54: hard to tell whether a driver is new in a series; show season history and earlier teams.
 - js/resume.js: every driver page has a table with year, series, team and finish of every season, and a line such as "First season in Junior" or "Fourth season in Grand Prix, 18th year of racing" at the top (scouts' panels, My drivers, Full profile, race panel, Authority). The car tables have a column "Season here".
