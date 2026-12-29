@@ -1,0 +1,8 @@
+// what My drivers shows about contracts through a season. node ctshow.mjs <dir> [old dir]
+const [,,dir='car24',old]=process.argv;const load=d=>import(new URL(`../../${d}/js/career.js`,import.meta.url).href);const{Career}=await load(dir);let bad=0;const O=old?(await load(old)).Career:Career;
+for(const seed of[31,40,8,3]){const mem={d:{},getItem(k){return this.d[k]??null},setItem(k,v){this.d[k]=v},removeItem(k){delete this.d[k]}};const c=new O({store:mem,seed}),A=c.ag;const show=(t,u,k=c)=>{const P=k.ag.purse(u);if(!P||!P.h&&k===c&&old)return;console.log(seed,t,k.E[u]?.driver.last,'| now',k.E[u]?.team.name,k.E[u]?.program??'','| ct',P.ct&&[P.ct.who,P.ct.v,P.ct.ends].join('/'),'| next',P.next&&JSON.stringify(P.next),'|',(P.h||[]).map(h=>`S${h.s}R${h.r} ${h.why} ${h.who} ${h.v}`).join(' < '))};
+ for(let y=0;y<2;y++){while(!c.over){for(const x of A.scouts().sort((p,q)=>(p.rank??99)-(q.rank??99)))if(A.ids.length<3)A.sign(x.uid);A.fill();let g=0;while(!A.toWeekend(false)&&g++<50){const q=A.S.scene;if(q)A.answer(q.def)}
+  const W=[];for(const u of A.ids){const x=A.letters(u);if(!x||x.yes!=null)continue;if(A.accept(u,x.fav)){W.push(u);if(!old){show('agreed',u);if(!A.purse(u).next)bad++}}}
+  c.playRound();c.save();const k=old?new Career({store:mem,seed:1}):c;for(const u of W)if(k.E[u]){show('after R'+c.S.round,u,k);const P=k.ag.purse(u);if(P.next&&!P.next.win||!P.ct||![k.E[u].team.name,k.programs[k.E[u].program]?.name].includes(P.ct.who)){bad++;console.log('BAD')}}for(const u of A.ids)A.S.m[u].tr=Math.max(A.S.m[u].tr,55)}
+  if(!y){c.rollover();for(const u of A.ids)show('new year',u)}}}
+console.log('bad',bad)

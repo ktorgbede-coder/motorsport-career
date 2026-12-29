@@ -325,3 +325,4 @@ On a straight (`calm`), closing at more than 0.7 m/s with 1.1 s to the brakes (`
 `teamReport(c,id)` gives `{views:[{who,role,level,tone,text,plan,kind:'jun'|'eng'}],work,good,weak}`, `teamViews(c,id,most,brief)` the page part (classes trp, tr1, trh, trt, trs), `TITLE(d)` its heading. Program limits repeat authority.js: change both. hud.js must import career.js before carsheet.js, otherwise the import circle breaks the start of the game.
 
 Invitations accepted during a running weekend: `S.tc[uid]=[name, tier, league, season, round it begins, old team]`, applied by `changeOver()` after the round (js/career.js). Test: test/bond/midweek.mjs.
+Contract view: `ag.purse(uid)` = `{next:{who,kind,v,n,mine,win}|null, ct, h:[{s,r,v,why,who,was}], ...}`; `m.nc` holds agreed terms until they begin, `m.oh` the history while there is no contract. Test: test/bond/ctshow.mjs.

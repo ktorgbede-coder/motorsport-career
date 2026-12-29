@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 29 December 2026 – 11:36: contracts on the driver pages
+- Asked 11:28: the contract and how it changed were not to be seen after accepting an offer.
+- js/bond.js: an offer accepted during a weekend fixes its terms at once (`m.nc`) and they hold when it begins; the history keeps earlier contracts and names the partner; `purse(uid)` returns `next` and `h`. Old saves get the contract when they load (`mend`).
+- js/menu.js: agreed contract above the present one, full list of changes. js/resume.js: a contract line for drivers of the agency on every page.
+- Tests: test/bond/ctshow.mjs, ctui.mjs with ctui.cjs (pictures).
+
 ## 29 December 2026 – 11:27: accepted contracts begin after the weekend
 - Reported 11:19: after round 5 an accepted offer did not change team, suit or kart. An invitation accepted while a weekend was running was written down for the next round, but nobody applied it when the round ended (only a reload did).
 - js/career.js: `changeOver()` runs right after the round counter goes up; `S.tc[uid]` now also holds the round it begins and the old team, so a driver who already has a team keeps it until the weekend is over. `joining(uid)` feeds a line on My drivers.

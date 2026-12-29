@@ -127,7 +127,7 @@ export class Agency{
   // who pays for a day of training: the family half of it, the fund the sponsors have filled the rest, and you what is missing then
   bill(uid,k){const v=this.cost(uid,k);if(!v||!['test','sim','coach'].includes(k))return{fam:0,fund:0,you:v};const half=Math.round(v/20)*10,f=Math.min(v-half,this.S.m[uid].fu||0);return{fam:half+f,fund:f,you:v-half-f}}
   found(uid){BO.settled(this,uid)}
-  mend(){BO.mend(this)}
+  mend(){BO.mend(this);if(this.S)BO.deals(this)}
   sponsors(uid){return this.has(uid)?BO.sponsors(this,uid).map(p=>p.f):[]}
   touch(){const c=this.c;c.V++;if(!this.locked)for(const k of[...c.cache.keys()])if(k.endsWith('/'+c.S.round))c.cache.delete(k)}
   // ---- days
