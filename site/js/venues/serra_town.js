@@ -6,7 +6,8 @@ export const TOWN=[735,-20,165],CHAPEL=[-392,560],LIFT=[[655,-215],[-150,1090]];
 export const LANES=[[[238,-212],[330,-236],[430,-240],[520,-228],[600,-190],[656,-140],[700,-82],[728,-30],[752,30],[772,98],[790,175]],[[700,-82],[752,-104],[812,-106],[872,-84]],[[728,-30],[672,4],[640,58],[634,120]],[[752,30],[806,22],[856,40],[900,88]]];
 export const laneD=(x,z)=>{let m=1e9;for(const l of LANES)for(let i=1;i<l.length;i++){const[a,b]=l[i-1],[c,d]=l[i],u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));m=Math.min(m,Math.hypot(x-a-u*t,z-b-v*t))}return m};
 export const KEEP=[TOWN,[CHAPEL[0],CHAPEL[1],62],[655,-215,55],[-150,1090,40]];
-export function serraVillage(H,{dem,out}){const{THREE,A,U,R,T,h,gy,nz,std,matte,add,shadeOf,scene,solid}=H,V3=THREE.Vector3,at=(x,z)=>out(x,z)>0?gy(x,z):h(x,z);
+// plan: another place builds with the same hands (Lac Vernier)
+export function serraVillage(H,{dem,out,plan}){const{THREE,A,U,R,T,h,gy,nz,std,matte,add,shadeOf,scene,solid}=H,V3=THREE.Vector3,at=(x,z)=>out(x,z)>0?gy(x,z):h(x,z);
   // one pen per material: positions, normals, texture place in metres, tint
   const pen=()=>({P:[],N:[],T:[],C:[]}),PL=pen(),WO=pen(),RO=pen(),ST=pen(),ME=pen(),GL=pen();
   const quad=(p,a,b,c,d,col,u0=0,v0=0,su,sv)=>{const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],f=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]],l=Math.hypot(...n)||1,lu=su??Math.hypot(...e),lv=sv??Math.hypot(...f);for(const[q,u,v]of[[a,0,0],[b,lu,0],[c,lu,lv],[a,0,0],[c,lu,lv],[d,0,lv]]){p.P.push(...q);p.N.push(n[0]/l,n[1]/l,n[2]/l);p.T.push(u0+u,v0+v);p.C.push(...col)}};
@@ -52,6 +53,7 @@ export function serraVillage(H,{dem,out}){const{THREE,A,U,R,T,h,gy,nz,std,matte,
     const yc=y0+(onion?6.5:9.4)*k;box(ME,J,-.03,.03,yc,yc+1.3*k,-.03,.03,[.62,.42,.10]);box(ME,J,-.32*k,.32*k,yc+.75*k,yc+.83*k,-.03,.03,[.62,.42,.10]);solid(x-w-2,x+w+2,z-d-2,z+d+2,14)};
   // ---- the village: two lanes on the slope, houses with their gables towards the circuit
   const taken=[],free=(x,z,r)=>T.dist(x,z)>46&&!taken.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+r),face=(x,z)=>{const e=14;return Math.atan2(at(x-e,z)-at(x+e,z),at(x,z-e)-at(x,z+e))};
+  if(plan)plan({quad,box,frame,ring,at,base,ME,WO,ST,GL,PL,RO,roof,gable,house,barn,church,window_,chimney,taken,free,face});else{
   church(772,-52,-2.0,1.5,false);taken.push([772,-52,16]);
   // along the lanes, gable or eaves to the street, a gap here and there; barns behind
   LANES.forEach((l,q)=>{for(let i=1;i<l.length;i++){const[a,b]=l[i-1],[c,d]=l[i],D=Math.hypot(c-a,d-b),u=(c-a)/D,v=(d-b)/D;if(q===0&&i<6)continue;for(const g of[-1,1])for(let t=4+R()*8;t<D-3;t+=15+R()*7){if(R()<.13)continue;const o=11.5+R()*4,x=a+u*t-v*o*g,z=b+v*t+u*o*g;if(!free(x,z,7.6)||laneD(x,z)<10.5)continue;const[lo,hi]=base(x,z,0,6,7);if(hi-lo>6)continue;taken.push([x,z,7.6]);const r=Math.atan2(v*g,-u*g)+(R()<.35?PI/2:0)+(R()-.5)*.14;R()<.86?house(x,z,r,{plaster:R()<.25}):barn(x,z,r,1.25);
@@ -64,6 +66,7 @@ export function serraVillage(H,{dem,out}){const{THREE,A,U,R,T,h,gy,nz,std,matte,
   {const one=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),r=Math.atan2(a[1]-b[1],b[0]-a[0]),F=frame(a[0],0,a[1],r),ya=at(...a),yb=at(...b),C=()=>{const t=.75+R()*.45;return[t,t*.97,t*.92]};for(const e of[-.10,.10])box(WO,F,-.045,.045,ya-.3,ya+1.12+R()*.12,e-.045,e+.045,C());for(const hh of[.42,.86]){const u=R()*4,y0=ya+hh+(R()-.5)*.05,y1=yb+hh+(R()-.5)*.05,q=(x,y,z)=>F(x,y,z),c=C(),L=l+.35;for(const[p,s]of[[[[-.2,-.05,.05],[1,-.05,.05],[1,.06,.05],[-.2,.06,.05]],1],[[[1,-.05,-.05],[-.2,-.05,-.05],[-.2,.06,-.05],[1,.06,-.05]],1],[[[-.2,.06,.05],[1,.06,.05],[1,.06,-.05],[-.2,.06,-.05]],1]])quad(WO,...p.map(([x,y,z])=>q(x>0?L:-.2,(x>0?y1:y0)+y,z)),c,u)}};
    let made=0;for(let s=0;s<T.L&&made<620;s+=2.6){const i=Math.floor(s/T.ds)%T.N;for(const g of[1,-1]){if(Math.sin(s*.011+g*2)+.45*Math.sin(s*.027+g)<-.05)continue;const p=k=>{const j=(i+Math.round(k/T.ds)+T.N)%T.N,d=34.2+1.2*Math.sin(s*.02+g+k*.02);return[T.X[j]+T.TZ[j]*d*g,T.Z[j]-T.TX[j]*d*g]},a=p(0),b=p(2.6);if(T.dist(...a)<33.4||T.dist(...b)<33.4||H.den(...a)>.45||a[0]>-250&&a[0]<250&&a[1]<45||taken.some(q=>Math.hypot(q[0]-a[0],q[1]-a[1])<q[2]*.6))continue;const l=Math.hypot(a[0]-b[0],a[1]-b[1]);if(l<1.2||l>4)continue;one(a,b);made++}}}
   lift(H,{pen,quad,box,frame,ring,at,ME,WO,ST,GL,PL,RO,roof,gable});
+  }
   // ---- materials
   const g_=p=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p.P,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(p.N,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(p.T,2));q.setAttribute('vc',new THREE.Float32BufferAttribute(p.C,3));return q},c=attribute('vc','vec3'),sh=shadeOf(positionWorld.xz),wet=k=>mix(1,k,U.wet),t=uv(),n=nz(t,3.7),n2=nz(t,.9),L=[];
   {const m=std({roughness:.92}),foot=smoothstep(1.4,.3,t.y.add(n.x.mul(.5)));m.colorNode=c.mul(vec3(.74)).mul(n.y.mul(.05).add(n2.x.mul(.03)).add(.97)).mul(mix(vec3(1),vec3(.70,.66,.58),foot.mul(.6))).mul(wet(.85)).mul(sh);L.push([PL,m,'village plaster'])}

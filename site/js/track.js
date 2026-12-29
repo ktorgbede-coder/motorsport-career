@@ -1,6 +1,6 @@
 // Circuit geometry: centre line, elevation, racing line and speed profile. No rendering code here.
 // Corner points come from tracks.js: straights joined by constant-radius arcs, the way real circuits are drawn. Clockwise.
-import {current} from './tracks.js';import {lie} from './venues/dunes_land.js';import {terrace} from './venues/volcano_land.js';import {bowl} from './venues/arena_land.js';import {quay} from './venues/harbour_land.js';import {sierra} from './venues/kingsmere_land.js';import {aerodrome,banks} from './venues/kingsmere_land.js';import {vigne,berm} from './venues/castel_land.js';import {wadi,dune} from './venues/qasr_land.js';import {mesa} from './venues/redmesa_land.js'; // dunes, volcano, arena, harbour, serra, kingsmere
+import {current} from './tracks.js';import {lie} from './venues/dunes_land.js';import {terrace} from './venues/volcano_land.js';import {bowl} from './venues/arena_land.js';import {quay} from './venues/harbour_land.js';import {sierra} from './venues/kingsmere_land.js';import {aerodrome,banks} from './venues/kingsmere_land.js';import {vigne,berm} from './venues/castel_land.js';import {wadi,dune} from './venues/qasr_land.js';import {mesa} from './venues/redmesa_land.js';import {slope as lakeside,X0 as VIA,upY} from './venues/vernier_land.js'; // dunes, volcano, arena, harbour, serra, kingsmere
 // the road can be wider or narrower than usual: the pit wall side of the main straight stays where it is
 export const WIDTH=current.width||9, HALF=WIDTH/2;
 const Z0=-62+HALF-4.5,CP=current.points.map(p=>p[1]===-62?[p[0],Z0,p[2]]:p),WAVES=current.waves,RELIEF=current.relief,FLAT=current.flat||135;
@@ -10,7 +10,7 @@ const RU=38,RD=28,CUT=6.6;   // lengths of the ramps, half width of the cutting 
 const climb=p=>CR.up*Math.exp(-((p/RU)**2)),dip=p=>CR.down*Math.exp(-((p/RD)**2)),fade=(v,a,b)=>{const t=Math.max(0,Math.min(1,(b-v)/(b-a)));return t*t*(3-2*t)};
 function crossing(x,z){const dx=x-CR.x,dz=z-CR.z,u=dx*CR.lx+dz*CR.lz,v=Math.abs(dx*CR.lz-dz*CR.lx),p=dx*CR.ux+dz*CR.uz,q=Math.abs(dx*CR.uz-dz*CR.ux);return -dip(u)*fade(v,CUT,CUT+6)*(q<9&&v>CUT?0:1)+(v>CUT?climb(p)*fade(q,7,16):0)}
 const START=-10;   // the line is on the main straight at this x
-const land0=current.theme==='sakurano'?()=>0:current.theme==='serra'?sierra:current.theme==='castel'?vigne:current.theme==='mesa'?mesa:current.theme==='qasr'?wadi:current.theme==='kingsmere'?(x,z)=>aerodrome(x,z,WAVES):(x,z)=>{ // gentle undulation at the circuit, hills beyond it
+const land0=current.theme==='sakurano'?()=>0:current.theme==='serra'?sierra:current.theme==='castel'?vigne:current.theme==='mesa'?mesa:current.theme==='vernier'?lakeside:current.theme==='qasr'?wadi:current.theme==='kingsmere'?(x,z)=>aerodrome(x,z,WAVES):(x,z)=>{ // gentle undulation at the circuit, hills beyond it
   const b=WAVES*(1.5*Math.sin(x*.021+1)*Math.cos(z*.026)+.7*Math.sin(x*.047+z*.031));
   let w=0;for(const[a,c,h,s]of RELIEF)w+=h*Math.exp(-((x-a)**2+(z-c)**2)/s);
   const r=Math.hypot(x/1.35,z), t=Math.max(0,Math.min(1,(r-FLAT)/260)), k=t*t*(3-2*t);
@@ -38,6 +38,9 @@ function build(){
   const LEVEL=new Int8Array(N);let cross=null;if(CR){let bu=0,bl=0,du=1e9,dl=1e9;for(let i=0;i<N;i++){const dx=X[i]-CR.x,dz=Z[i]-CR.z,u=dx*CR.lx+dz*CR.lz,p=dx*CR.ux+dz*CR.uz,al=TX[i]*CR.lx+TZ[i]*CR.lz>.9&&Math.abs(dx*CR.lz-dz*CR.lx)<2,au=TX[i]*CR.ux+TZ[i]*CR.uz>.9&&Math.abs(dx*CR.uz-dz*CR.ux)<2;
      if(al){Y[i]-=dip(u);if(Math.abs(u)<16)LEVEL[i]=-1;if(Math.abs(u)<dl){dl=Math.abs(u);bl=i}}else if(au){Y[i]+=climb(p);if(Math.abs(p)<16)LEVEL[i]=1;if(Math.abs(p)<du){du=Math.abs(p);bu=i}}}
     cross={...CR,upper:bu,lower:bl,cut:CUT,clear:Y[bu]-Y[bl]}}
+  // a viaduct (vernier): the second pass runs on its own height, level 1 where the ground lies below it
+  let deck=null;if(VIA){for(let i=0;i<N;i++){const dx=X[i]-VIA.x,dz=Z[i]-VIA.z,p=dx*VIA.ux+dz*VIA.uz,a=Math.abs(p);if(Math.abs(dx*VIA.uz-dz*VIA.ux)>2||a>VIA.half+60||TX[i]*VIA.ux+TZ[i]*VIA.uz<.9)continue;Y[i]+=(upY(p)-Y[i])*fade(a,VIA.half+12,VIA.half+60);if(a<VIA.half)LEVEL[i]=1;if(!deck||a<deck.a)deck={...VIA,a,upper:i}}
+    let w=1e9;for(let i=0;i<N;i++){const d=Math.hypot(X[i]-VIA.x,Z[i]-VIA.z);if(TX[i]*VIA.lx+TZ[i]*VIA.lz>.9&&d<w){w=d;deck.lower=i}}deck.clear=Y[deck.upper]-Y[deck.lower]}
   // banked corners: how much the road rises per metre towards the driver's left. The inside is always the low side
   const BANK=new Float64Array(N);for(const[c,b]of current.bank||[]){const[cx,cz]=CP[c];let w=1e9,q=0;for(let i=0;i<N;i++){const d=Math.hypot(X[i]-cx,Z[i]-cz);if(d<w){w=d;q=i}}let a=q,e=q;while(Math.abs(K[m(a-1)])>.012&&q-a<200)a--;while(Math.abs(K[m(e+1)])>.012&&e-q<200)e++;const R=26/ds;for(let i=Math.round(a-R);i<=e+R;i++){const f=i<a?1-(a-i)/R:i>e?1-(i-e)/R:1,h=-Math.sign(K[m(q)])*b*f*f*(3-2*f),j=m(i);if(Math.abs(h)>Math.abs(BANK[j]))BANK[j]=h}}
   // a long banked curve over several corner points: the inside edge stays on the land, the outside climbs, eased over the run-in
@@ -54,7 +57,7 @@ function build(){
   const RK=new Float64Array(N);
   for(let i=0;i<N;i++){const q=k=>{k=m(k);return[X[k]+NX(k)*E[k],Z[k]+NZ(k)*E[k]]},a=q(i-5),b=q(i),c=q(i+5),A=Math.hypot(b[0]-a[0],b[1]-a[1]),B=Math.hypot(c[0]-b[0],c[1]-b[1]),C=Math.hypot(c[0]-a[0],c[1]-a[1]);
     RK[i]=2*((c[0]-a[0])*(b[1]-a[1])-(b[0]-a[0])*(c[1]-a[1]))/(A*B*C)}
-  const T={N,L,ds,X,Y,Z,TX,TZ,K,E,RK,m,LEVEL,cross,BANK,z0:Z0};
+  const T={N,L,ds,X,Y,Z,TX,TZ,K,E,RK,m,LEVEL,cross,deck,BANK,z0:Z0};
   // height of the road surface d metres left of the centre line at node i: use this, not Y, for anything away from the centre
   T.yAt=(i,d)=>Y[i]+BANK[i]*Math.max(-HALF-1,Math.min(HALF+1,d));
   T.speed=(grip,vmax=33)=>{const V=new Float64Array(N);for(let i=0;i<N;i++)V[i]=Math.min(vmax,Math.sqrt(grip*9.81/Math.max(1e-4,Math.abs(RK[i]))));
@@ -65,7 +68,7 @@ function build(){
     o.x=X[i]*q+X[j]*t+tz*d;o.z=Z[i]*q+Z[j]*t-tx*d;o.y=T.yAt(i,d)*q+T.yAt(j,d)*t;o.h=Math.atan2(tx,tz);o.pitch=Math.atan2(Y[j]-Y[i],ds);return o};
   // distance from any point to the centre line, on a coarse grid
   const big=current.cls==='car',xs=[Math.min(...X),Math.max(...X)],zs=[Math.min(...Z),Math.max(...Z)],G=big?4:2,W=big?Math.ceil((xs[1]-xs[0]+440)/G):360,H=big?Math.ceil((zs[1]-zs[0]+440)/G):260,x0=big?xs[0]-220:-W/2*G/1,z0=big?zs[0]-220:-H/2*G/1,near=new Float32Array(W*H),idx=new Int16Array(W*H);
-  for(let a=0;a<H;a++)for(let b=0;b<W;b++){const x=x0+b*G,z=z0+a*G;let best=1e9,bi=0;for(let i=0;i<N;i+=3){const d=(X[i]-x)**2+(Z[i]-z)**2;if(d<best){best=d;bi=i}}near[a*W+b]=Math.sqrt(best);idx[a*W+b]=bi}
+  for(let a=0;a<H;a++)for(let b=0;b<W;b++){const x=x0+b*G,z=z0+a*G;let best=1e9,bi=0;for(let i=0;i<N;i+=3){if(deck&&LEVEL[i])continue;const d=(X[i]-x)**2+(Z[i]-z)**2;if(d<best){best=d;bi=i}}near[a*W+b]=Math.sqrt(best);idx[a*W+b]=bi}
   T.dist=(x,z)=>{const u=(x-x0)/G,v=(z-z0)/G;if(u<0||v<0||u>=W-1||v>=H-1)return 200;const i=u|0,j=v|0,p=u-i,q=v-j,g=(a,b)=>near[b*W+a];return (g(i,j)*(1-p)+g(i+1,j)*p)*(1-q)+(g(i,j+1)*(1-p)+g(i+1,j+1)*p)*q};
   T.nearest=(x,z)=>{const i=Math.max(0,Math.min(W-1,Math.round((x-x0)/G))),j=Math.max(0,Math.min(H-1,Math.round((z-z0)/G)));let c=idx[j*W+i],bd=1e9,bi=c;for(let k=-8;k<=8;k++){const q=m(c+k),d=(X[q]-x)**2+(Z[q]-z)**2;if(d<bd){bd=d;bi=q}}return bi};
   return T}

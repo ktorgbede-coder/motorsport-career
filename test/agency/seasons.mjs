@@ -1,0 +1,15 @@
+// the agency as a business over many seasons. node seasons.mjs <car dir> <seed> <seasons> <plain|grow> : a player who fills every free place and buys the next size when it can be paid
+const[dir,seed=1,N=6,how='grow']=process.argv.slice(2);const{Career}=await import(`../../${dir}/js/career.js`);
+const c=new Career({store:null,seed:+seed*91+7}),A=c.ag,bad=new Set();let k=+seed*7+3;const rnd=()=>{k=(k*16807)%2147483647;return k/2147483647},t0=Date.now();
+for(let s=0;s<+N;s++){let left0=A.S?.log.filter(x=>/^Left/.test(x[3])).length||0,start=A.S?.money??9000,talks=0;const HO=A.house;
+ while(!c.over){if(c.round>0||s){const P=A.places;for(const x of A.scouts()){if(talks>40||A.ids.length>=A.max)break;if(!A.negotiate(x.uid))continue;talks++;let g=0;while(A.asking&&g++<9){const q=A.asking,V=q.options.map(o=>o.v);for(const o of q.options)if(/undefined|NaN/.test(o.text+q.line))bad.add(o.text+q.line);A.reply(V.indexOf(Math.max(...V)))}}}
+  if(how==='grow'&&A.S){const n=HO.next(A);if(n&&A.S.money>n.buy*1.12+n.run*.4+1500)HO.grow(A);const Z=HO.SIZE[HO.size(A)];if(HO.staff(A).length<Z.desks&&A.ids.length>=HO.care(A)-1&&HO.care(A)<Z.max){const i=[0,2,6,3,5,4,1].find(i=>!HO.canHire(A,i)&&A.S.money>HO.HIRE[i].pay*.7);if(i!=null)HO.hire(A,i)}else if(Z.desks-HO.staff(A).length>0&&HO.care(A)>=Z.max){const i=[10,7,11,9].find(i=>!HO.canHire(A,i)&&A.S.money>HO.HIRE[i].pay*2);if(i!=null)HO.hire(A,i)}}
+  if(how==='grow'&&A.S)HO.save(A,!!HO.next(A)&&A.S.money<HO.next(A).buy*2);A.fill();for(const u of A.ids)if(HO.mgr(A,u)==null)for(const j of[4,8])if(A.free[j]&&A.may(u,A.free[j].i,'sponsor').ok&&rnd()<.5)A.plan(u,A.free[j].i,'sponsor');else if(A.free[j+1]&&A.may(u,A.free[j+1].i,'talk').ok)A.plan(u,A.free[j+1].i,'talk');
+  for(const u of A.ids)if(HO.mgr(A,u)!=null&&HO.person(A,u)){const d=A.free.find(d=>d.i>=1&&A.may(u,d.i,'talk').ok);if(d)A.plan(u,d.i,'talk')}
+  let g=0;while(!A.toWeekend(false)&&g++<200){const q=A.S.scene;if(!q)continue;A.answer(Math.floor(rnd()*q.options.length))}
+  for(const u of A.ids){const x=A.letters?.(u);if(x?.V?.some(v=>!v.gone))A.accept(u,x.V.findIndex(v=>!v.gone))}
+  c.playRound();for(const x of A.S?.log||[])if(/undefined|NaN|null/.test(x[3]))bad.add(x[3]);if(!Number.isFinite(A.S?.money??0))bad.add('money');for(const u of A.ids)A.view(u)}
+ const n={};for(const u of A.ids){const e=A.e(u),q=e.cars?c.wc.S.d[u].k:c.L[e.league].rung;n[q]=(n[q]||0)+1}const inc=A.ids.reduce((a,u)=>{const p=A.purse(u);return a+p.inc.p+p.inc.c},0);
+ console.log(`${how} seed ${seed} s${s+1}: €${start} -> ${A.S?.money}, size ${HO.size(A)}, staff ${HO.staff(A).length}, drivers ${A.ids.length}/${A.max} ${JSON.stringify(n)}, share ${inc}, bill ${HO.bill(A)*10}, trust ${Math.round(A.ids.reduce((a,u)=>a+A.S.m[u].tr,0)/Math.max(1,A.ids.length))}, talks ${talks}, name ${Math.round(A.S?.rep??40)}`);c.rollover()}
+if(process.env.OUT){const st={};c.store={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=v},get:k=>st[k],set:(k,v)=>{st[k]=v}};c.save();(await import("fs")).writeFileSync(process.env.OUT,Object.values(st)[0]||JSON.stringify(c.S))}
+console.log('ms',Date.now()-t0,'bad',[...bad].slice(0,6));

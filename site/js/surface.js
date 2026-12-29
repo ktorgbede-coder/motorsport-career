@@ -57,7 +57,9 @@ if(FACE)for(const b of[0,1])for(let i=0;i<N;i++){GRAVEL[b][i]=GRAVEL1[b][i]=0;TA
 export const STREET=current.theme==='sakurano'?faces(T,HALF,CORNERS,BIG,HALF+RUN+.95):null,HAVEN=STREET&&havens(T,HALF,STREET);
 if(STREET)for(const b of[0,1])for(let i=0;i<N;i++){GRAVEL[b][i]=GRAVEL1[b][i]=0;TARMAC[b][i]=i===5?0:STREET[b][i]-.2}
 // a long banked curve (castel): the barrier stands on the upper edge of the concrete. RIM[side][node] is its face there and the usual place elsewhere
-export const RIM=T.info.banking?[0,1].map(b=>{const g=b?-1:1,B=HALF+RUN+.95,r=new Float32Array(N).fill(B);for(let i=0;i<N;i++){let v=0;for(let k=-n(34);k<=n(34);k+=3)v=Math.max(v,T.BANK[m(i+k)]*g);r[i]=B+(HALF+1.55-B)*ss(v,.004,.16)}const q=r.slice();for(let i=0;i<N;i++){let v=0;for(let k=-30;k<=30;k++)v+=q[m(i+k)];r[i]=v/61}return r}):null;
+export const RIM=T.deck?[0,1].map(()=>new Float32Array(N).fill(HALF+RUN+.95)):T.info.banking?[0,1].map(b=>{const g=b?-1:1,B=HALF+RUN+.95,r=new Float32Array(N).fill(B);for(let i=0;i<N;i++){let v=0;for(let k=-n(34);k<=n(34);k+=3)v=Math.max(v,T.BANK[m(i+k)]*g);r[i]=B+(HALF+1.55-B)*ss(v,.004,.16)}const q=r.slice();for(let i=0;i<N;i++){let v=0;for(let k=-30;k<=30;k++)v+=q[m(i+k)];r[i]=v/61}return r}):null;
+// a viaduct (vernier): the barriers close in on both roads, to the parapets above and to the piers below
+export const DECKW=HALF+2.1;if(T.deck){const c=T.deck,B=HALF+RUN+.95;for(const[at,f,half]of[[c.upper,DECKW,c.half+4],[c.lower,HALF+9.6,34]])for(let q=-n(half+90);q<=n(half+90);q++){const w=f+(B-f)*ss(Math.abs(q*T.ds),half,half+88),i=m(at+q);for(const b of[0,1])RIM[b][i]=Math.min(RIM[b][i],w)}}
 if(RIM)for(const b of[0,1])for(let i=0;i<N;i++)if(RIM[b][i]<HALF+RUN+.9){const f=RIM[b][i];if(f<HALF+9){GRAVEL[b][i]=GRAVEL1[b][i]=0;TARMAC[b][i]=Math.max(HALF+.6,f-.1)}else if(GRAVEL1[b][i]>f-1.5){GRAVEL1[b][i]=f-1.5;if(GRAVEL1[b][i]<GRAVEL[b][i]+1)GRAVEL[b][i]=GRAVEL1[b][i]=0}}
 // ---- ground height: the lie of the land, graded level across the paddock and drawn up to the road beside the track. world.js builds from this.
 const step3=(x,a,b)=>ss(x,a,b),pad=CARS?(x,z)=>step3(x,-480,-400)*(1-step3(x,290,350))*step3(z,-250,-205)*(1-step3(z,-72,-66)):(x,z)=>step3(x,-112,-90)*(1-step3(x,92,112))*step3(z,-140,-119)*(1-step3(z,-70,-65));
@@ -106,7 +108,7 @@ if(FACE)limits(T,HALF,BLOCKS,WALLD); // harbour: karts stop at the concrete
 if(STREET)for(const b of[0,1])for(let i=0;i<N;i++)WALLD[b][i]=Math.min(WALLD[b][i],STREET[b][i]-.95);
 if(RIM)for(const b of[0,1])for(let i=0;i<N;i++)WALLD[b][i]=Math.min(WALLD[b][i],RIM[b][i]-.95);
 // circuits for cars: footbridges over the track, metres along the lap; their stairs come down on the service road over the ten metres after that (pitroad.js builds them, scooter.js rides round them)
-export const BRIDGES=CARS&&!STREET?RIM?[3180,3515]:[842,3140]:[];
+export const BRIDGES=CARS&&!STREET?T.info.footbridges?T.info.footbridges:RIM?[3180,3515]:[842,3140]:[];
 // ---- marshal posts: [x, z, node, side(1 left, -1 right)], on the outside of the bends behind the run-off, 60 m or more apart. race.js sends the recovery crews from here.
 export const POSTS=[];{let last=-99;for(let i=20;i<N;i+=6){if(i-last<(CARS?140:63)/T.ds)continue;const s=T.K[i]>.02?-1:T.K[i]<-.02?1:(i%12?1:-1);for(const q of[s,-s]){const b=q>0?0:1;if(RIM&&RIM[b][i]<HALF+RUN)continue;const d=STREET?STREET[b][i]+1.7:HALF+RUN-.1,x=T.X[i]+T.TZ[i]*d*q,z=T.Z[i]-T.TX[i]*d*q;
   if(STREET?T.dist(x,z)<d-.4||STREET[b][i]>HALF+4.5||[-26,-13,13,26].some(k=>Math.abs(STREET[b][m(i+k)]-STREET[b][i])>.7)||canalD(x,z)<24:T.dist(x,z)<HALF+RUN-1.7||Math.max(TARMAC[b][i],GRAVEL1[b][i])>d-.8||z<T.z0+2&&x>(CARS?-440:-100)&&x<(CARS?300:100)||T.LEVEL[i]||POSTS.some(p=>Math.hypot(p[0]-x,p[1]-z)<30))continue;last=i;POSTS.push([x,z,i,q]);break}}}

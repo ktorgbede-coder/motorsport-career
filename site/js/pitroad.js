@@ -7,7 +7,7 @@ import {CORNERS,BIG,BRIDGES,GPT,FLOOR2} from './surface.js';import {build as gpG
 import {rng} from './race.js';
 import {TEAMS,PITS} from './pitdata.js';import {wake} from './calm.js';
 import {gear} from './pitgear.js';import {CS,CK,SIGN} from './carclass.js';import {TODAY} from './tyres.js';
-import {paddockDay} from './paddockday.js';
+import {paddockDay} from './paddockday.js';import {agencyHouse} from './agencyhouse.js';
 const V3=THREE.Vector3,G0=-104,BAY=6.6,NB=28,ZF=-84,ZB=-100;
 // where the smaller stands go: outside of the braking zones, behind service road and fence. Worked out before the wood is planted
 export function plan(H){if(H.V.stands){H.stands=H.V.stands(H);return}const{T,BAR,m}=H,o=[];for(const c of [...BIG,...CORNERS.filter(c=>c.no&&!BIG.includes(c)&&c.r<100)]){if(o.length>4)break;const s=-c.s;let best=null;for(let i=c.a-30;i<c.b+30;i+=6){const j=m(i),d=BAR+9.5,x=T.X[j]+T.TZ[j]*d*s,z=T.Z[j]-T.TX[j]*d*s,q=T.nearest(x,z),ry=Math.atan2(T.X[q]-x,T.Z[q]-z);if(z<-40&&x>-460&&x<380)continue;let ok=1;for(const a of[-19,0,19])for(const b of[1.5,-13])if(T.dist(x+Math.cos(ry)*a+Math.sin(ry)*b,z-Math.sin(ry)*a+Math.cos(ry)*b)<BAR+6)ok=0;if(!ok)continue;const e=Math.abs(i-(c.a+10));if(!best||e<best[0])best=[e,x,z,ry]}
@@ -152,7 +152,7 @@ export function facilities(H){
      for(const a of[-1,1]){for(const q of[yy,yy+1.9])strut(l,P3(-w,q,a),P3(w,q,a),.08,8,0xc9ccca);const n=26;for(let k=0;k<n;k++){const p=-w+2*w*k/n,q=-w+2*w*(k+1)/n;strut(l,P3(p,yy+(k%2?1.9:0),a),P3(q,yy+(k%2?0:1.9),a),.035,5,0xc9ccca)}}box(l,2*w+1,.12,2.0,0,yy-.02,0,[.34,.35,.36],.7);
      turnG(G,l,o.x,o.y,o.z,o.h);const nx=Math.sin(o.h),nn=Math.cos(o.h);for(const f of[-1,1])for(let k=0;k<3;k++){const a=-12.6+k*8.5,b=a+8.1,P=q=>[o.x+nn*q+nx*1.12*f,o.y,o.z-nx*q+nn*1.12*f];H.board(e,k%2,P(a),P(b),yy-.1,yy+2.0,nx*f,nn*f)}W.spans.push({s:s0,leg:3,w,y0:yy-.2,y1:yy+2.2})}
   gear(H,{lumT,ta,tb,G,RM,rb,cb,kb,lb,gb,CO,CL,NQ,ns,c3,hx,ZF,G0,BAY,NB,cast,YS});if(GPT.on)gpGarages(H,{ZF,YS});
-  paddockDay(H,{c3,LT,cast});
+  paddockDay(H,{c3,LT,cast});if(H.agencyGround)W.agency=agencyHouse({THREE,scene,h});
   // ---------------------------------------------------------------- out
   for(const o of flush(G,true,'pits'))o.receiveShadow=true;add(mergeGeometries(CO),conc,true).name='concrete';add(mergeGeometries(CL),clad,true).name='cladding';add(mergeGeometries(RM),room,false).name='garages';add(mergeGeometries(TM),paint,true).name='team colours';W.dressGarages();add(mergeGeometries(GL.map(g=>{const q=g.index?g.toNonIndexed():g;return q})),glass,true).name='glass';add(mergeGeometries(LT),lit,false,false).name='lamps';add(mergeGeometries(NQ),nameM,false).name='names';
   {const pm=std({transparent:true,depthWrite:false,side:THREE.DoubleSide,roughness:.05});pm.colorNode=vec3(.5,.56,.55);pm.opacityNode=float(.16);const g=[];for(const[a,b,c,d,z]of H.pane){const q=new THREE.PlaneGeometry(c-a,d-b);q.translate((a+c)/2,(b+d)/2,z);g.push(q)}const o=add(mergeGeometries(g),pm,false,false);o.renderOrder=2;o.name='panes'}

@@ -1,14 +1,16 @@
 // Autodromo Serra Alta: 3.7 km on the flank of a mountain. Pastures and spruce woods, the rock wall of the Geisler group (real heights, build/serra_hills.py) across the valley beyond the end of the main straight.
 // Heights: js/venues/serra_land.js is the ground of the circuit; from its edge on the land turns into the measured one (a/serra_dem.bin), further out stands the mesh a/serra_hills.bin. Built by carworld.js.
-import {bin} from '../pack.js';
-import {vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,normalize,cross,length,floor,fract,sin,abs,uv,time,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,normalWorld,normalWorldGeometry,normalMap,dot,pow,max,min,fwidth,transformNormalToView,normalGeometry,step} from 'three/tsl';import {uniform} from '../shared.js';
+import {bin} from '../pack.js';import {current} from '../tracks.js';import {VLANES} from './vernier_land.js';
+import {vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,normalize,cross,length,floor,fract,sin,abs,uv,time,positionWorld,positionLocal,positionGeometry,cameraPosition,cameraViewMatrix,normalWorld,normalWorldGeometry,normalMap,dot,pow,max,min,fwidth,transformNormalToView,normalGeometry,step} from 'three/tsl';import {uniform} from '../shared.js';
 import {serraVillage,KEEP,LANES,laneD} from './serra_town.js';
 const ss=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 let den=null;
-const[DEM,HILLS]=await Promise.all([bin('a/serra_dem.bin'),bin('a/serra_hills.bin')]);
+// Lac Vernier uses the same ground and mountains with heights of its own, both in one file
+export const LAKE=current.theme==='vernier';const[DEM,HILLS]=await(LAKE?bin('a/vernier_geo.bin').then(b=>{const n=new DataView(b).getUint32(0,true);return[b.slice(4,4+n),b.slice(4+n)]}):Promise.all([bin('a/serra_dem.bin'),bin('a/serra_hills.bin')]));
 const dv=new DataView(DEM),DX=dv.getFloat32(0,true),DZ=dv.getFloat32(4,true),DS=dv.getFloat32(8,true),DN=dv.getFloat32(12,true),DH=new Uint16Array(DEM,16);
 export const dem=(x,z)=>{const u=Math.max(0,Math.min(DN-1.001,(x-DX)/DS)),v=Math.max(0,Math.min(DN-1.001,(z-DZ)/DS)),i=u|0,j=v|0,a=u-i,b=v-j,g=(p,q)=>DH[q*DN+p]/16-1500;return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b};
-const out=(x,z)=>Math.max(-660-x,x-630,-300-z,z-1050,0);
+export const out=LAKE?(x,z)=>Math.max(-745-x,x-735,-300-z,z-1075,0):(x,z)=>Math.max(-660-x,x-630,-300-z,z-1050,0);const WAYS=LAKE?VLANES:LANES;
+export const hills=()=>{const n=new Uint32Array(HILLS,0,1)[0];return new Float32Array(HILLS,72,n*3)};
 export default {id:'serra',view:16000,hillsOut:690,models:[['fscan','forest_scan.glb']],
   weather:{
     day:{sky:'serra_day_sky.png',u:.861,el:34.6,I:7.6,c:0xfff0dc,exp:.66,env:1.0,haze:[.50,.62,.82],hd:.000085,wet:0,warm:[1.01,1,.985],fx:[1.3,1.27,1.22],lamp:.05,wind:.9},
@@ -42,13 +44,13 @@ export default {id:'serra',view:16000,hillsOut:690,models:[['fscan','forest_scan
       const open=mix(past,mix(vec3(.62,.50,.05),vec3(.55,.55,.56),step(.0,n2.z)),fl.mul(.55)),w2=smoothstep(.25,.62,wood.add(n2.z.mul(.17)).add(n3.y.mul(.10)));
       const soil=mix(open,li.mul(mix(1,.70,wood)),w2),far=mix(vec3(.020,.034,.016).mul(nz(p,17).x.mul(.35).add(n5.z.mul(.2)).add(1)),open,smoothstep(.34,.10,wood));
       // the road to the village and its lanes, with a trodden edge
-      let ld=float(1e4);for(const q of LANES)for(let i=1;i<q.length;i++){const[a,b]=q[i-1],[c1,d1]=q[i],u=c1-a,v=d1-b,r=p.sub(vec2(a,b)),t=r.x.mul(u).add(r.y.mul(v)).div(u*u+v*v).clamp(0,1);ld=min(ld,length(r.sub(vec2(u,v).mul(t))))}
+      let ld=float(1e4);for(const q of WAYS)for(let i=1;i<q.length;i++){const[a,b]=q[i-1],[c1,d1]=q[i],u=c1-a,v=d1-b,r=p.sub(vec2(a,b)),t=r.x.mul(u).add(r.y.mul(v)).div(u*u+v*v).clamp(0,1);ld=min(ld,length(r.sub(vec2(u,v).mul(t))))}
       const la=fwidth(ld).max(.03),lane=float(2.35).add(n3.x.mul(.10)).sub(ld).div(la).add(.5).clamp(0,1),rim=smoothstep(3.6,2.3,ld.add(n3.y.mul(.35)));
       const c=mix(mix(mix(soil,far,fb),texture(A.grv_c,p.div(1.7)).rgb.mul(vec3(.62,.56,.46)),rim.mul(.8)),vec3(.115,.113,.110).mul(n2.x.mul(.10).add(n3.z.mul(.07)).add(1)),lane);
       // where it is steep the pale rock comes out, with rubble below
       const u=p.x.mul(.71).add(p.y.mul(.71)),v=p.x.mul(.71).sub(p.y.mul(.71)),k=abs(normalWorldGeometry.x.mul(.71).add(normalWorldGeometry.z.mul(.71))),tr=s=>mix(texture(A.rk_c,vec2(u,positionWorld.y).div(s)).rgb,texture(A.rk_c,vec2(v,positionWorld.y).div(s)).rgb,smoothstep(.45,.65,k.div(max(.05,length(normalWorldGeometry.xz)))));
       const lr=t=>dot(t,vec3(.333)),rk=mix(tr(5.2).mul(lr(tr(31))).mul(2.2),vec3(.44,.42,.385).mul(lr(tr(83)).mul(1.4).add(.45)).mul(lr(tr(290)).mul(1.5).add(.42)).mul(smoothstep(.1,.95,nz(vec2(u.add(v),positionWorld.y.mul(.12)),41).x).mul(.35).oneMinus()),smoothstep(45,170,D)),sc=mix(texture(A.grv_c,p.div(1.7)).rgb.mul(vec3(.92,.90,.86)),vec3(.36,.345,.315).mul(nz(p,131).z.mul(.16).add(nz(p,37).y.mul(.10)).add(1)),fb),nb=nz(p,197),nc=nz(vec2(u.add(v),positionWorld.y.mul(.55)),53),e=st.add(n2.x.mul(.035).add(n3.x.mul(.02)).add(n5.x.mul(.03)).mul(fb.oneMinus())).add(nb.x.mul(.045).add(nc.x.mul(.040)).add(n.y.mul(.022)).mul(fb));
-      return mix(mix(c,sc,smoothstep(.23,.31,e).mul(.85)),rk,smoothstep(.31,.40,e))}},
+      return LAKE?mix(mix(c,sc,smoothstep(.40,.50,e).mul(.7)),rk,smoothstep(.50,.62,e)):mix(mix(c,sc,smoothstep(.23,.31,e).mul(.85)),rk,smoothstep(.31,.40,e))}},
   far(x,z,y){const e=out(x,z);if(e<=0)return y;const k=ss(e,0,560),t=dem(x,z),g=4*k*(1-k)*Math.min(1,Math.abs(t-y)/110),rg=(a,b)=>1-Math.abs(Math.sin(a)*Math.cos(b));return y+(t-y)*k+g*(17*(rg(x*.0143+z*.0052+1.3,z*.0131-x*.0047)-.6)+8*(rg(x*.031-z*.012,z*.029+x*.013+2)-.6))},
   woods(H){const{T,HALF}=H,X=T.X,Z=T.Z,N=T.N;
     const inside=(x,z)=>{let c=false;for(let i=0,j=N-3;i<N;j=i,i+=3)if((Z[i]>z)!==(Z[j]>z)&&x<(X[j]-X[i])*(z-Z[i])/(Z[j]-Z[i]||1e-9)+X[i])c=!c;return c};H.inside=inside;H.keep=KEEP.slice();
@@ -101,7 +103,7 @@ export default {id:'serra',view:16000,hillsOut:690,models:[['fscan','forest_scan
   setWeather(H,w){H.sunK&&(H.sunK.value.y=w==='gold'?1:0);if(!H.amt)return;H.amt.value=w==='gold'?.12:0;H.fog.value=w==='rain'?.45:0;H.shafts.visible=H.amt.value>0;H.mist.visible=H.fog.value>0}};
 
 // the measured mountains: rock by steepness, scree below it, woods and pastures, old snow in the gullies. Sun and shadow of the valley are baked per point (two suns), the live sun lights the rest
-function mountains(H){const{THREE,A,U,nz,matte,scene}=H,h=new Uint32Array(HILLS,0,18),nv=h[0],nf=h[1];let o=72;const P=new Float32Array(HILLS,o,nv*3);o+=nv*12;const N=new Int8Array(HILLS,o,nv*4);o+=nv*4;const C=new Uint8Array(HILLS,o,nv*4);o+=nv*4;const F=new Uint32Array(HILLS,o,nf*3);
+export function mountains(H){const{THREE,A,U,nz,matte,scene}=H,h=new Uint32Array(HILLS,0,18),nv=h[0],nf=h[1];let o=72;const P=new Float32Array(HILLS,o,nv*3);o+=nv*12;const N=new Int8Array(HILLS,o,nv*4);o+=nv*4;const C=new Uint8Array(HILLS,o,nv*4);o+=nv*4;const F=new Uint32Array(HILLS,o,nf*3);
   const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,4,true),lit:new THREE.BufferAttribute(C,4,true)};
   H.sunK=uniform(new THREE.Vector2(1,0));const m=matte({},float(.02),float(.02)),w=positionWorld,p=w.xz,b=attribute('lit','vec4'),nw=normalWorldGeometry,st=nw.y.oneMinus(),n1=nz(p,31),n2=nz(p,140),n3=nz(p,610),D=length(cameraPosition.sub(w));
   const u=p.x.mul(.71).add(p.y.mul(.71)),v=p.x.mul(.71).sub(p.y.mul(.71)),k=smoothstep(.45,.65,abs(nw.x.mul(.71).add(nw.z.mul(.71))).div(max(.05,length(nw.xz)))),tr=(t,s,q=s)=>mix(texture(t,vec2(u.div(s),w.y.div(q))),texture(t,vec2(v.div(s),w.y.div(q))),k);
@@ -110,11 +112,12 @@ function mountains(H){const{THREE,A,U,nz,matte,scene}=H,h=new Uint32Array(HILLS,
   let rock=mix(vec3(.47,.445,.41),vec3(.50,.40,.29),smoothstep(.1,1.0,n2.z.mul(.7).add(n1.y.mul(.35))).mul(.55)).mul(la.mul(1.5).add(.42)).mul(lc.mul(1.15).add(.56)).mul(bed.mul(.22).add(.84)).mul(streak.mul(.34).oneMinus());
   const scree=vec3(.40,.385,.36).mul(texture(A.rk_c,p.div(90)).g.mul(.9).add(.62)),e=st.add(n1.x.mul(.035)).add(n2.x.mul(.03));
   const grass=mix(vec3(.105,.125,.040),vec3(.150,.140,.055),n2.y.mul(.5).add(.5).clamp(0,1)).mul(texture(A.ga_c,p.div(210)).g.mul(4).add(.62)),tree=nz(p,23).x.mul(.6).add(nz(p,57).y.mul(.5));
-  const wood=smoothstep(.10,.55,n2.x.mul(.55).add(n3.x.mul(.65)).add(smoothstep(.06,.25,st).mul(.9)).sub(.15)).mul(smoothstep(330,190,w.y.add(n2.z.mul(60)))).mul(smoothstep(.44,.34,st)),fir=vec3(.017,.030,.015).mul(tree.mul(.55).add(1).max(.35));
-  let col=mix(grass,fir,smoothstep(.35,.60,wood.add(tree.mul(.12))));col=mix(col,scree,smoothstep(.21,.30,e).mul(smoothstep(60,300,w.y.add(n2.x.mul(80)))));col=mix(col,rock,smoothstep(.31,.41,e));
-  const snow=smoothstep(.62,.40,b.z.add(n1.x.mul(.10)).add(st.mul(.5))).mul(smoothstep(560,820,w.y.add(n2.y.mul(90)))).mul(smoothstep(.52,.38,st));col=mix(col,vec3(.80,.83,.88),snow);
+  const wood=smoothstep(.10,.55,n2.x.mul(.55).add(n3.x.mul(.65)).add(smoothstep(.06,.25,st).mul(.9)).sub(.15)).mul(smoothstep(LAKE?1050:330,LAKE?750:190,w.y.add(n2.z.mul(LAKE?120:60)))).mul(smoothstep(LAKE?.56:.44,LAKE?.44:.34,st)),fir=vec3(.017,.030,.015).mul(tree.mul(.55).add(1).max(.35));
+  let col=mix(grass,fir,smoothstep(.35,.60,wood.add(tree.mul(.12))));col=mix(col,scree,smoothstep(LAKE?.30:.21,LAKE?.42:.30,e).mul(smoothstep(LAKE?700:60,LAKE?1250:300,w.y.add(n2.x.mul(80)))));col=mix(col,rock,LAKE?smoothstep(.40,.54,e.add(smoothstep(500,1700,w.y).mul(.09))):smoothstep(.31,.41,e));
+  const snow=(LAKE?smoothstep(1.25,.85,b.z.add(n1.x.mul(.10)).add(st.mul(.5))):smoothstep(.62,.40,b.z.add(n1.x.mul(.10)).add(st.mul(.5)))).mul(smoothstep(LAKE?1180:560,LAKE?1620:820,w.y.add(n2.y.mul(90)))).mul(smoothstep(LAKE?.72:.52,LAKE?.52:.38,st));col=mix(col,vec3(.80,.83,.88),snow);
   m.colorNode=col.mul(b.z.mul(.75).add(.32)).mul(mix(1,.70,U.wet));m.roughnessNode=float(.95);
   const rn=tr(A.rk_n,64,150).xyz.mul(2).sub(1),ts=tr(A.rk_n,310,420).xyz.mul(2).sub(1),kr=smoothstep(.30,.42,e).mul(1.1),sd=normalize(vec3(nw.z,0,nw.x.negate()));m.normalNode=transformNormalToView(normalize(nw.add(sd.mul(rn.x.mul(.8).add(ts.x).mul(kr))).add(vec3(0,1,0).mul(rn.y.mul(.6).add(ts.y).mul(kr).mul(.7)))));
+  if(LAKE)m.positionNode=positionLocal.sub(vec3(0,positionLocal.y.max(0).mul(smoothstep(2200,5200,length(positionLocal.xz)).mul(U.wet).mul(.93)),0));   // low cloud in the rain
   m.receivedShadowNode=null;H.hillLit=mix(b.x,b.y,H.sunK.y);m.aoNode=b.z;m.hillSun=H.hillLit;
   m.colorNode=m.colorNode.mul(mix(float(1),mix(.40,1,H.hillLit),mix(1,0,U.wet)));
   let i=0;for(let q=0;q<16;q++){const n=h[2+q];if(!n)continue;const g=new THREE.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);const I=F.subarray(i*3,(i+n)*3);i+=n;g.setIndex(new THREE.BufferAttribute(I,1));const B=new THREE.Box3(),t=new THREE.Vector3();for(let j=0;j<I.length;j+=3)B.expandByPoint(t.fromBufferAttribute(at.position,I[j]));g.boundingBox=B;g.boundingSphere=B.getBoundingSphere(new THREE.Sphere());const o=new THREE.Mesh(g,m);o.name='mountains';o.receiveShadow=false;scene.add(o)}}

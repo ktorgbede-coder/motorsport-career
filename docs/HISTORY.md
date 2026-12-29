@@ -2,6 +2,15 @@
 
 Times are New York time.
 
+## 29 December 2026 – 01:45: the pit lane menu, your agency, Lac Vernier
+- The owner (29 December, 00:21): money should lead to an agency paddock behind the pit lane menu, with assistants and sizes. At 00:53 they chose "Build both" after a clickable mockup.
+- The game opens on the pit lane (js/lane.js): eight numbered places, the next race and what waits. Points, Calendar and News have pages of their own.
+- The agency grows from a tent (3 drivers) to a house (40 drivers, 10 assistants) in five steps (js/house.js): prices, rent, salaries, twelve assistants, rules for no money. Bigger places draw better drivers.
+- At circuits for cars the agency and the two largest others stand in the paddock (js/agencyhouse.js), "Go there in the paddock" shows them. Two support trucks made room for them.
+- Lac Vernier is in (layout "The crossing" chosen 00:12, "Yes, put it in" 01:37): 4.8 km between a Swiss lake and vineyards, a viaduct over its own road, 52 m of climb.
+- Far mountains are no longer cut off at Serra Alta, Red Mesa, Kingsmere and Castelnuovo. Reports of the council's tests no longer end in "undefined".
+- Tested: nine-season careers with several seeds, no money at all, older saves, all pages on computer, phone and beside a race, clicks through a weekend, 14 races at Lac Vernier. Not measured: how smoothly it runs on the owner's Mac. Six small files were joined into others to stay below 512.
+
 ## 29 December 2026 – 00:09: who gets the money, and the other agencies
 - The owner (28 December, 23:55): sponsors should pay the parents, so that they can buy tyres; the agency earns a share of good results and of contracts with kart teams, factories and junior teams, and contracts change over time. At 00:02: "also show me the other agencies".
 - Sponsors found by the agency pay the family: 60 % entries and new tyres (up to two extra sets a round), 40 % a fund for test days, coaching, simulator and the first car seat. The family pays half of all training.

@@ -100,7 +100,7 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 - career.js: `family(uid, r)`, `absent(e, r)`; a report of a driver who stayed home has `absent:true, grade:null`. Rules start at the round stored in `S.fam.at`, so older saves keep their past.
 
 ## Menu (js/menu.js, js/menu.css; live since 2026-12-24)
-- `Menu(hud,career,pad)` in a shadow root over the picture: pages home, watch, prospects, drivers, teams, world. `open(page,more)`, `close()`, `go(page,state)`, `pad(view,fn)` opens a detail page of js/report.js on top. While it covers the picture main.js stops drawing.
+- `Menu(hud,career,pad)` in a shadow root over the picture: pages lane (start page, js/lane.js), watch, drivers, prospects (tab "Scouts"), points, calendar, teams, news, agency (js/lane.js) and home (everything that waits, opened by "All N"). The category rail shows only on the pages in `RAIL`. `open(page,more)` turns home into lane, `close()`, `go(page,state)`, `pad(view,fn)` opens a detail page of js/report.js on top. While it covers the picture main.js stops drawing.
 - `career.hold` is set by the HUD: a final does not close the round, `endWeekend()` does. Other leagues of a weekend are kept in `S.sx[round][league]`; `follow(key)` swaps them. `weekend(key)` lists the sessions.
 - The kart awards (`hud.gala`) come only after round 10 and the KZ World Championship final; `S.ga` = season in which they were shown.
 - Tests: test/lead/wkend.mjs, menu.cjs (all pages), padui.cjs (detail pages), flowA.cjs (watch a session of any league), flowB.cjs (end of season), flowC.cjs (clicks only), testday2.cjs; saves by mksave.mjs.
@@ -282,3 +282,17 @@ Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after l
 `S.ag.m[uid].sp=[{f firm,pay,s season,r signed before round (0-based),to last round,got,one}]`. The round of the signature is paid at once, `instalment` pays later rounds in `settle`. `backed` = agency or family sponsor, used by the promise and the "money" meter. `fx.sp={f,pay,n,one}` in an answer signs one. `m.deal` is gone (`mend` converts old saves once, flag `S.ag.sm`).
 ### Cars in the championship tables
 `carsOn` in js/report.js (view leagues, rung cars); league keys are class key + group (`nat0`, `gp0`, `end1`).
+
+## The agency's place (js/house.js, js/lane.js, js/agencyhouse.js; 29 December 2026)
+- State `career.ag.S.hs = {z: size 0 to 4, st: assistants, by: {driver: assistant}, low: rounds below zero, h: history, save}`. Absent means the tent, so older saves go on. All sums are in `SIZE` and `HIRE` of house.js. `ag.max` = room and time together (`FIRST` 3 drivers of your own, `cap` of every driver manager on top).
+- `HO.round` settles rent and salaries after every round. Two rounds below zero: an assistant leaves; with none left the place is sold for half and the agency moves one size down.
+- `NEED`: the size a driver wants to see before talking (kart team 1, junior, National, Regional 2, GP Prospect and GP Challenger 3, Grand Prix 4). `SIZE.up` = points of the first talk.
+- `ag.plots()` tells what stands in the paddock; `world.agency` (agencyhouse.js, only where paddocklife.js sets `H.agencyGround`) builds it as at most nine meshes. `hud.visit('agency')` goes there, views `me` and `rest`.
+- Pictures: a/lane.jpg (places in `LANE` are per cent of it), a/agency.jpg (five sizes below each other, made by test/agency/build.mjs and shot.cjs).
+- Tests: test/agency/seasons.mjs (money over many seasons), broke.mjs and below.mjs (no money), old.mjs (older saves), ui.cjs (pages), place.cjs (the paddock).
+
+## Lac Vernier (js/venues/vernier.js, vernier_land.js, a/vernier_geo_bin.json)
+- Ground, woods and mountains use the shaders of serra.js (`LAKE`); heights of the land and of the Bernese Alps are Copernicus GLO-30 (build/vernier_hills.py), the credit line in the settings covers them.
+- `T.deck` (track.js): the upper road of the viaduct, `T.LEVEL[i]=1` on it. surface.js closes the barriers in (`DECKW`), director.js keeps cameras out of the bridge, race.js never parks a car on it.
+- `KP` = clearings at the stands: neither trees nor vines grow there. A venue that builds on serra.js must empty `H.keep` first.
+- `V.view` sets the far end of the camera (`camera.userData.far`); director.js and ceremony.js keep to it.

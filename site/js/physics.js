@@ -35,7 +35,7 @@ export {KERB};
 // Where the lap crosses itself the two roads lie over each other: every height belongs to the kart's own piece of road, found by distance along the lap, never by x,z.
 const LV=T.LEVEL||new Int8Array(N),CX=T.cross,NEARX=new Uint8Array(N);
 if(CX)for(let i=0;i<N;i++)for(const c of[CX.upper,CX.lower])if(Math.abs(((i-c+N*1.5)%N)-N/2)*DS<75)NEARX[i]=1;
-const offY=(i,a,x,z,y)=>{if(!NEARX[i])return height(x,z);if(LV[i])return y;const t=cl((a-HALF-1)/(OUT0-1-HALF),0,1),f=t*t*(3-2*t);return(y-.02)*(1-f)+land(x,z)*f};
+const offY=(i,a,x,z,y)=>{if(!NEARX[i])return LV[i]?y:height(x,z);if(LV[i])return y;const t=cl((a-HALF-1)/(OUT0-1-HALF),0,1),f=t*t*(3-2*t);return(y-.02)*(1-f)+land(x,z)*f};
 // what stops a kart: the barriers of surface.js, and the parapets of the bridge and walls of the cutting, both PARA from the centre line
 export const PARA=CX?CX.cut:0,WALLD=WALLS.map(w=>{const o=Float32Array.from(w);if(CX)for(let i=0;i<N;i++){let g=99;for(const c of[CX.upper,CX.lower])g=Math.min(g,Math.abs(((i-c+N*1.5)%N)-N/2)*DS);if(g<30)o[i]=Math.min(o[i],PARA-.72+(g>18?(g-18)*.3:0))}return o});
 // how sharply the road curves upwards (+ in a dip, - over a crest), 1/m: at speed a dip presses the tyres down and a crest lifts them

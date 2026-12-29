@@ -84,7 +84,9 @@ function planFor(){const P=[{...VALDORO[0],win:[L-83,L-7]},{...VALDORO[1],win:[L
 const DQ={},deckHit=CROSS?(ax,ay,az,bx,by,bz)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,q=CROSS.loc(ax,az,DQ),v0=q.v,e0=q.e,p0=q.p,w=CROSS.loc(bx,bz,DQ),dv=w.v-v0,de=w.e-e0,Y=CROSS.yu(0),F=CROSS.EDGE+.32,V=CROSS.END+.4;
   for(const y of[Y-.46,Y-.02]){const t=(y-ay)/(dy||1e-9);if(t>0&&t<1&&Math.abs(v0+dv*t)<V&&Math.abs(e0+de*t)<F)return true}
   for(const e of[-F+.15,F-.15]){const t=(e-e0)/(de||1e-9);if(t>0&&t<1&&Math.abs(v0+dv*t)<V){const y=ay+dy*t;if(y>Y-.5&&y<Y+(t*Math.hypot(dx,dz)<1.4?.5:1.1))return true}}return false}:()=>false;
-const nearDeck=CROSS?(x,y,z,g)=>{const q=CROSS.loc(x,z,DQ),Y=CROSS.yu(0);return Math.abs(q.v)<CROSS.END+g&&Math.abs(q.e)<CROSS.EDGE+.4+g&&y>Y-.5-g&&y<Y+2.6+g}:()=>false;
+// a viaduct (vernier): slab, parapets and what fills the arches, in metres along and across the upper road
+const VD=T.deck,vdY=p=>T.at(VD.upper*T.ds+p,T.Y),inVia=(x,y,z,g=0)=>{const a=x-VD.x,b=z-VD.z,p=a*VD.ux+b*VD.uz;if(Math.abs(p)>VD.half+8)return false;const e=Math.abs(a*VD.uz-b*VD.ux);if(e>8.9+g)return false;const Y=vdY(p);return e<7.9-g?y<Y-.05+g&&y>Y-2.1-g:y<Y+1.15+g&&y>Y-2.3-g};
+const nearDeck=VD?(x,y,z,g)=>inVia(x,y,z,g):CROSS?(x,y,z,g)=>{const q=CROSS.loc(x,z,DQ),Y=CROSS.yu(0);return Math.abs(q.v)<CROSS.END+g&&Math.abs(q.e)<CROSS.EDGE+.4+g&&y>Y-.5-g&&y<Y+2.6+g}:()=>false;
 // for cars: everything stands behind the barrier at the edge of the run-off, on platforms, with longer lenses. Only the small cameras at the kerbs are close
 function planCars(){const O=HALF+RUN,R=Math.round,ds=T.ds,P=[],add=(name,type,win,at,d,h,view,o)=>P.push({name,type,win:win.map(R),at:at.map(R),d,h,view,shake:type==='tower'?.5:type==='crane'?.35:type==='kerb'?1.1:1,...o}),out=s=>[s*(O+2),s*(O+4),s*(O+7),s*(O+11)],near=s=>[s*(HALF+3.2),s*(HALF+4.4)];
   add('Start gantry','gantry',[L-150,L-14],[-1,-1],[2.4,-2.4],6.3,9,{shake:.5,far:210});add('Finish line','fence',[L-150,L+50],[24,60],[...near(-1),...near(1),...out(1)],2.6,8.4,{pan:2.6,shake:.8,far:210});add('Main straight','long',[-140,230],[250,310],[...near(-1),...near(1),...out(1)],3.4,8,{far:460});add('Grandstand','stand',[-40,190],[30,120],out(1),7,10,{shake:.6,far:230});
@@ -127,6 +129,7 @@ export class Director{
     for(const p of W.marshals||[]){raise(p[0],p[1],1.8);mark(p[0],p[1])}
     const F=W.fence||[];for(let i=0;i<F.length;i++){const a=F[i],b=F[(i+1)%F.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>8)continue;for(let k=0;k<=l;k+=.6){const x=a[0]+(b[0]-a[0])*k/l,z=a[1]+(b[1]-a[1])*k/l;raise(x,z,2.45);mark(x,z)}}
     if(CROSS)for(let v=-CROSS.END;v<=CROSS.END;v+=.5)for(let e=-CROSS.EDGE-.6;e<=CROSS.EDGE+.6;e+=.5)mark(...CROSS.up(CROSS.pv(v,e),e));
+    if(VD)for(let p=-VD.half-8;p<=VD.half+8;p+=.6)for(let e=-9.4;e<=9.4;e+=.6)mark(VD.x+VD.ux*p+VD.uz*e,VD.z+VD.uz*p-VD.ux*e);
     if(W.stand){const[x,z,w,r]=W.stand;box(x-w/2-1,x+w/2+1,z-r*.85-1,z+2.2,9)}
     for(const p of W.low||[]){raise(p[0],p[1],p[2]);mark(p[0],p[1])}
     for(const b of W.solids||[])box(b.x0,b.x1,b.z0,b.z1,b.h); // optional: anything else the track side adds
@@ -143,7 +146,7 @@ export class Director{
   // the crowns a line can touch, from the buckets it runs through
   *along(ax,az,bx,bz){const B=this.bk;if(!B){yield*this.crowns;return}const D=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(D/6)),id=++B.n;let was=-1;for(let k=0;k<=n;k++){const j=Math.floor((az+(bz-az)*k/n+this.oz)/20)*B.nx+Math.floor((ax+(bx-ax)*k/n+this.ox)/20);if(j===was)continue;was=j;const L_=B.q[j];if(L_)for(const i of L_)if(B.m[i]!==id){B.m[i]=id;yield this.crowns[i]}}}
   // clear line of sight from the lens to a point
-  los(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,D=Math.hypot(dx,dy,dz);if(!(D>.1))return true;if(deckHit(ax,ay,az,bx,by,bz))return false;
+  los(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,D=Math.hypot(dx,dy,dz);if(!(D>.1))return true;if(VD&&Math.min(Math.hypot(ax-VD.x,az-VD.z),Math.hypot(bx-VD.x,bz-VD.z))<D+90){const n=Math.ceil(D/.8);for(let k=1;k<n;k++){const t=k/n;if(inVia(ax+dx*t,ay+dy*t,az+dz*t))return false}}if(deckHit(ax,ay,az,bx,by,bz))return false;
     for(const c of this.along(ax,az,bx,bz)){const ex=ax-c[0],ez=az-c[2],lx=dx*dx+dz*dz,t0=cl(-(ex*dx+ez*dz)/(lx||1),0,1),r2=(ex+dx*t0)**2+(ez+dz*t0)**2;if(r2>c[3]*c[3])continue;
       if(r2<c[5]*c[5]&&ay+dy*t0<c[1]&&ay+dy*t0>c[6])return false;
       const R=1/(c[3]*c[3]),H=1/(c[4]*c[4]),ey=ay-c[1],A=lx*R+dy*dy*H,B=(ex*dx+ez*dz)*R+ey*dy*H,C=(ex*ex+ez*ez)*R+ey*ey*H-1,q=B*B-A*C;if(q>0){const s=Math.sqrt(q),u=(-B-s)/A,v=(-B+s)/A;if(v>0&&u<1)return false}}
@@ -378,7 +381,7 @@ export class Director{
     const f=cam.fov*DEG/2,asp=cl(num(cam.aspect,1.78),.4,5);if(!c.rigid&&c.kind!=='grid'&&c.kind!=='lights'&&c.kind!=='files'&&c.kind!=='queue'&&c.kind!=='head'&&c.kind!=='pad'){const tx=this.tgt.x-o.x,ty=this.tgt.y-o.y,tz=this.tgt.z-o.z,l=Math.hypot(tx,ty,tz)||1,hx=Math.hypot(tx,tz)||1,dx=p.x-o.x,dy=p.y+.5-o.y,dz=p.z-o.z,dep=(dx*tx+dy*ty+dz*tz)/l,rx=(dx*-tz+dz*tx)/hx,uy=(dy*hx*hx-ty*(dx*tx+dz*tz))/(hx*l);
       this.nx=rx/dep/(Math.tan(f)*asp);this.ny=uy/dep/Math.tan(f);this.sees=this.los(o.x,o.y,o.z,p.x,p.y+.25,p.z);const bad=dep<.5||Math.abs(this.nx)>.92||Math.abs(this.ny)>.92||!this.sees;this.lost=bad?this.lost+dt:Math.max(0,this.lost-dt*2)}else{this.nx=this.ny=0;this.sees=true;this.lost=0}
     c.axis=c.rigid?0:this.axis(o.x,o.z,k)}
-  put(tx,ty,tz,fov,near){const o=this.o,c=this.cam;if(!Number.isFinite(o.x+o.y+o.z+tx+ty+tz+fov))return;this.tgt.set(tx,ty,tz);c.position.set(o.x,o.y,o.z);c.up.copy(this.up);c.lookAt(tx,ty,tz);c.up.set(0,1,0);if(Math.abs(c.fov-fov)>1e-4||c.near!==near||c.far!==2600){c.fov=fov;c.near=near;c.far=2600;c.updateProjectionMatrix()}}
+  put(tx,ty,tz,fov,near){const o=this.o,c=this.cam;if(!Number.isFinite(o.x+o.y+o.z+tx+ty+tz+fov))return;this.tgt.set(tx,ty,tz);c.position.set(o.x,o.y,o.z);c.up.copy(this.up);c.lookAt(tx,ty,tz);c.up.set(0,1,0);if(Math.abs(c.fov-fov)>1e-4||c.near!==near||c.far!==(c.userData.far||2600)){c.fov=fov;c.near=near;c.far=c.userData.far||2600;c.updateProjectionMatrix()}}
   // cameras bolted to the kart
   mounted(dt,c,k,p,v){const t=num(this.race.clock)+this.op.phase,a=p.yaw,kd=c.kind;let r=num(p.roll),pt=num(p.pitch);const M=this.mt||(this.mt={});if(this.cut||M.k!==k){M.k=k;M.r=r;M.p=pt;M.a=a;M.g=0}
     const e=1-Math.exp(-dt*(kd==='helmet'?9:45));M.r+=(r-M.r)*e;M.p+=(pt-M.p)*e;M.a+=wrap(a-M.a)*(1-Math.exp(-dt*(kd==='helmet'?26:45)));

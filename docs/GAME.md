@@ -200,3 +200,21 @@ The game opens on the menu (Home). Cards show every series that can be watched t
 
 ## How the car classes race
 From the National cars up, drivers do not sit on a gearbox for a whole lap. In fast corners the air of the car ahead costs grip, so they hang back about half a second, close up on the straight, and attack for a lap or two before they let tyres and battery recover. A driver who is not alongside at the corner gives it up. The gaps follow official timing of real F1, F2, F3 and F4 races: after the first lap of a Grand Prix the fifth car is about 2.5 seconds behind the leader and the last one about 14.
+
+## Your agency
+You start with a tent and room for three drivers. The place grows in five steps, and with it the room, the desks for assistants and the drivers who will talk to you.
+
+| Place | Once | A season | Drivers | Desks |
+|---|---|---|---|---|
+| Tent and a table | free | free | 3 | 0 |
+| Motorhome | €4,000 | €1,200 | 7 | 1 |
+| Hospitality trailers | €24,000 | €12,000 | 14 | 3 |
+| Two floors and a terrace | €95,000 | €45,000 | 24 | 6 |
+| Agency house | €360,000 | €130,000 | 40 | 10 |
+
+You look after three drivers yourself. Every driver manager you hire takes four to six more: plans their days, sits in their meetings, and does it well or badly depending on who fits whom. Others find sponsors, scout, negotiate contracts or train. Rent and salaries come off after every round. Below zero for two rounds an assistant leaves, later the place is sold for half and you move one size down; the drivers see it and trust drops. "Save for it" keeps the assistants from spending money while you save for the next place.
+
+At circuits for cars your place stands in the paddock beside those of the two largest other agencies. "Go there in the paddock" on the page My agency shows it. The sums are own choices, tuned in test seasons, not researched figures.
+
+## The pit lane as the menu
+The game opens on a picture of the pit lane with eight numbered places: watch a race, my drivers, scouts, points and champions, calendar, teams, news and my agency. The next race and what waits for you stand on the right. Every place is also in the line at the top.
