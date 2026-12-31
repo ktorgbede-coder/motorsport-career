@@ -261,6 +261,10 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - `k.b.el` is the battery (energy.js `fresh`), moved by physics.js, decided by `manage`. `race.qs.list` holds the knockout parts, `k.wall.cut` the part a car went out in, event `part` {n,out}.
 - carbrain.js `same`: a car ahead that drives at the usual speed for its place does not slow the follower beyond 1.25 s.
 
+## Rain and spray (31 December 2026)
+- `buildFX(scene)`: `update(dt,race,cam,fwd,wet,still)`, `light` (colour of the weather), `thin` (0 to 1, quality), `ground=(x,z)=>y`, `mist` (0 to 1, spray around the camera). Two pools share one store: 0 mist, 1 drops, 2 everything else.
+- A module that asks for the car class while it loads must use `track.info.cls` or js/carclass.js, not `globalThis.VKR_CAR`: that is set later by main.js.
+
 ## Safety car, outside passes, mistakes by age (28 December 2026)
 - Going home (31 December): phase 'in' drives at .73 of race speed and more while `S.front` is held at .56, so a gap opens. In the lane the place across is `homeLat(l)` / `outLat(l)`, and `S.dl` turns the nose with it. It parks at `PL` = 93 m before the lane's end, `LAT` 6.7 m to the garage side, clear of the lane.
 - `race.sc` (null without one): `phase` 'wait'|'out'|'in'|'free'|'go', `x,z,y,h` and the previous `px,pz,py`, `v`, `lamp`, `lane`. `race.scAsk=1` calls one, `race.scOff=1` forbids them (tests). Events: safety, safetyon, safetyin, safetyoff, restart.

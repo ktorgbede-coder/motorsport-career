@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 31 December 2026 – 16:24: rain and spray (update 5 of 7)
+- js/fx.js rewritten: every puff is written once at birth, the vertex shader moves it. Water sheets behind the rear tyres, thinner ones behind the fronts, mist of the whole car growing with speed, wheel tracks that fill again, three depths of rain, splashes on the road, red glow of the rain lamp.
+- `LIFT`: how much water a class throws up (Grand Prix 1, F4 .55, karts .26). Cars had been drawn with the settings of karts, because the file was read before the class was known; it now asks js/track.js.
+- Puffs that would fill the picture are thinned out and made denser (`part`, `kept`, `more`), which halves what the graphics card paints in a pack.
+- js/post.js: drops on the onboard and helmet cameras (`lens`, `rush`), mist in the pack by distance (`mist`, `mistCol`).
+- Tests: test/cars2/wetpics.cjs (pictures; LIVE=1 runs the real game loop), fxcost.cjs (cost). Not measured on the owner's Mac.
+
 ## 31 December 2026 – 15:43: the safety car goes home properly
 - js/safety.js: with its lights off it now pulls away while the leader holds the field back, brakes for the pit lane only inside the entry, turns its nose when it moves sideways, and parks in its own place beside the pit exit instead of in the lane.
 - Test: test/cars2/scleave.mjs (jumps, sideways sliding, distance to the cars), scleavepic.cjs (pictures).
