@@ -289,6 +289,8 @@ Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after l
 - `NEED`: the size a driver wants to see before talking (kart team 1, junior, National, Regional 2, GP Prospect and GP Challenger 3, Grand Prix 4). `SIZE.up` = points of the first talk.
 - `ag.plots()` tells what stands in the paddock; `world.agency` (agencyhouse.js, only where paddocklife.js sets `H.agencyGround`) builds it as at most nine meshes. `hud.visit('agency')` goes there, views `me` and `rest`.
 - Pictures: a/lane.jpg (places in `LANE` are per cent of it), a/agency.jpg (five sizes below each other, made by test/agency/build.mjs and shot.cjs).
+- Staff (31 December 2026): `HIRE` is indexed by saves, only append. Kinds: m, s, t, c, p, h (performance coach), e (race engineer); `fx(entry)` = how much more their days bring (`boost`). `m.dir` = key of `DIR`, set by `setDir`, which plans the days left again but keeps days the player chose (`m.ow`). `person()` = why a managed driver still needs the player. `decisions(a)` is the list for home and round report, `meet(a,uid)` plans a meeting. `S.wk` counts the days of the running round, `S.rr` is the finished report.
+- `ag.quick(f)`: runs f with a memory of `e(uid)`. Use it for anything that asks for all drivers often; car drivers are built anew at every call otherwise. Never change drivers inside.
 - Tests: test/agency/seasons.mjs (money over many seasons), broke.mjs and below.mjs (no money), old.mjs (older saves), ui.cjs (pages), place.cjs (the paddock).
 
 ## Dunmarrow Head (js/venues/dun.js, dun_land.js)

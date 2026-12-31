@@ -2,6 +2,15 @@
 
 Times are New York time.
 
+## 31 December 2026 – 14:03: staff who plan the round (update 3 of 7)
+- js/house.js: a direction for every driver (`DIR`: balanced, push, protect, get a seat), performance coaches and race engineers for hire, more desks (4, 8, 14), `decisions` (what only the player can decide), `report` (the last round in numbers).
+- js/days.js: `advice` follows the direction and plans meetings with the manager (new kind of day `mgr`), team, sponsor and test days; `fill()` plans everybody in about 7 ms for 24 drivers (900 ms before a memory of the drivers was added).
+- Managed drivers want the player only after signing, when another agency calls, after a broken promise or with very low trust.
+- js/lane.js `roundPage`: My agency opens with the round report. The home page shows three decisions and one item for all empty days instead of a line per driver.
+- js/authority.js `rank`: in series with two drivers per car the place counts cars, not drivers (15th of 11 is gone).
+- Measured in test seasons with 24 drivers: 1 to 3 decisions a round, middle trust 64 to 71, about 6 meetings of your own a round, most of them with your own drivers and new signings. Money of small agencies as before.
+- Tests: test/agency/staff.mjs, flow.cjs, spend.mjs.
+
 ## 31 December 2026 – 13:46: meetings, team meetings and race radio (update 2 of 7)
 - js/meet.js (new; kz.js was joined into kart.js to stay at 512 files): about 65 subjects by level, answers with at least one that does no harm, gambles with a chance, a hint at the mood, a memory of texts. Kart words are gone from the meetings of car drivers.
 - js/bond.js `judge`: trust falls only for a clear dislike, a lost gamble or a bad fact; a repeated kind of answer works less well instead of always costing trust. Measured: 20 % of all answers cost trust (52 % before), no meeting without a safe answer (5 of 60 before), good managers have a middle trust of 56.

@@ -1,0 +1,4 @@
+// what a small agency with one manager spends in a season. node spend.mjs <dir> <seed>
+const[dir,seed=1]=process.argv.slice(2);const{Career}=await import(`../../${dir}/js/career.js`);const c=new Career({store:null,seed:+seed*91+7}),A=c.ag,HO=A.house;c.playRound();for(const x of A.scouts())A.sign(x.uid);A.S.money=20000;HO.grow(A);HO.hire(A,0);while(A.ids.length<6){const n=A.ids.length;for(const x of A.scouts())A.sign(x.uid);if(n===A.ids.length)c.playRound()}
+A.S.money=9000;const b=A.bill.bind(A),sp={};let on=0;const m0=A.S.money;const st=A.step.bind(A);A.bill=(u,k)=>{const x=b(u,k);if(on===1)on=0;return x};
+while(!c.over){A.fill();for(const u of A.ids)for(const i in A.S.m[u].plan){const k=A.S.m[u].plan[i];sp[k]=(sp[k]||0)+b(u,k).you}A.toWeekend(true);c.playRound()}console.log(dir,seed,'money',m0,'->',A.S.money,'paid by you',JSON.stringify(sp))

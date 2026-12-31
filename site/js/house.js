@@ -5,10 +5,10 @@ const cl=(x,a,b)=>x<a?a:x>b?b:x,eur=v=>(v<0?'-':'')+'€'+Math.abs(Math.round(v)
 export const SIZE=[
   {n:'Tent and a table',a:'a tent',buy:0,run:0,max:3,desks:0,up:0,see:'Parents see somebody who works hard and has no office.',who:'Kart drivers without a team'},
   {n:'Motorhome',a:'a motorhome',buy:4000,run:1200,max:7,desks:1,up:5,see:'There is a door to close and coffee on the table.',who:'Drivers of kart teams and factories'},
-  {n:'Hospitality trailers',a:'hospitality trailers',buy:24000,run:12000,max:14,desks:3,up:10,see:'Two trucks and a glass front, next to the race teams.',who:'Juniors of a program, National and Regional drivers'},
-  {n:'Two floors and a terrace',a:'two floors in the paddock',buy:95000,run:45000,max:24,desks:6,up:16,see:'Team principals come up for lunch, and your drivers meet them there.',who:'GP Prospect, GP Challenger, endurance, open-wheel and electric drivers'},
-  {n:'Agency house',a:'an agency house',buy:360000,run:130000,max:40,desks:10,up:22,see:'As big as the house of a Grand Prix team.',who:'Grand Prix drivers'}];
-export const JOB={m:['Driver managers','Each looks after a few drivers: meetings, training days, calls to the family. This is what lets you sign more than three.'],s:['Sponsors','Finds firms that pay the families, so the tyres are bought in time.'],t:['Talent scouts','Bring names to your desk before other agencies have seen them.'],c:['Contracts','Reads every contract twice: your share is a tenth higher.'],p:['Trainer','Sees every driver between two races, in the gym and in the simulator.']};
+  {n:'Hospitality trailers',a:'hospitality trailers',buy:24000,run:12000,max:14,desks:4,up:10,see:'Two trucks and a glass front, next to the race teams.',who:'Juniors of a program, National and Regional drivers'},
+  {n:'Two floors and a terrace',a:'two floors in the paddock',buy:95000,run:45000,max:24,desks:8,up:16,see:'Team principals come up for lunch, and your drivers meet them there.',who:'GP Prospect, GP Challenger, endurance, open-wheel and electric drivers'},
+  {n:'Agency house',a:'an agency house',buy:360000,run:130000,max:40,desks:14,up:22,see:'As big as the house of a Grand Prix team.',who:'Grand Prix drivers'}];
+export const JOB={m:['Driver managers','Each runs the whole plan of a few drivers: meetings, coaching, tests, team and sponsor days. You only set the direction. This is what lets you sign more than three.'],s:['Sponsors','Finds firms that pay the families, so the tyres are bought in time.'],t:['Talent scouts','Bring names to your desk before other agencies have seen them.'],c:['Contracts','Reads every contract twice: your share is a tenth higher.'],p:['Trainer','Sees every driver between two races, in the gym and in the simulator.'],h:['Performance coaches','Hold the coach sessions themselves. A session costs you nothing any more, and brings more.'],e:['Race engineers','Prepare simulator and test days. The simulator costs you nothing, and both days bring more: training, knowledge of the circuit and a better set-up.']};
 const kart=e=>!e.cars;
 // k: job, n: name, f: for the text, cap: drivers, pay: a season, good and bad: [when it applies (entry, wants, mood row), points of trust a round, words]
 export const HIRE=[
@@ -23,7 +23,19 @@ export const HIRE=[
   {k:'t',n:'Paolo Ferrante',pay:3000,up:'Sees talent in the rain.',down:'Falls for spectacular drivers.'},
   {k:'t',n:'Greta Hahn',pay:2600,up:'Watches lap times, not podiums.',down:'Looks at nobody who is new.'},
   {k:'c',n:'Adaeze Obi',pay:4800,up:'No team fools her twice.',down:'Costs more than most managers.'},
-  {k:'p',n:'Marek Novotny',pay:4000,up:'Neck, reflexes, sleep: he looks after all of it.',down:'Drivers who like it soft fear his Mondays.'}];
+  {k:'p',n:'Marek Novotny',pay:4000,up:'Neck, reflexes, sleep: he looks after all of it.',down:'Drivers who like it soft fear his Mondays.'},
+  // fx: how much more a day with them brings (entry)
+  {k:'h',n:'Solveig Brandt',pay:3600,up:'Builds a driver step by step. Sessions bring 40% more up to the age of 16.',down:'With older drivers it is 15%.',fx:e=>e.driver.age<=16?1.4:1.15},
+  {k:'h',n:'Gaspard Lemoine',pay:6400,up:'Worked on a Grand Prix pit wall. Sessions bring 45% more for drivers in cars.',down:'In karts it is 15%, and the salary is high.',fx:e=>e.cars?1.45:1.15},
+  {k:'e',n:'Jonas Ekdal',pay:2900,up:'Grew up between chassis and carburettors. Simulator and test days bring 40% more in karts.',down:'In cars it is 10%.',fx:e=>e.cars?1.1:1.4},
+  {k:'e',n:'Priya Raman',pay:5200,up:'Reads the data of a car like a letter. Simulator and test days bring 45% more in cars.',down:'In karts it is 15%.',fx:e=>e.cars?1.45:1.15}];
+// the direction of a driver: set once, followed by whoever plans the days (advice in days.js). good, bad: what the driver wants from an agent
+export const DIR={bal:{n:'Balanced',t:'A bit of everything, with enough rest.'},push:{n:'Push',t:'Hard sessions that bring 25% more. Less rest, more coaching, and the driver arrives with less energy.',good:['track','program'],bad:['time','school']},protect:{n:'Protect',t:'Rest, school and more meetings. Arrives fresh, but easy sessions bring 15% less.',good:['time','school'],bad:['track','program']},seat:{n:'Get a seat',t:'Lunches with teams, team meetings and sponsors come first.',good:['seat','program','money'],bad:[]}};
+export const dir=(a,uid)=>DIR[a.S?.m[uid]?.dir]?a.S.m[uid].dir:'bal';
+export const fitsDir=(a,uid,k=dir(a,uid))=>{const D=DIR[k],W=a.wantsOf(uid),g=W.some(w=>D.good?.includes(w)),b=W.some(w=>D.bad?.includes(w));return g===b?0:g?1:-1};
+export function setDir(a,uid,k){const m=a.S?.m[uid];if(!m||!DIR[k])return false;m.dir=k;if(!a.locked&&!a.c.over&&Object.keys(m.plan).some(i=>+i>=a.S.i)){a.clear(uid,true);a.fill(uid)}a.c.V++;a.c.save();return true}
+// what a coach or engineer of your own makes of a day (1: nobody there)
+export const boost=(a,e,k)=>{const j=k==='coach'?'h':k==='sim'||k==='test'?'e':null;return(j?Math.max(1,...staff(a).filter(i=>HIRE[i].k===j).map(i=>HIRE[i].fx(e))):1)*({push:1.25,protect:.85}[dir(a,e.uid)]||1)};
 export const FIRST=3;   // drivers you look after yourself
 const H=a=>a.S?.hs,make=a=>a.S.hs||(a.S.hs={z:0,st:[],by:{},low:0,h:[]}),note=(a,t,tone='plain')=>{const S=a.S,h=make(a);S.log.push([S.s,a.day?.ms??null,'Your agency',t,tone,null]);h.h.push([S.s,S.r,t]);if(h.h.length>12)h.h.shift()};
 export const size=a=>H(a)?.z||0,staff=a=>H(a)?.st||[],has=(a,k)=>staff(a).some(i=>HIRE[i].k===k);
@@ -52,11 +64,25 @@ export function fire(a,i,broke){const h=H(a),k=h?.st.indexOf(i)??-1;if(k<0)retur
 export const NEED={nat:2,reg:2,aur:2,pro:3,cha:3,end:3,oval:3,volt:3,gp:4};
 export const need=(a,uid)=>{const e=a.e(uid);return!e?9:e.cars?NEED[a.c.wc.S.d[uid]?.k]??3:e.program!=null?2:e.status==='i'?0:1};
 export const small=(a,uid)=>{const n=need(a,uid);return n>size(a)?`Talks to you once you have ${SIZE[n]?.a||'a bigger place'}`:null};
-// ---- what a driver with a manager still wants from you in person. Returns the reason or null
-export function person(a,uid,back=0){const m=a.S.m[uid],e=a.e(uid),r=a.c.S.round-back,G=e.grades.slice(0,back?-back:undefined).filter(fin);if(m.since[0]===a.S.s&&r-m.since[1]<=1&&r>=m.since[1])return'has just signed';if((G.at(-1)??6)<4.9)return'had a bad weekend';if(a.S.iv?.[uid]&&a.S.iv[uid].s===a.c.S.season&&a.S.iv[uid].yes==null&&!back)return'has a letter to answer';return null}
+// ---- when a driver with a manager still wants you in person. Returns the reason or null. Bad weekends, letters and everyday talks are the manager's work
+export function person(a,uid,back=0){const m=a.S.m[uid],r=a.c.S.round-back;if(!m.met&&m.since[0]===a.S.s&&r-m.since[1]<=1&&r>=m.since[1])return'has just signed';if(m.rv)return'has an offer from another agency';if(m.hurt)return'was let down by a broken promise';if(!back&&m.tr<28)return'hardly trusts you any more';return null}
+// ---- what only you can decide, most urgent first: [{uid,k,h,s,go}]. go: 'meet' (a meeting with you), or the page of the driver
+export const decisions=a=>a.quick(()=>decide(a));
+function decide(a){const S=a.S,O=[];if(!S||!a.active)return O;const left=a.left,add=(p,uid,k,h,s,go)=>O.push({p,uid,k,h,s,go});
+  for(const uid of a.ids){const m=S.m[uid],e=a.e(uid),L=e.driver.last,P=Object.entries(m.plan).filter(([i])=>+i>=S.i).map(x=>x[1]),met=P.includes('talk')||(m.seen||0)<S.i&&Object.entries(m.plan).some(([i,k])=>+i<S.i&&k==='talk'),mg=mgr(a,uid)!=null,x=a.letters(uid),V=x?x.V.filter(v=>!v.gone):[];
+    if(left&&!met){if(m.rv)add(1,uid,'rival',`${L} has an offer from another agency`,'The answer comes after the next round. Meet before then',  'meet');else if(m.hurt)add(2,uid,'hurt',`${L} was let down by a broken promise`,'Only you can put that right','meet');else if(m.tr<28)add(4,uid,'trust',`${L} hardly trusts you any more`,`Trust is at ${Math.round(m.tr)}`,'meet');else if(mg&&person(a,uid))add(6,uid,'new',`${L} has just signed`,'Wants to see you once, not only the manager','meet')}
+    if(V.length)add(3,uid,'letter',V.length>1?`${V.length} teams want ${L}`:`${V[0].name} wants ${L}`,V.length>1?V.map(v=>v.name).join(', '):x.win?'An invitation for next season':'An invitation, from the next race on','offers');
+    if(left&&a.free.some(d=>d.evaluation&&d.i>=S.i)&&a.inviter(uid)&&!P.includes('evaluation'))add(5,uid,'eval',`${L} is invited to an evaluation day`,a.inviter(uid).name,'offers');
+    if(m.ct&&m.ct.n<=1&&S.r>=7&&(m.pf??0)>=0&&m.tr<45)add(7,uid,'end',`The contract of ${L} with ${m.ct.who} ends this season`,'Trust is low. A meeting now helps next season',left&&!met?'meet':'trust')}
+  return O.sort((x,y)=>x.p-y.p)}
+// puts a meeting with you on the first day that is free for both. Returns the day or null
+export function meet(a,uid){const m=a.S?.m[uid];if(!m||!a.left)return null;const D=a.free.filter(d=>d.i>=a.S.i&&d.i>=1&&a.may(uid,d.i,'talk').ok),q=d=>['evaluation','test'].includes(m.plan[d.i])?2:m.plan[d.i]&&m.ow?.[d.i]?1:0,d=D.sort((x,y)=>q(x)-q(y)||x.i-y.i)[0];return d&&a.plan(uid,d.i,'talk')?d:null}
+// the last round in numbers, for the round report: S.rr={s,r,L:[{u,n,i:manager,p,of,g,t:[trust before,after],e:energy after,d:{day:count},a:[[ability,points]],sp}]}
+export const report=a=>a.S?.rr?.s===a.S?.s?a.S.rr:null;
 // a round is over: what the assistants did, what everything costs. rows: [{uid,g,talk}]
 export function round(a,rows,u01){const S=a.S,h=H(a);if(!h)return;const W0=`${a.c.S.seed}/${S.s}/${S.r}/`;
   for(const x of rows){if(!a.has(x.uid))continue;const i=mgr(a,x.uid),p=i==null?null:HIRE[i];if(!p)continue;const q=likes(a,x.uid,p),f=p.n.split(' ')[0];if(q>0)a.move(x.uid,'tr',1.1,`Gets on well with ${p.n}`,'mg');else if(q<0)a.move(x.uid,'tr',-1.6,`Does not get on with ${p.n}`,'mb');if(x.person&&!x.talk)a.move(x.uid,'tr',-2.4,`Wanted to see you, not only ${f}`,'mp')}
+  for(const u of a.ids){const k=dir(a,u),q=k==='bal'?0:fitsDir(a,u,k);if(q)a.move(u,'tr',q*.8,q>0?`The direction "${DIR[k].n.toLowerCase()}" is what the driver wants`:`The direction "${DIR[k].n.toLowerCase()}" is not what the driver wants`,'dir')}
   const M=mine(a);if(M.length>FIRST)for(const u of M)a.move(u,'tr',-2,`You have ${M.length} drivers and time for ${FIRST}`,'mo');
   if(has(a,'p'))for(const u of a.ids){const m=S.m[u];m.en=Math.min(100,m.en+5);m.g[m.foc]=Math.round(((m.g[m.foc]||0)+.12)*100)/100;(m.tl||(m.tl=[])).push([a.c.round,'trainer',m.foc,.12]);if(a.tasteOf(u,'soft')>.45)a.move(u,'mo',-1,'Another Monday with Marek','tm')}
   if(has(a,'s')&&u01(W0+'vera')<.72){const u=a.ids.map(u=>[u,a.e(u)]).filter(([u,e])=>a.rank(e)<=a.size(e)*.55&&!a.backedBy(u)).sort((x,y)=>a.rank(x[1])/a.size(x[1])-a.rank(y[1])/a.size(y[1]))[0];if(u)a.found_(u[0],'Vera Lindqvist')}

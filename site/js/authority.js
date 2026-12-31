@@ -100,7 +100,7 @@ export class Authority{
   table(key,g=0){return this.field(key,g).map(([id,d])=>({id,d,pts:this.points(d),best:Math.min(99,...d.p),wins:d.p.filter(p=>p===1).length+(d.k==='cha'?(d.sp||[]).filter(p=>p===1).length:0)})).sort((a,b)=>b.pts-a.pts||a.best-b.best||b.d.sk-a.d.sk)}
   // the championship of the teams in one series, best first: [{i, pts, wins, best, drivers}]
   crewTable(key,g=0){const M={};this.table(key,g).forEach((x,j)=>{this.crewOf(x.d);const i=x.d.tm[2],t=M[i]||(M[i]={i,pts:0,wins:0,best:99,drivers:[]});t.pts+=x.pts;t.wins+=x.wins;t.best=Math.min(t.best,x.best);t.drivers.push({...x,place:j+1})});return Object.values(M).sort((a,b)=>b.pts-a.pts||a.best-b.best||a.i-b.i)}
-  rank(id){const d=this.S.d[id];return this.table(d.k,d.g).findIndex(x=>x.id===id)+1}
+  rank(id){const d=this.S.d[id],T=this.table(d.k,d.g),i=T.findIndex(x=>x.id===id);return BY[d.k].pair?new Set(T.slice(0,i+1).map(x=>this.team(x.d))).size:i+1}
   licence(d,age=d.a){const lp=sum(d.lp);let top=null;for(const k of CLASSES)if(age>=k.age&&lp>=k.need&&d.cs>=k.cars)top=k;return{points:lp,top}}
   team(d){return SER[d.k]?SER[d.k].teams[d.t%SER[d.k].teams.length]:d.k==='gp'?GPTEAMS[d.t]:this.crewOf(d)}
   // fourteen teams with two cars each, eleven in GP Challenger (js/carcrews.js). d.tm = [season, class and group, team] holds for the whole season.

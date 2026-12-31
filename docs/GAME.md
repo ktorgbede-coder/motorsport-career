@@ -212,11 +212,17 @@ You start with a tent and room for three drivers. The place grows in five steps,
 |---|---|---|---|---|
 | Tent and a table | free | free | 3 | 0 |
 | Motorhome | €4,000 | €1,200 | 7 | 1 |
-| Hospitality trailers | €24,000 | €12,000 | 14 | 3 |
-| Two floors and a terrace | €95,000 | €45,000 | 24 | 6 |
-| Agency house | €360,000 | €130,000 | 40 | 10 |
+| Hospitality trailers | €24,000 | €12,000 | 14 | 4 |
+| Two floors and a terrace | €95,000 | €45,000 | 24 | 8 |
+| Agency house | €360,000 | €130,000 | 40 | 14 |
 
-You look after three drivers yourself. Every driver manager you hire takes four to six more: plans their days, sits in their meetings, and does it well or badly depending on who fits whom. Others find sponsors, scout, negotiate contracts or train. Rent and salaries come off after every round. Below zero for two rounds an assistant leaves, later the place is sold for half and you move one size down; the drivers see it and trust drops. "Save for it" keeps the assistants from spending money while you save for the next place.
+You look after three drivers yourself. Every driver manager you hire takes four to six more and runs their whole plan: meetings, coaching, tests, team and sponsor days, well or badly depending on who fits whom. These drivers want you in person only after signing, when another agency calls or after a broken promise. Others find sponsors, scout, negotiate contracts or train; performance coaches hold the coach sessions and race engineers prepare simulator and test days, so those days bring more, and the coach sessions and the simulator cost you nothing.
+
+Every driver has a direction: balanced, push (hard sessions, less energy), protect (rest, school, more meetings) or get a seat (teams and sponsors first). Whoever plans the days follows it, and drivers have an opinion on it.
+
+My agency opens with the round report: what only you can decide, the plan and direction of everybody with one button that plans the round for all of them, and what the last round brought for each driver.
+
+About money: Rent and salaries come off after every round. Below zero for two rounds an assistant leaves, later the place is sold for half and you move one size down; the drivers see it and trust drops. "Save for it" keeps the assistants from spending money while you save for the next place.
 
 At circuits for cars your place stands in the paddock beside those of the two largest other agencies. "Go there in the paddock" on the page My agency shows it. The sums are own choices, tuned in test seasons, not researched figures.
 
