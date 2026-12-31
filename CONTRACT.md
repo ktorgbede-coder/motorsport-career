@@ -352,3 +352,8 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - `open` in js/carclass.js per class: `late,spin,bog,stall` chances, `sd` spread of launches, `plan` how wide they spread, `err` mistakes on lap one, `loop` spins, `gap` distance in the pack. `getaways()` runs once in the constructor for races with a standing start (not live sessions, not rolling); it has its own random generator.
 - On a car: `k.go` (null, 'spin', 'bog', 'stall'), `k.goF` launch factor, `k.dead` 1 standing stalled, 2 going again, `k.t1` the plan (null after the first corner). `race.t1s`, `t1side`: where the first corner is. `k.lt` is the list of lap times: do not reuse the name. Event `stall`.
 - `squeeze(k,h)`: 0 nothing in the way, 1/-1 moves sideways, 2 waits.
+
+## Looking around in the paddock (js/whereabouts.js `Look`, js/main.js `sights`, js/hud.js; 31 December 2026)
+- `sights()` returns `[{id,v,n,s,x,y,z,side,a,u,t,who}]`: `u` marks a person, `side` 1 only behind the garages, -1 only in the pit lane. It is asked every 1.5 s while a visit is on.
+- `world.agency` exists in every world. `agencyHouse({...,room})` with `room {x,z,ry,cam}` keeps one plot for the player, up to size 3 (kart paddocks). In car worlds a paddock sets `H.agencyGround=true` when the ground at x 97 to 165, z -117 to -152 is free.
+- `paddock.who()` returns `[pose,x,y,z]` of the people standing there (kart paddocks).

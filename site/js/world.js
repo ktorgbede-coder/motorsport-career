@@ -5,7 +5,7 @@ import {track as T,HALF,ground} from './track.js';
 import {rng,GRID,ROLL,CORR0,YELLOW} from './race.js';
 import {LINES} from './physics.js';
 import {KERBS,TARMAC,GRAVEL,GRAVEL1,CORNERS,BIG,PIT,CROSS,POSTS,land,height} from './surface.js';
-import {paddock,inView} from './paddock.js';import {kzPaddock} from './kzpaddock.js';import {under,lamps as underLamps,inWall,bridge,guards} from './bridge.js';
+import {agencyHouse} from './agencyhouse.js';import {paddock,inView} from './paddock.js';import {kzPaddock} from './kzpaddock.js';import {under,lamps as underLamps,inWall,bridge,guards} from './bridge.js';
 import {site,EXTENT} from './sites.js';
 import {crowd} from './crowd.js';
 import valley from './venues/valley.js';
@@ -405,7 +405,7 @@ export function buildWorld(A,scene,V=valley){
    for(let i=0;i<80;i++){const l=i%3,x=l===0?-84+R()*168:l===1?29+R()*54:-24+R()*48,z=l===0?-102.4+R()*1.2:l===1?-88.7+R()*.5:-98.6+R()*2;if(inView(x,z))continue;stood.push([x,z]);P(pick(['stand','cross','hips','pocket','drink','photo','point']),x,h(x,z),z,R()*6.28,{})}for(let i=0;i<14;i++){const x=-55+R()*17,z=-74.3-R()*.7;P(pick(['cross','hips','photo','drink','chin']),x,h(x,z),z,(R()-.5)*.5)}
    for(let i=0;i<12;i++){const x=-15.5+i*1.38+R()*.5,z=-73.35-(i%3)*.55-R()*.2;P(['hips','clip','cross','stand','chin','hips','clip','pocket'][i%8],x,h(x,z),z,(R()-.5)*1.1,{near:'m',crew:i%4,top:TEAMS[i%4],leg:[.03,.031,.036],cap:TEAMS[i%4]})} // mechanics by the queue, and the marshal who waves the karts out
    const OR={top:[.68,.17,.01],leg:[.68,.17,.01],cap:[.68,.17,.01],marshal:1};P('flag',2.7,h(2.7,-73.3),-73.3,-.5,{...OR,near:'m'});for(const[x,z]of W.marshals){P('flag',x,h(x,z),z,face(x,z),OR);P('hips',x+.9,h(x+.9,z+.5),z+.5,face(x,z)+.4,OR)}
-   W.people=cr.build();W.paddock=(current.cls==='kz'?kzPaddock:paddock)({W,A,R:rng(4127),h,canvas,std,nz,U,LK,FONT,scene,solid,crowd:cr})}
+   W.people=cr.build();W.agency=agencyHouse({THREE,scene,h,room:current.cls==='kz'?{x:36.5,z:-108.6,ry:0,cam:[25.2,3,-102.4]}:{x:-41.5,z:-99.4,ry:Math.PI,cam:[-30.6,3,-107.6]}});W.paddock=(current.cls==='kz'?kzPaddock:paddock)({W,A,R:rng(4127),h,canvas,std,nz,U,LK,FONT,scene,solid,crowd:cr})}
   // ================================================================ static shade map, redrawn when the sun moves
   W.shadeCanvas=sc;W.shade=sun=>{W.sunNow=sun;const c=sc.getContext('2d'),kx=-sun.x/Math.max(.16,sun.y),kz=-sun.z/Math.max(.16,sun.y),X=x=>(x+MW/2)*SK,Z=z=>(z+MH/2)*SK;c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,sc.width,sc.height);c.fillStyle='#fff';
    for(const p of placed){if(Math.abs(p.x)>Math.max(215,MW/2+35)||Math.abs(p.z)>Math.max(165,MH/2+35))continue;if(p.near){const I=A[p.k+'_j'],y0=h(p.x,p.z),cs=Math.cos(p.r),sn=Math.sin(p.r);c.globalAlpha=.5;const s=p.s*I.size*.30;for(let q=0;q<I.p.length;q+=2){const a=I.p[q],x=(a[0]*cs+a[2]*sn)*p.s,z=(a[2]*cs-a[0]*sn)*p.s,y=a[1]*p.s;c.beginPath();c.arc(X(p.x+x+kx*y),Z(p.z+z+kz*y),s*SK,0,7);c.fill()}c.globalAlpha=.85;c.lineWidth=.35*p.s*.4*SK;c.strokeStyle='#fff';c.beginPath();c.moveTo(X(p.x),Z(p.z));c.lineTo(X(p.x+kx*I.H*.5*p.s),Z(p.z+kz*I.H*.5*p.s));c.stroke()}

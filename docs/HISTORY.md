@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 31 December 2026 – 17:18: a paddock you can look around in (update 6 of 7)
+- js/whereabouts.js `Look`: during a visit drag turns the head, wheel, pinch, + and - zoom, arrow keys turn; signs name the places and people in sight and a click goes there. js/director.js `stay`, `grasp`: the drift of the camera stops at the first touch.
+- js/hud.js: button "Paddock" (key O) in the controls, `placeList` with every place in groups, `person` for people: whose they are, and buttons to the pages of the drivers they belong to.
+- js/main.js `sights()`: garages, trucks or team houses, podium, agencies; teams, families, service and people in the kart paddocks.
+- js/agencyhouse.js `room`: the player's agency also stands in the junior and KZ paddocks (one plot, up to size 3); js/chapaddock.js and js/paddocklife.js make ground for it and two others in the GP Challenger and Grand Prix paddocks.
+- Tests: test/paddock/look.cjs, agency.cjs, click.cjs. People are named in the kart paddocks only, not in the garages of the cars.
+
 ## 31 December 2026 – 16:24: rain and spray (update 5 of 7)
 - js/fx.js rewritten: every puff is written once at birth, the vertex shader moves it. Water sheets behind the rear tyres, thinner ones behind the fronts, mist of the whole car growing with speed, wheel tracks that fill again, three depths of rain, splashes on the road, red glow of the rain lamp.
 - `LIFT`: how much water a class throws up (Grand Prix 1, F4 .55, karts .26). Cars had been drawn with the settings of karts, because the file was read before the class was known; it now asks js/track.js.

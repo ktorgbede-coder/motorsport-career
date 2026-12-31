@@ -113,10 +113,10 @@ export function chaPaddock(H,K,S){const{W,h,R,add,std,U,P3,box,strut,paintG,bx,g
    put2(l,x,z,0,false);put2(s,x,z,0,true);cast(x-w/2,x+w/2,z-d,z,h(x,z)+3.3,h(x,z)+4.3);for(const e of[-5,0,5])LT.push(bx(2.6,.05,.14,x+e,h(x,z)+3.6,z-4.5));
    const o={top:[.02,.05,.12],leg:[.10,.10,.105],near:'g'};for(const[a,b,r,k]of[[-6.5,-3.4,1.4,'clip'],[-2.7,-5.2,-1.5,'hips'],[-7.6,-6.8,0,'stand'],[0,-6.9,.1,'chin'],[6.5,-4.0,-1.4,'clip'],[7.6,-6.9,0,'cross'],[1.2,-.6,.3,'pocket']])man(k,x+a,z+b,r,o)}
   // ---- in the east the vans and offices of the organiser, further teams of the support races behind them
-  for(const[x,z,i]of[[118,-140,12],[140,-140,12],[118,-158,12],[140,-158,12],[162,-158,12]])truck(x,z,0,i,{});
+  for(const[x,z,i]of[[118,-158,12],[140,-158,12],[162,-158,12]])truck(x,z,0,i,{});
   buffet(-24,-139,0,5.2);buffet(74,-137,PI,3.8);buffet(-196,-112,0,4.2);
-  for(const[a,b,r,i,q]of[[-30,-106.2,1.45,3,1],[-120,-128,1.7,10,1],[158,-119.5,-1.2,1,0],[100,-126,2.9,8,0],[-66,-134.2,-1.5,4,1],[18,-104.6,-1.62,2,0]])buggy(a,b,r,i%3===2?WH:TC(i),q);fork(-152.5,-127.5,-1.8);fork(103,-137,.9);
-  fence(104,-122.5,152,-122.5);fence(181,-116,181,-150);fence(100,-103.5,112,-103.5);fence(-210,-103,-146,-103);
+  for(const[a,b,r,i,q]of[[-30,-106.2,1.45,3,1],[-120,-128,1.7,10,1],[158,-119.5,-1.2,1,0],[97,-131,2.9,8,0],[-66,-134.2,-1.5,4,1],[18,-104.6,-1.62,2,0]])buggy(a,b,r,i%3===2?WH:TC(i),q);fork(-152.5,-127.5,-1.8);fork(97,-140,.9);
+  H.agencyGround=true;fence(120,-122.5,152,-122.5);fence(181,-116,181,-150);fence(100,-103.5,112,-103.5);fence(-210,-103,-146,-103);
 
   // ---- light signs and screens
   const flat=g=>{for(const q of Object.keys(g.attributes))if(!['position','normal','ti'].includes(q))g.deleteAttribute(q);return g.index?g.toNonIndexed():g};

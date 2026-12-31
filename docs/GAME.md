@@ -227,7 +227,11 @@ My agency opens with the round report: what only you can decide, the plan and di
 
 About money: Rent and salaries come off after every round. Below zero for two rounds an assistant leaves, later the place is sold for half and you move one size down; the drivers see it and trust drops. "Save for it" keeps the assistants from spending money while you save for the next place.
 
-At circuits for cars your place stands in the paddock beside those of the two largest other agencies. "Go there in the paddock" on the page My agency shows it. The sums are own choices, tuned in test seasons, not researched figures.
+Your place stands in every paddock: at circuits for cars beside those of the two largest other agencies, in the kart paddocks alone and at most in its third size, because there is no room for more. "Go there in the paddock" on the page My agency shows it. The sums are own choices, tuned in test seasons, not researched figures.
 
 ## The pit lane as the menu
 The game opens on a picture of the pit lane with eight numbered places: watch a race, my drivers, scouts, points and champions, calendar, teams, news and my agency. The next race and what waits for you stand on the right. Every place is also in the line at the top.
+
+## Looking around in the paddock
+
+The button "Paddock" (key O) takes you there while the race goes on. Drag to turn your head, scroll or pinch to come closer. Names float above the places in sight; click one to walk there, or pick from "Places", which lists garages, team houses, trucks, families, the podium and the agencies. In the kart paddocks people have names too: click one to see whose family or mechanic it is, and go on to the page of the driver.
