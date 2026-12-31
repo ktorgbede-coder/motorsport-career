@@ -2,6 +2,10 @@
 
 Times are New York time.
 
+## 31 December 2026 – 15:43: the safety car goes home properly
+- js/safety.js: with its lights off it now pulls away while the leader holds the field back, brakes for the pit lane only inside the entry, turns its nose when it moves sideways, and parks in its own place beside the pit exit instead of in the lane.
+- Test: test/cars2/scleave.mjs (jumps, sideways sliding, distance to the cars), scleavepic.cjs (pictures).
+
 ## 31 December 2026 – 14:52: opening laps of the car series (update 4 of 7)
 - js/carbrain.js `getaways`: every car gets its own start (clean, late, wheelspin, bogged down, stalled) from the ability "starts", chance and rain; a stalled car stands with the engine off for about 9 to 18 seconds and the others steer round it.
 - `firstBend`: a plan for the first corner (inside, outside, back out for the exit, stay on the line) from the driving style. Free road counts more than the ideal line, so the field fans out.

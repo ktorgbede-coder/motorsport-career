@@ -262,6 +262,7 @@ Called by days.js (`a` = Agency). Every change of `m.mo`/`m.tr` goes through `ag
 - carbrain.js `same`: a car ahead that drives at the usual speed for its place does not slow the follower beyond 1.25 s.
 
 ## Safety car, outside passes, mistakes by age (28 December 2026)
+- Going home (31 December): phase 'in' drives at .73 of race speed and more while `S.front` is held at .56, so a gap opens. In the lane the place across is `homeLat(l)` / `outLat(l)`, and `S.dl` turns the nose with it. It parks at `PL` = 93 m before the lane's end, `LAT` 6.7 m to the garage side, clear of the lane.
 - `race.sc` (null without one): `phase` 'wait'|'out'|'in'|'free'|'go', `x,z,y,h` and the previous `px,pz,py`, `v`, `lamp`, `lane`. `race.scAsk=1` calls one, `race.scOff=1` forbids them (tests). Events: safety, safetyon, safetyin, safetyoff, restart.
 - `buildSafetyCar(scene,karts)` gives `{root,update(dt,race)}`; without `race.sc` the car stands at `SCPARK()`, the pit exit.
 - `k.ext` is true while a driver attacks round the outside; `k.zO` is the wish to do so in this corner.
