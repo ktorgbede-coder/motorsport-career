@@ -7,7 +7,7 @@
 import {track as T} from './track.js';
 import {PIT} from './surface.js';
 import {LINES,CGZ} from './physics.js';
-import {AIR,LOW,CMP,fit,TODAY} from './tyres.js';import {CK} from './carclass.js';
+import {AIR,LOW,HIGH,CMP,fit,TODAY} from './tyres.js';import {CK} from './carclass.js';
 export const BIG=CK!=='nat',SECONDS=globalThis.QSEC??(BIG?1200:720);                                          // length of the session: twelve minutes for National, twenty for Regional, GP Prospect and GP Challenger: two runs on new tyres with two warm-up laps each. The only place where it is written
 const WARM=LOW-(SECONDS>=1200?globalThis.WM??10:19);                                                                        // degrees in the core at which a Regional or GP Prospect wall sends its driver into a push lap
 export const NATIONAL=[{seconds:SECONDS,drop:0}],GRANDPRIX=[{seconds:1080,drop:6},{seconds:900,drop:6},{seconds:720,drop:0}];
@@ -173,3 +173,86 @@ export function pitWalls({laneOf,rng}){return{
   // how much better the road is than at the start of the session: every lap of anybody lays rubber. Nothing of that in the rain
   qRoad(){return .006*(1-Math.exp(-this.rub/(1.9*this.karts.length)))*(1-this.wet)}
 }}
+// ---- the race on the radio: what the engineer and the followed driver say to each other. Only what the race shows is said, nothing here changes it.
+// Y: the junior classes, longer and warmer. G: Grand Prix, short and calm. GP Challenger uses both. d: the driver speaks
+const RT={
+ check:{Y:['Radio check. Do you hear me?','Everything looks good from here. Have fun out there.','Warm hands, calm head. You know the start.','Clutch as we practised it. Nothing special.'],G:['Radio check.','Mode is set. Your start.','Clutch bite is confirmed.','All good on our side.']},
+ form:{Y:['Heat into the front tyres now. Brake hard, let go, brake again.','Weave more. The tyres are at {c} degrees.','Keep the gap small and get the brakes warm.'],G:['Fronts at {c}. Burnouts when you can.','Brake warming now.','Tyres {c} degrees. More in the rear.']},
+ up:{Y:['Great start! P{p}, that is {n} up.','P{p}! You passed {n} on lap one. Settle down now.','That was brave. P{p}, breathe.'],G:['Good launch. P{p}.','P{p}, plus {n}. Good job.','{n} up on lap one. P{p}.']},
+ down:{Y:['P{p}. We lost {n} there. The race is long, keep going.','Forget the start. P{p}, one at a time.','Not our best start. P{p}, and plenty of laps left.'],G:['P{p}. Minus {n}. Head down.','Okay, P{p}. Pace is good, plenty of time.','We are P{p}. We go through the start later.']},
+ same:{Y:['P{p} after the first lap. Clean, well done.','Still P{p}. That was tidy.'],G:['P{p}. Clean lap.','P{p}, holding position.']},
+ cold:{Y:['The tyres are still cold. Give them another lap.','Careful in the slow corners, no heat in the tyres yet.'],G:['Tyres below the window. One more lap.','Fronts still cold.']},
+ hot:{Y:['Tyres are getting too hot. Smoother hands, please.','Too much heat in the tyres. Lift a little earlier.'],G:['Rears are hot. Lift and coast into the heavy stops.','Surface temperatures high. Manage.']},
+ worn:{Y:['The tyres are past their best. Do not slide them.','Look after the rears, they have to last {l} more laps.'],G:['Tyre life is low. {l} laps to go.','Rears are going. Bring it home on these.','Deg is as expected. {l} laps.']},
+ gapa:{Y:['{x} is {g} seconds in front of you.','{g} to {x}. Keep those laps coming.','Next one is {x}, {g} seconds away.'],G:['Gap ahead {g}, {x}.','{x}, {g} ahead.','{g} to {x}.']},
+ catch:{Y:['You are catching {x}! {g} seconds now.','{x} is getting closer, {g}. Come on.','{g} to {x}, and you are quicker.'],G:['{x} is {g}. You are quicker.','Closing on {x}. {g}.','{g} to {x}, and coming down.']},
+ gapb:{Y:['{x} is {g} behind. You are fine.','Clear behind for now, {g} to {x}.'],G:['{x} behind, {g}.','{g} behind to {x}. No threat.']},
+ press:{Y:['{x} is coming, {g} seconds behind you.','Mirrors. {x} is quicker right now, {g}.'],G:['{x} is catching. {g}.','{g} behind, {x} is on fresher pace.']},
+ attack:{Y:['You are right there. Pick your place, no silly moves.','{x} is slow out of the last corner. Use that.','Get the exit right, then go past {x}.','Stay close, wait for the mistake.','{x} covers the inside. Think about the outside.','Drop back a little, cool the tyres, then go again.','Show your nose. Make {x} nervous.'],G:['In range of {x}. Your call.','{x} is struggling on exits.','You have the pace. Get it done.','Look at the exit of the last corner.','{x} is defending the inside. Outside is open.','Cool the tyres for half a lap, then attack.']},
+ defend:{Y:['{x} is right behind. Cover the inside.','Good exit now, {x} wants to come past.','Stay calm with {x} there. One move only.','{x} tries it on the brakes every time. Be ready.','You are doing well with {x} behind you. Same again.','Middle of the road, late turn, good exit.'],G:['{x} in range behind. Defend.','{x} is still there. You have been perfect so far.','Protect the inside into the heavy stop.','Car behind, {x}. Exits.','{x} within a second.']},
+ pass:{Y:['Yes! P{p}! What a move!','Past {x}. P{p}, now pull away.','Beautiful. P{p}.'],G:['Good move. P{p}.','P{p}. Next one is {y}.','Nicely done. P{p}, now manage.']},
+ lead:{Y:['P1! You are leading the race!','You are in front! Clear road, drive your own race.','P1. Now nobody is in your way.'],G:['P1. You lead the race.','That is the lead. Clean air now, manage the tyres.','P1. Build the gap in the first two laps.']},
+ lost:{Y:['{x} is through. Stay with them, use the slipstream.','P{p}. Do not worry, get right behind {x}.'],G:['P{p}. Stay in range of {x}.','Okay. Reset. P{p}.']},
+ mate:{Y:['That is {x} in front, your team mate. Race, but leave room.','{x} is your team mate. No contact, please.'],G:['Car ahead is {x}. You are free to race. Keep it clean.','{x} is team. No risks between the two of you.','Remember what we agreed for {x}: a car\u2019s width, always.']},
+ sc:{Y:['Safety car, safety car. Slow down, no passing.','Safety car is out. Watch your lap time on the wheel.'],G:['Safety car. Positive to the delta.','Safety car, safety car. No overtaking.']},
+ scin:{Y:['Safety car comes in this lap. Tyres warm, close the gap.','It goes this lap. Be ready, and do not overlap.'],G:['Safety car in this lap. Tyres and brakes.','In this lap. Mode for the restart.']},
+ go:{Y:['Go, go, go! Green!','Green flag, attack!'],G:['Green. Go.','Track is clear. Push.']},
+ undercut:{Y:['Box this lap. We try to jump them.'],G:['Box, box. We go for the undercut.','Box now. Undercut.']},cover:{Y:['Box now, we cover the car behind.'],G:['Box, box. We cover.','Box this lap, car behind has stopped.']},wornbox:{Y:['These tyres are finished. Box this lap.'],G:['Box, box. Tyres are done.','Box this lap, tyre life.']},last:{Y:['We have to stop now. Box, box.'],G:['Last chance for the stop. Box.']},safety:{Y:['Box now! The stop is cheap behind the safety car.'],G:['Box, box. Cheap stop.','Safety car window. Box now.']},plan:{Y:['Box this lap. {t} tyres are ready.','Come in this lap, {t} tyres. Hit your marks.'],G:['Box, box. {t}s.','Box this lap. {t} tyres.','In this lap, {t}. Mind the entry line.']},
+ fix:{Y:['The car is damaged. Box, we mend it.','Come in, we fix that. The race is not over.'],G:['Box, box. We have to repair the car.','Damage confirmed. Box this lap.']},
+ slow:{Y:['Sorry, that stop was ours. P{p}, go get them back.'],G:['Slow stop. That is on us. P{p}.','Apologies for the stop. P{p}, head down.']},
+ out:{Y:['Good stop. P{p}. Easy on the cold tyres for one lap.','You are P{p}. New {t}s, bring them in gently.'],G:['P{p} on exit. Out lap is critical.','Good stop. P{p}. Now push.']},
+ dmg:{Y:['We see some damage at the front. How does it feel?','Something is bent. Tell me if it pulls to one side.'],G:['We see front wing damage. Checking the data.','Some load lost at the front. Manageable.']},
+ dmgd:{d:1,Y:['Something broke! It does not turn!','The front is damaged, I think.'],G:['I have damage. Front end is gone.','Check the front wing. Understeer everywhere.']},
+ hitd:{d:1,Y:['{x} drove into me! Did you see that?','What was {x} doing?','{x} just turned in on me!'],G:['{x} has hit me. Look at that.','Contact with {x}. Check the car.','What is {x} doing there?']},
+ spind:{d:1,Y:['I spun. Sorry. Sorry!','Lost the rear, I am going again.'],G:['Lost it. My mistake.','Sorry, guys. Carrying on.']},
+ lockd:{d:1,Y:['Locked the front. I have a vibration now.','Flat spot, sorry.'],G:['Lock-up. Slight vibration.','Flat-spotted the front left.']},
+ tyred:{d:1,Y:['The rear is sliding everywhere.','I have no grip left!'],G:['Tyres are gone.','No traction at all.','These rears are finished.']},
+ raind:{d:1,Y:['I cannot see anything in the spray!','It is so wet in the last sector.'],G:['Visibility is zero behind them.','Standing water on the straight. Careful with everybody.']},
+ warn:{Y:['Track limits. You have had {n} warnings, stay inside the line.','That was wide again. The stewards are counting.'],G:['Track limits, strike {n}.','Watch the white line. {n} now.']},
+ blue:{Y:['Blue flags. The leader is behind you, let them by on the straight.','Leaders coming. Stay predictable and let them go.'],G:['Blue flags. {x} behind.','{x} is lapping you. Lift on the straight.']},
+ traffic:{Y:['You are lapping {x}. They see blue flags, but be careful.'],G:['Traffic ahead, {x}. Blue flags are out.','Backmarker, {x}.']},
+ half:{Y:['Half way. You are P{p}, it is going well.','Half of it is done. Drink something.'],G:['Half distance. P{p}.','Half distance. Drink.']},
+ five:{Y:['Five laps to go. Keep it clean.','Five more. You can do this.'],G:['Five laps remaining.','Five to go. Everything you have left.']},
+ lastlap:{Y:['Last lap! Everything now!','Last lap. Bring it home.'],G:['Last lap.','Final lap. Nothing silly.']},
+ best:{Y:['Your best lap so far, {t}.','{t}! More of those.'],G:['{t}. Good lap.','Personal best, {t}.']},
+ win:{Y:['P1! P1! You have won it!','You did it! You won the race!'],G:['P1. Brilliant drive. Thank you.','That is the win. Superb job all day.']},wind:{d:1,Y:['Yes! YES! Thank you, everybody!'],G:['Yes, everybody! What a car today!']},
+ pod:{Y:['P{p}! We are on the podium!'],G:['P{p}. Podium. Great job with the tyres.','P{p}. That is a podium, well deserved.']},
+ endgood:{Y:['P{p}. {n} places better than the grid. Well done!'],G:['P{p}, from {q}. Strong race.']},endbad:{Y:['P{p}. Not our day. We talk later, come home.'],G:['P{p}. Difficult one. We will look at it.','P{p}. Thanks for keeping at it.']},end:{Y:['P{p}. Good solid race.'],G:['P{p}. Thank you. Pick up some rubber on the way in.','P{p} at the flag. Box when ready.']}};
+export const RADIO=RT;
+const TONE=CK==='gp'?['G']:CK==='cha'?['G','Y']:['Y'],PRI={wind:9,win:9,pod:9,endgood:9,endbad:9,end:9,sc:8,scin:8,go:8,undercut:8,cover:8,wornbox:8,last:8,safety:8,plan:8,fix:8,slow:7,out:7,dmgd:7,dmg:6,hitd:7,spind:7,pass:7,lead:7,lost:6,lastlap:8,five:6,up:6,down:6,same:5,warn:6,blue:6,check:5,half:4,form:4};
+export class RaceTalk{
+  constructor(race){this.r=race;this.n=0;this.last=-20;this.box=[];this.used=[];this.at={};this.f=null}
+  say(code,v={},key=code,gap=1e9){const t=this.r.t,q=this.at[key];if(q!=null&&t-q<gap*(gap<100?1+.8*(this.cn?.[key]||0):1))return;this.box=this.box.filter(b=>b.key!==key);this.box.push({code,v,key,t,gap,p:PRI[code]||3})}
+  // once a tick of the screen; free: nothing else is being shown. Returns {who:'eng'|'drv',text,sec} or null
+  tick(k,laps,free){const r=this.r,t=r.t,E=r.events;if(!k)return null;if(k!==this.f){this.f=k;this.box.length=0;this.lap=k.lap;this.g=null;this.mt=null;this.at={};this.cn={}}
+    if(this.n>E.length)this.n=0;for(;this.n<E.length;this.n++){const e=E[this.n],me=e.id===k.id,x=r.karts.find(o=>o.id===(me?e.other:e.id)),X=x?.drv.last;if(t-e.t>3)continue;
+      if(e.type==='safety')this.say('sc',{},'sc',20);else if(e.type==='safetyin')this.say('scin',{},'scin',20);else if(e.type==='restart'&&!k.fin)this.say('go',{},'go',20);
+      else if(e.type==='overtake'&&e.other!=null&&t>25){if(me)this.say(r.order[0]===k?'lead':'pass',{x:X},'pos',7);else if(e.other===k.id)this.say('lost',{x:X},'pos',7)}
+      else if(e.type==='contact'&&(me||e.other===k.id)&&(e.force||0)>1.5&&e.by!==k.id&&X)this.say('hitd',{x:X},'hit',40);
+      else if(!me)continue;
+      else if(e.type==='call'&&e.why==='tyres')this.say({undercut:'undercut',cover:'cover',worn:'wornbox',last:'last',safety:'safety'}[e.reason]||'plan',{t:CMP[e.to]?.name||'New'},'box',5);else if(e.type==='call'&&e.why==='repair')this.say('fix',{},'box',5);
+      else if(e.type==='pitstop'&&e.slow)this.slow=t;else if(e.type==='pitout'&&e.why==='tyres')this.say(this.slow&&t-this.slow<30?'slow':'out',{t:(k.ty?.c?.name||'tyre').toLowerCase()},'out',10);
+      else if(e.type==='damage'&&(e.part==='nose'||e.level>1)){this.say(e.part==='nose'&&hash(k.id+t)<.6?'dmgd':'dmg',{},'dmg',60)}
+      else if(e.type==='spin')this.say('spind',{},'spin',20);else if(e.type==='lockup'&&k.ty)this.say('lockd',{},'lock',90);else if(e.type==='limits'&&e.count>1)this.say('warn',{n:e.count},'warn',25)
+      else if(e.type==='fastest'&&k.lap>3&&k.lap<laps)this.say('best',{t:tm(e.time)},'best',60);
+      else if(e.type==='finish'){const d=(k.race?.gridPos||k.fin)-k.fin;this.box.length=0;if(k.fin===1){this.say('win');this.wn=1}else this.say(k.fin<=3?'pod':d>=4?'endgood':d<=-5?'endbad':'end',{n:d,q:k.race?.gridPos})}}
+    if(this.wn===1&&this.at.win!=null&&t-this.at.win>3){this.wn=2;this.say('wind')}
+    if((this.pt=(this.pt||0)-1)<=0){this.pt=20;this.poll(k,laps,t)}
+    this.box=this.box.filter(b=>t-b.t<(b.p>=8?9:5));if(!free||!this.box.length)return null;const b=this.box.slice().sort((p,q)=>q.p-p.p||q.t-p.t)[0];if(t-this.last<(b.p>=7?2.2:b.p>=5?6:11))return null;
+    this.box=this.box.filter(o=>o!==b);const D=RT[b.code],A=TONE.flatMap(q=>D[q]),i0=Math.floor(hash(`${r.seed}/${k.id}/${b.code}/${Math.round(t)}`)*A.length);let s=A[i0];for(let j=0;j<A.length;j++){const q=A[(i0+j)%A.length];if(!this.used.includes(q)){s=q;break}if(j===A.length-1)s=A.slice().sort((p,q)=>this.used.lastIndexOf(p)-this.used.lastIndexOf(q))[0]}
+    this.used.push(s);if(this.used.length>60)this.used.shift();this.last=t;this.at[b.key]=t;(this.cn||(this.cn={}))[b.key]=(this.cn[b.key]||0)+(b.key==='att'||b.key==='def'?1:0);if(b.key!==b.code)this.at[b.code]=t;const O=r.order,p=O.indexOf(k)+1,y=O[p-2],v={p,l:Math.max(1,laps-k.lap),y:y?.drv.last||'',...b.v};
+    return{who:D.d?'drv':'eng',code:b.code,text:s.replace(/\{(\w)\}/g,(_,q)=>v[q]??''),sec:cl(1.7+s.length*.045,2.4,4.8)}}
+  poll(k,laps,t){const r=this.r,O=r.order,i=O.indexOf(k),y=k.ty;if(r.live||k.out||k.fin||i<0)return;
+    if(r.state==='grid'){if(r.lap0||r.rolling){if(y&&t>=0)this.say('form',{c:Math.round(y.temp)},'form',1e9)}else this.say('check',{},'check',1e9);return}
+    if(r.state!=='race'||k.rail)return;const v=Math.max(20,k.b.vf),G=o=>Math.abs(o.b.dist-k.b.dist)/v,on=o=>o&&!o.out&&!o.rail&&!o.fin,A=on(O[i-1])?O[i-1]:null,B=on(O[i+1])?O[i+1]:null,ga=A?G(A):99,gb=B?G(B):99,grid=k.race?.gridPos||i+1,team=o=>o&&k.drv.team&&(o.drv.team?.name||o.drv.team)===(k.drv.team?.name||k.drv.team);
+    if(r.sc)return;if(this.wetd==null&&r.wet>.5&&t>25&&ga<1.6){this.wetd=1;this.say('raind')}
+    if(k.lap!==this.lap){this.lap=k.lap;const L=k.lap,left=laps-L+1,n=grid-i-1;if(L===2)this.say(n>1?'up':n<-1?'down':'same',{n:Math.abs(n)});else if(left===1)this.say('lastlap');else if(left===5&&laps>9)this.say('five');else if(laps>11&&L===Math.floor(laps/2)+1)this.say('half');
+      // once a lap one thing about the tyres or the gaps, whichever says more
+      else{const g=this.g,da=g&&A&&g.a===A.id?g.ga-ga:0,db=g&&B&&g.b===B.id?g.gb-gb:0,w=y&&!r.wet?y.worn:0;if(y&&y.temp<LOW-8&&L<5&&!(r.wet>.5))this.say('cold',{},'cold',200);else if(y&&HIGH&&y.temp>HIGH+4)this.say('hot',{},'hot',240);else if(w>.62&&hash(k.id+L)<.5)this.say(hash(L+k.id)<.4?'tyred':'worn',{},'worn',260);
+        else if(da>.25&&ga<6)this.say('catch',{x:A.drv.last,g:ga.toFixed(1)},'gap',50);else if(db>.25&&gb<4)this.say('press',{x:B.drv.last,g:gb.toFixed(1)},'gap',50);else if(L%3===0&&A&&ga<12&&ga>1)this.say('gapa',{x:A.drv.last,g:ga.toFixed(1)},'gap',100);else if(L%4===0&&B&&gb>1.5&&gb<12)this.say('gapb',{x:B.drv.last,g:gb.toFixed(1)},'gap',100)}
+      this.g={a:A?.id,ga,b:B?.id,gb}}
+    if(k.lap<2||t<40)return;if(A&&ga<1&&team(A))this.say('mate',{x:A.drv.last},'mate',900);else if(A&&ga<.7)this.say('attack',{x:A.drv.last},'att',55);if(B&&gb<.6)this.say(team(B)&&CK==='gp'?'mate':'defend',{x:B.drv.last},'def',60);
+    // cars a lap apart
+    for(const o of r.karts){if(o===k||!on(o))continue;const d=o.b.dist-k.b.dist;if(d>L*.6){const m=((-d%L)+L)%L;if(m<v*1.6&&m>4){this.say('blue',{x:o.drv.last},'blue',45);break}}else if(d<-L*.6){const m=((d%L)+L)%L;if(m<v*1.6&&m>4){this.say('traffic',{x:o.drv.last},'traf',70);break}}}}
+}
+const tm=x=>`${Math.floor(x/60)}:${(x%60).toFixed(3).padStart(6,'0')}`;

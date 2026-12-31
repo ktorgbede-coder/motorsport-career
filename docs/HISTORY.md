@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 31 December 2026 – 13:46: meetings, team meetings and race radio (update 2 of 7)
+- js/meet.js (new; kz.js was joined into kart.js to stay at 512 files): about 65 subjects by level, answers with at least one that does no harm, gambles with a chance, a hint at the mood, a memory of texts. Kart words are gone from the meetings of car drivers.
+- js/bond.js `judge`: trust falls only for a clear dislike, a lost gamble or a bad fact; a repeated kind of answer works less well instead of always costing trust. Measured: 20 % of all answers cost trust (52 % before), no meeting without a safe answer (5 of 60 before), good managers have a middle trust of 56.
+- Team meetings differ by partner and remember what was asked.
+- js/pitwall.js `RaceTalk`: text radio in car races for the driver on screen. The race itself is unchanged.
+- Tests: test/bond/meet.mjs, meetdump.mjs, test/cars2/radio.mjs, radioui.cjs. Not checked: frame rate on the owner's Mac.
+
 ## 31 December 2026 – 13:16: drivers page, training, offers and names (update 1 of 7)
 - From the owner's notes of 12:23. js/menu.js `drivers`: names, tabs (Calendar, Training, Trust and contract, Offers, Profile) and the state of the driver stay at the top (`.dtop`); `S.tab` holds the tab.
 - Training tab: the focus, what each kind of day adds now (`ag.worth`), the next planned days (`ag.ahead`), and a list of the days of this season with what they added (`m.tl`, js/days.js `learnt`). Style (for life) and path (between seasons) are explained apart from it.
