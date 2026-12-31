@@ -235,3 +235,6 @@ The game opens on a picture of the pit lane with eight numbered places: watch a 
 ## Looking around in the paddock
 
 The button "Paddock" (key O) takes you there while the race goes on. Drag to turn your head, scroll or pinch to come closer. Names float above the places in sight; click one to walk there, or pick from "Places", which lists garages, team houses, trucks, families, the podium and the agencies. In the kart paddocks people have names too: click one to see whose family or mechanic it is, and go on to the page of the driver.
+
+## Several races at once
+During a kart heat, a final or a car race, "Races" (V) shows up to four other races of the weekend on small screens. Click one, or press 6 to 9, to put it on the big screen: it goes on from the lap it has reached, and the race you left goes on small. "Choose" picks the races, "Follow my drivers" picks the ones with your drivers. A bell rings when something happens to one of them. Results count in the career. Qualifying and test days are not shown small.

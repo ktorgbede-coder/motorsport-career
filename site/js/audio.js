@@ -626,6 +626,8 @@ export class Sound{
     dry[0].connect(bus,dry[1]);send[0].connect(cv,send[1]);cv.connect(bus);bus.connect(low);low.connect(air);air.connect(glue);glue.connect(lim);lim.connect(trim);trim.connect(pre);this.vbus=trim;clips().then(async b=>{const d=await Promise.all(b.map(x=>x?c.decodeAudioData(x.slice(0)).catch(()=>null):null));this.clips={start:d[0],win:d[1]};this.clipsReady=true});pre.connect(clip);clip.connect(out);out.connect(c.destination);
     // banks: hand over what exists, then the rest as it arrives. They are copied, so a second Sound can reuse them.
     for(const m of this.bk.list)this.post(m);this.bk.subs.add(this._sub=m=>this.post(m));this.post({k:'on',v:this.on?1:0})}
+  // the bell of the small screens: something has happened to a driver of the viewer in another race
+  chime(){const c=this.ctx;if(!c||!this.on||!this.out)return;const t=c.currentTime+.02;[[988,0,.16],[1319,.13,.13],[2637,.13,.03]].forEach(([f,d,a])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(a,t+d+.008);g.gain.exponentialRampToValueAtTime(.0004,t+d+.9);o.connect(g);g.connect(this.out);o.start(t+d);o.stop(t+d+1)})}
   setOn(b){this.on=!!b;if(!b)this.hush();const c=this.ctx;if(!c)return;this.post?.({k:'on',v:this.on?1:0});if(b)c.resume?.().catch(()=>{});if(this.out){const g=this.out.gain;g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(b?this.vol*this.vol:0,c.currentTime,.04)}
     clearTimeout(this._st);if(!b&&c.suspend&&!c.startRendering)this._st=setTimeout(()=>{if(!this.on)c.suspend().catch(()=>{})},600)}
   // v 0..1 as the slider stands; squared, because loudness is heard that way (half the slider sounds about half as loud)

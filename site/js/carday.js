@@ -57,6 +57,9 @@ const M={
       else e.res=facts(race).sort((a,b)=>a.pos-b.pos).map(f=>[by.get(f.id).uid,f.out?null:r3(f.time||0),f.out?null:r3(f.gap||0)])
       // a clean race helps with the council, a messy one costs more in every class above the last. A mistake or two is racing
       if(id!=='S')for(const k of race.karts){const d=this.wc.S.d[k.drv.uid],m=(k.race?.mistakes||0)+2*(k.stat?.spin||0)+2*(k.race?.caused||0);if(d&&Number.isFinite(d.cl))d.cl=Math.round(cl(d.cl+(m<2?.02:-.012*HARSH[kg(g)[0]]*Math.min(6,m-1)),.05,1)*1000)/1000}}this.V++;this.save();return true},
+  carName(key){const m=/^([a-z]+)(\d+)$/.exec(key);return CLASSES.find(c=>c.key===m?.[1])?.groups[+m[2]]||key},
+  // a car race that ran on a small screen (screens.js)
+  screenCar(key,id,rows,laps){const g=this.carGroup(key);if(!this.carOpen(g))return false;const e=this.carDay(g,true);if(id==='S'?e.sp:e.res)return false;const L=rows.map(f=>[f.uid,f.out?null:f.time,f.out?null:f.gap]),T=rows.slice(0,10).filter(f=>!f.out&&f.best).sort((a,b)=>a.best-b.best)[0]?.uid;if(id==='S'){e.sp=L;e.sf=T}else{e.res=L;e.n=laps;if(/^(cha|gp)$/.test(kg(g)[0]))e.rf=T}this.V++;this.save();return true},
   // what is said about a driver on a Saturday in cars: only after a few sessions against the clock, and always the same until the driver has learned more
   // how well a driver in cars works against the clock on a Saturday: 0 good, 1 fair, 2 weak
   clockLevel(id){const n=this.wc.S?.d[id]?.qx||0,s=carStats(id),v=(s.experience+s.awareness+s.qualifying)/3+n/6+(u(id+'/clock')-.5)*3;return v>3.2?0:v>.6?1:2},

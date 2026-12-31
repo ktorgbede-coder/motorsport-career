@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 31 December 2026 – 18:43: several races at once
+- Last of the seven updates from the owner's notes. Button "Races" (V): up to four other races of the weekend on small screens with map, order, gaps and events. A click (or 6 to 9) puts one on the big screen; both races go on from the lap they have reached.
+- "Choose" lists every race of the weekend, "Follow my drivers" picks theirs. A bell and a yellow frame when one of their drivers gains or loses three places, enters or leaves the top three, leads, retires or finishes.
+- Results of the small screens count in the career. js/screens.js; harbour_port.js joined into harbour.js to stay at 512 files.
+- Tests: test/screens (logic.mjs, swap.cjs), test/cars2 (resume.mjs, resumeq.mjs). About 0.09 ms per picture in the HUD. Not measured on the owner's Mac.
+
 ## 31 December 2026 – 17:55: people walk like people
 - The owner chose the new walking for everybody on a card (17:38), after a moving before and after of one marshal.
 - js/ceremony.js: every `Actor` gets `natural()` legs. Walking, jogging and stopping come from locomotion code based on measured human gait (threejs-game-rendering, MIT, Margin Systems), source in build/gait, packed by build/gait.py into the end of ceremony.js. The older legs take over on steps, in a crouch, bending over and in the air.

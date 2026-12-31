@@ -8,7 +8,7 @@ const sm=x=>{x=cl(x,0,1);return x*x*(3-2*x)},PL=PIT.thruL?PIT.thruL-93:0,LAT=6.7
 const TOP=CS.key==='gp'||CS.key==='cha'?56:48;
 export const safety=({ADT,STEP})=>({
   // once a tick of the scoring
-  scTick(dt){if(this.live||this.scOff||this.state!=='race'&&!this.sc)return;const S=this.sc,ld=this.order[0];if(!this.R9){let s=(this.seed*9301+49297)|0;this.R9=()=>((s=(s*16807)%2147483647)&2147483647)/2147483647;this.R9();this.scN=0;this.scAt=-1e9;this.scSaw=new Set()}
+  scTick(dt){if(this.live||this.scOff||this.state!=='race'&&!this.sc)return;const S=this.sc,ld=this.order[0];if(!this.R9){let s=(this.seed*9301+49297)|0;this.R9=()=>((s=(s*16807)%2147483647)&2147483647)/2147483647;this.R9();this.scN=0;this.scAt=-1e9;this.scSaw=new Set(this.scPre||[])}
     if(!S){if(this.t<14)return;for(const k of this.recs){if(this.scSaw.has(k.id))continue;const r=k.rec;if(!r||r.age<1.5&&this.t-(k.scT??=this.t)<2.5)continue;this.scSaw.add(k.id);const many=this.recs.filter(o=>o.rec&&o.rec.work!=='done').length,road=k.solid||Math.abs(k.b.d)<HALF+2.5;
         const p=this.end-ld.lap<3||ld.fin||this.scN>2||this.t-this.scAt<1.6*this.RT/Math.max(1,this.end)?0:road||many>1?1:PAR[0];if(this.R9()<p){this.scCall(k);break}}
       if(this.scAsk&&!this.sc){this.scAsk=0;this.scCall(null)}return}

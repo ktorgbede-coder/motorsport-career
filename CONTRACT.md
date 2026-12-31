@@ -361,3 +361,12 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 ## Walking (end of js/ceremony.js, source build/gait; 31 December 2026)
 - Change build/gait/*.js, then `python3 build/gait.py <js dir>`; never edit the packed block. `natural(a)` runs in `Crew.add` and sets `a.nat(b,h)`, asked by `Actor.update` when `a.free` is empty. It returns pelvis, trunk, feet, toes, `kn` (which way the knees point) and `arm(q,shoulder)` with a weight `w`, or null.
 - It steps back when `crouch` or `bow` is above .05, during a hop, sitting, and within .6 m of a step higher than 3.5 cm. A jump of more than 1.2 m or a pause of .3 s starts it afresh. About 0.1 ms per person and picture.
+
+## Small screens (js/screens.js, js/race.js `putDown`/`takeUp`, js/hud.js, js/main.js; 31 December 2026)
+- `Wall` holds up to `N_SCREENS` feeds of the same round; `Feed` is a race worked out lap by lap with `simulate(...,{start})` and shown by its clock. Its result is filed with `career.screenRan`, `screenKart` or `screenCar`, once.
+- A click calls `Wall.swap(f)`: the race in 3D is put down (`race.putDown()`) and becomes a feed, the feed is handed over (`handOver()`) through localStorage `vkr.take` and taken up in `Race.takeUp`. Until `take()` has run, `Wall.going` stops `tidy` and `save`, otherwise the race just left is lost during the page change.
+- `Wall.tidy` does nothing before `hud.started`: until then the main race is not known.
+- Handed over: `{t,order:[{uid,grid,prog,C,at,out,fin,n}]}`, C = crossing times of the line. Qualifying, practice and test days can not be on a small screen; from such a session the race on the big screen is not kept as a feed.
+- `shape(career,id)` turns the drawn outline so that it begins at the line (x = -10); test/screens/swap.cjs prints how far it is off.
+- Kept: `vkr.screens` {on,pick,week,F}. Keys: V on and off, 6 to 9 swap.
+- Tests: test/screens/logic.mjs, swap.cjs; test/cars2/resume.mjs, resumeq.mjs.

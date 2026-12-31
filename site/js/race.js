@@ -4,7 +4,7 @@
 import {CS} from './carclass.js';
 import {track as T,HALF} from './track.js';
 import {KERBS,PIT,POSTS,BIG,RUN,STREET} from './surface.js';import {carBrain,LEN as CLEN} from './carbrain.js';import {formUp} from './formup.js';import {Ride} from './scooter.js';
-import {pitRace,bend} from './pitstop.js';import {pitWalls,NATIONAL} from './pitwall.js';import {fit} from './tyres.js';import {tyreStops} from './tyrestop.js';import {safety} from './safety.js';
+import {pitRace,bend} from './pitstop.js';import {pitWalls,NATIONAL} from './pitwall.js';import {fit,TY,STINT} from './tyres.js';import {tyreStops} from './tyrestop.js';import {safety} from './safety.js';
 import {decide,classify} from './stewards.js';import {styleOf,slipsOf,rungOfKey} from './style.js';
 import {choose,fxOf,model} from './gpconcept.js';import {LOOK as GPL} from './gpteams.js';
 import {charge,banked,Body,collide,HIT,LINES,WALLD,groundOff,profile,muRoad,H,M,G,CGZ,WB,AP,BRK,GEARS,KZ,CAR,RF,RR} from './physics.js';
@@ -222,7 +222,7 @@ export class Race{
   constructor(seed=1,wet=0,opt=null,career=null){const o0=typeof opt==='number'?{n:opt}:opt||{};this.session=o0.kind||o0.id?o0:null;this.seat=o0.seat||null;const ent=o0.entries||makeField(Math.max(o0.n??(CS.key==='gp'?20:CAR?28:34),14)),count=o0.n??ent.length;career=o0.career||career;
     this.stops=o0.format?.stops|0;this.limit=o0.format?.limit||0;    this.kind=o0.format?.kind||o0.kind||'final';const LP=this.laps=o0.format?.laps||o0.laps||(this.kind==='qualifying'?3:LAPS),live=this.live=this.kind==='qualifying',qw=CAR&&live&&!this.seat&&o0.wall!==false;this.end=qw?9:live?LP+1:LP;   // qw: cars qualify against the clock (js/pitwall.js), a single-seater day keeps its fixed laps
     
-    {const T=o0.tender;this.TG=T?1+T.grip*2:1;this.TF=T?T.grip+T.power*.5:0;this.TW=T?T.wear:1}this.r=rng(seed*7919+13);this.wet=wet=cl(+wet||0,0,1);this.seed=seed;this.t=0;this.clock=0;this.tick=0;this.acc=0;this.state='grid';this.lightsOn=0;this.done=0;this.events=[];this.out=6+this.r()*.5;if(!CAR&&!this.live)this.out=5+this.r()*2;this.rolling=ROLL&&!this.live;if(this.rolling)this.out=1e9;
+    {const T=o0.tender;this.TG=T?1+T.grip*2:1;this.TF=T?T.grip+T.power*.5:0;this.TW=T?T.wear:1}this.r=rng(seed*7919+13);this.wet=wet=cl(+wet||0,0,1);this.seed=seed;this.t=0;this.clock=0;this.tick=0;this.acc=0;this.state='grid';this.lightsOn=0;this.done=0;this.events=[];this.out=6+this.r()*.5;if(!CAR&&!this.live)this.out=5+this.r()*2;const RE=o0.resume;this.rolling=ROLL&&!this.live&&!RE;if(this.rolling)this.out=1e9;
     const W=weatherData(wet);this.W=W;this.RT=this.end*W.wetT;this.P=W.P;this.V=W.V;const R=this.r,rn=()=>(R()+R()+R()-1.5)*.8;                      // rn: bell-shaped, about -1..1
     // qualifying: one flying lap each
     let Q=ent.map((d,i)=>{const s=d.stats,m=cl((career?.[i]??career?.[d.uid])?.momentum??d.momentum??s.momentum??50,0,100);
@@ -264,8 +264,29 @@ export class Race{
       k.jump=p<x*.55?.12+.4*this.R2():0;k.cut=p>=x*.55&&p<x*1.3&&k.i>3?(p<x*.95?1.35:2.7):0}
     for(const k of this.karts)k.chainT=!live&&this.R2()<.0016*LP*(1+.6*wet)*(1-.25*k.q.exp)?this.R2()*this.RT*.95+15:1e9;
     if(CAR&&!live&&!this.rolling)this.getaways();
-    if(qw)this.qUp(o0.format?.parts||NATIONAL);if(this.rolling)this.form8();this.lap0=0;this.l0=0;if(CAR&&!live&&o0.form!==false){this.rng4=rng(seed*3571+17);this.lineUp()}this.pairT=new Float32Array(n*n).fill(-9);this.touch=0;this.moves=[];
+    if(qw)this.qUp(o0.format?.parts||NATIONAL);if(this.rolling)this.form8();this.lap0=0;this.l0=0;if(CAR&&!live&&!RE&&o0.form!==false){this.rng4=rng(seed*3571+17);this.lineUp()}this.pairT=new Float32Array(n*n).fill(-9);this.touch=0;this.moves=[];if(RE)this.takeUp(RE);
     for(const k of this.karts){this.snap(k);this.publish(k,1)}}
+  // a race that has been running on a small screen goes on here, from the lap and with the gaps it has reached (js/screens.js)
+  // R: {t, order:[{uid, grid, prog laps done with fraction, C:[time over the line per lap, C[0] at the start], out, n:{passes,...}}]}, the running ones first
+  clockwork(){if(this.cw)return this.cw;const V=this.V,n=V.length,ds=L/n,A=new Float64Array(n+1);for(let i=0;i<n;i++)A[i+1]=A[i]+ds/Math.max(4,V[i]);return this.cw={A,T:A[n],n,ds,at:f=>{const t=cl(f,0,.9999)*A[n];let a=0,b=n;while(b-a>1){const m=a+b>>1;A[m]<=t?a=m:b=m}return(a+(t-A[a])/(A[b]-A[a]))*ds},of:s=>{const x=cl(s/ds,0,n-1e-6),i=x|0;return(A[i]+(x-i)*(A[i+1]-A[i]))/A[n]}}}
+  takeUp(R){const W=this.clockwork(),K=this.karts,by=new Map(R.order.map(o=>[o.uid,o])),used=[],room=v=>CAR?LEN+2.5+v*.05:LEN+.6+v*.02,E=this.events=[{t:0,type:'start',id:K[0].id}],laps=[];
+    this.t=R.t;this.state='race';this.lightsOn=0;this.out=0;
+    for(const k of K){const o=by.get(k.drv.uid),b=k.b;if(!o)continue;const done=Math.floor(o.prog),cr=o.C;let di=done*L+W.at(o.prog-done);const sp=x=>this.V[Math.floor(mod2(x)/W.ds)%W.n];
+      k.race.gridPos=o.grid||k.i+1;Object.assign(k.race,o.n);k.lap=done+1;k.lt=[];for(let i=1;i<=done&&i<cr.length;i++){const x=Math.round((cr[i]-cr[i-1]+(i===1?cr[0]:0))*1000)/1000;k.lt.push(x);laps.push({t:cr[i],type:'lap',id:k.id,lap:i,time:x})}
+      k.last=k.lt.at(-1)||0;k.best=k.lt.length?Math.min(...k.lt):0;k.lapStart=done?cr[done]:0;k.race.bestLap=k.best;k.race.avgLap=done?cr[done]/done:0;if(k.chainT<R.t)k.chainT=1e9;k.lane0=0;k.jump=k.cut=0;k.wideP=0;
+      if(o.out){const h=Math.abs(Math.sin(k.id*12.9+done*7.3))*43758%1,sd=h>.5?1:-1;di=done*L+W.at(.08+.84*h);b.place(di,0);const wl=WALLD[sd>0?0:1][b.fi],d=sd*Math.max(Math.min(wl-(CAR?1.6:.9),HALF+(CAR?9:5.4)),HALF-.3);b.place(di,d);b.yaw+=sd*(.3+h);b.brkC=1;k.out=typeof o.out==='string'?o.out:'stuck';k.retired=true;this.outs++;k.park=1;k.side0=sd;k.solid=false;k.dmg.axle=.6;this.fix(k);E.push({t:o.at??(done?cr[done]:1),type:'retire',id:k.id,reason:k.out,lap:k.lap})}
+      else{for(let n=0;n<60;n++){const v=sp(di),r=room(v),q=used.find(s=>Math.abs(near(s-di))<r);if(q===undefined)break;di+=near(q-di)-r-.01}used.push(di);let v=sp(di);for(let x=0;x<v*1.2;x+=5)v=Math.min(v,Math.sqrt(sp(di+x)**2+2*(CAR?9:4)*x));v*=(this.wet>.3?.84:.93)-.1*Math.min(1,Math.abs(at(K1,di))/.012);b.place(di,cl(at(E1,di),-HALF+1,HALF-1));{const w=3,o=T.pos(di+CGZ-w,cl(at(E1,di-w),-HALF+1,HALF-1),{}),x0=o.x,z0=o.z,u=T.pos(di+CGZ+w,cl(at(E1,di+w),-HALF+1,HALF-1),{}),h=Math.atan2(u.x-x0,u.z-z0);b.yaw=h;b.vx=Math.sin(h)*v;b.vz=Math.cos(h)*v;const o2=T.pos(di+CGZ+3*w,cl(at(E1,di+3*w),-HALF+1,HALF-1),{});b.r=wrap(Math.atan2(o2.x-u.x,o2.z-u.z)-h)/(2*w)*v*.9}b.vf=v;b.wa=v/RR;b.wf[0]=b.wf[1]=v/RF;if(Array.isArray(b.wr))b.wr[0]=b.wr[1]=b.wa;let g=0;const lim=CAR?CS.up:13600;while(g<GEARS.length-1&&b.wa*GEARS[g]*60/(2*Math.PI)>lim)g++;b.gear=g;b.shift=0;b.lock=true;b.we=b.wa*GEARS[g];b.thr=b.thrC=.6;b.brk=b.brkC=0;k.brake=0;k.throttle=.6}
+      const lapT=cr.length>1?(cr.at(-1)-cr[0])/(cr.length-1):W.T;for(k.tq=0;k.tq*GAPQ<=di-0&&k.tq<k.times.length;k.tq++){const x=k.tq*GAPQ,l=Math.floor(x/L),f=W.of(x-l*L),a=cr[l]??0,z=cr[l+1]??a+Math.max(1,(R.t-a)/Math.max(.02,o.prog-l));k.times[k.tq]=Math.min(R.t,a+(z-a)*f)}
+      k.tc=b.fi;k.dv=b.d-at(E1,b.dist);
+      if(CAR&&!o.out){const P=k.plan;let since=done;if(P?.list){while(P.n<P.list.length&&P.lap<=done+1){since=done-P.lap;fit(k,{wet:this.wet,care:k.careT,cmp:P.to});P.ok=true;P.n++;const x=P.list[P.n];if(x)Object.assign(P,x);else P.done=true}}else if(P&&P.lap<=done+1){since=Math.max(0,done-P.lap);fit(k,{wet:this.wet,care:k.careT,cmp:P.to});P.done=true}
+        const y=k.ty,mid=(TY.low+TY.high)/2-y.sh,sh=cl(since/(this.stops?STINT:Math.max(6,this.end)),0,1);for(let i=0;i<4;i++){y.S[i]=y.C[i]=mid;y.w[i]=.38*sh*(y.c.wear||1)}y.lap0=k.lap-since;if(CS.burn)b.fuel=CS.burn*Math.max(1,this.end-o.prog)*L/1000+3}}
+    laps.sort((a,b)=>a.t-b.t);const F=K.filter(k=>k.best).sort((a,b)=>a.best-b.best)[0];if(F)this.fast=F.best;E.push(...laps);E.sort((a,b)=>a.t-b.t);
+    this.order=K.slice().sort((a,b)=>(a.out?1:0)-(b.out?1:0)||b.b.dist-a.b.dist);const n=K.length;for(let i=0;i<n;i++)for(let j=0;j<n;j++)this.ahead[i*n+j]=K[i].b.dist>K[j].b.dist?1:0;
+    // who stopped earlier has been cleared away meanwhile
+    for(const k of K)if(k.out){this.recover(k);for(let i=0;i<60*400;i++)if(k.rec.tick(this,1/30)){k.rec.work='done';break}else if(k.rec.work==='done'&&k.rec.phase==='safe')break}
+    const ld=this.order[0];this.order.forEach((k,i)=>{k.pos=i+1;k.gap=this.gapTo(k,ld);k.gapAhead=i?this.gapTo(k,this.order[i-1]):0});this.scPre=new Set(K.filter(k=>k.out).map(k=>k.id));this.resumed=true}
+  // the other way round: what a small screen needs to go on with this race
+  putDown(){const W=this.clockwork();return{t:this.t,order:this.order.map(k=>{const di=Math.max(0,k.b.dist-CGZ),l=Math.max(0,k.lap-1);let a=k.lapStart;const C=[0];for(const x of k.lt)C.push(C.at(-1)+x);return{uid:k.drv.uid,grid:k.race.gridPos,prog:k.fin?(k.laps||l):l+(k.out?.5:cl(W.of(mod2(di)),0,.999)),C,at:k.out?this.t:undefined,out:k.out||null,fin:k.fin?k.ft:0,n:{passes:k.race.passes,passed:k.race.passed,attempts:k.race.attempts,contacts:k.race.contacts,mistakes:k.race.mistakes,caused:k.race.caused,limits:k.race.limits,defended:k.race.defended}}})}}
   form(){const o={};for(const k of this.karts)o[k.id]={momentum:Math.round(cl(50+(k.momentum-50)*.75+(k.race.gridPos-k.pos)*1.1+(k.pos<4?5-k.pos:0),5,95))};return o}
   mood(k,x){k.momentum=cl(k.momentum+(x>0?x*(1-k.momentum/130):x*(.35+k.momentum/130)),0,100)}
   ev(type,id,other,x){const e={t:this.t,type,id};if(other!=null)e.other=other;if(x)Object.assign(e,x);this.events.push(e)}
