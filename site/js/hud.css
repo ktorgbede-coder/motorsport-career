@@ -316,3 +316,4 @@
 .scr-l.panel{background:#0f1318f7}.hud .scr-l footer button{padding:.5em .9em;border-radius:3px}.hud .scr-l footer button:not(.primary){background:#ffffff14}
 .hud .scr-t{grid-template-columns:minmax(0,1fr)}.scr-m{grid-template-rows:minmax(0,1fr);overflow:hidden;position:relative}.scr-m canvas{min-height:0;min-width:0;max-height:100%}.scr-m li{white-space:nowrap}
 @media(max-width:760px) and (orientation:portrait){.scr-on .callout{top:calc(var(--edge) + 31em)}}
+.hud .settings,.settings.panel{z-index:9}

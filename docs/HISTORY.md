@@ -2,6 +2,9 @@
 
 Times are New York time.
 
+## 31 December 2026 – 19:00: one race at a time again
+- The owner wants to see every race from its start, so several screens are now a choice under Settings, Races, and off by default. js/hud.js `setMulti`, js/screens.js.
+
 ## 31 December 2026 – 18:43: several races at once
 - Last of the seven updates from the owner's notes. Button "Races" (V): up to four other races of the weekend on small screens with map, order, gaps and events. A click (or 6 to 9) puts one on the big screen; both races go on from the lap they have reached.
 - "Choose" lists every race of the weekend, "Follow my drivers" picks theirs. A bell and a yellow frame when one of their drivers gains or loses three places, enters or leaves the top three, leads, retires or finishes.

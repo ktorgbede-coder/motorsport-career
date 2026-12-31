@@ -363,6 +363,7 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - It steps back when `crouch` or `bow` is above .05, during a hop, sitting, and within .6 m of a step higher than 3.5 cm. A jump of more than 1.2 m or a pause of .3 s starts it afresh. About 0.1 ms per person and picture.
 
 ## Small screens (js/screens.js, js/race.js `putDown`/`takeUp`, js/hud.js, js/main.js; 31 December 2026)
+- Off by default: the owner prefers one race at a time. Settings > Races (`setMulti` in js/hud.js, localStorage `vkr.multi`) shows the button and allows V; without it `Wall.on` stays false and no other race runs.
 - `Wall` holds up to `N_SCREENS` feeds of the same round; `Feed` is a race worked out lap by lap with `simulate(...,{start})` and shown by its clock. Its result is filed with `career.screenRan`, `screenKart` or `screenCar`, once.
 - A click calls `Wall.swap(f)`: the race in 3D is put down (`race.putDown()`) and becomes a feed, the feed is handed over (`handOver()`) through localStorage `vkr.take` and taken up in `Race.takeUp`. Until `take()` has run, `Wall.going` stops `tidy` and `save`, otherwise the race just left is lost during the page change.
 - `Wall.tidy` does nothing before `hud.started`: until then the main race is not known.

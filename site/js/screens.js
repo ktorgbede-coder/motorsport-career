@@ -58,7 +58,7 @@ const m_uid=(m,i)=>m.L.entries[i].uid;
 
 // ---- the wall of screens: which races are on, their clocks, and what becomes of them
 export class Wall{
-  constructor(hud){this.h=hud;this.F=[];this.on=false;this.pick=null;this.wait=new Map();this.said=0;let s=null;try{s=JSON.parse(localStorage.getItem('vkr.screens')||'null')}catch{}this.on=!!s?.on;this.pick=Array.isArray(s?.pick)?s.pick:null;this.old=s}
+  constructor(hud){this.h=hud;this.F=[];this.on=false;this.pick=null;this.wait=new Map();this.said=0;let s=null;try{s=JSON.parse(localStorage.getItem('vkr.screens')||'null')}catch{}this.on=!!s?.on&&!!hud.multi;this.pick=Array.isArray(s?.pick)?s.pick:null;this.old=s}
   get c(){return this.h.career}
   id(){const c=this.c;return`${c.S.seed}/${c.seasonNo}/${c.round}`}
   // the series on the big screen
@@ -109,6 +109,6 @@ export function strip(h){const W=h.wallS=new Wall(h),B=el('section','scr gfx');B
   const paint=()=>{const mine=h.career.ag.ids;for(const t of T){const f=t.f,L=f.D,c=t.cv,w=c.clientWidth,hh=c.clientHeight;if(w&&hh){if(c.width!==Math.round(w*dpr)||c.height!==Math.round(hh*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(hh*dpr)}draw(f,t.g,w,hh,mine,dpr)}
       put(t.lap,f.t<0?'Grid':f.finished?'Finished':`${f.lapNo}/${f.laps}`);const own=L.filter(o=>mine.includes(o.uid)),show=L.slice(0,4);own.slice(0,2).forEach((o,i)=>{if(!show.includes(o))show[3-i]=o});show.sort((a,b)=>a.pos-b.pos);t.rows.forEach((r,i)=>{const o=show[i];if(!o)return;put(r.p,String(o.pos));put(r.c,o.d.code||o.d.last.slice(0,3).toUpperCase());put(r.g,o.gone?'Out':o.pos===1?'':o.lapsDown>0?`+${o.lapsDown}L`:'+'+gap(o.gap));r.l.classList.toggle('me',mine.includes(o.uid))});
       const e=f.log[0];put(t.ev,f.t<0?`${f.what}, on the grid`:e&&(f.t-e.at<40||f.finished)?e.t:f.what);t.b.classList.toggle('bell',f.bell>0);t.b.classList.toggle('fin',f.finished)}};
-  h.screensShow=show;h.screensOn=v=>{W.on=v??!W.on;W.save();show()};h.screenBell=(f,e)=>{const now=performance.now();if(now-(W.rang||0)<6000&&e.w<8)return;W.rang=now;h.note(e.w>7?'fast':'move',f.name.replace(/ (Series|Championship)$/,''),e.t,`lap ${Math.min(f.lapNo,f.laps)}`,4.2);h.chime?.()};
+  h.screensShow=show;h.screensOn=v=>{W.on=(v??!W.on)&&!!h.multi;W.save();show()};h.screenBell=(f,e)=>{const now=performance.now();if(now-(W.rang||0)<6000&&e.w<8)return;W.rang=now;h.note(e.w>7?'fast':'move',f.name.replace(/ (Series|Championship)$/,''),e.t,`lap ${Math.min(f.lapNo,f.laps)}`,4.2);h.chime?.()};
   h.screensKey=k=>{if(k==='Escape'&&list){menu(false);return true}const i='6789'.indexOf(k);if(i>=0&&T[i]&&W.on){T[i].b.click();return true}return false};
   let busy=0,mk;h.screensTick=(dt,race)=>{if(!h.career||!h.started)return;const m=W.main()+'/'+h.career.round;if(m!==mk){mk=m;show()}if(!W.on)return;const sd=h.menu?.on&&!h.menu.side||h.cerOn&&0?0:dt*(h.speed||0);if(sd>0)W.step(sd);for(const f of W.F)if(f.bell>0)f.bell-=dt;at-=dt;if(at<=0&&!h.menu?.on){at=.12;paint()}};addEventListener('pagehide',()=>W.on&&W.save());return W}
