@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 31 December 2026 – 13:16: drivers page, training, offers and names (update 1 of 7)
+- From the owner's notes of 12:23. js/menu.js `drivers`: names, tabs (Calendar, Training, Trust and contract, Offers, Profile) and the state of the driver stay at the top (`.dtop`); `S.tab` holds the tab.
+- Training tab: the focus, what each kind of day adds now (`ag.worth`), the next planned days (`ag.ahead`), and a list of the days of this season with what they added (`m.tl`, js/days.js `learnt`). Style (for life) and path (between seasons) are explained apart from it.
+- Offers tab: `offers()` in js/scouting.js shows only programs, factories and kart teams that would really take the driver, with a chance counted over several careers (test/bond/chances.mjs, chances_teams.mjs), and says what is missing for the others.
+- Names: about 84 more surnames and 36 more first names for each of 24 countries (build/names/lists.txt, written into js/families.js by build/names/make.py). No full name twice; about 2,030 surnames among 2,350 drivers instead of 350. Karts and cars each have their own half of all names, so newcomers never meet a namesake. Brothers and sisters share a surname. Existing careers are renamed once (`rename` in js/career.js, save key `nm`); drivers of the agency and their family keep their names. Ages, abilities and results are unchanged (compared for 2,034 drivers).
+- Tests: test/bond/offers.mjs, tabs.cjs (pictures).
+
 ## 31 December 2026 – 12:05: training focus of drivers in cars
 - Reported 29 December 18:34: the training focus was "null". A driver signed when already in cars has no abilities of their own until then (`flat` in js/authority.js is a Proxy without keys), so the copy kept for the agency was empty: "(undefined)" at first, "(null)" after a season and a reload.
 - js/carday.js: `carBase(id)` gives such a driver abilities around their level, with the strong and weak sides they have on the track. js/days.js: used when signing; `whole()` repairs old saves on loading.

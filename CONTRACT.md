@@ -328,3 +328,6 @@ Invitations accepted during a running weekend: `S.tc[uid]=[name, tier, league, s
 Contract view: `ag.purse(uid)` = `{next:{who,kind,v,n,mine,win}|null, ct, h:[{s,r,v,why,who,was}], ...}`; `m.nc` holds agreed terms until they begin, `m.oh` the history while there is no contract. Test: test/bond/ctshow.mjs.
 
 Abilities of agency drivers in cars: `ag.S.m[uid].st` must hold a number for every ability. Never copy `entry(uid).driver.stats` of a car driver (a Proxy without keys); use `c.carBase(uid)`. `ag.whole()` repairs saves. Test: test/bond/focus.mjs.
+
+Names: `FAM.nameFor(book,seed,uid,nation,age,old)` (js/families.js) names every new driver; the draw loop in `makeDriver` stays because ages and abilities follow it. `S.nm` = {uid:[first,last]} names that are kept; its absence means an old career, which `rename()` converts once. Names are never edited in the save by hand: karts are named again on every load, cars are stored in `S.wc.d`. After changing build/names/lists.txt names of running careers would change, so only do that with a new flag.
+Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. Offers: `c.offersOn(uid)` = {list:[{k:'p'|'f'|'t',name,ch,...}],miss:[text]}.
