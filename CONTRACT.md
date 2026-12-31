@@ -342,3 +342,8 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - Tests: test/bond/meet.mjs (repeats, safe answers, kart words, holes in texts), meetdump.mjs (reads like the page), sim.mjs (trust over seasons).
 ## Race radio (js/pitwall.js `RaceTalk`)
 - Only for cars, only for the driver on screen, and only what the race shows. It reads `race.events` and the order and changes nothing, so results stay the same. `RT[code]={Y,G,d}`: Y junior classes, G Grand Prix, GP Challenger mixes both, `d` the driver speaks. `PRI` is the order of importance, `at`/`gap` the pause before the same thing is said again. hud.js `engTalk` shows it. Tests: test/cars2/radio.mjs (whole race in text), radioui.cjs (on the page).
+
+## Opening laps of cars (js/carbrain.js, 31 December 2026)
+- `open` in js/carclass.js per class: `late,spin,bog,stall` chances, `sd` spread of launches, `plan` how wide they spread, `err` mistakes on lap one, `loop` spins, `gap` distance in the pack. `getaways()` runs once in the constructor for races with a standing start (not live sessions, not rolling); it has its own random generator.
+- On a car: `k.go` (null, 'spin', 'bog', 'stall'), `k.goF` launch factor, `k.dead` 1 standing stalled, 2 going again, `k.t1` the plan (null after the first corner). `race.t1s`, `t1side`: where the first corner is. `k.lt` is the list of lap times: do not reuse the name. Event `stall`.
+- `squeeze(k,h)`: 0 nothing in the way, 1/-1 moves sideways, 2 waits.

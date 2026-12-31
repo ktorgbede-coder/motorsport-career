@@ -315,6 +315,7 @@ export class HUD{
         else if(e.type==='pitin'&&!race.live){if(this.queue.length<2&&(k.pos<=(e.why==='tyres'?6:12)||k===f||e.why!=='repair'&&e.why!=='tyres'))this.note('stw','Pit lane',`${this.name(k)}: ${{drive:'drive-through penalty',stop:'ten second stop and go',repair:e.part==='nose'?'in for a new nose':'in for repairs',tyres:'in for '+tyreName(k.stop?.to).toLowerCase()+' tyres'}[e.why]}`,'',3.6)}
         else if(e.type==='pitstop'&&!race.live&&e.why==='repair'){if(this.queue.length<2)this.note('stw','Pit lane',`${this.name(k)}: ${e.part==='nose'?'new nose fitted':'repaired'} in ${num(e.time).toFixed(1)} s`,'',3.4)}
         else if(e.type==='pitstop'&&!race.live&&e.why==='tyres'){if(this.queue.length<2&&(e.slow||k.pos<=8||k===f))this.note(e.slow?'inc':'stw',e.slow?'Slow stop':'Tyre change',`${this.name(k)}: ${tyreName(e.to).toLowerCase()} tyres on in ${num(e.time).toFixed(1)} s${e.slow?', a wheel nut stuck':''}`,'',3.8)}
+        else if(e.type==='stall')this.note('inc','Stalled on the grid',this.name(k),'P'+k.pos);
         else if((e.type==='spin'||e.type==='off')&&race.state!=='done'&&(k.pos<=6||k===f)&&(this.incT||-99)<this.t_-6){this.incT=this.t_;this.note('inc',e.type==='spin'?'Spin':'Off the track',this.name(k),'P'+k.pos)}
         }}
     this.t_=num(this.t_)+num(this.dt_,.016);

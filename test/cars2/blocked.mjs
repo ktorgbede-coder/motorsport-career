@@ -1,0 +1,4 @@
+// how many races end in a blocked road, and who retires: node blocked.mjs <dir> <class> <track> <first> <count> <laps> [wet]
+const[,,dir,cls,tr,s0,cnt,laps='4',wet='0']=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=true;globalThis.VKR_CLASS=cls;const D='/home/user/game/'+dir+'/js/',{Race,makeField}=await import(D+'race.js');
+const N=cls==='cha'?22:cls==='gp'?20:28,o=[];for(let s=+s0;s<+s0+ +cnt;s++){const F=makeField(N,s).map((d,i)=>({...d,team:{name:'T'+(i>>1)}})),r=new Race(s,+wet,{entries:F,n:N,laps:+laps,format:{kind:'final',laps:+laps}});r.skipForm?.(1e9);let out=0;while(r.t<+laps*130+120&&r.state!=='done'){r.step(1/30);out=r.karts.filter(k=>k.out).length;if(out>12)break}const c=r.events.filter(e=>e.type==='contact').length;o.push(`${s}:${out}/${c}${out>12?' BLOCKED at '+r.t.toFixed(0):''}`)}
+console.log(dir,cls,tr,'out/contacts',o.join('  '));

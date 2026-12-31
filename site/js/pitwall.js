@@ -205,6 +205,8 @@ const RT={
  dmgd:{d:1,Y:['Something broke! It does not turn!','The front is damaged, I think.'],G:['I have damage. Front end is gone.','Check the front wing. Understeer everywhere.']},
  hitd:{d:1,Y:['{x} drove into me! Did you see that?','What was {x} doing?','{x} just turned in on me!'],G:['{x} has hit me. Look at that.','Contact with {x}. Check the car.','What is {x} doing there?']},
  spind:{d:1,Y:['I spun. Sorry. Sorry!','Lost the rear, I am going again.'],G:['Lost it. My mistake.','Sorry, guys. Carrying on.']},
+ stalld:{d:1,Y:['It died on me! Stalled, stalled!','No, no, the engine is off!'],G:['Stalled. Restarting.','Anti-stall, I lost the engine.']},
+ launchd:{d:1,Y:['Way too much wheelspin, sorry.','That start was awful, sorry guys.','The rears just lit up.'],G:['Poor launch. Wheelspin.','Bad initial grip, I lost places.']},
  lockd:{d:1,Y:['Locked the front. I have a vibration now.','Flat spot, sorry.'],G:['Lock-up. Slight vibration.','Flat-spotted the front left.']},
  tyred:{d:1,Y:['The rear is sliding everywhere.','I have no grip left!'],G:['Tyres are gone.','No traction at all.','These rears are finished.']},
  raind:{d:1,Y:['I cannot see anything in the spray!','It is so wet in the last sector.'],G:['Visibility is zero behind them.','Standing water on the straight. Careful with everybody.']},
@@ -233,7 +235,7 @@ export class RaceTalk{
       else if(e.type==='call'&&e.why==='tyres')this.say({undercut:'undercut',cover:'cover',worn:'wornbox',last:'last',safety:'safety'}[e.reason]||'plan',{t:CMP[e.to]?.name||'New'},'box',5);else if(e.type==='call'&&e.why==='repair')this.say('fix',{},'box',5);
       else if(e.type==='pitstop'&&e.slow)this.slow=t;else if(e.type==='pitout'&&e.why==='tyres')this.say(this.slow&&t-this.slow<30?'slow':'out',{t:(k.ty?.c?.name||'tyre').toLowerCase()},'out',10);
       else if(e.type==='damage'&&(e.part==='nose'||e.level>1)){this.say(e.part==='nose'&&hash(k.id+t)<.6?'dmgd':'dmg',{},'dmg',60)}
-      else if(e.type==='spin')this.say('spind',{},'spin',20);else if(e.type==='lockup'&&k.ty)this.say('lockd',{},'lock',90);else if(e.type==='limits'&&e.count>1)this.say('warn',{n:e.count},'warn',25)
+      else if(e.type==='stall')this.say('stalld',{},'stall',90);else if(e.type==='spin')this.say('spind',{},'spin',20);else if(e.type==='lockup'&&k.ty)this.say('lockd',{},'lock',90);else if(e.type==='limits'&&e.count>1)this.say('warn',{n:e.count},'warn',25)
       else if(e.type==='fastest'&&k.lap>3&&k.lap<laps)this.say('best',{t:tm(e.time)},'best',60);
       else if(e.type==='finish'){const d=(k.race?.gridPos||k.fin)-k.fin;this.box.length=0;if(k.fin===1){this.say('win');this.wn=1}else this.say(k.fin<=3?'pod':d>=4?'endgood':d<=-5?'endbad':'end',{n:d,q:k.race?.gridPos})}}
     if(this.wn===1&&this.at.win!=null&&t-this.at.win>3){this.wn=2;this.say('wind')}
@@ -244,6 +246,7 @@ export class RaceTalk{
     return{who:D.d?'drv':'eng',code:b.code,text:s.replace(/\{(\w)\}/g,(_,q)=>v[q]??''),sec:cl(1.7+s.length*.045,2.4,4.8)}}
   poll(k,laps,t){const r=this.r,O=r.order,i=O.indexOf(k),y=k.ty;if(r.live||k.out||k.fin||i<0)return;
     if(r.state==='grid'){if(r.lap0||r.rolling){if(y&&t>=0)this.say('form',{c:Math.round(y.temp)},'form',1e9)}else this.say('check',{},'check',1e9);return}
+    if(k.go&&k.go!=='stall'&&t>6&&t<12&&(k.race?.gridPos||0)<i)this.say('launchd',{},'launch',1e9);
     if(r.state!=='race'||k.rail)return;const v=Math.max(20,k.b.vf),G=o=>Math.abs(o.b.dist-k.b.dist)/v,on=o=>o&&!o.out&&!o.rail&&!o.fin,A=on(O[i-1])?O[i-1]:null,B=on(O[i+1])?O[i+1]:null,ga=A?G(A):99,gb=B?G(B):99,grid=k.race?.gridPos||i+1,team=o=>o&&k.drv.team&&(o.drv.team?.name||o.drv.team)===(k.drv.team?.name||k.drv.team);
     if(r.sc)return;if(this.wetd==null&&r.wet>.5&&t>25&&ga<1.6){this.wetd=1;this.say('raind')}
     if(k.lap!==this.lap){this.lap=k.lap;const L=k.lap,left=laps-L+1,n=grid-i-1;if(L===2)this.say(n>1?'up':n<-1?'down':'same',{n:Math.abs(n)});else if(left===1)this.say('lastlap');else if(left===5&&laps>9)this.say('five');else if(laps>11&&L===Math.floor(laps/2)+1)this.say('half');

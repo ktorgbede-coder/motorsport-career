@@ -263,6 +263,7 @@ export class Race{
     for(const k of this.karts){const q=k.q,p=this.R2(),x=(live?0:.036)*Math.exp(.8*q.ag-.45*(k.drv.stats.consistency-78)/20-.45*q.exp),b=k.b;k.lane0=b.d;k.laneX=0;k.wideP=Math.min(HALF===4.5&&!PRECISE?9:.3,.17*Math.exp(1.7*Math.min(q.ag,.8)-.35*(k.drv.stats.consistency-78)/20-.2*q.exp))*(live?.35:1)*(1-.3*wet);
       k.jump=p<x*.55?.12+.4*this.R2():0;k.cut=p>=x*.55&&p<x*1.3&&k.i>3?(p<x*.95?1.35:2.7):0}
     for(const k of this.karts)k.chainT=!live&&this.R2()<.0016*LP*(1+.6*wet)*(1-.25*k.q.exp)?this.R2()*this.RT*.95+15:1e9;
+    if(CAR&&!live&&!this.rolling)this.getaways();
     if(qw)this.qUp(o0.format?.parts||NATIONAL);if(this.rolling)this.form8();this.lap0=0;this.l0=0;if(CAR&&!live&&o0.form!==false){this.rng4=rng(seed*3571+17);this.lineUp()}this.pairT=new Float32Array(n*n).fill(-9);this.touch=0;this.moves=[];
     for(const k of this.karts){this.snap(k);this.publish(k,1)}}
   form(){const o={};for(const k of this.karts)o[k.id]={momentum:Math.round(cl(50+(k.momentum-50)*.75+(k.race.gridPos-k.pos)*1.1+(k.pos<4?5-k.pos:0),5,95))};return o}

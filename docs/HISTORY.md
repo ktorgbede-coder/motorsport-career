@@ -2,6 +2,14 @@
 
 Times are New York time.
 
+## 31 December 2026 – 14:52: opening laps of the car series (update 4 of 7)
+- js/carbrain.js `getaways`: every car gets its own start (clean, late, wheelspin, bogged down, stalled) from the ability "starts", chance and rain; a stalled car stands with the engine off for about 9 to 18 seconds and the others steer round it.
+- `firstBend`: a plan for the first corner (inside, outside, back out for the exit, stay on the line) from the driving style. Free road counts more than the ideal line, so the field fans out.
+- Cold tyres: on lap one a braking zone goes wrong more often, the more the colder the tyres and the tighter the pack. Chances and spreads per class are `open` in js/carclass.js.
+- `squeeze`: cars stopped behind a wreck move sideways to the gap and pass one by one. Before, a pile-up at Dunmarrow could stop the whole field.
+- js/director.js: new pictures `pack` (from the air) and `turn1` (a crane beyond the first corner). Radio and a note for a stall and a bad launch.
+- Measured (dry, places per car on lap one, before and after): National 0.9 to about 2, Regional 1.5, GP Prospect 1.1 to about 1.7, GP Challenger 0.6 to about 1.7, Grand Prix 1.0 to between 0.8 and 1.5. Cars out on lap one 0 to 0.8 per start, in rain up to 1.3. Tools: test/cars2/starts.mjs, stallhit.mjs, blocked.mjs, startcam.cjs.
+
 ## 31 December 2026 – 14:03: staff who plan the round (update 3 of 7)
 - js/house.js: a direction for every driver (`DIR`: balanced, push, protect, get a seat), performance coaches and race engineers for hire, more desks (4, 8, 14), `decisions` (what only the player can decide), `report` (the last round in numbers).
 - js/days.js: `advice` follows the direction and plans meetings with the manager (new kind of day `mgr`), team, sponsor and test days; `fill()` plans everybody in about 7 ms for 24 drivers (900 ms before a memory of the drivers was added).

@@ -98,6 +98,9 @@ A kart can fail before a session: engine, clutch, fuel, brakes, ignition, or dam
 ## Formation lap of National cars
 Before the start the field drives one lap in grid order. There are no tyre blankets, so this lap is where the heat comes from: drivers weave, drag the brakes and spin the rear wheels in a short burnout before their grid place. Experienced drivers who adapt well arrive with warmer tyres. When the last car stands still, the five lights begin. "Skip to the start" jumps to the lights. In the rain nobody does a burnout and the tyres stay cool.
 
+## Start and first lap of the car series
+Not everybody gets away well: some react late, some spin the wheels, now and then an engine dies on the grid. Drivers with good starts do this less often. On the way to the first corner everybody has a plan that fits their style: dive to the inside, hang on round the outside, or hold back for a better exit. On cold tyres more braking zones go wrong. National is the wildest, Grand Prix the cleanest.
+
 ## Tyres of National cars
 One dry compound, no tyre blankets. Every tyre has its own heat and wear, from sliding, locked brakes and wheelspin. Cold tyres grip less, worn ones too. Drivers push or save, and scouts see who looks after the tyres.
 

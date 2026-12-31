@@ -1,0 +1,4 @@
+// how often is a car that stalled on the grid hit? node stallhit.mjs <dir> <track> <class> <first> <count> [wet]
+const[,,dir,tr,cls,s0=1,cnt=4,wet=0]=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=true;globalThis.VKR_CLASS=cls;const D='/home/user/game/'+dir+'/js/',{Race,makeField}=await import(D+'race.js');const n=cls==='gp'?20:cls==='cha'?22:28;let h=0,hh=0,out=0;
+for(let s=+s0;s<+s0+ +cnt;s++){const r=new Race(s,+wet,{entries:makeField(n,s),n,laps:5,format:{kind:'final',laps:5}});r.skipForm?.(1e9);const k=r.karts[2+s%6];k.go='stall';k.react=12;let g=0;while(r.state==='grid'&&g++<20000)r.step(1/30);const e0=r.events.length;while(r.t<25)r.step(1/30);const E=r.events.slice(e0).filter(e=>e.type==='contact'&&(e.id===k.id||e.other===k.id)&&true);if(E.length){h++;hh=Math.max(hh,...E.map(e=>e.force||0))}if(k.out||k.b.dist<20)out++}
+console.log(tr,cls,'stalled car hit in',h,'of',cnt,'worst',hh.toFixed(2),'not away',out);
