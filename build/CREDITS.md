@@ -156,3 +156,30 @@ Models, liveries, tyre lettering and engine sounds made for this game (regcar/, 
 ## Safety car (js/safetycar.js, a/safecar_bin.json)
 - Lettering cut from "Saira Semi Condensed" ExtraBold (Omnibus-Type), SIL Open Font License 1.1. Shape, paint and lettering: own work, invented for this game.
 - Montefiore, marble: "Marble Cliff 04" (Amal Kumar) and "Marble Rock 02", Poly Haven, CC0, packed into monte_mar.jpg and monte_mar_n.jpg. Mountains: Copernicus GLO-30 heights, as credited above.
+
+## Walking
+The walking and running of all people (block `gait` at the end of js/ceremony.js, source build/gait) uses the locomotion code of [threejs-game-rendering](https://github.com/marginsystems/threejs-game-rendering).
+
+```
+MIT License
+
+Copyright (c) 2026 Margin Systems
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

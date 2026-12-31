@@ -357,3 +357,7 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - `sights()` returns `[{id,v,n,s,x,y,z,side,a,u,t,who}]`: `u` marks a person, `side` 1 only behind the garages, -1 only in the pit lane. It is asked every 1.5 s while a visit is on.
 - `world.agency` exists in every world. `agencyHouse({...,room})` with `room {x,z,ry,cam}` keeps one plot for the player, up to size 3 (kart paddocks). In car worlds a paddock sets `H.agencyGround=true` when the ground at x 97 to 165, z -117 to -152 is free.
 - `paddock.who()` returns `[pose,x,y,z]` of the people standing there (kart paddocks).
+
+## Walking (end of js/ceremony.js, source build/gait; 31 December 2026)
+- Change build/gait/*.js, then `python3 build/gait.py <js dir>`; never edit the packed block. `natural(a)` runs in `Crew.add` and sets `a.nat(b,h)`, asked by `Actor.update` when `a.free` is empty. It returns pelvis, trunk, feet, toes, `kn` (which way the knees point) and `arm(q,shoulder)` with a weight `w`, or null.
+- It steps back when `crouch` or `bow` is above .05, during a hop, sitting, and within .6 m of a step higher than 3.5 cm. A jump of more than 1.2 m or a pause of .3 s starts it afresh. About 0.1 ms per person and picture.

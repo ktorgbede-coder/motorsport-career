@@ -1,0 +1,11 @@
+// node natural.cjs <dir>: the walking of js/ceremony.js in numbers: cost, sliding feet, jumps, on the flat, on stairs, on a path, crouching
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:320,height:200}});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,500)));
+await p.goto(`http://localhost:8124/${process.argv[2]}/index.html?manual&nojoin&q=low&px=1&seed=5&track=valdoro&w=day&gl`);await p.waitForFunction('window.__ready||window.__err',null,{timeout:300000});
+console.log(await p.evaluate(async()=>{const C=await import(location.pathname.replace('index.html','')+'js/ceremony.js'),{Crew}=C;const out=[];
+  const NB=26,mk=(nat)=>{const W=NB*3,c={W,A:[],data:new Float32Array(W*4),bone:Crew.prototype.bone,eye(){},dress(){}};const a=Crew.prototype.add.call(c,{seed:3});if(!nat)a.nat=null;a.on=true;return[a,c]};
+  const pos=(a)=>a.f.map(f=>[f.p.x,f.y,f.p.z,f.sw]);
+  const T={flat:{h:()=>0,go:a=>a.walk([[0,12]],0,1.35)},slope:{h:(x,z)=>.06*z,go:a=>a.walk([[0,12]],0,1.35)},stairs:{h:(x,z)=>z<3?0:z>5?.68:Math.ceil((z-3)/.3)*.17>.68?.68:Math.ceil((z-3)/.3)*.17,go:a=>a.walk([[0,9]],0,1.2)},corner:{h:()=>0,go:a=>a.walk([[0,4],[4,4],[4,0],[0,0]],0,1.3)},slow:{h:()=>0,go:a=>a.walk([[0,3]],2,.6)},run:{h:()=>0,go:a=>a.walk([[0,22]],0,3.4)},stop:{h:()=>0,go:a=>{a.walk([[0,1.2]],3,1.3)}}};
+  for(const n in T)for(const nat of[0,1]){const[a,c]=mk(nat);a.ground=T[n].h;a.place(0,0,0);T[n].go(a);let prev=null,jump=0,nan=0,ms=0,N=0,low=9,at='';let wsum=0;for(let i=0;i<60*14;i++){const t0=performance.now();a.update(1/60);ms+=performance.now()-t0;N++;const d=c.data;for(let k=0;k<NB;k++){const o=k*12;if(!Number.isFinite(d[o+3]))nan++}
+      if(prev)for(const k of[0,2,18,19,20,21,22,23]){const o=k*12,D=Math.hypot(d[o]-prev[o],d[o+1]-prev[o+1],d[o+2]-prev[o+2],d[o+4]-prev[o+4],d[o+5]-prev[o+5],d[o+6]-prev[o+6]);if(D>jump){jump=D;at=k+'@'+(i/60).toFixed(2)}}prev=d.slice()}
+    out.push(n+(nat?' new':' old')+' ms '+(ms/N).toFixed(3)+' maxturn '+jump.toFixed(3)+' bone '+at+' nan '+nan+' end '+a.pos.x.toFixed(2)+','+a.pos.z.toFixed(2))}
+  return out.join('\n')}));await b.close()})().catch(e=>{console.log('X',e.message.slice(0,500));process.exit(1)})

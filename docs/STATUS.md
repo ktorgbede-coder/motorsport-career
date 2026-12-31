@@ -1,6 +1,6 @@
 # Status
 
-Last updated 31 December 2026, 17:18 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
+Last updated 31 December 2026, 17:55 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
 
 ## Live
 
@@ -57,7 +57,7 @@ Rounds at circuits that are not drawn yet are calculated by the computer.
 
 - Scenes after National qualifying: drivers climb out in the garage and talk with the engineer, mechanics start the race setup
 
-0. Undecided: more realistic faces (MetaHuman) and walking from recorded motion (100STYLE). Asked about by the owner on 25 December, nothing changed yet
+0. Undecided: more realistic faces (MetaHuman). Asked about by the owner on 25 December, nothing changed yet
 1. The last four National and Regional circuits: Dunmarrow, Harbour Point, Port Selene, Ostermoor. Layout and pictures of each are shown before it goes in
 
 ## On hold

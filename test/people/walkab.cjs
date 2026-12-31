@@ -1,0 +1,15 @@
+// the same way walked twice: behind with the legs of today, in front with js/gait/walk.js: node walkab.cjs <dir> <out dir> <seconds> [side|front|back]
+const {chromium}=require('playwright'),fs=require('fs');const[,,rc,out,sec='9',view='side']=process.argv;(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:800,height:450}});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,500)));
+await p.goto(`http://localhost:8124/${rc}/index.html?manual&nojoin&q=medium&px=1&seed=5&track=valdoro&w=day&gl`);await p.waitForFunction('window.__ready||window.__err',null,{timeout:400000});await p.addStyleTag({content:'#hud{display:none!important}'});
+console.log(await p.evaluate(async([sec,view])=>{const g=__g,M=g.mar,K=g.camera;const {natural}=await import(location.pathname.replace('index.html','')+'js/gait/walk.js');
+  const m=M.men.filter(q=>q.a.o&&!q.a.o.drv).slice(0,2);window.mm=m;const [X0,Z0]=[22,-56.5];
+  // way: stand, walk, jog, stop
+  const seg=s=>[X0+s,Z0,0];
+  const S=[0,0];let t=0;const V=t=>t<.8?0:t<5.4?1.35:t<7.8?2.9:0,off=[0,1.9];let v=0;
+  m.forEach((q,i)=>{const[x,z,a]=seg(off[i]);q.used={};q.hide=false;q.put(x,z,Math.PI/2);q.a.on=true;q.a.mode={};q.a.look=null;if(i)window.LL=natural(q.a)});let s=0;const log=[];
+  M.update=()=>{};window.upd=dt=>{M.crew.load();if(dt>0){const n=2;for(let k=0;k<n;k++){const h=dt/n;t+=h;v+=Math.max(-2.6*h,Math.min(1.8*h,V(t)-v));s+=v*h;m.forEach((q,i)=>{const[x,z,a]=seg(off[i]+s);q.follow(x,z,Math.PI/2-a,v,h,4,14,false)});M.crew.update(h)}}M.n=M.crew.list(K.position,Math.tan(K.fov*Math.PI/360),3);if(window.TR){const a=m[1].a;TR.push([t,a.pos.x,a.v,a.f[0].p.x,a.f[1].p.x])}};
+  g.dir.shot={kind:'x',name:'x'};g.dir.update=()=>{const[x,z,a]=seg(off[1]/2+s),D=view==='front'?[4.6,1.9]:view==='back'?[-4.4,1.4]:[0,4.5];const c=[x+Math.cos(a)*D[0]-Math.sin(a)*D[1],z+Math.sin(a)*D[0]+Math.cos(a)*D[1]];const y=g.world.h(x,z);K.position.set(c[0],y+1.25,c[1]);K.lookAt(x,y+.92,z);K.fov=view==='side'?41:38;K.updateProjectionMatrix();K.updateMatrixWorld()};
+  g.scene.traverse(o=>{if(o.name==='people')for(const l of o.levels||[])l.object.scale.setScalar(0)}); // nobody in front of the picture
+  window.TR=[];const c=document.createElement('canvas');c.width=800;c.height=450;const q=c.getContext('2d');window.shot=async()=>{upd(1/15);g.frame(.0001);q.drawImage(g.renderer.domElement,0,0,800,450);return c.toDataURL('image/jpeg',.9)};for(let i=0;i<14;i++){const T=t,s0=s;upd(1/60);t=0;s=0;v=0;g.frame(.0001);await new Promise(r=>setTimeout(r,60))}t=0;v=0;s=0;return m.length+' '+M.men.length},[+sec,view]));
+for(let i=0;i<sec*15;i++){const u=await p.evaluate(()=>shot());fs.writeFileSync(`${out}/${view}_${String(i).padStart(3,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64'));if(i%30===0)console.log(i,Date.now()%1e7)}
+console.log(JSON.stringify(await p.evaluate(()=>TR.filter((_,i)=>i%12===0).map(r=>r.map(v=>+v.toFixed(2))))));await b.close()})().catch(e=>{console.log('X',e.message.slice(0,500));process.exit(1)})

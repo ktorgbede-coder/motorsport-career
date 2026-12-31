@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 31 December 2026 – 17:55: people walk like people
+- The owner chose the new walking for everybody on a card (17:38), after a moving before and after of one marshal.
+- js/ceremony.js: every `Actor` gets `natural()` legs. Walking, jogging and stopping come from locomotion code based on measured human gait (threejs-game-rendering, MIT, Margin Systems), source in build/gait, packed by build/gait.py into the end of ceremony.js. The older legs take over on steps, in a crouch, bending over and in the air.
+- Knees no longer flip on the podium steps (the bend direction is carried from picture to picture).
+- Tests: test/people/natural.cjs (cost and sudden turns), watch.cjs (marshals, podium), walkab.cjs (moving pictures).
+
 ## 31 December 2026 – 17:18: a paddock you can look around in (update 6 of 7)
 - js/whereabouts.js `Look`: during a visit drag turns the head, wheel, pinch, + and - zoom, arrow keys turn; signs name the places and people in sight and a click goes there. js/director.js `stay`, `grasp`: the drift of the camera stops at the first touch.
 - js/hud.js: button "Paddock" (key O) in the controls, `placeList` with every place in groups, `person` for people: whose they are, and buttons to the pages of the drivers they belong to.
