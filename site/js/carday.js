@@ -31,6 +31,8 @@ const M={
   carDay(g,make){const W=this.S.wc,a=W.ev||(W.ev={}),o=a[g];if(o&&o.s===W.s&&o.r===W.r)return o;return make?a[g]={s:W.s,r:W.r}:null},
   carWet(g){return u(`${this.S.seed}/${this.S.season}/${this.S.round}/${nameOf(g)}/sky`)<.2?1:0},
   // a driver of the car world in the shape the race wants. Speed there is one figure; it is spread over the single abilities, always the same way for the same driver
+  // a driver of the agency who was signed when already in cars: every ability in numbers of its own, around the general level, with the same strong and weak sides as on the track
+  carBase(id){const d=this.wc.S?.d[id];if(!d)return null;const s=carStats(id),K=STATS.filter(t=>t.kind==='skill'),W=weights(this.carPath(id),KEYS),yr=Math.min(4,1+(d.cs||0));for(const t of K)s[t.key]+=(W[t.key]-1)*1.6*yr;const m=K.reduce((a,t)=>a+s[t.key],0)/K.length;for(const t of K)s[t.key]=Math.round(cl(d.sk+s[t.key]-m,25,99));return s},
   carRacer(id,d,used){const A=this.wc,own=d.sk+8+(A.car(d)-.5)*4+A.own(id)-A.lost(id,d,this.S.round),s=carStats(id),W=weights(this.carPath(id),KEYS),yr=Math.min(4,1+(d.cs||0));for(const t of STATS)if(t.kind==='skill')s[t.key]=cl(own+s[t.key]+(W[t.key]-1)*1.6*yr,25,99);
     const K=STATS.filter(t=>t.kind==='skill'),off=own-K.reduce((a,t)=>a+s[t.key],0)/K.length;for(const t of K)s[t.key]=Math.round(cl(s[t.key]+off,25,99));
     // karting teaches nothing about slicks that have to last half an hour: a newcomer to cars learns it round by round, and knows it after about two seasons

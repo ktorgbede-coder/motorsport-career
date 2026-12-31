@@ -107,7 +107,7 @@ export class Agency{
   // signs at once; N: how the signing talk went (bond.js)
   sign(uid,N){const c=this.c,e=this.e(uid);if(!e||this.has(uid)||this.ids.length>=this.max||c.over||HO.small(this,uid)||!e.cars&&!c.canWatch(e.league)&&e.status==='i')return false;const p=this.price(e)+(N?.extra||0);if((this.S?.money??START)<p)return false;const S=this.make();if(!Object.keys(S.m).length&&(S.s!==c.S.season||S.r!==c.S.round)){S.s=c.S.season;S.r=c.S.round;S.i=0}
     // in the middle of a race weekend the days before it are over
-    if(this.locked)S.i=this.free.length;const s=e.driver.stats,low=FOCUS.slice().sort((a,b)=>s[a.key]-s[b.key])[0].key,R=k=>u01(uid+'/'+k);
+    if(this.locked)S.i=this.free.length;const s=e.cars&&c.carBase(uid)||e.driver.stats,low=FOCUS.slice().sort((a,b)=>s[a.key]-s[b.key])[0].key,R=k=>u01(uid+'/'+k);
     S.money-=p;S.m[uid]={since:[c.S.season,c.S.round],en:Math.round(66+R('en')*16),mo:52,tr:Math.round(46+R('tr')*12),sc:Math.round(58+R('sc')*28),know:{},g:{},kit:0,name:0,foc:low,tests:0,plan:{}};if(this.locked)(S.at[uid]||(S.at[uid]={}))[c.S.round]={s:{},m:0,k:0};if(N)BO.signed(this,uid,N);BO.deal(this,uid,true);this.write(uid,`Signed with your agency for ${money(p)}`,'good');if(e.cars)S.m[uid].st={...s};HO.settle(this);this.touch();c.save();return true}
   release(uid,left,quiet){const S=this.S;if(!S?.m[uid])return false;if(!left)for(const u of this.ids)if(u!==uid)this.move(u,'tr',-2,`You ended the contract of ${this.e(uid).driver.last}`);S.rep=cl((S.rep??40)-(left?quiet?0:6:2),0,100);if(!quiet)this.write(uid,left?'Left your agency':'Contract ended by you',left?'bad':'plain');(S.no||(S.no={}))[uid]=S.s;const r=this.c.S.round;if(this.locked&&!S.at[uid]?.[r])this.freeze(uid);delete S.m[uid];HO.settle(this);if(S.scene?.uid===uid)S.scene=null;if(S.ask?.uid===uid)S.ask=null;this.touch();this.c.save();return true}
   write(uid,text,tone='plain',ms=this.day?.ms){const S=this.S,e=this.e(uid);S.log.push([S.s,ms??null,e?e.driver.last:'',text,tone,uid]);if(S.log.length>90+this.ids.length*8)S.log.shift()}
@@ -127,7 +127,9 @@ export class Agency{
   // who pays for a day of training: the family half of it, the fund the sponsors have filled the rest, and you what is missing then
   bill(uid,k){const v=this.cost(uid,k);if(!v||!['test','sim','coach'].includes(k))return{fam:0,fund:0,you:v};const half=Math.round(v/20)*10,f=Math.min(v-half,this.S.m[uid].fu||0);return{fam:half+f,fund:f,you:v-half-f}}
   found(uid){BO.settled(this,uid)}
-  mend(){BO.mend(this);if(this.S)BO.deals(this)}
+  mend(){this.whole();BO.mend(this);if(this.S)BO.deals(this)}
+  // until 31 December 2026 a driver signed when already in cars was kept without abilities: the list to pick the training focus from said "null"
+  whole(){for(const uid in this.S?.m||{}){const m=this.S.m[uid];if(this.e(uid)?.cars&&!SKILL.every(s=>Number.isFinite(m.st?.[s.key]))){const b=this.c.carBase(uid);if(b){m.st=b;if(m.foc===FOCUS[0].key)m.foc=FOCUS.slice().sort((x,y)=>b[x.key]-b[y.key])[0].key}}if(!FOCUS.some(f=>f.key===m.foc))m.foc=FOCUS[0].key;for(const k in m.g)if(!Number.isFinite(m.g[k]))delete m.g[k]}}
   sponsors(uid){return this.has(uid)?BO.sponsors(this,uid).map(p=>p.f):[]}
   touch(){const c=this.c;c.V++;if(!this.locked)for(const k of[...c.cache.keys()])if(k.endsWith('/'+c.S.round))c.cache.delete(k)}
   // ---- days

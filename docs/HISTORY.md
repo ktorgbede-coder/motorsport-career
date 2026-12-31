@@ -2,6 +2,11 @@
 
 Times are New York time.
 
+## 31 December 2026 – 12:05: training focus of drivers in cars
+- Reported 29 December 18:34: the training focus was "null". A driver signed when already in cars has no abilities of their own until then (`flat` in js/authority.js is a Proxy without keys), so the copy kept for the agency was empty: "(undefined)" at first, "(null)" after a season and a reload.
+- js/carday.js: `carBase(id)` gives such a driver abilities around their level, with the strong and weak sides they have on the track. js/days.js: used when signing; `whole()` repairs old saves on loading.
+- Test: test/bond/focus.mjs (old version 2 of 3 wrong, now 0, also from old saves).
+
 ## 29 December 2026 – 11:36: contracts on the driver pages
 - Asked 11:28: the contract and how it changed were not to be seen after accepting an offer.
 - js/bond.js: an offer accepted during a weekend fixes its terms at once (`m.nc`) and they hold when it begins; the history keeps earlier contracts and names the partner; `purse(uid)` returns `next` and `h`. Old saves get the contract when they load (`mend`).

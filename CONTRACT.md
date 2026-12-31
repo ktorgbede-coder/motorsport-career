@@ -326,3 +326,5 @@ On a straight (`calm`), closing at more than 0.7 m/s with 1.1 s to the brakes (`
 
 Invitations accepted during a running weekend: `S.tc[uid]=[name, tier, league, season, round it begins, old team]`, applied by `changeOver()` after the round (js/career.js). Test: test/bond/midweek.mjs.
 Contract view: `ag.purse(uid)` = `{next:{who,kind,v,n,mine,win}|null, ct, h:[{s,r,v,why,who,was}], ...}`; `m.nc` holds agreed terms until they begin, `m.oh` the history while there is no contract. Test: test/bond/ctshow.mjs.
+
+Abilities of agency drivers in cars: `ag.S.m[uid].st` must hold a number for every ability. Never copy `entry(uid).driver.stats` of a car driver (a Proxy without keys); use `c.carBase(uid)`. `ag.whole()` repairs saves. Test: test/bond/focus.mjs.
