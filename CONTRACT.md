@@ -378,6 +378,13 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - `ladies()` in js/career.js repairs old careers on loading: drivers of the Aurora Series who got a man's first name on 31 December get a woman's name, surname kept.
 - Tests: test/champions/titles.mjs <save> <dir>, women.mjs <save>.
 
+## Driver movements (js/driver.js `mind`, `carry`, `react`, `PARTY`, `Strips`; js/carseat.js `arms`; 31 December 2026)
+- `mind()` picks small movements, only on straights, on the grid or after the flag: never in a corner. `react()` starts the ones after the flag; the list per class is `PARTY`.
+- **Cars:** `carry()` sets for each arm `to` (wrist in body space), `roll`, `bend`, `el` (where the elbow should be) and finger poses. Keep the elbow in front of the chest and the wrist inside the halo ring (|x| below .15, y up to about .94), otherwise the sleeve goes through the cockpit side. Check with `node test/hands/clear.cjs <dir> <class> <track>` and `python3 test/hands/clear.py <class>`; about -3 cm for the hand is the normal wheel position.
+- **Karts:** the same names in `Rig.pose`; `RISE` is how far the driver gets up, more puts the thighs through the steering wheel.
+- `Strips` are four shared meshes, no new pictures or files.
+- test/hands/count.cjs runs a race and counts the movements; `bad` must be 0.
+
 ## Hands (js/driver.js `CarRig`, js/ceremony.js `close`/`SD`, js/pitcrew.js, js/pittyres.js; 31 December 2026)
 - Idea from the same MIT repository as the walking (contact rigging: put the palm on the surface, then measure the gap). Our own code.
 - **Steering wheel of the cars.** `python3 build/people/cargrip.py [preview.png]` closes the kart gloves joint by joint round the handle from natcar/build/mech.py `build_wheel` and writes `scenes[0].extras.skel.car` into models/driver_kz.glb. Run it again, then `build/pack_models.py driver_kz.glb`, when the handle changes. A car rig has 45 bones (15 body, 15 per hand); karts keep 15 and the old gloves. The forefinger pulls the paddle for .24 s at a gear change.

@@ -600,7 +600,7 @@ const gs=this.t-ta,hu=k.hunt&&k.zone===zi&&this.t>8,des=Math.max(k.ran+((hu?.140
   arm(k,dt){const b=k.b;if(k.gesture){k.gT+=dt;const calm=k.gT<k.gL&&!k.spin&&!k.rail&&!k.out&&!k.inTurn;if(!calm&&k.gT<k.gL)k.gT=k.gL;k.gest=k.gT<k.gL?Math.min(1,k.gest+dt/.25):Math.max(0,k.gest-dt/.22);if(k.gT>=k.gL&&k.gest<=0){k.gesture=0;k.gT=0}return}
     if(!k.gQ||k.spin||k.out||k.rail||b.vf<8)return;if(k.gQ===2&&this.t-k.gA>9){k.gQ=0;return}
     if(this.t<k.gC||k.inTurn||this.t-k.gA<.8)return;const v=b.vf,me=b.dist;for(let x=0;x<v*1.7;x+=5)if(Math.abs(at(K1,me+x))>.012)return;
-    k.gesture=k.gQ;k.gT=0;k.gL=k.gQ===2?1.2:1.7;if(k.gQ===2)k.gQ=0;else k.gC=this.t+7+k.i%4}
+    k.gesture=k.gQ;k.gT=0;k.gL=k.gQ===2?1.2:k.fin?2.6:1.7;if(k.gQ===2)k.gQ=0;else k.gC=this.t+7+k.i%4}
   // two karts in different lanes: do their lanes run into each other where the one behind catches the other
   meets(k,o,s){const a=at(E0,s),e=at(E1,s),z=at(E2,s),f=x=>x.dv>0?x.lu*(z-e):x.lu*(a-e);return Math.abs(f(k)-f(o))<1.6}
   slip(k,m){if(this.t-(k.slipT??-9)>4)k.race.mistakes++;k.slipT=this.t;k.lapMiss=1;this.mood(k,m)}

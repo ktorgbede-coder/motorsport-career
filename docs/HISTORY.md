@@ -2,6 +2,14 @@
 
 Times are New York time.
 
+## 31 December 2026 – 23:41: driver movements
+- The owner asked for more movements for kart and car drivers, made by ourselves. The first version was turned down: arms went through the car's sides, the visor pull looked odd, belt tightening was not wanted.
+- Arms of car drivers now come up in front of the chest and through the halo opening. Checked against the shape of all five car classes.
+- After the flag each class reacts like its own: National drivers punch a fist and hold the helmet, Grand Prix winners show one finger, wave, give a thumb up; karters spread both arms or rise from the seat.
+- Calm straights and the grid: loosening the hands, checking the visor, a switch on the wheel. In rain drivers wipe the visor. A thin clear strip can be pulled off and flies away. Karters raise an arm when they enter the pits. Nobody lets go of the wheel in a corner.
+- No pictures of Challenger-level (F2) reactions were found; that class mixes F3 and F1.
+- CONTRACT.md "Driver movements"; test/hands/moves.cjs, count.cjs, clear.cjs.
+
 ## 31 December 2026 – 20:21: hands
 - The owner asked whether the repository behind the walking could help the hands too. Its method is used (put the palm on the surface, then close each finger until it touches); the code is our own.
 - Car drivers hold the steering wheel with every finger round the handle and the thumb on the front; the forefinger pulls the paddle at each gear change. Karts are unchanged.
