@@ -238,3 +238,6 @@ The button "Paddock" (key O) takes you there while the race goes on. Drag to tur
 
 ## Several races at once
 Off unless switched on under Settings, Races, Several screens. Then, during a kart heat, a final or a car race, "Races" (V) shows up to four other races of the weekend on small screens. Click one, or press 6 to 9, to put it on the big screen: it goes on from the lap it has reached, and the race you left goes on small. "Choose" picks the races, "Follow my drivers" picks the ones with your drivers. A bell rings when something happens to one of them. Results count in the career. Qualifying and test days are not shown small.
+
+## Champions
+Points, "All champions" lists the first three of every series of a season: the single-seaters from Grand Prix down, the other car series, then karting.

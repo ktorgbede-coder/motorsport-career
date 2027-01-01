@@ -1,0 +1,4 @@
+import fs from'fs';const f=process.argv[2];const t=f?fs.readFileSync(f,'utf8'):null;const m={'vkr.career2':t};const store={getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=v,removeItem:k=>delete m[k]};
+const{Career}=await import(`/home/user/game/${process.argv[3]||'car33'}/js/career.js`);const c=new Career({store,seed:7});const W=c.wc.S;console.log(f,'season',c.seasonNo,'round',c.round,'over',c.over,'hon',c.honours,'wc',W.s,W.r,(W.champ||[]).map(l=>[l.s,Object.keys(l.w).length]).join(' | '));if(W.champ.length)console.log(W.champ.at(-1).w);
+if(c.wc.titles){for(const s of c.honours.slice(0,3))console.log(s,JSON.stringify(c.wc.titles(s)?.filter((x,i)=>i%3==0)),c.wc.titles(s)?.length)}
+if(process.argv[4]){c.crown?.();c.rollover();const l=c.wc.S.champ.at(-1);console.log('after',c.seasonNo,Object.keys(l.p).length,JSON.stringify(l).length,JSON.stringify(c.wc.titles(1)[0]),JSON.stringify(c.S).length)}

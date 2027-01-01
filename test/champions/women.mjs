@@ -1,0 +1,2 @@
+import fs from'fs';const f=process.argv[2];const t=f!=='new'?fs.readFileSync(f,'utf8'):null;const m={'vkr.career2':t};const store={getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=v,removeItem:k=>delete m[k]};
+const{Career}=await import(`/home/user/game/car33/js/career.js`);const{woman}=await import('/home/user/game/car33/js/series.js');const c=new Career({store,seed:7});const A=Object.entries(c.wc.S.d).filter(([,d])=>d.k==='aur');console.log(f,A.length,A.filter(([,d])=>!woman(d)).map(([i,d])=>i+d.f+' '+d.l+d.n).join(','));

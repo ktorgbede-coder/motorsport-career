@@ -371,3 +371,8 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - `shape(career,id)` turns the drawn outline so that it begins at the line (x = -10); test/screens/swap.cjs prints how far it is off.
 - Kept: `vkr.screens` {on,pick,week,F}. Keys: V on and off, 6 to 9 swap.
 - Tests: test/screens/logic.mjs, swap.cjs; test/cars2/resume.mjs, resumeq.mjs.
+
+## Champions of the car series (js/authority.js `titles`, `best3`, js/report.js `awards`, js/menu.js `champs`)
+- `c.wc.titles(season)` gives the first three of every car series, Grand Prix first. From now on they are kept with points in `champ[].p` when a season turns. For older seasons they come out of the drivers' own records (`d.h`), without points; a second or third who has stopped is missing.
+- `ladies()` in js/career.js repairs old careers on loading: drivers of the Aurora Series who got a man's first name on 31 December get a woman's name, surname kept.
+- Tests: test/champions/titles.mjs <save> <dir>, women.mjs <save>.

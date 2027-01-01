@@ -2,6 +2,11 @@
 
 Times are New York time.
 
+## 31 December 2026 – 19:01: champions of the car series
+- The owner saw only karts on the champions page. It now opens with Grand Prix, GP Challenger, GP Prospect, Regional and National cars and the other car series, each with its first three; karting follows. Works for past seasons too.
+- The short list under Points also names the National champions, and at the end of a season the champions of that season instead of the one before.
+- Drivers of the women's Aurora Series with a man's first name (a slip of the new names) are repaired on loading.
+
 ## 31 December 2026 – 19:00: one race at a time again
 - The owner wants to see every race from its start, so several screens are now a choice under Settings, Races, and off by default. js/hud.js `setMulti`, js/screens.js.
 
