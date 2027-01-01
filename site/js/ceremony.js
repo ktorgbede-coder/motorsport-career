@@ -5,7 +5,7 @@ import * as THREE from 'three/webgpu';
 import {Fn,attribute,texture,textureLoad,ivec2,int,float,vec2,vec3,vec4,mix,smoothstep,step,dot,abs,max,min,sin,cos,fract,floor,length,varying,uniform,positionGeometry,positionLocal,positionPrevious,normalLocal,normalGeometry,normalWorld,normalView,positionWorld,transformNormalToView,varyingProperty,time,uv,normalize,cross,cameraViewMatrix} from 'three/tsl';
 import * as LV from './livery.js';import * as PP from './people.js';import {canvas,BRANDS,U} from './world.js';import {track as T} from './track.js';import {current} from './tracks.js';import PITS from './pitdata.js';
 const V=THREE.Vector3,Qt=THREE.Quaternion,PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>a-2*PI*Math.round(a/(2*PI)),v3=(x=0,y=0,z=0)=>new V(x,y,z);
-export const NB=50,MAXA=36;
+export const NB=52,MAXA=36;
 const FONT='"Saira Semi Condensed","Arial Narrow",Impact,sans-serif';
 // ---------------------------------------------------------------- the body file: see build/people/body2.py
 let BODY=null;export const loadBody=()=>BODY??=readBody().catch(e=>{BODY=null;throw e}); // read once, shared with marshals.js
@@ -111,7 +111,7 @@ export class Actor{
       if(!A.init){A.p.set(tg);A.init=true;A.c.set(T_.curl??.5)}
       const fr=A.p.to(tg,h,T_.fq||1.7).clone();A.b=lerp(A.b,T_.lock?1:0,1-Math.exp(-dt*(T_.lock?7:9)));if(T_.lock&&A.b>.97)A.b=1;A.want=tg;const wr=T_.lock||A.b>.01?fr.clone().lerp(tg,T_.lock?A.b:A.b):fr;if(T_.lock&&A.b===1)A.p.set(tg);
       // collar bone goes up and forward with the arm
-      const sh0=chest(j.sh),dir=wr.clone().sub(sh0),el_=cl((dir.y/ .507+.75)/1.75,0,1),fw=cl(dir.z/.5,-.4,1),qcl=qc.clone().multiply(qe(0,-s*fw*.16,s*(ss(.25,1,el_)*.42-.02))),co=chest(j.cl),sh=j.sh.clone().sub(j.cl).applyQuaternion(qcl).add(co);
+      const sh0=chest(j.sh),dir=wr.clone().sub(sh0),el_=cl((dir.y/ .507+.75)/1.75,0,1),fw=cl(dir.z/.5,-.4,1),qcl=qc.clone().multiply(qe(0,-s*fw*.16,s*(ss(.25,1,el_)*.54-.02))),co=chest(j.cl),sh=j.sh.clone().sub(j.cl).applyQuaternion(qcl).add(co);
       const D=wr.clone().sub(sh);let L=D.length();const mxL=(j.l1+j.l2)*.998;if(L>mxL){D.multiplyScalar(mxL/L);wr.copy(sh).add(D);L=mxL}else if(L<.13){D.setLength(.13);wr.copy(sh).add(D);L=.13}D.normalize();const a=(j.l1*j.l1-j.l2*j.l2+L*L)/(2*L),hh=Math.sqrt(Math.max(0,j.l1*j.l1-a*a));
       const E1=A.k.to(T_.el??.2,h),up_=ss(.1,.75,D.y),pole=v3(s*(.28+E1*1.25+up_*.9),-.62+E1*.35-up_*.1,-.75+up_*.55+E1*.15).applyQuaternion(qc);pole.addScaledVector(D,-pole.dot(D)).normalize();const el=sh.clone().addScaledVector(D,a).addScaledVector(pole,hh);
       const d1=el.clone().sub(sh).normalize(),d2=wr.clone().sub(el).normalize();
@@ -122,7 +122,7 @@ export class Actor{
       if(!A.q0){A.q.copy(qh);A.q0=1}A.q.slerp(qh,1-Math.exp(-dt*(T_.lock?16:9)));if(T_.lock&&A.b===1)A.q.copy(qh);const Qh=A.q;
       // half of the hand's turn already shows in the sleeve
       const tq=Qh.clone().multiply(q2.clone().invert()),dt_=tq.x*d2.x+tq.y*d2.y+tq.z*d2.z,ta=2*Math.atan2(dt_,tq.w),q2t=new Qt().setFromAxisAngle(d2,wrap(ta)*.45).multiply(q2);
-      const b=4+q*7;B(b,qcl,j.cl,co);B(b+1,q1,j.sh,sh);B(b+2,q2t,j.el,el);B(b+3,Qh,j.wr,wr);const hw=p=>p.clone().sub(j.wr).applyQuaternion(Qh).add(wr),cu=A.c.to(T_.curl??.4,h),ta_=T_.thumb??cu*.7;
+      const b=4+q*7;B(b,qcl,j.cl,co);B(b+1,q1,j.sh,sh);B(50+q,qcl.clone().slerp(q1,.5),j.sh,sh);B(b+2,q2t,j.el,el);B(b+3,Qh,j.wr,wr);const hw=p=>p.clone().sub(j.wr).applyQuaternion(Qh).add(wr),cu=A.c.to(T_.curl??.4,h),ta_=T_.thumb??cu*.7;
       {const G=A.g??={now:five(),rel:five(),fit:five(),sh:0,key:null,t:0,w:0,ad:1};relaxed(T_.fit?Math.min(cu,.30):cu,T_.fit?.15:ta_,G.rel);
         if(T_.fit&&Fit){G.sh=lerp(G.sh,Fit.sh,1-Math.exp(-dt*12));G.fit=Fit.a;G.w=ss(.30,.96,A.b)}else{G.w*=Math.exp(-dt*10);G.sh*=Math.exp(-dt*10)}
         const e=1-Math.exp(-dt*(T_.fit?16:11)),first=!G.on;G.on=1;G.ad+=((T_.fit?1:ss(.06,.26,cu))-G.ad)*(first?1:e);const sg=j.flip>0?1:-1,X3=v=>v3().addScaledVector(j.d2,v.x).addScaledVector(j.zc,v.y).addScaledVector(j.pn,v.z),AX=j.fx??=FP.map(f=>({h:X3(f.h).multiplyScalar(sg),h0:f.h0?X3(f.h0).multiplyScalar(sg):null})),JP=j.fj??=FJ.map(f=>f.map(p=>X3(p).add(j.wr))),N3=j.fn??=j.pn.clone().multiplyScalar(sg);
@@ -206,7 +206,7 @@ export class Crew{
     s=mix(s,p3.rgb.mul(.8),lg.mul(civ.oneMinus()));
     {const ln=(x,a)=>smoothstep(.0017,.0005,abs(x.sub(a))),st=(x,a,y)=>smoothstep(.0010,.0004,abs(abs(x.sub(a)).sub(.0042))).mul(step(.42,fract(y.mul(290)))),se=(x,a,y)=>vec2(ln(x,a),st(x,a,y)),ad=(a,b)=>a.max(b),v2=(k,q)=>q.mul(k),at_=arm.oneMinus(),side=bx_(q.y,1.02,1.385).mul(at_),lgs=lg0,E2=ad(ad(ad(v2(arm,se(uu,.045,pg.z)),v2(arm,se(uu,.078,pg.z))),ad(v2(side,se(q.x,.100,pg.y)),v2(side,se(q.x,.112,pg.y)))),ad(v2(lgs,se(o,.036,pg.y)),ad(v2(arm,se(ff,.170,pg.z)),v2(at_,ad(se(pg.y,1.021,pg.x),se(pg.y,.979,pg.x)))))).mul(step(0,uv().x));s=s.mul(E2.x.mul(-.62).add(1)).mul(E2.y.mul(-.20).add(1))}
     // ordinary clothes for the people who run the show: jacket, trousers, zip, and a small badge on the chest
-    const bd=vec2(pg.x.sub(.085).div(.085).add(.5),pg.y.sub(1.30).div(.043).add(.5));let cv=mix(p0.rgb,p1.rgb,smoothstep(.968,.962,pg.y).mul(step(abs(pg.x),.27)));cv=mix(cv,vec3(.02),smoothstep(.0045,.003,abs(pg.x)).mul(step(.97,pg.y)).mul(step(0,ng.z)));cv=mix(cv,p2.rgb,smoothstep(1.4445,1.4475,pg.y).add(smoothstep(.006,.004,abs(pg.y.sub(.985))).mul(step(abs(pg.x),.27))).clamp(0,1));cv=mix(cv,p3.rgb,logoAt(bd).mul(inn(bd)).mul(step(.1,ng.z)).mul(p3.w));
+    const bd=vec2(pg.x.sub(.085).div(.085).add(.5),pg.y.sub(1.30).div(.043).add(.5));let cv=mix(p0.rgb,p1.rgb,smoothstep(.968,.962,pg.y).mul(step(abs(pg.x),.27)));cv=mix(cv,vec3(.02),smoothstep(.0045,.003,abs(pg.x)).mul(step(.97,pg.y)).mul(step(0,ng.z)));cv=mix(cv,p2.rgb,(this.folds?step(uv().x,-.5):smoothstep(1.4445,1.4475,pg.y)).add(smoothstep(.006,.004,abs(pg.y.sub(.985))).mul(step(abs(pg.x),.27))).clamp(0,1));cv=mix(cv,p3.rgb,logoAt(bd).mul(inn(bd)).mul(step(.1,ng.z)).mul(p3.w));
     // reflecting bands on the overalls of the marshals: silver between two yellow edges
     const bn=(x,c)=>smoothstep(.0345,.0335,abs(x.sub(c))),bm=(x,c)=>smoothstep(.0235,.0225,abs(x.sub(c))),tb=arm.oneMinus().mul(step(1.0,q.y)),ll=arm.oneMinus().mul(step(q.y,.9)),bo=f=>max(tb.mul(max(f(q.y,1.075),f(q.y,1.205))),max(ll.mul(max(f(q.y,.30),f(q.y,.42))),arm.mul(max(f(uu,.185),f(ff,.115)))));cv=mix(mix(cv,vec3(.62,.66,.04),bo(bn).mul(hv)),vec3(.60,.61,.62),bo(bm).mul(hv));
     s=mix(s,cv.mul(.85),civ);
@@ -219,7 +219,7 @@ export class Crew{
     const wr=dot(normalWorld,this.fillDir).mul(.5).add(.5);m.emissiveNode=col.mul(occ).mul(wr.mul(wr).mul(this.fill).add(isSkin.mul(.035))).mul(mix(vec3(1),vec3(1.1,.9,.82),isSkin));
     const fx=this.folds?[0,1,2].map(q=>varyingProperty('vec3','fold'+q)):null;m.positionNode=Fn(()=>{const P0=vec4(pg,1).toVar(),o=vec3(0).toVar(),pv=vec3(0).toVar(),nn=vec3(0).toVar(),rr=fx?[0,1,2].map(()=>vec3(0).toVar()):null;
       // the same body for every age and sex: girth round the bones, width of shoulders and hips
-      const bd=textureLoad(this.ptex,ivec2(int(9),int(row.add(.5)))).toVar(),sg=pg.x.sign(),wt=(a,b)=>['x','y','z'].reduce((q,c)=>q.add(step(a-.5,si[c]).mul(step(si[c],b+.5)).mul(sw[c])),float(0)),wa=wt(5,6).add(wt(12,13)).clamp(0,1).toVar(),wh=wt(7,10).add(wt(14,17)).add(wt(26,49)).clamp(0,1),wl=wt(18,23).clamp(0,1).toVar(),
+      const bd=textureLoad(this.ptex,ivec2(int(9),int(row.add(.5)))).toVar(),sg=pg.x.sign(),wt=(a,b)=>['x','y','z'].reduce((q,c)=>q.add(step(a-.5,si[c]).mul(step(si[c],b+.5)).mul(sw[c])),float(0)),wa=wt(5,6).add(wt(12,13)).add(wt(50,51)).clamp(0,1).toVar(),wh=wt(7,10).add(wt(14,17)).add(wt(26,49)).clamp(0,1),wl=wt(18,23).clamp(0,1).toVar(),
         q3=vec3(abs(pg.x),pg.y,pg.z),V3=v=>vec3(v.x,v.y,v.z),J_=SK[0],ua=dot(q3.sub(V3(J_.sh)),V3(J_.d1)),uf=dot(q3.sub(V3(J_.el)),V3(J_.d2)),ca_=mix(V3(J_.sh).add(V3(J_.d1).mul(ua)),V3(J_.el).add(V3(J_.d2).mul(uf)),smoothstep(-.04,.04,uf)),lx=mix(mix(float(J_.ank.x),J_.knee.x,smoothstep(.085,.5,pg.y)),J_.hip.x,smoothstep(.5,.93,pg.y)),cl_=vec3(lx,pg.y,.0),g1=bd.y.sub(1),suitK=step(si.w,.5),nk=smoothstep(1.43,1.36,pg.y),
         da=q3.sub(ca_).mul(g1.mul(smoothstep(.20,.12,uf))),dl=q3.sub(cl_).mul(g1.mul(smoothstep(.16,.40,pg.y))),dt_=vec3(q3.x,0,pg.z).mul(g1).add(vec3(bd.z.mul(smoothstep(1.16,1.36,pg.y)).add(bd.w.mul(smoothstep(.16,.02,abs(pg.y.sub(.93))))),0,0).mul(smoothstep(.0,.12,q3.x))).mul(nk),
         dd=mix(mix(dt_,dl.add(vec3(bd.w.mul(smoothstep(.55,.93,pg.y)),0,0)),wl),da.add(vec3(bd.z,0,0)),wa).mul(suitK).add(vec3(bd.z,0,0).mul(wh));P0.xyz.addAssign(vec3(dd.x.mul(sg),dd.y,dd.z));if(thin)P0.xyz.subAssign(ng.mul(thin));

@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 1 January 2027 – 15:02: necks, shoulders and hair
+- Asked by the owner ("fixing how there necks look ... better body models"). They said yes to the before and after pictures.
+- The neck runs into sloping shoulders, the collar follows the neck and sits lower in front, raised arms no longer tear the suit at the shoulder, the painted light is gone from the hair pictures (it looked like a knitted cap), the hairline is soft and the skin has a little more life.
+- Seen on everybody made from the shared body: podiums, paddocks, mechanics, marshals. Guests of the gala keep their own necks.
+- three-vrm, MediaPipe and Kalidokit were looked at and not used. Face shapes are unchanged.
+
 ## 1 January 2027 – 13:20: Valmont Park
 - Asked by the owner ("Start valmont park", "Give mix variety of corners"). They chose the layout with the long water and gardens and said yes to the pictures. The palace setting is Claude's idea.
 - 5.83 km and 21 corners in the park of an invented French palace: 1.5 km beside a canal, one long bend round a fountain basin, a chicane by a hedge maze, down through terraced gardens to a hairpin, back up through the woods. GP Challenger and Grand Prix.

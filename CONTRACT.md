@@ -427,7 +427,7 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 ## Hands (js/driver.js `CarRig`, js/ceremony.js `close`/`SD`, js/pitcrew.js, js/pittyres.js; 31 December 2026)
 - Idea from the same MIT repository as the walking (contact rigging: put the palm on the surface, then measure the gap). Our own code.
 - **Steering wheel of the cars.** `python3 build/people/cargrip.py [preview.png]` closes the kart gloves joint by joint round the handle from natcar/build/mech.py `build_wheel` and writes `scenes[0].extras.skel.car` into models/driver_kz.glb. Run it again, then `build/pack_models.py driver_kz.glb`, when the handle changes. A car rig has 45 bones (15 body, 15 per hand); karts keep 15 and the old gloves. The forefinger pulls the paddle for .24 s at a gear change.
-- **People.** 50 bones: 36 to 49 and the old hand bones are fingers (`FB` in js/ceremony.js and build/people/body2.py must agree). An arm target may carry `fit`, a distance function in body space made with `SD.tube/drum/box/any`. `close()` moves the palm to the surface and bends each finger until it touches. It runs about every .16 s and only for people near the camera (`hi`).
+- **People.** 52 bones (`NB` in js/ceremony.js, `NH` in build/people/body2.py): 50 and 51 sit in the left and right shoulder and turn half as far as the arm, so the cloth does not fold in on itself; whoever writes bones must write them too. 36 to 49 and the old hand bones are fingers (`FB` in js/ceremony.js and build/people/body2.py must agree). An arm target may carry `fit`, a distance function in body space made with `SD.tube/drum/box/any`. `close()` moves the palm to the surface and bends each finger until it touches. It runs about every .16 s and only for people near the camera (`hi`).
 - **Trophies and cups** make their surface from their mesh: `thing(o,q,p,k)`.
 - **Tyre stops.** `hold2` right hand on the pistol grip, left hand on the top handle; `wheel` a palm on each side of the tread; `bar` the jack handle. The gun sinks to the ground and comes up again (`m.gunUp`, `m.gunLow`). If the gun or jack model changes, change the measures in these functions too.
 - Look at it with test/hands: car.cjs (wheel), cup.js (podium), stop.cjs (tyre stop, wheel 0 to 3 or jack j1/j-1).
@@ -450,3 +450,8 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - TV: `fetched` in js/director.js shows a marshal running out, at most every 45 s.
 - Tests: test/damage/litter.mjs (races: fetched, closest car to a marshal on the road), lshot.cjs (a picture of each moment), dirshot.cjs (does the TV picture show it).
 
+
+## Necks and hair (1 January 2027)
+- build/people/body2.py: `ease` raises the muscle from neck to shoulder, `arms` spreads the arm weights, `collar` follows the cloth and leans forward with the neck. Run it with an output path, copy to models/people_body.glb, then build/pack_models.py; the picture `_n.webp` goes with it.
+- js/people.js `make`: the neck leans like the collar (`c_`) and the nape rises in one sweep. `this.bare` keeps the old neck for the gala (gowns).
+- build/people/hairpic.py makes a/human_hair.webp: strands of equal strength, no painted highlights.
