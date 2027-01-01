@@ -377,3 +377,11 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - `c.wc.titles(season)` gives the first three of every car series, Grand Prix first. From now on they are kept with points in `champ[].p` when a season turns. For older seasons they come out of the drivers' own records (`d.h`), without points; a second or third who has stopped is missing.
 - `ladies()` in js/career.js repairs old careers on loading: drivers of the Aurora Series who got a man's first name on 31 December get a woman's name, surname kept.
 - Tests: test/champions/titles.mjs <save> <dir>, women.mjs <save>.
+
+## Hands (js/driver.js `CarRig`, js/ceremony.js `close`/`SD`, js/pitcrew.js, js/pittyres.js; 31 December 2026)
+- Idea from the same MIT repository as the walking (contact rigging: put the palm on the surface, then measure the gap). Our own code.
+- **Steering wheel of the cars.** `python3 build/people/cargrip.py [preview.png]` closes the kart gloves joint by joint round the handle from natcar/build/mech.py `build_wheel` and writes `scenes[0].extras.skel.car` into models/driver_kz.glb. Run it again, then `build/pack_models.py driver_kz.glb`, when the handle changes. A car rig has 45 bones (15 body, 15 per hand); karts keep 15 and the old gloves. The forefinger pulls the paddle for .24 s at a gear change.
+- **People.** 50 bones: 36 to 49 and the old hand bones are fingers (`FB` in js/ceremony.js and build/people/body2.py must agree). An arm target may carry `fit`, a distance function in body space made with `SD.tube/drum/box/any`. `close()` moves the palm to the surface and bends each finger until it touches. It runs about every .16 s and only for people near the camera (`hi`).
+- **Trophies and cups** make their surface from their mesh: `thing(o,q,p,k)`.
+- **Tyre stops.** `hold2` right hand on the pistol grip, left hand on the top handle; `wheel` a palm on each side of the tread; `bar` the jack handle. The gun sinks to the ground and comes up again (`m.gunUp`, `m.gunLow`). If the gun or jack model changes, change the measures in these functions too.
+- Look at it with test/hands: car.cjs (wheel), cup.js (podium), stop.cjs (tyre stop, wheel 0 to 3 or jack j1/j-1).

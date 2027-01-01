@@ -1,7 +1,7 @@
 // The mechanics of a race for cars: they come out of the garage when their car is called in, change a nose or mend a wheel, send the driver off,
 // and push the cars back into the garages after qualifying. race.js and pitstop.js decide when and where (k.stop, k.rail === 'push'); here they get bodies, the same people as the marshals.
 import {CS} from './carclass.js';import * as THREE from 'three/webgpu';
-import {Crew,loadBody,SK,hq,hold,POSE,hangq} from './ceremony.js';
+import {Crew,loadBody,SK,hq,hold,POSE,hangq,SD} from './ceremony.js';
 import {Man} from './marshals.js';import {strollers} from './paddocklife.js';import {PIT} from './surface.js';import {track as T} from './track.js';import {STOPS} from './tyrestop.js';import {tyreCrew} from './pittyres.js';import {kartColours} from './livery.js';
 import {BIG,WORK} from './pitwall.js';
 import {LIFT} from './pitstop.js';
@@ -24,7 +24,7 @@ const lift=(k,ph,o)=>{const s=k.svc;if(!ph||ph==='in'||ph==='go'){o.up=o.tip=0;r
   if(ph==='hold'){o.up=UP*(1-ss(1.05,1.6,k.dropT||0));o.tip=0;return}
   const e=s&&k.rail==='push'?ss(1.7,2.5,s.t):1;o.up=UP*e;o.tip=TIP*(1-e)};
 const urgent={in:3,lift:4,push:4,svc:3.5,stand:1,hold:3.2,go:3};
-function bayCrew({S,at,grab,go,down,relax,both,set,POSE,SK,hangq,TC,karts}){
+function bayCrew({S,at,grab,bar,go,down,relax,both,set,POSE,SK,hangq,TC,karts}){
   const frame=(x,z,yaw)=>({yaw,m:new M4().makeRotationY(yaw).setPosition(x,S.h(x,z),z)}),code=k=>k.ty?.key||'M';
   const palm=(b,h)=>({p:v3(h*.20,1.50,.44),curl:.05,el:.3,q:hangq(SK[h>0?0:1],[0,1,.1],[0,0,1]),fq:2.4});
   const beckon=(b,h,q)=>{const e=.5+.5*Math.sin(q*5.4);return{p:v3(h*.30,lerp(1.22,1.50,e),lerp(.42,.20,e)),curl:.15,el:.3,q:hangq(SK[h>0?0:1],[0,lerp(.35,1,e),lerp(.9,-.1,e)],[0,lerp(1,.1,e),-1]),fq:3}};
@@ -34,9 +34,9 @@ function bayCrew({S,at,grab,go,down,relax,both,set,POSE,SK,hangq,TC,karts}){
     J.set=false;const Q=race.qs,more=ph==='svc'?k.svc.change:(ph==='in'||ph==='lift'||ph==='push')&&BIG&&race.wet<.5&&Q.end-race.t>150&&!k.wall?.over;if(more){J.sv=tyre(k);J.set=true;TC.begin(J,k)}};
   // a jack held by its man, in the frame G: he stands at z0 behind the handle. h: height of the handle, .92 up, .52 pressed down
   const jack=(J,G,e,m,a,h,dt,free)=>{const z=e>0?FRONT-.10:-BACK+.12,th=(.92-h)*.55,hy=.88*Math.cos(th)-.81*Math.sin(th),hz=.88*Math.sin(th)+.81*Math.cos(th);J['jack'+e]=h;J['put'+e]={p:at(G,0,0,z),yaw:G.yaw+(e>0?0:PI)};
-    if(free)return;down(a,.28+(.92-h)*.9,.05,dt);both(a,'_jack',grab(G,s=>at(G,s*e*-.19,hy,z+e*hz),[0,-.35,-.95*e],[0,-.9,-.2*e],{curl:.9}))};
+    if(free)return;down(a,.28+(.92-h)*.9,.05,dt);both(a,'_jack',grab(G,s=>at(G,s*e*-.19,hy,z+e*hz),[0,-.35,-.95*e],[0,-.9,-.2*e],{curl:.9,fit:bar(G,hy,z+e*hz)}))};
   // the jack goes with its man
-  const pull=(J,e,m,a,dt)=>{const s=Math.sin(m.yaw),c=Math.cos(m.yaw),x=m.x+s*1.20,z=m.z+c*1.20,G={yaw:m.yaw,m:new M4().makeRotationY(m.yaw).setPosition(x,S.h(x,z),z)};J['jack'+e]=.92;J['put'+e]={p:at(G,0,0,0),yaw:m.yaw+PI};down(a,.16,0,dt);both(a,'_jack',grab(G,h=>at(G,h*.19,.88,-.81),[0,-.35,.95],[0,-.9,.2],{curl:.9}))};
+  const pull=(J,e,m,a,dt)=>{const s=Math.sin(m.yaw),c=Math.cos(m.yaw),x=m.x+s*1.20,z=m.z+c*1.20,G={yaw:m.yaw,m:new M4().makeRotationY(m.yaw).setPosition(x,S.h(x,z),z)};J['jack'+e]=.92;J['put'+e]={p:at(G,0,0,0),yaw:m.yaw+PI};down(a,.16,0,dt);both(a,'_jack',grab(G,h=>at(G,h*.19,.88,-.81),[0,-.35,.95],[0,-.9,.2],{curl:.9,fit:bar(G,.88,-.81)}))};
   const step=(J,k,dt,race,ph)=>{const F=J.F,P=J.P0||F,c=J.c,C=frame(k.x,k.z,k.yaw),snap=J.snap>0;J.dt+=dt;if(J.snap&&dt>0)J.snap--;if(ph!==J.at){J.at=ph;J.t0=J.dt}const T=J.dt-J.t0,sv=k.rail==='push'?k.svc:null,t=sv?sv.t:99,near=k.spot?k.spot.l-k.l:0,face=()=>v3(k.x,k.y+.55,k.z);
     const G=(m,p,yaw,o={})=>{if(snap){m.put(p.x,p.z,yaw);return 0}return go(m,p,yaw,dt,o)};
     // the set that waits beside the place, and the change itself
@@ -89,7 +89,9 @@ export async function buildPitCrew({scene,world:W,karts}){const root=new THREE.G
   const frame=(l,lat,A)=>{const o=PIT.at(A,l,o_),s=Math.sin(o.h),c=Math.cos(o.h),x=o.x+c*lat,z=o.z-s*lat;return{yaw:o.h,m:new M4().makeRotationY(o.h).setPosition(x,S.h(x,z),z)}};
   const at=(F,x,y,z)=>v3(x,y,z).applyMatrix4(F.m);
   // a hand on a point of the car: f where the fingers point, p which way the palm looks, both in the car's axes
-  const grab=(F,g,f,p,o={})=>(a,s)=>{const j=SK[s>0?0:1],yw=wrap(F.yaw-a.yaw),q=hq(j,v3(...f).applyAxisAngle(Y,yw),v3(...p).applyAxisAngle(Y,yw)),P=g(s);return{q,p:hold(j,q,a.toLocal(P)),curl:.7,thumb:.5,el:.35,lock:1,abs:1,...o}};
+  // f: where the fingers point, p: where the palm looks, both may differ by hand; o.fit(a, s) -> the surface the fingers close on (SD in ceremony.js)
+  const bar=(F,y,z)=>b=>SD.tube(b.toLocal(at(F,-.27,y,z)),b.toLocal(at(F,.27,y,z)),.020/b.scale);   // the handle of a jack
+  const grab=(F,g,f,p,o={})=>(a,s)=>{const j=SK[s>0?0:1],yw=wrap(F.yaw-a.yaw),V_=e=>v3(...(typeof e==='function'?e(s):e)).applyAxisAngle(Y,yw),q=hq(j,V_(f),V_(p)),P=g(s);return{q,p:hold(j,q,a.toLocal(P)),curl:.7,thumb:.5,el:.35,lock:1,abs:1,...o,fit:o.fit?o.fit(a,s):null}};
   const dress=(m,d,k)=>{const g=k&&k.bay!=null&&W.garageTeams?.[k.bay>>1],key=(d.uid||d.last)+(g?g[1]+g[2]:'')+(TYRES&&k?.stop?'h':'');if(m.team===key)return;m.team=key;const c=g?[g[1],g[2]]:kartColours(d)||['#c8102e','#ffffff'],dk=m.n%3===0;crew.dress(m.a,{seed:m.n*29+11,top:c[0],leg:dk?'#1c1e23':'#25282e',accent:c[1]||'#ffffff',badge:'CREW',gloves:1,cap:true,capA:m.n%2?c[0]:'#17191d',capB:c[1]||'#ffffff',nation:NAT[m.n%12],helmet:!!TYRES&&!!k?.stop});m.helm=!!TYRES&&!!k?.stop};
   const take=(k,n)=>{const f=men.filter(m=>!m.used).sort((a,b)=>(a.go?1:0)-(b.go?1:0));if(f.length<n)return null;const c=f.slice(0,n);c.forEach(m=>{m.used=k;m.go=null;dress(m,k.drv,k);m.a.mode={};m.a.look=null;m.a.busy=false});return c};
   const drop=J=>{for(const m of J.c){m.free();m.a.bow=m.a.crouch=0}jobs.delete(J.id);karts.tyres?.delete(J.id);karts.spare?.delete(J.id);if(J.kind!=='bay')karts.K[J.id].up=karts.K[J.id].tip=0};
@@ -119,7 +121,7 @@ export async function buildPitCrew({scene,world:W,karts}){const root=new THREE.G
         d=go(m,at(F,w*(wx+.72),0,wz+(i?-.36:.34)),F.yaw-w*PI/2+(i?.22:-.22)*w,dt,{rate:10});if(d<.45){down(a,1.0,.46,dt);const gun=!i&&(p<.22||p>.74),wob=gun?Math.sin(a.t*70)*.004:Math.sin(a.t*7+i)*.03,push=p>.3&&p<.65?Math.sin(a.t*3.1)*.05:0;
           both(a,gun?'_gun':'_whl',gun?grab(F,h=>at(F,w*(wx+.30+(h>0?0:.09)),.30+wob+(h>0?.01:-.05),wz+(h>0?.0:.02)),[-w*.95,-.1,.1],[0,-.5,-.8],{curl:.9}):grab(F,h=>at(F,w*(wx+.08+push),.29+(h*w>0?.17:-.02)+wob*(h>0?1:-1),wz+(h>0?.24:-.24)*-w),[-w*.7,-.1,0],[0,0,(h=>h)(0)||-.2],{curl:.55}));a.look=()=>at(F,w*wx,.3,wz)}else relax(a,dt);return}
       if(i===2){ // wheel work: the jack at the nose. Nose work: hands on the roll hoop, keeps the car from rolling
-        if(!nose&&!J.rear){const wk=p>=0&&p<.95;d=go(m,at(F,wk?0:p<0?1.9:2.0,0,wk?4.55:5.2),F.yaw+PI,dt);if(wk&&d<.4){const pump=p<.10?Math.sin(a.t*8)*.5+.5:0;down(a,.75+pump*.2,.10,dt);both(a,'_jack',grab(F,h=>at(F,h*-.16,.86-pump*.22,4.30),[0,-.3,-.95],[0,-.9,-.2],{curl:.9}));a.look=()=>at(F,side*.5,.3,2.8)}else{relax(a,dt);both(a,null);a.look=()=>v3(k.x,k.y+.5,k.z)}return}
+        if(!nose&&!J.rear){const wk=p>=0&&p<.95;d=go(m,at(F,wk?0:p<0?1.9:2.0,0,wk?4.55:5.2),F.yaw+PI,dt);if(wk&&d<.4){const pump=p<.10?Math.sin(a.t*8)*.5+.5:0;down(a,.75+pump*.2,.10,dt);both(a,'_jack',grab(F,h=>at(F,h*-.16,.86-pump*.22,4.30),[0,-.3,-.95],[0,-.9,-.2],{curl:.9,fit:bar(F,.86-pump*.22,4.30)}));a.look=()=>at(F,side*.5,.3,2.8)}else{relax(a,dt);both(a,null);a.look=()=>v3(k.x,k.y+.5,k.z)}return}
         const wk=p>=0&&p<.95;d=go(m,at(F,wk?.98:2.2,0,wk?.55:-.4),F.yaw-PI/2,dt);if(wk&&d<.4){down(a,.35,.05,dt);set(a,0,'_top',grab(F,()=>at(F,.24,.93,.42),[-.8,-.2,.2],[-.2,-1,0],{curl:.3}));set(a,1,'_top',grab(F,()=>at(F,.30,.72,.86),[-.8,-.3,.3],[-.2,-1,0],{curl:.3}));a.look=()=>at(F,0,.4,3.2)}else{relax(a,dt);both(a,null);a.look=()=>v3(k.x,k.y+.5,k.z)}return}
       // the one who brings the car in and sends it off: in front on the garage side, never in its way
       d=go(m,at(F,1.72,0,p<0||p>=1?5.6:5.2),F.yaw+PI,dt);relax(a,dt);a.look=()=>v3(k.x,k.y+.75,k.z);if(p<0){const n=Math.hypot(k.x-F.m.elements[12],k.z-F.m.elements[14]);both(a,n>5?'wave':'stop',n>5?POSE.wave:(b,h)=>({p:v3(h*.24,1.46,.44),curl:.05,el:.3,q:hangq(SK[h>0?0:1],[0,1,.1],[0,0,1]),fq:2.4}))}
@@ -129,7 +131,7 @@ export async function buildPitCrew({scene,world:W,karts}){const root=new THREE.G
   // nobody in the pits: up to eight of them walk about the paddock, half in team clothes, half guests
   const wear=m=>{const i=(m.n*5+(Math.random()*14|0))%14,g=m.n%2?null:W.garageTeams?.[i],s=(Math.random()*9999)|0;m.team='';crew.dress(m.a,g?{seed:s,top:g[1],leg:'#1c1e23',accent:g[2],badge:'CREW',cap:s%3>0,capA:g[1],capB:g[2]}:{seed:s,top:LOOK[s%8],leg:['#22252b','#2c3a52','#6b5f4a'][s%3],accent:LOOK[(s>>3)%8],cap:s%4===0,capA:LOOK[(s>>4)%8],capB:'#f0efe6'})};
   const walk=(dt,race)=>{const on=ST.near(eye)&&!(race.live&&eye.z>-90),fresh=on&&!men.some(m=>m.go);let n=0;men.forEach((m,i)=>{if(m.used||i>=FREE)return;if(!on){m.go=null;return}if(!m.go){m.a.mode={};m.a.look=null;if(!ST.start(m,eye,fresh))return;wear(m)}relax(m.a,dt);if(dt>0)ST.step(m,eye,dt);if(m.go)n++});return n};
-  karts.spare=new Map();karts.tyres=new Map();TC=tyreCrew({root,karts,S,at,grab,go,down,relax,both,set,POSE,SK,hangq});const BC=bayCrew({root,karts,S,at,grab,go,down,relax,both,set,POSE,SK,hangq,TC});
+  karts.spare=new Map();karts.tyres=new Map();TC=tyreCrew({root,karts,S,at,grab,go,down,relax,both,set,POSE,SK,hangq,SD});const BC=bayCrew({root,karts,S,at,grab,bar,go,down,relax,both,set,POSE,SK,hangq,TC});
   // whose garage has people in it: the car on the screen first, then where something happens, then the nearest
   const bays=(race,dt,focus)=>{const L=[];for(const k of race.karts){const ph=phase(k,race),o=karts.K[k.id];if(!o)continue;let J=jobs.get(k.id);if(ph||J?.kind==='bay')lift(k,ph,o);if(!J&&!ph||J&&J.kind!=='bay')continue;const d=Math.hypot(k.x-eye.x,k.z-eye.z);if(J&&!ph){J.out+=dt;if(J.out>5||d>NEAR+20){drop(J);continue}}if(d<NEAR+(J?15:0)||k===focus)L.push([(k===focus?-300:0)+d-(urgent[ph]||0)*14-(J?6:0),k,ph,J])}
     L.sort((a,b)=>a[0]-b[0]);const S_=new Set(L.slice(0,POOL/MEN|0).map(q=>q[1].id));for(const J of[...jobs.values()])if(J.kind==='bay'&&!S_.has(J.id))drop(J);

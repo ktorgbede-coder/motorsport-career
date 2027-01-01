@@ -5,7 +5,7 @@
 import * as THREE from 'three/webgpu';
 import {uniform} from 'three/tsl';
 import {GLTFLoader} from '../lib/loaders/GLTFLoader.js';
-import {Actor,SK,POSE,hq,hangq,hold} from './ceremony.js';import {loadHuman,isGirl,hash} from './people.js';import {GCrew,Guests,loadCloth,sit,TABLE,rng,dressOf,SEAT} from './galafolk.js';import {loadHair,frameNo} from './galahair.js';import {Hall,loadHall,ground,SY,stageEdge} from './galahall.js';import {buildPost} from './post.js';import {trophy,showCar,showKart,lectern,cameras,plinth,PRESS} from './galaprops.js';
+import {Actor,SK,POSE,hq,hangq,hold,thing} from './ceremony.js';import {loadHuman,isGirl,hash} from './people.js';import {GCrew,Guests,loadCloth,sit,TABLE,rng,dressOf,SEAT} from './galafolk.js';import {loadHair,frameNo} from './galahair.js';import {Hall,loadHall,ground,SY,stageEdge} from './galahall.js';import {buildPost} from './post.js';import {trophy,showCar,showKart,lectern,cameras,plinth,PRESS} from './galaprops.js';
 // ---- from here: galascreen.js, with names of its own
 const {Screen}=(()=>{
 // The wall of light behind the stage: titles, names, flags and figures on a see-through canvas over moving light (galahall.js, screen()).
@@ -72,7 +72,7 @@ const LEN={group:16.5,minor:12.4,world:14,top:18,teams:20,last:76};
 export const lengthOf=a=>a.last?LEN.last:a.act==='final'?LEN.teams:a.act==='top'?LEN.top:a.group?LEN.group:/World Champion$/.test(a.title)?LEN.top-1:a.act==='world'?LEN.world:LEN.minor;
 // how a trophy is held: place of its foot and its turn, in the space of the person
 const HELD={carry:(a,t,o)=>[v3(.02,Math.min(1.13,1.42-(o.H-o.gy)/a.scale),.27),qe(.03,0,0)],chest:(a,t,o)=>[v3(0,Math.min(1.16,1.45-(o.H-o.gy)/a.scale)+.006*Math.sin(t*1.6),.265),qe(-.05,0,0)],offer:(a,t,o)=>[a.toLocal(o.meet),new Qt()],up:(a,t,o)=>[v3(0,Math.min(1.96,Math.max(1.86,1.79+o.gy/a.scale))+(o.pump||0)*Math.sin(t*6.5),.185),qe(-.10,0,0)],side:(a,t,o)=>[v3(.215,Math.min(1.13,1.52-(o.H-o.gy)/a.scale),.215),qe(.02,.4,-.07)]};
-const FW=new V(),grip=o=>(a,s,t)=>{const j=SK[s>0?0:1],q=o.q.clone().premultiply(new Qt().setFromAxisAngle(Y,-a.yaw)),fz=FW.set(0,0,1).applyQuaternion(q),_=q.premultiply(new Qt().setFromAxisAngle(Y,-Math.atan2(fz.x,fz.z))),p=a.toLocal(o.p),k=a.scale,low=o.how==='offer'&&o.holder===a?Math.min(.07,o.gy*.4):0,up=ss(1.35,1.65,p.y+o.gy/k),pt=v3(s*o.gr/k,(o.gy-low-(s<0?0:o.low||0))/k,0).applyQuaternion(q).add(p),h=hq(j,v3(-s*.25,lerp(.45,.9,up),lerp(.85,.35,up)).applyQuaternion(q),v3(-s,.10,.15).applyQuaternion(q));return{q:h,p:hold(j,h,pt),curl:.74,thumb:.62,el:lerp(.25,.55,up),lock:1,abs:1}};
+const FW=new V(),grip=o=>(a,s,t)=>{const j=SK[s>0?0:1],q=o.q.clone().premultiply(new Qt().setFromAxisAngle(Y,-a.yaw)),fz=FW.set(0,0,1).applyQuaternion(q),_=q.premultiply(new Qt().setFromAxisAngle(Y,-Math.atan2(fz.x,fz.z))),p=a.toLocal(o.p),k=a.scale,low=o.how==='offer'&&o.holder===a?Math.min(.07,o.gy*.4):0,up=ss(1.35,1.65,p.y+o.gy/k),pt=v3(s*o.gr/k,(o.gy-low-(s<0?0:o.low||0))/k,0).applyQuaternion(q).add(p),h=hq(j,v3(-s*.25,lerp(.30,.25,up),.92).applyQuaternion(q),v3(-s,lerp(.10,.35,up),.15).applyQuaternion(q));return{q:h,p:hold(j,h,pt),curl:.74,thumb:.62,el:lerp(.25,.55,up),lock:1,abs:1,fit:thing(o,q,p,k)}};
 
 export class Gala{
   constructor({renderer,camera,quality='high',A={},snd=null,on}){Object.assign(this,{renderer,quality,A,snd,onEvent:on});this.camera=camera||new THREE.PerspectiveCamera(30,16/9,.1,120);this.on=this.active=false;this.t=0;this.T=0;this.ai=-1;this.shotName='';this.focusDist=10;this.subject=v3();this.speed=1}

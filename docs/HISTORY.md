@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 31 December 2026 – 20:21: hands
+- The owner asked whether the repository behind the walking could help the hands too. Its method is used (put the palm on the surface, then close each finger until it touches); the code is our own.
+- Car drivers hold the steering wheel with every finger round the handle and the thumb on the front; the forefinger pulls the paddle at each gear change. Karts are unchanged.
+- People have separate fingers instead of one block. On podiums they close round the trophy, also when it is lifted.
+- Tyre stops: right hand on the grip of the gun, left hand on its top handle, a palm on each side of the tyre, hands round the jack handle. The gun is laid down and picked up, and the mechanic turns to the new wheel.
+- CONTRACT.md "Hands"; test/hands.
+
 ## 31 December 2026 – 19:13: scouting page for cars
 - The Scouts page of every car class now works like the one for karts: a sentence of filters, a board of age against grade, and a shortlist side by side. The standings table stays behind "Show as a list".
 - Yellow marks a driver whom a junior program other than the driver's own rates highly; in Grand Prix it marks a contract that ends this season.

@@ -82,9 +82,24 @@ if (cn[2]*(cv[2]-V(0,1.46,0))).sum()<0:cf=cf[:,::-1];cn=-cn
 r_=np.hypot(v[:,0]/.985,v[:,2]+.0035);v=v-V(0,1,0)*(.010*(1-sst(.0615,.0672,r_))*(v[:,1]>1.36))[:,None]   # under the collar the suit keeps out of the way
 # hands of the same body, smooth
 P,g=pose(mh.macro(14,1.,weight=.42,muscle=.5))
+# every joint of every finger is a part of its own: thumb, forefinger, middle, ring, little; the numbers of the first ones are older than the rest (ceremony.js FB)
+FB=[[10,36,37],[8,9,26],[27,28,29],[30,31,32],[33,34,35]];NH=50
+def finger_(n):
+    s=0 if n.endswith('.L') else 1;b_=n.split('.')[0]
+    if not b_.startswith('finger'):return None
+    k=FB[int(b_[6])-1][int(b_[8])-1];return k+(0 if not s else 7 if k<12 else 12)
+WH=np.zeros((mh.NV,NH));WH[:,:NB]=W0;WH[:,[8,9,10,15,16,17]]=0
+for b_,l_ in mh.weights().items():
+    k=finger_(b_);a_=np.array(l_,float)
+    if k is not None and len(a_):np.add.at(WH[:,k],a_[:,0].astype(int),a_[:,1])
+for o_ in(8,15): # the same share for the fingers as a whole as before
+    c_=[o_,o_+1,o_+2]+[k+(0 if o_==8 else 12) for k in range(26,38)];t_=WH[:,c_].sum(1);WH[:,c_]*=(W0[:,[o_,o_+1,o_+2]].sum(1)/np.maximum(t_,1e-9))[:,None]
+_P=mh.macro(14,1.,weight=.42,muscle=.5)*.1;_H=mh.joint(_P,'l-hand')
+def rest_(): # the joints of the left hand at rest, metres; the same turn as in pose()
+    jt=lambda n:mh.joint(_P,'l-'+n);f3=nrm(jt('finger-3-1')-_H);ax=jt('finger-2-1')-jt('finger-5-1');z=nrm(ax-f3*(ax@f3));A=np.stack([f3,z,np.cross(f3,z)],1);B=np.stack([J[1]['d2'],J[1]['zc'],np.cross(J[1]['d2'],J[1]['zc'])],1);hs=.092/np.linalg.norm(jt('finger-3-1')-_H)*.55+.45*g;return [[(B@A.T*hs@(jt(f'finger-{i}-{j}')-_H)+J[1]['wr']).round(5).tolist() for j in(1,2,3,4)] for i in(1,2,3,4,5)]
 def hand(s):
-    b=7 if s>0 else 14;sel=mh.faces('body')&((W0[:,b:b+4].sum(1)[mh.F]).min(1)>.35);ids=np.unique(mh.F[sel]);inv=np.full(mh.NV,-1);inv[ids]=np.arange(len(ids));f_=inv[mh.F[sel]];me=bpy.data.meshes.new('h');me.from_pydata(P[ids].tolist(),[],f_.tolist());ul=me.uv_layers.new(name='uv');ul.data.foreach_set('uv',mh.T0[mh.FT[sel]].reshape(-1));o=bpy.data.objects.new('h',me);bpy.context.scene.collection.objects.link(o)
-    return o,P[ids],W0[ids]
+    b=7 if s>0 else 14;sel=mh.faces('body')&((W0[:,b:b+4].sum(1)[mh.F]).min(1)>.04);ids=np.unique(mh.F[sel]);inv=np.full(mh.NV,-1);inv[ids]=np.arange(len(ids));f_=inv[mh.F[sel]];me=bpy.data.meshes.new('h');me.from_pydata(P[ids].tolist(),[],f_.tolist());ul=me.uv_layers.new(name='uv');ul.data.foreach_set('uv',mh.T0[mh.FT[sel]].reshape(-1));o=bpy.data.objects.new('h',me);bpy.context.scene.collection.objects.link(o)
+    return o,P[ids],WH[ids]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 def out(o,mods): # evaluated mesh: corners split where the picture coordinates split
     for t,k in mods:
@@ -143,6 +158,7 @@ for lod in(0,1):
     off=cnt=0
     for name,c,no_,w_,ao_,u,t in NEW[lod]:
         if w_ is None:w_=np.zeros((len(c),NB));w_[:,2]=1
+        if w_.shape[1]<NH:w_=np.c_[w_,np.zeros((len(c),NH-w_.shape[1]))]
         i=np.argsort(-w_,1)[:,:3];ww=np.take_along_axis(w_,i,1);ww=np.round(ww/ww.sum(1,keepdims=True)*255).astype(int);ww[:,0]+=255-ww.sum(1);ar=((w_[:,[5,6,7,12,13,14]].sum(1)>.5)*255)
         app(name,np.c_[np.round(c/2*32767),c[:,0]*0].astype('<i2'),np.c_[np.round(no_*127),c[:,0]*0].astype('i1'),np.c_[ar,ar*0,ar*0,np.round(ao_.clip(0,1)*255)].astype('u1'),np.c_[i,np.full(len(c),KIND[name])].astype('u1'),np.c_[ww,ww[:,0]*0].astype('u1'),np.where(u<0,65535,np.round(u*65000)).astype('<u2'),t)
     for name,a,m in L['groups']:
@@ -150,4 +166,5 @@ for lod in(0,1):
         t=I[a:a+m];id_=np.unique(t);iv_=np.full(nn,0);iv_[id_]=np.arange(len(id_));app(name,np.c_[np.round(p[id_,:3]/2*32767),p[id_,0]*0].astype('<i2'),no[id_],co[id_],si[id_],sw[id_],np.full((len(id_),2),65535,'<u2'),iv_[t].reshape(-1,3))
     A=[np.concatenate(a) for a in X];I2=np.concatenate(II).astype('<u2');assert off<65536;E['lod'][lod]=dict(n=off,m=len(I2),groups=gs,pos=put(A[0]),nor=put(A[1]),col=put(A[2]),si=put(A[3]),sw=put(A[4]),uv=put(A[5]),idx=put(I2));print('lod',lod,off,len(I2)//3,gs)
 while len(blob)%4:blob.append(0)
+E['fingers']=rest_()
 j=json.dumps({'asset':{'version':'2.0','generator':'people/body2.py'},'buffers':[{'byteLength':len(blob)}],'extras':E},separators=(',',':')).encode();j+=b' '*((4-len(j)%4)%4);d=struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(blob),0x004E4942)+bytes(blob);open(OUT,'wb').write(struct.pack('<III',0x46546C67,2,12+len(d))+d);print('bytes',len(d)+12)
