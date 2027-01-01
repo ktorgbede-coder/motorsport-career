@@ -10,7 +10,8 @@ export function kin(D,f){if(!f)return;const many=(n,a)=>`${n} ${a}${n===1?'':'s'
   const past=f.deals.filter(d=>!f.now.includes(d)&&d.end!=null);if(past.length)put('Earlier',past.map(d=>`${d.firm}${d.lost?' (left after poor results)':''}`).join(', '));
   if(f.asked)put('Search',`Asked ${many(f.asked,'company').replace('companys','companies')}, ${f.no===f.asked?'all':f.no} said no`);
   if(f.lean.length)put('Used tyres',`${f.lean.length>1?'Rounds':'Round'} ${list(f.lean.map(q=>q+1))}, money was short`);if(f.gone.length)put('Stayed home',`${f.gone.length>1?'Rounds':'Round'} ${list(f.gone.map(q=>q+1))}, no money for the entry`);
-  if(f.short)put('Money','Not enough for the rest of the season');D.append(u)}
+  if(f.blow)put('Setback',`${f.blow.text}, before round ${f.blow.round+1}`);
+  if(f.stop!=null)put('Money',`Ran out: the season ended after round ${f.stop}`);else if(f.single)put('Money','Enough for single rounds only');else if(f.short)put('Money','Not enough for the rest of the season');D.append(u)}
 export class Desk{
   constructor(pad){this.p=pad;this.hud=pad.hud;this.c=pad.c;this.a=pad.c.ag;this.sel=null;this.di=null;this.said=null;this.scouting=false;this.root=el('div','ag');this.root.hidden=true}
   btn(t,c,f,at){return this.hud.btn(t,c,f,at)}

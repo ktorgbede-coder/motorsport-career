@@ -256,3 +256,6 @@ Off unless switched on under Settings, Races, Several screens. Then, during a ka
 
 ## Champions
 Points, "All champions" lists the first three of every series of a season: the single-seaters from Grand Prix down, the other car series, then karting.
+
+## When a family runs out of money
+A family without a team pays for the season itself. Sponsors, your backing and sometimes luck fill the gap; an engine failure or lost work opens it. With too little money a driver stays at home for single rounds, or the season ends early. For your own drivers the pit lane panel tells you before the round, and you can pay that round yourself. After two rounds at home and with no help, a family may give up at the end of the season.

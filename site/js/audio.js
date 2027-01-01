@@ -188,8 +188,14 @@ function* crowd(kind,sec,voices,seed){
       const s=(lp+nz)*env*g;let a=s*g1+c1*y1+c2*y2;y2=y1;y1=a;let b=s*g2+c3*z1+c4*z2;z2=z1;z1=b;x[i]+=a*2+b*1.6}
 }
   if(kind){ // applause carries it; the voices are only short calls in the background
-    for(let i=0;i<N+F;i++)x[i]*=.11;
-    for(let k=0;k<sec*330;k++){const i0=Math.floor(R()*(N+F-400)),fc=850+R()*1500,g=.08+R()*R()*.5,r=Math.exp(-1/((.0016+R()*.0018)*fs)),c=2*r*Math.cos(TAU*fc/fs);let a=0,b=0;for(let i=0;i<260;i++){const y=(i<46?(R()-.5):0)*g+c*a-r*r*b;b=a;a=y;x[i0+i]+=y*.6}}}
+    for(let i=0;i<N+F;i++)x[i]*=.07;
+    // every pair of hands is somebody: an own pitch, beat and place. Few stand close and can be told apart, the others are softer and duller.
+    // (A dense spray of short clicks, as it was before, is exactly what falling water sounds like.)
+    const hands=(beat,near,f1,f2,tail)=>{const hz=beat,a0=near;for(let t=R()/hz;t*fs<N+F-1400;t+=(1+(R()-.5)*.13)/hz){const i0=Math.floor(t*fs),g=a0*(.72+.5*R()),q=1+(R()-.5)*.10,tw=Math.floor((.0012+.0022*R())*fs),T2=Math.floor((.007+.006*R())*fs);
+        for(const[fc,d,lv]of[[f1*q,tail,1],[f2*q,tail*.5,1.5],[f1*.5,tail,.16]]){const r=Math.exp(-1/(d*fs)),c=2*r*Math.cos(TAU*fc/fs),G=Math.sqrt(1-r)*2.4*lv*g;let a=0,b=0;const M=Math.min(1300,T2+Math.floor(d*fs*7));
+          for(let i=0;i<M;i++){const e=(i<10?(R()-.5)*2.2:0)+(i>=tw&&i<tw+14?(R()-.5)*1.5:0)+(i<T2?(R()-.5)*.55*(1-i/T2)*(1-i/T2):0),y=e*G+c*a-r*r*b;b=a;a=y;x[i0+i]+=y}}}};
+    for(let k=0;k<14;k++){hands(3.1+R()*1.5,.42+R()*.5,850+R()*950,2200+R()*1700,.0013+R()*.0010);yield}
+    for(let k=0;k<22;k++){hands(3.0+R()*1.7,.14+R()*.20,720+R()*640,1700+R()*1000,.0018+R()*.0014);yield}}
   const o=guard(seam(x,N,F),N),r=rmsOf(o,N);for(let i=0;i<o.length;i++)o[i]*=.2/r;return{d:o,len:N,fs}
 }
 // All banks. emit(kind,index,payload) receives them; the crowd comes last because the engines matter first.
@@ -245,7 +251,7 @@ class Core{
     this.ch=0;this.chT=0;this.cp=[0,0,0,0];this.crG=0;this.crL=0;this.crR=0;this.chG=0;
     this.wn=0;this.w1=this.w2=this.w3=this.w4=0;this.wg=0;this.wf=.02;this.rn=0;this.r1=this.r2=this.r3=this.r4=0;this.rg=0;this.bed=0;this.gust=0;this.gustT=0;
     this.dr=[];for(let i=0;i<10;i++)this.dr.push({e:0,p:0,f:0,l:0,r:0});
-    this.bz=0;this.bt=0;this.bn=[];this.bird=null;this.quiet=0;this.eng=0;
+    this.bz=0;this.bt=9;this.live=1;this.idle=0;this.slp=1;this.bn=[];this.bird=null;this.quiet=0;this.eng=0;
     this.cer=0;this.cerT=0;this.mute=0;this.fx=[];this.x1=this.x2=this.x3=this.x4=this.x5=0;
     this.nf=0;this.nact=0;this.bad=0}
   bankIn(i,b){this.bank[i]=b;while(this.bank[this.nb])this.nb++}
@@ -253,7 +259,7 @@ class Core{
     if(m.k==='f'){if(m.t)this.q.push(m);else this.frame(m.f)}
     else if(m.k==='e'){if(m.t)this.q.push(m);else this.event(m)}
     else if(m.k==='b')this.bankIn(m.i,m.d);else if(m.k==='g'){this.gr[m.i]=m.d;this.gs[m.i]=m.d.map(d=>{const o=new Float32Array(604);for(let i=0;i<600;i++)o[i]=d[i]*sm((600-i)/260);return o})}else if(m.k==='m')this.mur[m.i]=m.d;else if(m.k==='c')this.chr[m.i]=m.d;
-    else if(m.k==='on')this.on=m.v}
+    else if(m.k==='on')this.on=m.v;else if(m.k==='live')this.live=m.v}
   // header: 0 n,1 cut,2 mode,3 focus,4-6 cam,7-9 camvel,10-12 fwd,13-15 up,16 height,17 wet,18 stand?,19-22 stand x,z,w,y,23 crowd excitement
   frame(f){
     if(f[1]&&this.old&&this.xf>0){this.pend=f;return}              // a second cut inside a cross-fade waits for it to end
@@ -261,7 +267,7 @@ class Core{
     this.age=0;this.nk=f[0];let S=this.A;
     if(f[1]){this.old=this.A;this.A=this.B;this.B=this.old;this.A.copy(this.old);S=this.A;this.xf=this.act?this.xn:0;if(!this.xf)this.old=null}
     const c=S.c,cut=f[1];S.mode=f[2];S.foc=f[3];c.tx=f[4];c.ty=f[5];c.tz=f[6];c.tvx=f[7];c.tvy=f[8];c.tvz=f[9];
-    c.nfx=f[10];c.nfy=f[11];c.nfz=f[12];c.nux=f[13];c.nuy=f[14];c.nuz=f[15];c.h=f[16];this.wet=f[17];this.hasStand=f[18];this.stand[0]=f[19];this.stand[1]=f[20];this.stand[2]=f[21];this.stand[3]=f[22];this.excite=f[23];
+    this.idle=0;c.nfx=f[10];c.nfy=f[11];c.nfz=f[12];c.nux=f[13];c.nuy=f[14];c.nuz=f[15];c.h=f[16];this.wet=f[17];this.hasStand=f[18];this.stand[0]=f[19];this.stand[1]=f[20];this.stand[2]=f[21];this.stand[3]=f[22];this.excite=f[23];
     if(cut){c.x=c.tx;c.y=c.ty;c.z=c.tz;c.vx=c.tvx;c.vy=c.tvy;c.vz=c.tvz;c.fx=c.nfx;c.fy=c.nfy;c.fz=c.nfz;c.ux=c.nux;c.uy=c.nuy;c.uz=c.nuz}
     for(let i=0;i<KN_;i++){const v=S.v[i],o=HD+i*KF_;if(i>=f[0]){v.on=0;continue}v.on=1;
       v.tx=f[o];v.ty=f[o+1];v.tz=f[o+2];v.tvx=f[o+3];v.tvy=f[o+4];v.tvz=f[o+5];v.yaw=f[o+6];v.tr=f[o+7];v.tl=f[o+8];v.v=f[o+9];
@@ -515,14 +521,15 @@ class Core{
     for(let i=F.length-1;i>=0;i--)if(F[i].off||(this.cer<.002&&!this.cerT))F.splice(i,1)}
   ambience(L,R,SL,SR,n){
     const h=n*this.dt,dt=this.dt,S=this.A,c=S.c,nz=this.nz,Rn=this.R,on=this.on?Math.min(1,this.fade=(this.fade||0)+h*1.2):Math.max(0,this.fade=Math.max(0,(this.fade||0)-h*6)),q=1/n;if(this.fade>1)this.fade=1;
-    this.cer=this.cerT?Math.min(1,this.cer+h*.9):Math.max(0,this.cer-h/1.4);if(this.fx.length)this.shots(L,R,SL,SR,n,on);
+    this.idle=(this.idle||0)+h;this.cer=this.cerT?Math.min(1,this.cer+h*.9):Math.max(0,this.cer-h/1.4);if(this.fx.length)this.shots(L,R,SL,SR,n,on);
     if(!on&&!this.wg&&!this.crG)return;
-    const mode=S.mode,ins=mode===3,cam=mode===2||ins,spd=Math.hypot(c.vx,c.vy,c.vz),V=Math.min(1.3,spd/30);
+    this.slp+=((this.idle>.6&&!this.cerT?0:1)-this.slp)*Math.min(1,h*2.2);   // behind a menu or while paused the whole place falls silent
+    const slp=this.slp,mode=S.mode,ins=mode===3,cam=mode===2||ins,spd=Math.hypot(c.vx,c.vy,c.vz),V=Math.min(1.3,spd/30);
     // --- wind: soft outdoors, a buffeting roar at speed
     this.gustT-=h;if(this.gustT<=0){this.gustT=.12+Rn()*(cam?.25:1.2);this.gustA=.55+Rn()*.8}this.gust+=((this.gustA||1)-this.gust)*Math.min(1,h*(cam?9:1.4));
-    const wind=on*(.017+(ins?.115:cam?.085:mode===1?.05:.012)*V*V)*this.gust,wa=1-Math.exp(-TAU*(ins?330+500*V:cam?500+900*V:380)*dt),g0=this.wg,dg=(wind-g0)*q;
+    const wind=on*slp*(.017+(ins?.115:cam?.085:mode===1?.05:.012)*V*V)*this.gust,wa=1-Math.exp(-TAU*(ins?330+500*V:cam?500+900*V:380)*dt),g0=this.wg,dg=(wind-g0)*q;
     // --- rain
-    const rain=on*this.wet*(ins?.020:.034),rg0=this.rg,drg=(rain-rg0)*q;
+    const rain=on*slp*this.wet*(ins?.020:.034),rg0=this.rg,drg=(rain-rg0)*q;
     let w1=this.w1,w2=this.w2,w3=this.w3,w4=this.w4,r1=this.r1,r2=this.r2,wn=this.wn;
     const muf=ins?.35:1;
     for(let i=0;i<n;i++){wn=(wn+1)&65535;const a=nz[wn],b=nz[(wn*5+9111)&65535],g=g0+dg*i,rr=rg0+drg*i;w1+=(a-w1)*wa;w2+=(w1-w2)*wa;w3+=(b-w3)*wa;w4+=(w3-w4)*wa;let l=w2*g*4.2,r=w4*g*4.2;
@@ -530,21 +537,21 @@ class Core{
       L[i]+=l;R[i]+=r}
     this.w1=w1;this.w2=w2;this.w3=w3;this.w4=w4;this.r1=r1;this.r2=r2;this.wn=wn;this.wg=wind;this.rg=rain;
     // drops landing close by: on the camera cover, or ticking on the helmet
-    if(this.wet>.05&&on){const rate=(cam?70:26)*this.wet*h;for(const d of this.dr){if(d.e<.002&&Rn()<rate/10){d.e=(.3+Rn()*.7)*(cam?.05:.035);d.f=(ins?900:1700)+Rn()*(ins?1300:3200);const p=Rn();d.l=Math.sqrt(1-p);d.r=Math.sqrt(p);d.p=0}
+    if(this.wet>.05&&on&&slp>.5){const rate=(cam?70:26)*this.wet*h;for(const d of this.dr){if(d.e<.002&&Rn()<rate/10){d.e=(.3+Rn()*.7)*(cam?.05:.035);d.f=(ins?900:1700)+Rn()*(ins?1300:3200);const p=Rn();d.l=Math.sqrt(1-p);d.r=Math.sqrt(p);d.p=0}
         if(d.e>=.002){const k=Math.exp(-1/((ins?.006:.003)*this.sr));let e=d.e,p=d.p;for(let i=0;i<n;i++){p+=d.f*dt;const y=TAB[((p-Math.floor(p))*2048)|0]*e;L[i]+=y*d.l;R[i]+=y*d.r;e*=k}d.e=e;d.p=p}}}
     // --- crowd: two wide patches of the stand, two murmur loops, two cheer loops
     if(this.mur[1]||this.chr[0]){
       this.chT-=h;const ct=this.chT>0?this.ch:0;this.chL=(this.chL||0)+(ct-(this.chL||0))*Math.min(1,h*(ct>(this.chL||0)?4.5:.75));if(this.chT<=0)this.ch=0;
       let pl=.7,pr=.7,near=.12;
       if(this.hasStand){const dx=this.stand[0]-c.x,dy=this.stand[3]+3-c.y,dz=this.stand[1]-3-c.z,rx=c.fy*c.uz-c.fz*c.uy,rz=c.fx*c.uy-c.fy*c.ux,d=Math.hypot(dx,dy,dz)||1,rl=Math.hypot(rx,c.fz*c.ux-c.fx*c.uz,rz)||1,sd=(dx*rx+dz*rz)/d/rl;near=16/(16+Math.max(0,d-10));const w=.75*Math.min(1,d/40),a=(sd*w+1)*Math.PI/4;pl=Math.cos(a);pr=Math.sin(a)}
-      near=Math.max(near,.10,.8*this.cer);const cz=this.cer,gm=on*muf*.12*near*(1+1.2*this.excite*(1-cz))*(1+cz*(.9+2.6*(this.chL||0))),gc=on*muf*1.15*this.chL*Math.pow(near,.8);
+      near=Math.max(near,.10,.8*this.cer);const cz=this.cer,gm=on*slp*muf*.12*near*(1+1.2*this.excite*(1-cz))*(1+cz*(.9+2.6*(this.chL||0))),gc=on*muf*1.15*this.chL*Math.pow(near,.8);
       if(this.old&&this.xf>=this.xn-n)this.cs=1;
       const kk=Math.min(1,h*30);const tl=pl,tr=pr;this.cl=(this.cl??tl)+(tl-(this.cl??tl))*kk;this.cr=(this.cr??tr)+(tr-(this.cr??tr))*kk;const g0m=this.crG,g0c=this.chG,g1m=g0m+(gm-g0m)*kk,g1c=g0c+(gc-g0c)*kk;this.crG=g1m;this.chG=g1c;
       const lay=(B,i,ga,gb,l,r)=>{if(!B||ga+gb<1e-5)return;const D=B.d,st=B.fs/this.sr,N=B.len;let p=this.cp[i];for(let k=0;k<n;k++){const j=p|0,t=p-j,y=(D[j+1]+(D[j+2]-D[j+1])*t)*(ga+(gb-ga)*k*q);L[k]+=y*l;R[k]+=y*r;SL[k]+=y*l*.35;SR[k]+=y*r*.35;p+=st;if(p>=N)p-=N}this.cp[i]=p};
       const cL=this.cl,cR=this.cr;lay(this.mur[0],0,g0m,g1m,cL*1.15,cR*.55);lay(this.mur[1],1,g0m,g1m,cL*.55,cR*1.15);lay(this.chr[0],2,g0c,g1c,cL*1.15,cR*.6);lay(this.chr[1],3,g0c,g1c,cL*.6,cR*1.15)}
-    // --- birds, only when the circuit is quiet and dry
-    this.quiet+=((this.eng<.010&&!cam&&this.wet<.3&&on?1:0)-this.quiet)*Math.min(1,h*.9);this.bt-=h;
-    if(this.bt<=0){if(this.quiet>.4){const p=Rn(),f=2600+Rn()*2600,k=2+Math.floor(Rn()*6),ty=Math.floor(Rn()*3);this.bird={k,f,ty,t:0,l:Math.sqrt(1-p),r:Math.sqrt(p),a:.010+Rn()*.018,d:ty===0?.09:ty===1?.16:.05,g:.05+Rn()*.09,p:0};this.bt=.8+Rn()*3.2}else this.bt=.5}
+    // --- birds: now and then, only while a session runs and the circuit is quiet and dry. Never behind a menu, after the flag or while paused
+    this.quiet+=((this.eng<.010&&!cam&&this.wet<.3&&on&&this.live&&this.idle<.6?1:0)-this.quiet)*Math.min(1,h*.9);this.bt-=h;
+    if(this.bt<=0){if(this.quiet>.4){const p=Rn(),f=2600+Rn()*2600,k=2+Math.floor(Rn()*6),ty=Math.floor(Rn()*3);this.bird={k,f,ty,t:0,l:Math.sqrt(1-p),r:Math.sqrt(p),a:.006+Rn()*.010,d:ty===0?.09:ty===1?.16:.05,g:.05+Rn()*.09,p:0};this.bt=14+Rn()*32}else this.bt=4+Rn()*6}
     const B=this.bird;if(B){for(let i=0;i<n;i++){const per=B.d+B.g,m=Math.floor(B.t/per);if(m>=B.k){this.bird=null;break}const u=(B.t-m*per)/B.d;B.t+=dt;if(u<1){const f=B.f*(B.ty===0?1+.35*(1-u):B.ty===1?1+.16*Math.sin(u*TAU*2.5):1+.2*Math.sin(Math.PI*u)+(m&1)*.18);B.p+=f*dt;if(B.p>1)B.p-=1;const e=Math.sin(Math.PI*u),y=TAB[(B.p*2048)|0]*e*e*B.a*this.quiet*muf;L[i]+=y*B.l;R[i]+=y*B.r;SL[i]+=y*.8;SR[i]+=y*.8}}}
   }
 }
@@ -669,7 +676,7 @@ export class Sound{
      
       if(st){const d=Math.hypot(x-num(st[0]),z-num(st[1]));if(d<60)exc+=(1-d/60)*.4}}
     this._rub(dt,K,F,n);
-    F[23]=Math.min(1.5,exc);
+    F[23]=Math.min(1.5,exc);{const l=race.state==='flag'||race.state==='done'?0:1;if(l!==this.lv)this.post({k:'live',v:this.lv=l})}
     this.post({k:'f',f:F,t:this.testTime||0},this.host==='worklet'?[F.buffer]:undefined);
     this._events(race,K);this.ms+=(performance.now()-T0-this.ms)*.05}
   // bodywork keeps dragging for as long as two karts lean on each other, half a second at most

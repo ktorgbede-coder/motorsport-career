@@ -123,6 +123,10 @@ export class Agency{
   // the evaluation day: yes puts it into the calendar, no keeps the program away for this round
   toEval(uid,yes){const d=this.free.find(d=>d.evaluation&&d.i>=this.S.i),m=this.S.m[uid],n=this.inviter(uid);if(!d||!n)return false;if(yes)return this.plan(uid,d.i,'evaluation');m.ne=this.S.s*10+this.S.r;this.move(uid,'tr',BO.wants(this,uid).includes('program')?-6:-1,`You said no to the evaluation day of the ${n.name}`,'ne');this.write(uid,`Said no to the evaluation day of the ${n.name}`,'plain');this.c.V++;this.c.save();return true}
   help(uid,q){return BO.helpOf(this,uid,q)}
+  drives(uid,q){return BO.agencyDrives(this,uid,q)}
+  paidAll(uid){return BO.agencyAll(this,uid)}
+  roundDue(uid){return BO.roundDue(this,uid)}
+  payRound(uid){return BO.payRound(this,uid)}
   newYear(){if(this.S){BO.deals(this);HO.newSeason(this)}}
   agencies(){return BO.agencies(this)}
   // what stands in the paddock of a car circuit: the player's place and the two largest of the others (js/agencyhouse.js)
@@ -219,7 +223,7 @@ export class Agency{
   // new season: a year of training becomes part of the driver
   turn(){const S=this.S;if(!S)return;BO.closeYear(this);for(const uid in S.m)if(this.e(uid))BO.renew(this,uid,this.c.S.season+1);for(const uid in S.m){const m=S.m[uid],g=S.gain[uid]||(S.gain[uid]={});for(const k in m.g)g[k]=r2((g[k]||0)+m.g[k]);if(m.st&&this.c.wc.S.d[uid]){for(const k in m.g)m.st[k]+=m.g[k];const w=this.c.wc.S.d[uid].sk-mean(SKILL.map(s=>m.st[s.key]));const st={...m.st};grow(st,w,this.c.carPath(uid),SKILL.map(s=>s.key));for(const s of SKILL)m.st[s.key]=Math.round(cl(st[s.key],25,99))}m.g={};m.tl=[];m.tests=0;m.kit=0;m.name=0;m.plan={};m.ow={};m.seen=0;m.en=82;m.mo=r2(50+(m.mo-50)*.4);m.sc=cl(m.sc+6,0,100)}S.at={};S.s=this.c.S.season+1;S.r=0;S.i=0;S.scene=S.ask=null;S.there=null}
   // after the seats have been given out: who has gone
-  clean(left){const S=this.S;if(!S)return;for(const X of[S.gain,S.m])for(const u in X)if(!left.has(u)&&!this.c.wc?.has(u)){if(X===S.m)S.log.push([S.s,null,this.c.D[u]?.last||'',`${this.c.D[u]?this.c.D[u].first+' ':''}stopped racing`,'plain',null]);delete X[u]}}
+  clean(left){const S=this.S;if(!S)return;for(const u in S.ow||{})if(S.ow[u].s!==S.s)delete S.ow[u];for(const X of[S.gain,S.m])for(const u in X)if(!left.has(u)&&!this.c.wc?.has(u)){if(X===S.m)S.log.push([S.s,null,this.c.D[u]?.last||'',`${this.c.D[u]?this.c.D[u].first+' ':''}stopped racing`,'plain',null]);delete X[u]}}
   invited(uid){const e=this.e(uid);return!e.cars&&this.S.m[uid]?.ne!==this.S.s*10+this.S.r&&e.program==null&&e.driver.age>=12&&e.driver.age<=17&&host(this.c,uid)!=null}
   // which program has sent the invitation
   inviter(uid){const p=this.invited(uid)?host(this.c,uid):null;return p==null?null:{p,name:this.c.programs[p].name,scout:SCOUTS[p].name,says:SCOUTS[p].says}}

@@ -302,6 +302,23 @@ Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after l
 - Tests: test/agency/seasons.mjs (money over many seasons), broke.mjs and below.mjs (no money), old.mjs (older saves), ui.cjs (pages), place.cjs (the paddock).
 - **Goals (js/house.js, 1 January 2027).** State `S.go` = `{g:{steps done},off,m:[[first,season,round,who]],s,t:[{k,x,lv,ok,r}],n:{counters of the season},rk:{driver:[place,of]},last,sw,nw}`. `FIRSTS` the twenty firsts, `KIND` the targets (`may` when one makes sense, `end` when it counts on the last day only, `now` the progress), `GIVE` the reputation per level, `STEPS` the guide. `afterRound` is called in days.js `settle`, `newSeason` in `newYear`, `check` after signing and growing, `count(a,'kept')` in bond.js. Every level always gets a target: without a fitting one `pick` falls back to a kept promise, a podium or a win. Pages in js/lane.js (`guideBox`, `guideLine`, `goalsBox`, `goalsPage`). Tests: test/agency/goals.mjs, guide.cjs (clicks through the guide).
 
+## Family money and ambience (1 January 2027)
+- `season()` in js/families.js: `st` is the first round with the new rules (`S.fam.st`, set once per career so that driven rounds stay as they were). `BLOWS` are setbacks. `stop` = round after which the season is over, `single` = money for single rounds only, log keys `blow`, `single`, `stop`, `back`. Own drivers stay at home later than others and never stop in the middle of a season.
+- What the agency pays itself: `S.ow[uid]={s,q,f}` in js/bond.js (`agencyPaid`, `agencyAll`, `agencyDrives`, `roundDue`, `payRound`). It counts in `helpOf` and as payer kind `agency` in `funding()` (js/teams.js). Cleared by `clean()` when the season is over.
+- js/audio.js: birds only with `live` and frames running; `slp` fades the ambience behind menus; `crowd(1)` claps with single `hands`.
+- Test: `DIR=car1 node test/agency/family.mjs <seed> <seasons>`.
+
+## Coolara Ridge
+
+`js/venues/coolara.js`, place 10, record letter `l`, theme `coolara` (ground handled like `ceniza`). 5.43 km, 18 corners, clockwise, +6.5 m on the ridge to -35 m at the creek. Invented land, no map data.
+
+- `lie(x,z,y,d)` is the height of everything beyond 46 m from the road: inside the lap it follows the road's own surface, south of it a creek valley (`base`), sandstone ledges where noise asks for them, far ridges from 1,300 m. `CREEK`, `LANES`, `POND`, `HOME`, `PUMP`, `SHED` are the plan; `wood(x,z,d)` says how close trees stand and drives the ground colour, the billboards and the built trees alike.
+- `maps` packs lanes, creek, trees and billabong into one texture (3 m per pixel; nothing finer than that can be drawn from it).
+- `gums`: gum trees within 124 m of the road are built (leader, limbs, twigs, leaf cards, three levels of detail); further out `species` billboards. In a species entry `lum` is the brightness that counts as full light: a LARGER value makes the tree DARKER; `hue` multiplies and may be above 1.
+- `tube(P,n,o)` is the shared builder for trunks, logs, wires, kangaroos and the wind pump; points are `[x,y,z,radius,flat,colour]`.
+- `iron(H)` paints the corrugated iron for the roof pen of `serraVillage`; `H.pump` turns the wheel; `H.birds` moves the cockatoos; `scarps` are the walls 3 to 5 km away.
+- In `test/cars2/viewpics.cjs` the y of a view counts from the ground.
+
 ## Isla Ceniza (js/venues/ceniza.js, dun_land.js; 1 January 2027)
 - dun_land.js draws two coasts: the headland of Dunmarrow and, with `ISLE` (theme `ceniza`), the closed island `ROUND`; sea level -26 there, -118 at Dunmarrow. Sea, cliffs, far land, birds and mirrors come from dun.js; a venue may hand over its own rock as `H.cliffMat`.
 - `lie` is the height beyond the verge: inside the ring (`inRing`) the crater down to -17, outside lava, `CONES`, salt pans, cliffs. Nothing may fall below the sea inside the island, or the water shows through.

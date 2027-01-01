@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 1 January 2027 – 11:30: birds, clapping, and families that run out of money
+- Asked by the owner: the birds never stopped, clapping sounded like falling water, "Who pays" left out the agency, and families should be able to run out of money.
+- Birds sing only while a session is running, every 14 to 46 seconds, and wind, rain and murmur fade behind a menu or a pause. Clapping is now 36 people, each with their own beat and pitch. Measured, not heard.
+- "Who pays" has a line and a colour for your agency, in the driver page of the menu as well.
+- Setbacks (an engine, lost work, a broken van) can hit a family without a team. In the simulation about one family in eight misses a round in a season and one in thirty ends it early. You can pay a single round for your own driver. Rounds already driven in a running career do not change.
+
 ## 1 January 2027 – 10:12: Circuito Isla Ceniza
 - The owner dropped the name Port Selene (too many ports), chose Isla Ceniza from three new layouts for this round and Coolara Ridge for the next one (Ostermoor), and said yes to the pictures.
 - 5.5 km on a volcanic island: up a ridge of lava, once round the rim of a steaming crater 62 m above the sea, down the same ridge, past a white village and through vineyards in black ash. National, Regional, GP Prospect, GP Challenger and Grand Prix.

@@ -72,7 +72,16 @@ const rungAt=(a,e)=>e.cars?a.c.wc.S.d[e.uid]?.k:a.c.L[e.league].rung,paidFor=(a,
 const book=(a,uid,p,from)=>{const S=a.S,F=S.fl||(S.fl={}),o=F[uid]?.s===p.s?F[uid]:F[uid]={s:p.s,q:Array(10).fill(0)};for(let q=from;q<=(p.one?from:p.to);q++)o.q[q]+=p.one?p.got:p.pay};
 export const paidIn=(a,uid,r)=>{const o=a.S?.fl?.[uid];return o?.s===a.c.S.season?o.q[r]||0:0};
 // what the money is worth to a family that races karts on its own, as a share of the costs of one round
-export const helpOf=(a,uid,r)=>{const e=a.c.E[uid];return e?RACE*paidIn(a,uid,r)/(1770*STEP[a.c.L[e.league].rung]):0};
+export const helpOf=(a,uid,r)=>{const e=a.c.E[uid];return e?(RACE*paidIn(a,uid,r)+agencyPaid(a,uid,r))/roundCost(a,uid):0};
+// ---- what you pay yourself for a kart family, besides sponsors: your backing spread over the rounds that are left, and single rounds paid in full. S.ow[uid]={s,q:[euros per round],f:[rounds that are driven because of it]}. Stays after a contract has ended
+export const roundCost=(a,uid)=>{const e=a.c.E[uid];return e?Math.round(1770*STEP[a.c.L[e.league].rung]/10)*10:0};
+export const agencyPaid=(a,uid,r)=>{const o=a.S?.ow?.[uid];return o?.s===a.c.S.season?o.q[r]||0:0};
+export const agencyAll=(a,uid)=>{const o=a.S?.ow?.[uid];return Math.max(o?.s===a.c.S.season?o.q.reduce((x,y)=>x+y,0):0,a.S?.m[uid]?backNow(a,uid)?.v||0:0)};
+export const agencyDrives=(a,uid,r)=>{const o=a.S?.ow?.[uid];return o?.s===a.c.S.season&&!!o.f?.includes(r)};
+const payOwn=(a,uid,from,to,v)=>{const S=a.S,F=S.ow||(S.ow={}),o=F[uid]?.s===a.c.S.season?F[uid]:F[uid]={s:a.c.S.season,q:Array(10).fill(0),f:[]};for(let q=from;q<=to;q++){o.q[q]+=Math.round(v/(to-from+1));if(!o.f.includes(q))o.f.push(q)}a.c.refam?.(uid)};
+// the family has no money for the next round: null, or what it costs and whether you can pay
+export function roundDue(a,uid){const e=a.c.E[uid],S=a.S,r=a.c.S.round;if(!e||!S?.m[uid]||a.c.over||a.locked||!a.c.absent(e,r))return null;const cost=roundCost(a,uid);return{cost,r,no:S.money<cost?`${eur(cost-Math.max(0,S.money))} missing`:null}}
+export function payRound(a,uid){const x=roundDue(a,uid);if(!x||x.no)return false;const e=entry(a,uid);a.S.money-=x.cost;payOwn(a,uid,x.r,x.r,x.cost);move(a,uid,'tr',4,`You paid round ${x.r+1} when the family could not`,'pr');a.write(uid,`You pay round ${x.r+1} for ${e.driver.first}: ${eur(x.cost)}. The family had no money for it`,'good',null);a.touch();a.c.V++;a.c.save();return true}
 // sets of new tyres the family can add in round r
 export const setsOf=(a,uid,r)=>{const e=entry(a,uid);return!e||paidFor(a,uid)?0:Math.min(2,Math.floor(RACE*paidIn(a,uid,r)/SET[rungAt(a,e)]))};
 const save_=(a,uid,v)=>{const m=a.S.m[uid];m.fu=Math.round((m.fu||0)+v*(paidFor(a,uid)?1:1-RACE))};
@@ -88,7 +97,7 @@ export function settled(a,uid){const m=a.S?.m[uid];if(!m||!backed(a,uid))return;
 // the season is over: a sponsor for the whole season stays when the results were good
 export function renew(a,uid,s){const m=a.S.m[uid],g=mean(entry(a,uid)?.grades?.filter(fin)||[]),L=(m.sp||[]).filter(p=>p.s===a.S.s&&p.pay&&p.to>8&&p.to>p.r+3);m.sp=[];for(const p of L){const ok=g>=6.2;if(ok){const q={f:p.f,pay:p.pay,s,r:-1,to:9,got:0};m.sp.push(q);book(a,uid,q,0)}a.write(uid,ok?`${p.f} stays as a sponsor for another season`:`${p.f} does not go on as a sponsor. They had hoped for better results`,ok?'good':'bad',null)}}
 // saves from before 29 December 2026: a one-off payment did not count as a sponsor, and a family's own sponsor neither
-export function mend(a){const S=a.S;if(!S||S.sm>1)return;if(!S.sm)mend1(a);S.sm=2;if(S.s===a.c.S.season&&!S.fl)for(const uid of a.ids){for(const p of S.m[uid].sp||[])if(p.s===S.s&&p.pay)for(let q=S.r;q<=p.to;q++)book(a,uid,{...p,to:q},q);a.c.refam?.(uid)}deals(a,true)}
+export function mend(a){const S=a.S;if(S&&S.s===a.c.S.season&&r0(a)<10)for(const uid of a.ids){const b=backNow(a,uid);if(b&&a.c.E[uid]&&S.ow?.[uid]?.s!==S.s)payOwn(a,uid,r0(a),9,Math.round(b.v*(10-r0(a))/Math.max(1,10-b.r)))}if(!S||S.sm>1)return;if(!S.sm)mend1(a);S.sm=2;if(S.s===a.c.S.season&&!S.fl)for(const uid of a.ids){for(const p of S.m[uid].sp||[])if(p.s===S.s&&p.pay)for(let q=S.r;q<=p.to;q++)book(a,uid,{...p,to:q},q);a.c.refam?.(uid)}deals(a,true)}
 function mend1(a){const S=a.S;for(const uid of a.ids){const m=S.m[uid],K=(S.log||[]).filter(x=>x[5]===uid&&x[0]===S.s&&/(They agree on the spot|They pay for the day and love it)\./.test(x[3]));if(m.deal>0)(m.sp||(m.sp=[])).push({f:firmFor(a,uid,'old'),pay:m.deal,s:S.s,r:S.r-1,to:9,got:0});else if(K.length)(m.sp||(m.sp=[])).push({f:firmFor(a,uid,'old'),pay:entry(a,uid).cars?190:110,s:S.s,r:S.r-1,to:Math.min(9,S.r+3),got:0});delete m.deal;if(!backed(a,uid)&&!K.length)continue;let n=0;for(const p of m.pr||[])if(p.k==='sponsor'&&p.s===S.s){if(p.st===2){p.st=1;n++;move(a,uid,'tr',14,'The sponsor counts after all','psponsor');fame(a,7,`You kept your word to ${entry(a,uid).driver.last}`)}else if(!p.st)close(a,uid,p,true)}if(n){if(m.hurt==='sponsor')m.hurt=null;a.write(uid,'The sponsor counts after all, and the promise is kept','good',null)}}}
 // ---- contracts with a kart team, a factory, a junior program or a race team. The agency gets a share of what they are worth: at the signature and after every round.
 // m.ct={k,key,who,b:value the kind of seat is worth,v:value of a season,s,r:signed,n:seasons left,ys:season it was last looked at,h:[[season,round,value,why]]}, m.pf: how last season went, m.inc={s,p:prizes,c:contracts}
@@ -98,13 +107,14 @@ const rate0=(a,uid)=>{const e=entry(a,uid);return(e?.cars&&RATE[rungAt(a,e)])||.
 export const rate=(a,uid)=>rate0(a,uid)+backs(a,uid).length*MORE;
 // ---- backing: you pay a season of coaching and tyres for a driver and get a bigger share for three seasons. m.bk=[{s,r,v:paid,g:what the bigger share has brought so far}]
 const STAKE={cadet:3000,junior:4500,kz2:7000,kz:8500,nat:16000,reg:24000,pro:38000,cha:70000,aur:16000,end:45000,oval:80000,volt:75000},MORE=.04,YEARS=3;
+const r0=a=>a.c.S.round+(a.locked?1:0);
 // those that still bring a bigger share, and the one that pays this season
 export const backs=(a,uid)=>(a.S?.m[uid]?.bk||[]).filter(b=>a.S.s<b.s+YEARS);
 export const backNow=(a,uid)=>backs(a,uid).find(b=>b.s===a.S.s);
 export function stake(a,uid){const S=a.S,m=S?.m[uid],e=entry(a,uid);if(!m||!e)return null;const v=STAKE[rungAt(a,e)],r=a.c.S.round+(a.locked?1:0),cost=v?Math.round(v*(10-r)/1000)*100:0,now=backNow(a,uid),L=backs(a,uid);
   const no=now?'Backed this season':!v?'A Grand Prix team pays for everything':r>6||a.c.over?'Too late for this season':m.tr<40?`${e.driver.first} does not trust you enough`:S.money<cost?`${eur(cost-Math.max(0,S.money))} missing`:null;
   return{cost,no,now,more:Math.round(MORE*100),rate:Math.round(rate(a,uid)*100),last:S.s+YEARS-1,L:(m.bk||[]).map(b=>({s:b.s,v:b.v,g:b.g,on:S.s<b.s+YEARS,to:b.s+YEARS-1}))}}
-export function back(a,uid){const x=stake(a,uid);if(!x||x.no)return false;const S=a.S,m=S.m[uid],e=entry(a,uid);S.money-=x.cost;(m.bk||(m.bk=[])).push({s:S.s,r:a.c.S.round,v:x.cost,g:0});if(m.bk.length>6)m.bk.shift();move(a,uid,'tr',wants(a,uid).includes('money')?9:6,'You put your own money into the season','bk');move(a,uid,'mo',4,'Somebody believes in it','bk2');a.write(uid,`You back ${e.driver.first} with ${eur(x.cost)}. Your share is ${Math.round(rate(a,uid)*100)}% until the end of season ${x.last}`,'good',null);a.touch();a.c.save();return true}
+export function back(a,uid){const x=stake(a,uid);if(!x||x.no)return false;const S=a.S,m=S.m[uid],e=entry(a,uid);S.money-=x.cost;(m.bk||(m.bk=[])).push({s:S.s,r:a.c.S.round,v:x.cost,g:0});if(m.bk.length>6)m.bk.shift();if(a.c.E[uid]&&r0(a)<10)payOwn(a,uid,r0(a),9,x.cost);move(a,uid,'tr',wants(a,uid).includes('money')?9:6,'You put your own money into the season','bk');move(a,uid,'mo',4,'Somebody believes in it','bk2');a.write(uid,`You back ${e.driver.first} with ${eur(x.cost)}. Your share is ${Math.round(rate(a,uid)*100)}% until the end of season ${x.last}`,'good',null);a.touch();a.c.save();return true}
 export const prize=(a,uid,pos)=>{const e=entry(a,uid);return Math.round((pos<=3?1000-(pos-1)*200:pos<=10?420:pos<=(e.cars?15:20)?260:pos<=36&&!e.cars?160:0)*((e.cars&&PR[rungAt(a,e)])||1)/10)*10};
 // the arrangement the driver has today: who with, and what a seat like that is worth in a season
 function terms(a,uid){const c=a.c,e=entry(a,uid);if(!e)return null;const pr=e.program;

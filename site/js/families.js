@@ -8,16 +8,20 @@ const JOBS=[['runs a small garage',.9],['sells insurance',.85],['owns a café',.
 export const FIRMS=[['Hollis Tyres','tyres'],['Baxter Garage','tyres'],['Corner Bakery','cash'],['Mill Road Autos','fuel'],['Petra Flooring','cash'],['Delmar Plumbing','cash'],['Nordhus Tools','cash'],['Lakeside Café','cash'],['Osric Fuels','fuel'],['Tanner Roofing','cash'],['Vela Pizza','cash'],['Kestle Windows','cash'],['Orchard Vets','cash'],['Rundle Transport','fuel'],['Birch Lane Dental','cash'],['Fenwick Paints','cash'],['Marlo Electric','cash'],['Quayside Fish','cash'],['Stubbs Haulage','fuel'],['Harrow Gym','cash'],['Alder Kitchens','cash'],['Penrose Tyres','tyres'],['Copper Kettle','cash'],['Dunmore Glass','cash']];
 export const GIVES={cash:'money',tyres:'new tyres',fuel:'fuel'};
 const VALUE={cash:.17,tyres:.2,fuel:.09},ROUNDS=10;   // share of what a round costs the family
+// what can go wrong in a year: each costs the family as much as one to four rounds
+export const BLOWS=['The engine failed and had to be replaced','A parent lost a part of the work','The van broke down for good','A bad accident bent the frame, and a new one was needed','The rent went up, and racing had to wait','The firm of the family had a poor spring','Hospital bills in the family'];
 const LEANS=.8;                                       // a round on used tyres costs this much of a full one
 
 export function parents(seed,uid){const R=rng(`${seed}/${uid}/parents`),u=R(),who=u<.43?'father':u<.8?'mother':u<.92?'grandfather':'aunt',j=JOBS[Math.floor(R()*JOBS.length)];return{who,job:j[0],knows:j[1],keen:.7+R()*.6,wealth:R()}}
 
 /* One season of one family up to round r (0-based, not included). o: {seed,season,uid,pos (places so far),size,like 0..1,home (ordinary|funded|racing), seat: begins the season in a team, solo(q) is on its own money in round q,
    from: first round the rules apply to, keep: [firm,left] a deal carried over from last season, mine(q): a driver of the viewer in round q, who never stays at home, help(q): what sponsors found by the agency add in round q, in rounds}
+   st: first round in which a family can run out of money altogether (stop: the round from which the driver no longer races) or pays for single rounds only; paid(q): the agency pays this round, so it is driven.
    r-1 is the round about to be driven, so its search and its choice are known. Returns {deals:[{firm,kind,value,from,to,end}],lean[],gone[],asked,no,left (money in rounds),short} */
-export function season(o,r){const P=parents(o.seed,o.uid),A=[],lean=[],gone=[],rich=o.home!=='ordinary',f=Math.min(o.from||0,ROUNDS),log=[];let asked=0,no=0;
+export function season(o,r){const P=parents(o.seed,o.uid),A=[],lean=[],gone=[],rich=o.home!=='ordinary',st=o.st??99,f=Math.min(o.from||0,ROUNDS),log=[];let asked=0,no=0,stop=null;
   let money=(rich?1.6:.76+.42*P.wealth+.10*rng(`${o.seed}/${o.season}/${o.uid}/year`)()+(o.seat?.17:0))*(ROUNDS-f);
   const live=q=>A.filter(d=>d.from<=q&&(d.end==null||q<d.end)),sign=(q,i,n,old)=>{const d={firm:FIRMS[i][0],i,kind:FIRMS[i][1],value:VALUE[FIRMS[i][1]],from:q,to:Math.min(ROUNDS,q+n),end:Math.min(ROUNDS,q+n),old:!!old};A.push(d);return d};
+  const B=rng(`${o.seed}/${o.season}/${o.uid}/blow`),blow=!rich&&B()<.17+.17*(1-P.wealth)?{q:1+Math.floor(B()*7),v:1.5+B()*3.2,i:Math.floor(B()*BLOWS.length)}:null;let hit_=null;
   if(o.keep)sign(f,o.keep[0],o.keep[1],true);
   for(let q=f;q<r;q++){const R=rng(`${o.seed}/${o.season}/${o.uid}/ask/${q}`),L=live(q),x=o.pos.slice(Math.max(0,q-3),q),best=x.length?Math.min(...x):o.size/2,av=x.length?x.reduce((a,b)=>a+b,0)/x.length:o.size/2;
     // the sponsors they have: a run of poor results costs one now and then
@@ -27,11 +31,18 @@ export function season(o,r){const P=parents(o.seed,o.uid),A=[],lean=[],gone=[],r
       for(let k=0;k<tries&&hit<0;k++){asked++;if(R()<p)hit=Math.floor(R()*FIRMS.length);else no++}
       if(hit>=0&&!A.some(d=>d.i===hit)){const d=sign(q,hit,3+Math.floor(R()*6));log.push({round:q,key:'spon',i:hit,n:d.to-q})}}
     const D=live(q),help=D.reduce((a,d)=>a+d.value,0),tyres=D.some(d=>d.kind==='tyres'),solo=o.solo(q);money+=help+(o.help?.(q)||0);
-    if(!solo||rich){money-=1;continue}
+    if(blow&&blow.q===q&&q>=st&&solo){money-=blow.v;hit_=blow;log.push({round:q,key:'blow',i:blow.i})}
+    if(!solo||rich){money-=1;stop=null;continue}
     const a=money/(ROUNDS-q);   // what is there for each round still to come
-    if(!o.mine(q)&&q>=3&&a<.62&&q<ROUNDS-1&&gone.at(-1)!==q-1&&R()<.55){gone.push(q);continue}
+    if(q>=st){const mine=o.mine(q),paid=o.paid?.(q),b=R(),two=gone.at(-1)===q-1&&gone.at(-2)===q-2;
+      if(stop!=null){if(mine||paid||D.length&&a>.5){stop=null;log.push({round:q,key:'back'})}else{gone.push(q);continue}}
+      // nothing left and nobody to help: the season is over for this family
+      if(!mine&&!paid&&q>=4&&q<ROUNDS-1&&a<.50&&gone.length&&!D.length&&b<.45){stop=q;gone.push(q);log.push({round:q,key:'stop'});continue}
+      // money for single rounds only: they stay at home and save for the next one. A driver of the viewer stays at home later than others
+      if(!paid&&q>=(mine?2:3)&&a<(mine?.46:.62)&&!two&&b<(mine?.8:.62)){if(!gone.length)log.push({round:q,key:'single'});gone.push(q);continue}}
+    else if(!o.mine(q)&&q>=3&&a<.62&&q<ROUNDS-1&&gone.at(-1)!==q-1&&R()<.55){gone.push(q);continue}
     if(a<.9&&!tyres&&q>=1&&R()<.62){lean.push(q);money-=LEANS}else money-=1}
-  return{who:P.who,job:P.job,deals:A,now:live(Math.max(f,Math.min(r,ROUNDS)-1)),lean,gone,asked,no,log,left:money,per:r<ROUNDS?money/(ROUNDS-r):null,short:!rich&&(r<ROUNDS?money/(ROUNDS-r)<.75:money<-.35)}}
+  return{who:P.who,job:P.job,deals:A,now:live(Math.max(f,Math.min(r,ROUNDS)-1)),lean,gone,stop,blow:hit_&&{round:hit_.q,text:BLOWS[hit_.i]},single:stop==null&&!rich&&gone.length>0&&r<ROUNDS&&money/(ROUNDS-r)<.62,asked,no,log,left:money,per:r<ROUNDS?money/(ROUNDS-r):null,short:!rich&&(r<ROUNDS?money/(ROUNDS-r)<.75:money<-.35)}}
 
 // ---- who a driver looks up to, and who else in the family races. Nothing is stored: it follows from the driver, so it is the same every time.
 // Relatives are found among drivers with the same surname and country: a pair of them is related or not for good, whatever else changes around them.
