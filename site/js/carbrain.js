@@ -99,7 +99,8 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),.
       // ---- nose to tail: never faster than what can still be braked away, and the speed the car ahead had at this very spot
       if(ds>LEN*.55){const own=s||k.tgt===o&&k.ph>0,pq=Math.abs(dq+latv*(k.ext&&k.ph&&k.tgt===o?cl(gp/Math.max(1,rv),.4,1.2):.4)),yieldTo=ds>LEN*.6&&(turn!==0||zn<v*1.2)&&s!==(turn||Z.s)&&!(k.tgt===o&&k.ph>1),blk=yieldTo?aq<6:own?Math.min(aq,pq)<1.88:Math.min(aq,pq)<2.25||Math.abs(k.dv-o.dv)<1.7||ds>30&&rv>4;
         const same=(quick&&o.stage==='fly'&&ds>v*.85||racing&&!qw&&!o.fin&&!o.stop&&ds>v*1.25)&&c.vf>.72*this.V[c.fi];                 // both at full speed: he brakes where I will brake, no reason to lift. Without this a race strung out at four seconds a car, because everybody lifted on the straight while the one ahead stood in the hairpin
-        if(blk&&!same&&!pass){const set=k.ph===1&&k.tgt===o&&!(k.mvr.swing&&aq<1.9&&Math.min(zn,nb)<v*1.2)||k.run===o,g=gp-(set?1.7:1.5+MRG+.022*v*(this.t<40?1.35*OP.gap:1)+(CS.room||0)*Math.max(0,v-42)*(zn<v*1.4||Math.abs(kA)>.004?1:0))-(yieldTo&&aq>2?2.5:0)-(this.live&&!slowly?6:0)-(home?8:0)-.6*wet;
+        const out_=k.ph===1&&k.tgt===o&&zn>v*.9&&gp>.2&&latv*k.side>.5&&(1.95-k.side*dq)/(latv*k.side)<(gp-.4)/Math.max(.2,rv);
+        if(blk&&!same&&!pass&&!out_){const set=k.ph===1&&k.tgt===o&&!(k.mvr.swing&&aq<1.9&&Math.min(zn,nb)<v*1.2)||k.run===o,g=gp-(set?1.7:1.5+MRG+.022*v*(this.t<40?1.35*OP.gap:1)+(CS.room||0)*Math.max(0,v-42)*(zn<v*1.4||Math.abs(kA)>.004?1:0))-(yieldTo&&aq>2?2.5:0)-(this.live&&!slowly?6:0)-(home?8:0)-.6*wet;
           const tb=o.tt[ix]>0&&!o.spin&&!o.out&&!o.dmg?.limp?this.t-o.tt[ix]:0,far=tb<9?cl((tb-.42)/.45,0,1)*FAR:0; // who is half a second or more behind may brake where the car ahead braked: the metres shrink, the seconds stay
           const cv=c.vf+cl(c.ax,-20,0)*.30+(set?0:cl((o.vt??c.vf)-c.vf,-6,0)*.35);cap=Math.min(cap,g>0?cv+Math.sqrt(2*(quick?7:zn<v*1.6||Math.abs(kA)>.004?(set?CLS:CLZ)+far:set?5:3.6)*mu0*g):cv-(own&&set?.4:.8)-cl(-g,0,2)*1.7);
           const ta=o.tt[ix];if(ta>0&&this.t-ta<2.2&&!set){const cell=mod(ix+Math.round(v*.13/DS)),gs=this.t-ta,des=Math.max(k.fd+.10*wet+(home?.4:0)+(this.live?.5:0)+k.ran*.5,(LEN+(k.ph?1.8:3.2))/Math.max(6,v)),r=o.tt[cell]>ta?cell:c.fi,vf=o.tr[r]+Math.max(gs-des,gs<.22?-.3:-EASE)*v*(1.0+.3*Math.min(0,q.aw));
@@ -115,10 +116,14 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),.
     k.run=null;if(globalThis.TOWLOG){k.znD=zn;k.agD=A?ag-LEN:99;k.AD=A;k.npD=nPair;k.offD=off}
     // a run out of the tow ends at the next brakes, also where they are no place to pass: who is not alongside by then falls in behind
     if(k.ph===1&&k.mvr.swing&&nb<v*.3&&ag>LEN*.75&&A===k.tgt&&zn>v)this.endMove(k,'abort');
+    // the side I picked is closing: the one ahead has drifted across, or I am stuck behind his wheel. With road left I go for the other one, foot down
+    if(k.ph===1&&k.mvr.swing&&A===k.tgt&&zn>v*1.5&&nb>v*.9&&ag>LEN*.9&&this.t-k.mvr.t>.5&&(k.mvr.sw||0)<2&&nPair<2&&(this.t-(k.mvr.swT||0))>1.3){
+      const s=-k.side,w=A.b.d+s*SEP,sep=k.side*(b.d-A.b.d),shut=Math.abs(A.b.d+k.side*SEP)>EDGE+.35||sep<1.5&&k.side*(A.b.vl+(wrap(A.b.yaw-Math.atan2(A.b.tx,A.b.tz)))*A.b.vf)>.45||sep<1.35&&this.t-k.mvr.t>1.5;
+      if(shut&&Math.abs(w)<EDGE+.2&&!O.some(o=>{if(o===k||o===A||o.rail)return false;const x=near(o.b.dist-me);return x>-LEN-2-Math.max(0,o.b.vf-v)*1.2&&x<ag+LEN+3&&Math.abs(o.b.d-w)<2.3})){k.side=s;k.ext=s!==Z.s;k.mvr.out=k.ext;k.mvr.sw=(k.mvr.sw||0)+1;k.mvr.swT=this.t}}
     if(k.ph)this.move(k,zn,zi,v,off);
     else if(A&&racing&&!A.fin&&!A.out&&this.t>9&&(zi!==k.zDone||nb>v*1.5)&&k.cool<=0&&off<-.3&&!wild&&k.errT<=0&&nPair<2&&!(this.scHold(k)||this.yellowAt(b.s,zn))){
       const back=k.lostTo===A&&this.t-k.lostAt<14,g=ag-LEN;
-      if(k.zone!==zi){k.zone=zi;k.zRoll=(R()+R()-1)*cl(1.3-.6*q.ovt-.3*q.exp,.2,3);k.zN=R();k.zO=R()<cl(.20+OUTS*(.28*outer(Z,this.V)+.08*q.ag+.09*q.ovt+.05*m5+.12*wet)+(A.def>0?.35+.2*q.ovt:0),.01,.75);k.hunt=R()<cl((push?.92:.22)+.15*q.ag+.10*q.ovt+.10*m5+(back?.25:0)+(k.rel&&k.rel[A.i]?.25*k.rel[A.i].h:0)-.22*Z.hard,.05,.95)}
+      if(k.zone!==zi){k.zone=zi;k.zRoll=(R()+R()-1)*cl(1.3-.6*q.ovt-.3*q.exp,.2,3);k.zN=R();k.zO=R()<cl(.20+OUTS*(.28*outer(Z,this.V)+.08*q.ag+.09*q.ovt+.05*m5+.12*wet)+(A.def>0?.35+.2*q.ovt:0),.01,.75);k.hunt=R()<cl((push?.92:.22)+.15*q.ag+.10*q.ovt+.10*m5+(back?.25:0)+(k.rel&&k.rel[A.i]?.25*k.rel[A.i].h:0)-.22*Z.hard+(k.last>0&&A.last>0&&k.lap>2?cl((A.last-k.last-.1)*.9,0,.5):0),.05,.95)}
       const kx=Math.max(Math.abs(kA),Math.abs(at(K1,me)),zn>v*1.4?Math.abs(at(K1,me+v*.9)):0),calm=kx<.006,rv=v-A.b.vf,TT=zn/Math.max(15,.5*(v+W.V[Z.i]));
       if(k.hunt&&calm&&zn>40&&g<v*.55)k.run=A;
       if(zi!==k.zDone&&k.zNo!==zi&&calm&&zn>22&&zn<v*7&&(k.hunt||g<1.5)&&g<v*.45){
@@ -128,8 +133,8 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),.
             if(free&&(g<1.6+Math.max(0,rv)*(s===-Z.s?2.1:1.1)||zn<v*1.6&&g<LEN)){k.ph=1;k.tgt=A;k.side=s;k.pT=0;k.hit=0;k.mz=zi;k.ext=s!==Z.s;k.race.attempts++;k.mvr={t:this.t,id:k.id,tgt:A.id,out:k.ext,pull:zn,ds:ag,pred,roll:k.zRoll,rv0:rv,z:zi,sbs:0}}}
           else k.zNo=zi}}
       // the tow carries me up to the gearbox with road left before the brakes: out to one side, inside first, else round the outside, never the brake pedal behind him
-      if(!k.ph&&calm&&rv>.7&&g<1.8+rv*1.8&&g>.4+rv*.35&&v>32&&this.t>20&&zn>v*1.7&&nb>v*1.1&&nPair<1&&!back){
-        let s=0;for(const c of[A.def>0?-Z.s:Z.s,A.def>0?Z.s:-Z.s]){const want=A.b.d+c*SEP;if(Math.abs(want)>EDGE+.2)continue;let ok=true;for(let e=-4;e<=4&&ok;e++){const o=O[(k.ri+e+nk*4)%nk];if(o===k||o===A||o.rail)continue;const x=near(o.b.dist-me);if(x>-LEN-2-Math.max(0,o.b.vf-v)*1.2&&x<ag+LEN+3&&(Math.abs(o.b.d-want)<2.2||x<LEN+1&&(o.b.d-b.d)*(want-b.d)>0&&Math.abs(o.b.d-b.d)<Math.abs(want-b.d)+2.2))ok=false}if(ok){s=c;break}}
+      if(!k.ph&&calm&&rv>.7&&g<2.6+rv*2.3&&g>.4+rv*.35&&v>32&&this.t>20&&zn>v*1.7&&nb>v*1.1&&nPair<1&&(!back||zn>v*3)){
+        let s=0;for(const c of this.sides(k,A,Z,v)){const want=A.b.d+c*SEP;if(Math.abs(want)>EDGE+.2)continue;let ok=true;for(let e=-4;e<=4&&ok;e++){const o=O[(k.ri+e+nk*4)%nk];if(o===k||o===A||o.rail)continue;const x=near(o.b.dist-me);if(x>-LEN-2-Math.max(0,o.b.vf-v)*1.2&&x<ag+LEN+3&&(Math.abs(o.b.d-want)<2.2||x<LEN+1&&(o.b.d-b.d)*(want-b.d)>0&&Math.abs(o.b.d-b.d)<Math.abs(want-b.d)+2.2))ok=false}if(ok){s=c;break}}
         if(s){k.ph=1;k.tgt=A;k.side=s;k.pT=0;k.hit=0;k.mz=zi;k.ext=s!==Z.s;k.race.attempts++;k.mvr={t:this.t,id:k.id,tgt:A.id,out:k.ext,pull:zn,ds:ag,pred:0,roll:0,rv0:rv,z:zi,sbs:0,swing:true}}}
       if(zn<14)k.zDone=zi}
     if(zn>120&&k.ph===0){if(zi!==k.zDone)k.zDone=-1;if(zi!==k.zNo)k.zNo=-1}
@@ -158,7 +163,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),.
     if(this.sc&&!k.ph&&!nPair)want+=this.scWeave(k,me,v);
     want=cl(want,lo,hi);want=cl(want,-edge-e1,edge-e1);const er=k.errT>0?k.err:0;if(er===2){const w=k.lap<=1&&k.t1n>.6?3.4:1.5;want=cl(dHere-Math.sign(at(K1,me)||1)*.8,-HALF-w-e1,HALF+w-e1)}
     if(qw&&aside&&k.aE!==undefined)k.dv-=e1-k.aE;if(qw)k.aE=aside?e1:undefined;                                                    // out of the way: a place on the road, not an offset to a line that swings across it
-    {const w0=urgent>=1?2.6:urgent>0?2.3:qw&&aside?1.7:k.ph===1&&k.ext?2.7:k.ph?1.9:nPair?1.8:k.def>0?1.5:1.15,am=(urgent>=1?9:urgent>0||qw&&aside?6:k.ph===1&&k.ext?7:4)*cl(v/25,.25,1);let a=cl(w0*w0*(want-k.dv)-2*w0*k.dvv,-am,am);const jm=(urgent>=1?40:18)*ADT;
+    {const w0=urgent>=1?2.6:urgent>0?2.3:qw&&aside?1.7:k.ph===1&&(k.ext||k.mvr.swing)?2.7:k.ph?1.9:nPair?1.8:k.def>0?1.5:1.15,am=(urgent>=1?9:urgent>0||qw&&aside?6:k.ph===1&&(k.ext||k.mvr.swing)?7:4)*cl(v/25,.25,1);let a=cl(w0*w0*(want-k.dv)-2*w0*k.dvv,-am,am);const jm=(urgent>=1?40:18)*ADT;
       k.dva+=cl(a-k.dva,-jm,jm);k.dvv+=k.dva*ADT;k.dvv=cl(k.dvv,-.12*v-.3,.12*v+.3);k.dv+=k.dvv*ADT;const e=(qw&&aside?b.d-e1:dHere)-k.dv;if(Math.abs(e)>1.6){k.dv+=(Math.abs(e)-1.6)*Math.sign(e)*.08;k.dvv*=.95}}
 
     // ---- concentration: now and then it goes wrong in a braking zone
@@ -251,6 +256,8 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),.
     return t.d},
 
   // an attack: 1 pulling out and drawing alongside, 2 committed on the brakes, 3 settling it on the way out
+  // which side first: the inside of the next bend, unless he sits there, drifts that way or there is plainly more road on the other side
+  sides(k,A,Z,v){const s=Z.s,b=k.b,c=A.b,go=at(E1,c.dist+v*1.6)-at(E1,c.dist),f=q=>(q===s?.9:0)+.55*(EDGE-Math.abs(c.d+go*.6+q*SEP))*(Math.abs(c.d+go*.6+q*SEP)>EDGE?2:.35)-.5*q*go+.45*q*(b.d-c.d)-(A.def>0&&q===s?3:0);return f(s)>=f(-s)?[s,-s]:[-s,s]},
   move(k,zn,zi,v,off){const o=k.tgt,g=near(o.b.dist-k.b.dist);k.pT+=ADT;if(Math.abs(g)<LEN)k.mvr.sbs+=ADT;
     if(k.fin||o.fin||off>.6||k.errT>1||o.spin||o.out){this.endMove(k,g<-LEN*.8?'pass':'lost');return}
     if(g<-LEN-.8){this.endMove(k,'pass');return}

@@ -2,6 +2,11 @@
 
 Times are New York time.
 
+## 1 January 2027 – 01:42: a blocked car tries the other side
+- The owner saw an F4 driver, half a second quicker, lift 300 m before turn one because the car ahead was in the middle of the road. Cause: the inside was always tried first, also when the car ahead drifted that way, and the step sideways came too late, so the driver lifted in the middle of it.
+- Cars now pull out earlier, choose the side with more road (`sides` in js/carbrain.js), keep the throttle down while the step sideways is quick enough, and change to the other side up to twice if theirs closes. A driver who is clearly quicker over a lap attacks more often.
+- test/cars2/duel.mjs (a quicker car behind a slower one): Auerwald National 3 of 6 passed before, 6 of 6 now; lifting 37 s before, 6 s now. 18 full races: overtakes 798 to 970, contacts 178 to 179, cars out 23 to 19.
+
 ## 1 January 2027 – 00:06: the winner celebrates most
 - The owner asked for it: until now the top three celebrated equally often and equally long.
 - The winner now celebrates for about four seconds, again and again on the slow lap. New in cars: both fists up through the halo. Spreading both arms, rising from the seat, holding the helmet and one finger belong to the winner alone.

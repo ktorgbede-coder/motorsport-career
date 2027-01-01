@@ -394,3 +394,6 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - **Trophies and cups** make their surface from their mesh: `thing(o,q,p,k)`.
 - **Tyre stops.** `hold2` right hand on the pistol grip, left hand on the top handle; `wheel` a palm on each side of the tread; `bar` the jack handle. The gun sinks to the ground and comes up again (`m.gunUp`, `m.gunLow`). If the gun or jack model changes, change the measures in these functions too.
 - Look at it with test/hands: car.cjs (wheel), cup.js (podium), stop.cjs (tyre stop, wheel 0 to 3 or jack j1/j-1).
+
+## Passing on a straight (cars)
+`k.mvr.swing` is the run out of the tow. `sides(k,A,Z,v)` orders the two sides: the inside of the next bend counts for something, but where the car ahead will be in a second and a half counts more. While `out_` holds (the step sideways will be done before the gap is) the follower does not lift. If the lane closes, `k.side` flips, at most twice per attempt (`k.mvr.sw`). Check with test/cars2/duel.mjs and tow.mjs.
