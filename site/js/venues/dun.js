@@ -2,7 +2,7 @@
 // houses, a round tower with the ruin of an abbey, a lighthouse on the point. dun_land.js: coast, heights, fields, lanes. Built by carworld.js; the houses with the tools of serra_town.js.
 import {vec2,vec3,vec4,float,texture,attribute,varying,mix,smoothstep,normalize,length,floor,fract,sin,cos,abs,uv,time,positionWorld,positionGeometry,cameraPosition,cameraViewMatrix,normalWorldGeometry,normalMap,atan,asin,step,dot,pow,max,min,exp,fwidth} from 'three/tsl';import {uniform} from '../shared.js';
 import {serraVillage} from './serra_town.js';
-import {SEA,EDGE,STACKS,FIELDS,LANES,VILLAGE,LIGHT,TOWER,FARMS,coastD,laneD,lie,ss,vn} from './dun_land.js';
+import {SEA,EDGE,STACKS,MID,NEAR,FIELDS,LANES,VILLAGE,LIGHT,TOWER,FARMS,coastD,laneD,lie,ss,vn} from './dun_land.js';
 import {track as T0,ground} from '../track.js';
 const PI=Math.PI,ROLL=.45,rnd=R=>(a,b)=>a+(b-a)*R();let den=null,FM=null,KP=[],GY=()=>0;
 const kept=(x,z,m=0)=>KP.some(q=>Math.hypot(x-q[0],z-q[1])<q[2]+m),pit=(x,z)=>x>-268&&x<268&&z>-262&&z<44;
@@ -105,14 +105,14 @@ function cliffs(H){const{THREE,add}=H,mat=cliffMat(H),mt=landMat(H);
     for(let c=0;c<(closed?C:C-1);c++){const a=base[c],b=base[(c+1)%C];for(let r=0;r<R-1;r++){const A=a+r,B=b+r;if(col[c].length/5<=r+1&&col[(c+1)%C].length/5<=r+1)break;g.i.push(A,A+1,B,B,A+1,B+1)}}
     const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));o.setAttribute('cq',new THREE.Float32BufferAttribute(g.q,2));o.setIndex(g.i);o.computeVertexNormals();const nn=o.attributes.normal.array;for(let i=0;i<nn.length;i++)nn[i]*=-1;/* they must look out to sea */return o};
   const E=EDGE.map(e=>[e[0],e[1],e[2],e[3],e[4],topOf(H,e[0]-e[2]*2,e[1]-e[3]*2)]);let tris=0;
-  for(let i=0;i<E.length-1;){const near=Math.hypot(E[i][0]+150,E[i][1])<1350;let j=i;while(j<E.length-1&&j-i<90&&(Math.hypot(E[j][0]+150,E[j][1])<1350)===near)j++;const L=E.slice(i,j+1),g=line(L,false,near?13:26,!near);tris+=g.index.count/3;const o=add(g,mat,false,true);o.name='cliffs';
+  for(let i=0;i<E.length-1;){const near=Math.hypot(E[i][0]-MID[0],E[i][1]-MID[1])<NEAR;let j=i;while(j<E.length-1&&j-i<90&&(Math.hypot(E[j][0]-MID[0],E[j][1]-MID[1])<NEAR)===near)j++;const L=E.slice(i,j+1),g=line(L,false,near?13:26,!near);tris+=g.index.count/3;const o=add(g,mat,false,true);o.name='cliffs';
     // the turf runs out to the edge
     if(near){const q={p:[],n:[],i:[]},W=[24,18,12,8,4.5,2,.6,-.35];L.forEach(([x,z,nx,nz,s,top],c)=>{W.forEach((d,k)=>{const X=x-nx*d,Z=z-nz*d,y=k<5?H.gy(X,Z)+(k?.14:-.5):top+(k===7?-.35:.12)+.12*Math.sin(s*1.7+k);q.p.push(X,k<5&&coastD(X,Z)<3?top:y,Z);const l=k>5?.45:.05;q.n.push(nx*l,1-l*.3,nz*l);if(c&&k){const o=c*W.length+k;q.i.push(o-W.length-1,o-W.length,o-1,o-W.length,o,o-1)}})});const o=add(landGeo(H,q),mt,false,true);o.name='cliff turf'}
     i=j}
   // stacks: the same beds, left standing in the water
   for(const[x,z,r,h]of STACKS){const n=Math.max(20,Math.round(r*2.2)),L=[];for(let k=0;k<n;k++){const a=-k/n*2*PI,q=r*(1+.24*vn(Math.cos(a)*1.3+x,Math.sin(a)*1.3+z)),nx=Math.cos(a),nz=Math.sin(a);L.push([x+nx*q,z+nz*q*.8,nx,nz,x+k/n*6.28*r,SEA+h+1.5*vn(nx+x,nz)])}const g=line(L,true,r*.45,false);tris+=g.index.count/3;const o=add(g,mat,false,true);o.name='stack';const c={p:[x,SEA+h+1.2,z],n:[0,1,0],i:[]};L.forEach((e,k)=>{c.p.push(e[0]+e[2]*.3,e[5]+.05,e[1]+e[3]*.3);c.n.push(0,1,0);c.i.push(0,k+1,(k+1)%n+1)});add(landGeo(H,c),mt,false,true).name='stack turf'}
   console.log('cliffs',tris)}
-function cliffMat(H){const{A,U,nz,std}=H,m=std({side:H.THREE.DoubleSide}),w=positionWorld,c=attribute('cq','vec2'),N=normalWorldGeometry,D=length(cameraPosition.sub(w)),s=c.x,y=w.y,up=N.y,a=vec2(s,y),n1=nz(a,3.3),n2=nz(a,17),n3=nz(a,61),til=y.sub(w.x.mul(.0077)).add(w.z.mul(.0063)),lr=t=>dot(t,vec3(.333));
+function cliffMat(H){if(H.cliffMat)return H.cliffMat(H);const{A,U,nz,std}=H,m=std({side:H.THREE.DoubleSide}),w=positionWorld,c=attribute('cq','vec2'),N=normalWorldGeometry,D=length(cameraPosition.sub(w)),s=c.x,y=w.y,up=N.y,a=vec2(s,y),n1=nz(a,3.3),n2=nz(a,17),n3=nz(a,61),til=y.sub(w.x.mul(.0077)).add(w.z.mul(.0063)),lr=t=>dot(t,vec3(.333));
   const t1=texture(A.clf_c,vec2(s,til).div(11)).rgb,t2=texture(A.clf_c,vec2(s.mul(-1).add(3),til).div(37)).rgb,t3=texture(A.clf_c,vec2(s.add(9),til).div(3.4)).rgb,bed=nz(vec2(s.mul(.006),til),5.3),bed2=nz(vec2(s.mul(.01),til),1.7);
   const l=lr(t1).mul(.85).add(lr(t2).mul(.75)).add(lr(t3).sub(.4).mul(smoothstep(160,20,D)).mul(.6)).sub(.05);
   // sandstone beds pale and brown, shale nearly black between them
@@ -235,10 +235,12 @@ function beasts(H){const{THREE,R,T,std,scene,U}=H,rn=rnd(R),{mergeGeometries}=H,
 function birds(H){const{THREE,R,std,scene}=H,rn=rnd(R),N=70,g=new THREE.BufferGeometry(),P=[],C=[],t=(a,b,c,k)=>{P.push(...a,...b,...c);for(let i=0;i<3;i++)C.push(...k)},W=[.62,.62,.60],G=[.28,.30,.32],K=[.03,.03,.03];
   t([-.05,0,.22],[.05,0,.22],[0,.05,-.28],W);t([-.05,0,.22],[0,.0,.34],[.05,0,.22],[.6,.4,.05]);t([.05,0,.22],[-.05,0,.22],[0,-.05,-.28],W);for(const s of[-1,1]){const a=[s*.04,.02,.14],b=[s*.04,.02,-.10],c=[s*.36,.10,.12],d=[s*.38,.09,-.05],e=[s*.72,.05,-.06];s>0?(t(a,c,b,G),t(b,c,d,G),t(c,e,d,K)):(t(a,b,c,G),t(b,d,c,G),t(c,d,e,K))}
   g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('vc',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();const m=std({side:THREE.DoubleSide,roughness:.8});m.colorNode=attribute('vc','vec3');const o=new THREE.InstancedMesh(g,m,N);o.frustumCulled=false;o.userData.lively=true;o.name='gulls';o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(o);
-  const E=EDGE.filter(e=>Math.hypot(e[0]+200,e[1]+100)<950),B=Array.from({length:N},()=>{const e=E[Math.floor(R()*E.length)],k=rn(-18,34);return{x:e[0]+e[2]*k,z:e[1]+e[3]*k,y:H.gy(e[0]-e[2]*12,e[1]-e[3]*12)+rn(-26,24),r:rn(9,34),w:rn(.18,.42)*(R()<.5?-1:1),p:rn(0,6.28),b:rn(1.5,5),s:rn(1.0,1.5)}}),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Eu=new THREE.Euler(0,0,0,'YXZ'),v=new THREE.Vector3(),sc=new THREE.Vector3();let T1=0;
+  const E=EDGE.filter(e=>Math.hypot(e[0]-MID[0]+50,e[1]-MID[1]+100)<(MID[0]>0?1300:950)),B=Array.from({length:N},()=>{const e=E[Math.floor(R()*E.length)],k=rn(-18,34);return{x:e[0]+e[2]*k,z:e[1]+e[3]*k,y:H.gy(e[0]-e[2]*12,e[1]-e[3]*12)+rn(-26,24),r:rn(9,34),w:rn(.18,.42)*(R()<.5?-1:1),p:rn(0,6.28),b:rn(1.5,5),s:rn(1.0,1.5)}}),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Eu=new THREE.Euler(0,0,0,'YXZ'),v=new THREE.Vector3(),sc=new THREE.Vector3();let T1=0;
   H.gulls=dt=>{T1+=dt;for(let i=0;i<N;i++){const b=B[i],a=b.p+T1*b.w,s=Math.sign(b.w);v.set(b.x+Math.cos(a)*b.r*1.5,b.y+Math.sin(T1*.31+b.p)*b.b,b.z+Math.sin(a)*b.r);Eu.set(.08*Math.sin(T1*.7+b.p),Math.atan2(-Math.sin(a)*1.5*s,Math.cos(a)*s),-s*.45);M.compose(v,Q.setFromEuler(Eu),sc.set(b.s,b.s*(1+.5*Math.sin(T1*(3+b.r*.03)+b.p*7)*(Math.sin(T1*.5+b.p*3)>.2?1:.12)),b.s));o.setMatrixAt(i,M)}o.instanceMatrix.needsUpdate=true};H.gulls(0)}
 
 // people who watch from the fields, close to the walls
 function spectators(H){const{T,R}=H,rn=rnd(R),S=[];for(let i=0;i<9000&&S.length<260;i++){const j=Math.floor(R()*T.N),s=R()<.5?1:-1,d=rn(33.2,37.6),x=T.X[j]+T.TZ[j]*d*s,z=T.Z[j]-T.TX[j]*d*s;if(T.dist(x,z)<33||pit(x,z)||Math.sin(j*T.ds*.013+s)+.5*Math.sin(j*T.ds*.041)<.55||(H.stands||[]).some(q=>Math.hypot(x-q[0],z-q[1])<24))continue;S.push([x,H.h(x,z),z,Math.atan2(-T.TZ[j]*s,T.TX[j]*s)])}
   const old=H.people;H.people=(P,pk)=>{old?.(P,pk);for(const[x,y,z,r]of S)P(pk(['stand','cross','photo','point','wave','hips','stand','clap']),x,y,z,r+rn(-.35,.35),{})}}
 export const groundAt=(x,z)=>coastD(x,z)<-2?SEA:lie(x,z,ground(x,z),T0.dist(x,z));
+// for Isla Ceniza
+export {farLand,cliffs,ocean,birds,mirror,LK,landMat};

@@ -10,7 +10,7 @@ const RU=38,RD=28,CUT=6.6;   // lengths of the ramps, half width of the cutting 
 const climb=p=>CR.up*Math.exp(-((p/RU)**2)),dip=p=>CR.down*Math.exp(-((p/RD)**2)),fade=(v,a,b)=>{const t=Math.max(0,Math.min(1,(b-v)/(b-a)));return t*t*(3-2*t)};
 function crossing(x,z){const dx=x-CR.x,dz=z-CR.z,u=dx*CR.lx+dz*CR.lz,v=Math.abs(dx*CR.lz-dz*CR.lx),p=dx*CR.ux+dz*CR.uz,q=Math.abs(dx*CR.uz-dz*CR.ux);return -dip(u)*fade(v,CUT,CUT+6)*(q<9&&v>CUT?0:1)+(v>CUT?climb(p)*fade(q,7,16):0)}
 const START=-10;   // the line is on the main straight at this x
-const land0=current.theme==='sakurano'?()=>0:current.theme==='serra'?sierra:current.theme==='castel'?vigne:current.theme==='mesa'?mesa:current.theme==='monte'||current.theme==='dun'?cave:current.theme==='vernier'?lakeside:current.theme==='qasr'?wadi:current.theme==='kingsmere'?(x,z)=>aerodrome(x,z,WAVES):(x,z)=>{ // gentle undulation at the circuit, hills beyond it
+const land0=current.theme==='sakurano'?()=>0:current.theme==='serra'?sierra:current.theme==='castel'?vigne:current.theme==='mesa'?mesa:current.theme==='monte'||current.theme==='dun'||current.theme==='ceniza'||current.theme==='coolara'?cave:current.theme==='vernier'?lakeside:current.theme==='qasr'?wadi:current.theme==='kingsmere'?(x,z)=>aerodrome(x,z,WAVES):(x,z)=>{ // gentle undulation at the circuit, hills beyond it
   const b=WAVES*(1.5*Math.sin(x*.021+1)*Math.cos(z*.026)+.7*Math.sin(x*.047+z*.031));
   let w=0;for(const[a,c,h,s]of RELIEF)w+=h*Math.exp(-((x-a)**2+(z-c)**2)/s);
   const r=Math.hypot(x/1.35,z), t=Math.max(0,Math.min(1,(r-FLAT)/260)), k=t*t*(3-2*t);

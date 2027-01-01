@@ -17,7 +17,7 @@ const ALL=[...CLASSES,...SERIES],BY=Object.fromEntries(ALL.map(c=>[c.key,c])),AT
 // Grand Prix teams. The first eight belong to a junior program (same order as PROGRAMS in career.js), the ninth program only has a GP Challenger team
 export const GPTEAMS=['Aurelio Corse','Norvane','Kronberg','Meridian','Castellane','Highmoor','Tessara','Akagane','Varnholt','Solenti']; // same order as GP in grandprix.js
 import {CREWS,ALL14,TOP11,crewFor} from './carcrews.js';
-const PLACES=['Montefiore','Auerwald','Kingsmere','Port Selene','Lac Vernier','Sakurano','Serra Alta','Red Mesa','Castelnuovo','Dunmarrow','Ostermoor','Harbour Point','Port Aurelle','Qasr Marin','Lagoa Alta','Valmont Park'];
+const PLACES=['Montefiore','Auerwald','Kingsmere','Isla Ceniza','Lac Vernier','Sakurano','Serra Alta','Red Mesa','Castelnuovo','Dunmarrow','Ostermoor','Harbour Point','Port Aurelle','Qasr Marin','Lagoa Alta','Valmont Park'];
 // The National cars: ten rounds at ten circuits. NAT[series] is one season as indices of PLACES; the four circuits that are or will be drawn (1, 2, 4, 6) are spread so that every weekend has one of them. Every season starts somewhere else
 const NAT=[[5,1,9,8,2,10,11,4,3,6],[6,7,11,1,0,5,2,3,8,4],[0,8,4,9,10,1,3,6,2,7]];
 const SPRINT=[10,8,6,5,4,3,2,1];

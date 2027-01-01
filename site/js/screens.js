@@ -4,7 +4,7 @@
 import {simulate,CIRCUIT} from './career.js';import {TRACKS} from './tracks.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,r3=x=>Math.round(x*1000)/1000,sum=a=>a.reduce((x,y)=>x+y,0),hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 // seconds of a racing lap per class: nat reg pro cha gp
-const LT={auerwald:[80,75.5,71,66,56],castelnuovo:[88.5,83,77.5,73,63],dunmarrow:[102,95.5,88.5,83,73],kingsmere:[94,88,81.5,77,67.5],montefiore:[98.5,92.5,86.5,80.5,69.5],qasrmarin:[110,104,98,93,82],redmesa:[96,89.5,83.5,79,69],sakurano:[111,103.5,96.5,92,85.5],serraalta:[92.5,87.5,82.5,79,70],vernier:[95,88,82,76.5,66]},CL=['nat','reg','pro','cha','gp'];
+const LT={auerwald:[80,75.5,71,66,56],castelnuovo:[88.5,83,77.5,73,63],ceniza:[116,110,104.5,98.5,85.5],dunmarrow:[102,95.5,88.5,83,73],kingsmere:[94,88,81.5,77,67.5],montefiore:[98.5,92.5,86.5,80.5,69.5],qasrmarin:[110,104,98,93,82],redmesa:[96,89.5,83.5,79,69],sakurano:[111,103.5,96.5,92,85.5],serraalta:[92.5,87.5,82.5,79,70],vernier:[95,88,82,76.5,66]},CL=['nat','reg','pro','cha','gp'];
 const clsOf=k=>/^(nat|reg|pro|cha|gp)\d*$/.exec(k)?.[1]||null,RANK={gp:0,cha:1,pro:2,reg:3,nat:4,'corrada-kz':5,'valdoro-kz2':6,veltro:7};
 export const N_SCREENS=4,MARK={gp:'#e10600',cha:'#1f6bff',pro:'#e8e8e6',reg:'#19a974',nat:'#ff8a1f',veltro:'#d5102c','valdoro-kz2':'#8f5bd6','corrada-kz':'#f2c619'};
 
