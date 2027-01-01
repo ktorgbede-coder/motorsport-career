@@ -308,6 +308,17 @@ Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after l
 - js/audio.js: birds only with `live` and frames running; `slp` fades the ambience behind menus; `crowd(1)` claps with single `hands`.
 - Test: `DIR=car1 node test/agency/family.mjs <seed> <seasons>`.
 
+## Valmont Park
+
+`js/venues/valmont.js`, place 15, record letter `t`, theme `valmont` (road heights like `coolara`). 5.83 km, 21 corners, +2 m to -30 m at the hairpin. GP Challenger and Grand Prix. Invented land, no map data.
+
+- The plan is pure functions: `CAN` canal, `BAS` basin, `PAL` palace, `MAZE`, `TEMPLE`, `ORA`; the gardens have their own axis (`gT` along, `gS` across, `gP` back), walls at `WALLS`, levels `LEV`, pools `POOLS`, avenues `AV`. `gravD` is metres to the gravel, `wood` how close trees stand, `lie` the height beyond 46 m from the road. `IN` (inside the lap) is a raster made once at load.
+- `cut` leaves the land mesh out under canal and basin; the quays must be at least 7 m wide to hide the edge of the hole. `ground.bare` keeps the grass blades off gravel, quays and walls.
+- `places` builds palace, orangery, temple, quays, bridge, walls and stairs with the pens of `serraVillage`. In `ring` a flat face looks up only when it runs from the outer to the inner radius.
+- `ROWS` are trees in rows (third value 1: limes clipped square, always built); the rest beyond 118 m and 700 m are billboards. `LIFT` is the light that shines through leaves, set per weather.
+- `jets` and `water stairs` are transparent and lively; `H.fly` moves the balloons.
+- `venues/arena_land.js` now lives in `venues/volcano_land.js` (512 files). Views off the road: `test/cars2/viewabs.cjs` takes absolute heights.
+
 ## Coolara Ridge
 
 `js/venues/coolara.js`, place 10, record letter `l`, theme `coolara` (ground handled like `ceniza`). 5.43 km, 18 corners, clockwise, +6.5 m on the ridge to -35 m at the creek. Invented land, no map data.

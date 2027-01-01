@@ -1,7 +1,7 @@
 // Montefiore: the lie of the land. The road runs along the rim (height 0), 46 m down into a marble quarry and back up. Pure functions, no rendering code.
 import {current} from '../tracks.js';import {hill} from './castel_land.js';
 const ss=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
-const ON=['monte','dun','ceniza','coolara'].includes(current.theme),C=ON?current.points:[],HS=ON?current.heights:[];
+const ON=['monte','dun','ceniza','coolara','valmont'].includes(current.theme),C=ON?current.points:[],HS=ON?current.heights:[];
 // the lap as points about 9 m apart: straights and arcs
 const RD=(()=>{const n=C.length,o=[];for(let i=0;i<n;i++){const[bx,bz,r]=C[i],[ax,az]=C[(i+n-1)%n],[cx,cz]=C[(i+1)%n];let ux=ax-bx,uz=az-bz,vx=cx-bx,vz=cz-bz;const lu=Math.hypot(ux,uz),lv=Math.hypot(vx,vz);ux/=lu;uz/=lu;vx/=lv;vz/=lv;
   const th=Math.acos(ux*vx+uz*vz),t=r/Math.tan(th/2),k=r/Math.sin(th/2)/Math.hypot(ux+vx,uz+vz),ox=bx+(ux+vx)*k,oz=bz+(uz+vz)*k,a0=Math.atan2(bz+uz*t-oz,bx+ux*t-ox);let da=Math.atan2(bz+vz*t-oz,bx+vx*t-ox)-a0;da-=Math.round(da/6.283185307)*6.283185307;

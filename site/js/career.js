@@ -48,6 +48,7 @@ export const CIRCUIT={
  qasrmarin:{turns:16,climb:28,lap:87.1,rain:.04,pass:1.35,w:{tyreCare:.3,cornering:.3,racePace:.25,braking:.15},suits:'Drivers who look after their tyres on sandy asphalt and stay calm in the long climb round the fort.'},
  kingsmere:{turns:12,climb:4,lap:94.8,rain:.32,pass:1.3,w:{racePace:.35,overtaking:.3,defending:.15,cornering:.2},suits:'Racers who hold a wide line side by side and save the tyres in the long bends.'},
  vernier:{turns:12,climb:52,lap:96,rain:.22,pass:.85,w:{cornering:.30,braking:.25,consistency:.25,racePace:.20},suits:'Smooth drivers who carry speed up the hill, and careful ones: the road over the viaduct is narrow, with stone on both sides.'},
+ valmont:{turns:21,climb:32,lap:106,rain:.26,pass:1.35,w:{braking:.30,cornering:.25,traction:.25,racePace:.20},suits:'Late brakers, who win places at the end of the long straight beside the canal, and drivers who get cleanly out of the fountain hairpin for the climb back.'},
  coolara:{turns:18,climb:42,lap:115,rain:.18,pass:1.15,w:{racePace:.30,cornering:.30,composure:.20,braking:.20},suits:'Drivers who keep their foot down through the long bend on the ridge, and drivers who stay patient in the tight corners down by the creek.'},
  ceniza:{turns:22,climb:65,lap:116,rain:.10,pass:1.0,w:{cornering:.30,racePace:.25,traction:.25,tyreCare:.20},suits:'Drivers who trust a fast car on the rim of the crater, and drivers with gentle feet: the climb up the lava ridge starts from a slow bend.'},
  dunmarrow:{turns:12,climb:36,lap:103,rain:.42,pass:1.15,w:{racePace:.30,composure:.25,overtaking:.25,cornering:.20},suits:'Drivers with a calm head when rain and wind come in from the Atlantic, and good passers: three long straights end in heavy braking.'},
@@ -420,7 +421,7 @@ export const artOf=uid=>{const n=+uid.match(/-(\d+)(?:-s\d+)?$/)[1];return uid.s
 
 // ---- the career ------------------------------------------------------------------------------------------------------
 const quiet=()=>{try{return globalThis.localStorage||null}catch{return null}};
-const letter=id=>id==='vaubrun'?'u':id==='auerwald'?'w':id==='serraalta'?'z':id==='kingsmere'?'g':id==='sakurano'?'j':id==='castelnuovo'?'n':id==='redmesa'?'r':id==='montefiore'?'f':id==='vernier'?'y':id==='coolara'?'l':id[0];   // key of a circuit in the drivers' own records
+const letter=id=>id==='vaubrun'?'u':id==='auerwald'?'w':id==='serraalta'?'z':id==='kingsmere'?'g':id==='sakurano'?'j':id==='castelnuovo'?'n':id==='redmesa'?'r':id==='montefiore'?'f':id==='vernier'?'y':id==='coolara'?'l':id==='valmont'?'t':id[0];   // key of a circuit in the drivers' own records
 const asks=id=>{const{lap,rain,pass,w}=CIRCUIT[id];return{lap,rain,pass,w}},onNow=()=>Object.fromEntries(Object.keys(CIRCUIT).map(id=>[id,[stamp(id),asks(id)]]));
 // lay: for every circuit the layout its lap records were set on and what it asked of the drivers. When a layout changes its records go, the results stay,
 // and the rounds already driven there this season keep the old figures (old: {circuit: [[rounds, figures]]}), so they are written again exactly as they were

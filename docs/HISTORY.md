@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 1 January 2027 – 13:20: Valmont Park
+- Asked by the owner ("Start valmont park", "Give mix variety of corners"). They chose the layout with the long water and gardens and said yes to the pictures. The palace setting is Claude's idea.
+- 5.83 km and 21 corners in the park of an invented French palace: 1.5 km beside a canal, one long bend round a fountain basin, a chicane by a hedge maze, down through terraced gardens to a hairpin, back up through the woods. GP Challenger and Grand Prix.
+- Best laps in test races: GP Challenger 1:44, Grand Prix 1:32. Two of four wet races lost five cars.
+- arena_land.js went into volcano_land.js to stay at 512 files.
+
 ## 1 January 2027 – 11:37: Coolara Ridge
 - The owner chose the name and the layout ("use coolara Ridge for the next track") and said yes to the pictures. It takes the place of Ostermoor, which was never drawn.
 - 5.4 km and 18 corners in red earth country: up onto a ridge, along it, down through two creek bends, past a homestead with a wind pump. Gum trees, sandstone cliffs, kangaroos, cockatoos. National, Regional, GP Prospect, GP Challenger and Grand Prix.

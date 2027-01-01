@@ -35,7 +35,7 @@ export function choose(seed,s,prev){const out=[];for(let t=0;t<10;t++){const R=r
 export const model=c=>({pod:c[0],nose:c[1],flaps:c[2],wing:c[3],front:c[4],rear:c[5]});
 export function fxOf(c){const o=Object.fromEntries(SUM.map(k=>[k,0]));c.forEach((v,i)=>{const f=PARTS[KEY[i]].opts[v].fx;for(const k in f)o[k]+=f[k]});return o}
 // what the circuits ask for, in the order of PLACES in authority.js: slow corners, fast corners, straights, heat, passing in traffic
-export const ASK=[[.4,.8,.5,.3,.5],[.3,.7,.9,.2,.6],[.3,.9,.6,.2,.6],[.5,.8,.5,.6,.5],[.5,.7,.4,.3,.4],[1,.1,.4,.5,.2],[.6,.7,.3,.1,.3],[.4,.6,.8,1,.7],[.3,.8,1,.5,.8],[.5,.7,.5,.2,.5],[.4,.9,.6,.5,.7],[.9,.2,.5,.5,.2],[1,.1,.4,.6,.1],[.5,.5,.9,1,.7],[.6,.6,.5,.7,.5],[.2,.9,1,.3,.9]];
+export const ASK=[[.4,.8,.5,.3,.5],[.3,.7,.9,.2,.6],[.3,.9,.6,.2,.6],[.5,.8,.5,.6,.5],[.5,.7,.4,.3,.4],[1,.1,.4,.5,.2],[.6,.7,.3,.1,.3],[.4,.6,.8,1,.7],[.3,.8,1,.5,.8],[.5,.7,.5,.2,.5],[.4,.9,.6,.5,.7],[.9,.2,.5,.5,.2],[1,.1,.4,.6,.1],[.5,.5,.9,1,.7],[.6,.6,.5,.7,.5],[.7,.7,1,.3,.8]];
 // what a car wins or loses at a circuit against the average car, in points of driver speed: about -1.5 to +1.5
 export function fit(o,p,r=0){const f=fxOf(o.c),a=ASK[p]||ASK[0];return(f.slow*a[0]+f.fast*a[1]-f.drag*a[2]*1.1-(a[3]>.55?Math.max(0,-f.cool)*a[3]*.9:0)-Math.max(0,f.dirty)*(1-a[4])*.6-f.wear*a[3]*.7)*.62+f.ready*.25+(o.q==null?0:(tunnel(o.q)-92)/45*r/9*1.6)+o.hit*r/9*.9}
 // texts: a list is walked from a place that changes every season, one step per team, so that two teams do not say the same

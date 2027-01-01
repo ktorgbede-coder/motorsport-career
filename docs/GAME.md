@@ -194,7 +194,7 @@ Ten teams with two cars each. Watch it at Auerwald, Kingsmere, Sakurano, Casteln
 - **Team choices:** side pods, nose, front flaps, rear wing and suspension differ by team and season; the Teams page lists what each choice gains and costs.
 
 ## GP Challenger
-The last step before Grand Prix: eleven teams with two cars each, watchable at Auerwald, Castelnuovo, Coolara Ridge, Isla Ceniza, Kingsmere, Qasr Marin and Sakurano. Its ten rounds: Auerwald, Kingsmere, Isla Ceniza, Sakurano, Coolara Ridge, Port Aurelle, Qasr Marin, Lagoa Alta, Valmont Park and, always last, Castelnuovo. Circuits that are not drawn yet are run by the computer.
+The last step before Grand Prix: eleven teams with two cars each, watchable at Auerwald, Castelnuovo, Coolara Ridge, Isla Ceniza, Kingsmere, Qasr Marin, Sakurano and Valmont Park. Its ten rounds: Auerwald, Kingsmere, Isla Ceniza, Sakurano, Coolara Ridge, Port Aurelle, Qasr Marin, Lagoa Alta, Valmont Park and, always last, Castelnuovo. Circuits that are not drawn yet are run by the computer.
 
 The paddock is a street of eleven team places: a tiled floor under a white roof, both cars on stands, engineers in an office above the workshop trailer, tyre ground, weighing and technical checks at one end.
 

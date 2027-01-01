@@ -4,7 +4,7 @@ import {vec2,vec3,vec4,float,int,texture,attribute,positionWorld,positionGeometr
 import {EXTENT} from '../sites.js';
 import {track as T,HALF,ground as hill} from '../track.js';
 import {TARMAC} from '../surface.js';
-import {outside} from './arena_land.js';
+import {outside} from './volcano_land.js';
 import {noise,fbm} from './dunes_land.js';import {meet} from './arena_meet.js';
 const ss=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
 const out=(x,z)=>Math.max(Math.abs(x)-EXTENT.w/2,Math.abs(z)-EXTENT.h/2),TOWN=[-105,425];
