@@ -70,7 +70,7 @@ export class Agency{
   // ---- what the racing asks. Rounds that have been driven keep the figures they were driven with
   live(uid){const m=this.S?.m[uid];if(!m)return null;const tired=cl((55-m.en)/55,0,1),fresh=cl((m.en-82)/18,0,1),s={};for(const k in m.g)s[k]=m.g[k];const add=(k,v)=>s[k]=(s[k]||0)+v;
     if(tired){add('composure',-9*tired);add('consistency',-8*tired);add('awareness',-7*tired);add('fitness',-10*tired);add('racePace',-3*tired)}if(fresh){add('composure',1.5*fresh);add('fitness',2*fresh)}for(const k in s)s[k]=Math.round(s[k]);
-    const w=!this.e(uid).cars&&this.c.fresh_(uid);if(w){const back=missing(adapts(uid,this.c.adapt0(uid)),w.step,w.n)*Math.min(.45,m.tests*.1);if(back>.5)for(const k of['racePace','qualifying','braking','traction'])add(k,Math.round(back))}const over=cl((m.mo-78)/22,0,1),doubt=cl((32-m.mo)/32,0,1);if(over){add('awareness',-Math.round(6*over));add('consistency',-Math.round(5*over))}if(doubt){add('overtaking',-Math.round(6*doubt));add('starts',-Math.round(4*doubt))}const t=this.track(uid);return{s,m:Math.round(cl((m.mo-50)*.3,-13,13)),k:r2((m.know[t]||0)/100*.45+Math.min(.5,m.kit)+.08*BO.setsOf(this,uid,this.c.S.round))}}
+    const w=!this.e(uid).cars&&this.c.fresh_(uid);if(w){const back=missing(adapts(uid,this.c.adapt0(uid)),w.step,w.n)*Math.min(.45,m.tests*.1);if(back>.5)for(const k of['racePace','qualifying','braking','traction'])add(k,Math.round(back))}const over=cl((m.mo-78)/22,0,1),doubt=cl((32-m.mo)/32,0,1);if(over){add('awareness',-Math.round(6*over));add('consistency',-Math.round(5*over))}if(doubt){add('overtaking',-Math.round(6*doubt));add('starts',-Math.round(4*doubt))}const t=this.track(uid);return{s,m:Math.round(cl((m.mo-50)*.3,-13,13)),k:r2((m.know[t]||0)/100*.45+Math.min(.5,m.kit)+.08*BO.setsOf(this,uid,this.c.S.round)+(BO.backNow(this,uid)?.12:0))}}
   figures(uid,r){const S=this.S;if(!S)return null;const c=this.c,a=S.at[uid]?.[r];if(a)return a;return r===c.S.round&&r===S.r&&S.s===c.S.season&&S.m[uid]?this.live(uid):null}
   mom(uid,r){return this.figures(uid,r)?.m||0}
   kit(uid,r){return this.figures(uid,r)?.k||0}
@@ -129,6 +129,8 @@ export class Agency{
   plots(){const t=this.active?HO.size(this)+1:0,O=this.agencies().filter(o=>o.i!=null&&!o.me).sort((a,b)=>b.clients.length-a.clients.length).slice(0,2),p=(x,z,ry,o)=>({x,z,ry,t:(o.z??1)+1,a:o.a||'#16324f',b:o.b||'#e8c25a',name:o.name.toUpperCase()});return[...(t?[{x:t===5?109.9:t===4?108.5:107.5,z:t===5?-115.6:-117.5,t,me:1,a:'#14181d',b:'#ffd21a',name:'YOUR AGENCY'}]:[]),...O.map((o,i)=>p([133,154][i],[-139,-141][i],[-.12,-.2][i],o))]}
   agentOf(id){const i=BO.agencyOf(this,id);return i==null?null:{i,...BO.RIVALS[i]}}
   purse(uid){return BO.purse(this,uid)}
+  stake(uid){return BO.stake(this,uid)}
+  back(uid){return BO.back(this,uid)}
   // who pays for a day of training: the family half of it, the fund the sponsors have filled the rest, and you what is missing then
   bill(uid,k){const v=this.cost(uid,k);if(!v||!['test','sim','coach'].includes(k))return{fam:0,fund:0,you:v};const half=Math.round(v/20)*10,f=Math.min(v-half,this.S.m[uid].fu||0);return{fam:half+f,fund:f,you:v-half-f}}
   found(uid){BO.settled(this,uid)}

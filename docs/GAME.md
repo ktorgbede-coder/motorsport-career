@@ -113,7 +113,7 @@ After rounds 4 and 9 a junior program invites six karters aged 13 to 16 to Auerw
 
 ## Profiles of drivers in cars
 
-Pick a car category on the left and open Prospects, or click a name in a result, a news item or the search. The page shows a board of age against grade (or, with "Show as a list", the standings), with filters for age, strength and situation and a shortlist side by side. The grade comes from the results of the season and the abilities, both against the class. Beside it stands one driver: helmet, places in every round, driving style, twelve abilities against the average of the class, how well the change from karts went, three scouts in their own words, and the seasons before, karting included. Above National cars the figures compare drivers of the same class only.
+Pick a car category on the left and open Scouts, or click a name in a result, a news item or the search. The page shows a board of age against grade (or, with "Show as a list", the standings), with filters for age, strength and situation and a shortlist side by side. The grade comes from the results of the season and the abilities, both against the class. Beside it stands one driver: helmet, places in every round, driving style, twelve abilities against the average of the class, how well the change from karts went, three scouts in their own words, and the seasons before, karting included. Above National cars the figures compare drivers of the same class only.
 
 ## The menu during a race
 
@@ -237,6 +237,8 @@ My agency opens with the round report: what only you can decide, the plan and di
 About money: Rent and salaries come off after every round. Below zero for two rounds an assistant leaves, later the place is sold for half and you move one size down; the drivers see it and trust drops. "Save for it" keeps the assistants from spending money while you save for the next place.
 
 Your place stands in every paddock: at circuits for cars beside those of the two largest other agencies, in the kart paddocks alone and at most in its third size, because there is no room for more. "Go there in the paddock" on the page My agency shows it. The sums are own choices, tuned in test seasons, not researched figures.
+
+**Backing a driver.** Under My drivers, Trust and contract, you can pay a season of coaching and extra tyres for a driver. Your share of that driver's contracts and prizes is then four points higher for three seasons. Pick well: a driver who disappoints never pays it back. If another agency takes the driver, it pays you half of what is still missing. Possible until round 7, and no longer needed in Grand Prix.
 
 **Reputation.** A number from 0 to 100. Every agency starts with 36 points; good results, drivers in higher classes, their trust, more drivers and a bigger place add to it, poor results and low trust take away. It follows that value slowly, so a name takes seasons to build. Podiums, new contracts and kept promises lift it at once; broken promises and drivers who leave cost it. The better it is, the easier families say yes.
 

@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 1 January 2027 – 08:31: back your own drivers
+- The review found that money stops mattering: a three-driver agency with one good driver earns about €38,000 a season and had about €6,000 to spend. The owner chose "Back your own drivers" on a card.
+- You can pay a season of coaching and extra tyres for a driver, €3,000 in the youngest karts to €70,000 in GP Challenger, less when the season is already running. Your share of contracts and prizes is then four points higher for three seasons. A driver who disappoints never pays it back; another agency that takes the driver pays half of what is missing.
+- Found under My drivers, Trust and contract; the agency page suggests the best candidate and adds up what was paid and came back.
+- Test careers: backing only drivers in the top third brought €34,000 back for €37,900 paid with most of them still running, backing everybody €27,600 for €65,300.
+- The page behind the Scouts tab is now called Scouts everywhere.
+
 ## 1 January 2027 – 08:16: the agency's reputation moves again
 - Found in the review of the game: it stayed between 43 and 50 whatever the player did, because every driver pulled it back to 40 after every round.
 - It now follows what the agency is worth: results, how high its drivers race, their trust, how many there are and the place in the paddock, a twentieth of the way after every round. Podiums, contracts, kept and broken promises and drivers who leave move it at once.

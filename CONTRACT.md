@@ -195,7 +195,7 @@ main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loadi
 ## Profiles of drivers in cars (js/carsheet.js, 26 December)
 - `sheet(c,id)` is pure: abilities (`carRacer`), place of each ability in the class, scouts' words (`carTalk` in scouttalk.js), karting years (`kartLine` in carday.js). `grid(c,class,group)` keeps a whole field until the career changes; above National cars speed is shifted so that the class averages about 78.
 - `carPool(c,class)` lists a class for the scouting board: `grade` 1 to 10, `want` (a program other than the own one rates them highly), `fresh` (first season here); kept until the round changes. `page` draws it with `m.board`, `compare` the shortlist. `m.star` holds kart and car drivers in one list; a kart driver who moves up keeps the star under the car id.
-- `page(menu,M,paint)` draws Prospects when a car category is chosen; `menu.see(id)` opens it for any driver in cars.
+- `page(menu,M,paint)` draws Scouts when a car category is chosen; `menu.see(id)` opens it for any driver in cars.
 - Tests in test/cars: sheet.mjs `<save>`, sheetpic.cjs `<dir> <save> <out>`.
 
 ## Menu beside the race (26 December)
@@ -294,6 +294,7 @@ Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after l
 - `HO.round` settles rent and salaries after every round. Two rounds below zero: an assistant leaves; with none left the place is sold for half and the agency moves one size down.
 - `NEED`: the size a driver wants to see before talking (kart team 1, junior, National, Regional 2, GP Prospect and GP Challenger 3, Grand Prix 4). `SIZE.up` = points of the first talk.
 - `ag.plots()` tells what stands in the paddock; `world.agency` (agencyhouse.js, only where paddocklife.js sets `H.agencyGround`) builds it as at most nine meshes. `hud.visit('agency')` goes there, views `me` and `rest`.
+- Backing (1 January 2027, js/bond.js): `m.bk=[{s,r,v: paid, g: brought back}]`, prices `STAKE`, `MORE` = .04 on `rate` for `YEARS` = 3 seasons each, `stake(a,uid)` for the page, `back(a,uid)` pays. While `backNow`: .12 on the kit in days.js `live` and training every round. Test test/agency/backing.mjs.
 - Reputation (`S.rep`, 1 January 2027, js/bond.js): `standing(a)` = `{base, P:[[key,name,points]], to}`, what the name is worth today; `nameDay(a)` moves `S.rep` 5 % of the way there once per round for the whole agency, never per driver. Events go through `fame(a,v,why)`, which shrinks them for a good name and a big stable and logs them in `S.rl` (last 8). Never set `S.rep` directly.
 - Pictures: a/lane.jpg (places in `LANE` are per cent of it), a/agency.jpg (five sizes below each other, made by test/agency/build.mjs and shot.cjs).
 - Staff (31 December 2026): `HIRE` is indexed by saves, only append. Kinds: m, s, t, c, p, h (performance coach), e (race engineer); `fx(entry)` = how much more their days bring (`boost`). `m.dir` = key of `DIR`, set by `setDir`, which plans the days left again but keeps days the player chose (`m.ow`). `person()` = why a managed driver still needs the player. `decisions(a)` is the list for home and round report, `meet(a,uid)` plans a meeting. `S.wk` counts the days of the running round, `S.rr` is the finished report.
