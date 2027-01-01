@@ -2,6 +2,14 @@
 
 Times are New York time.
 
+## 1 January 2027 – 09:11: career goals and a guided first weekend
+- Asked by the owner after the review: a new player had no first steps and no aim.
+- A new career starts with six steps: sign a driver, plan the days, live the days, the race weekend, the round report, the targets. They stand in the panel beside the pit lane and as a yellow line on the page they belong to. "I know my way" switches them off.
+- Every season brings three targets, one safe, one ambitious, one bold, chosen to fit the drivers of the agency: a podium, a team seat, a first car contract, a Grand Prix seat and eleven others. Reaching one raises the reputation (1.5, 3 or 5), missing one costs nothing. Three can be changed until round 4.
+- Twenty firsts of a career, from the first signature to World Champion, with driver and date. Older careers keep what they had reached, without a date.
+- The agency pages stand in one column on a phone.
+- Test careers over five seasons reached 2 to 3 of 5 safe, 1 to 3 of 5 ambitious and 0 to 2 of 5 bold targets with random answers.
+
 ## 1 January 2027 – 08:31: back your own drivers
 - The review found that money stops mattering: a three-driver agency with one good driver earns about €38,000 a season and had about €6,000 to spend. The owner chose "Back your own drivers" on a card.
 - You can pay a season of coaching and extra tyres for a driver, €3,000 in the youngest karts to €70,000 in GP Challenger, less when the season is already running. Your share of contracts and prizes is then four points higher for three seasons. A driver who disappoints never pays it back; another agency that takes the driver pays half of what is missing.

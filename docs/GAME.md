@@ -238,6 +238,8 @@ About money: Rent and salaries come off after every round. Below zero for two ro
 
 Your place stands in every paddock: at circuits for cars beside those of the two largest other agencies, in the kart paddocks alone and at most in its third size, because there is no room for more. "Go there in the paddock" on the page My agency shows it. The sums are own choices, tuned in test seasons, not researched figures.
 
+**Goals.** A new career begins with six guided steps through the first weekend; "I know my way" switches them off. Every season has three targets, safe, ambitious and bold, that fit your drivers. Reaching one raises your reputation, missing one costs nothing, and until round 4 you can change three. My agency, Goals also lists twenty firsts of your career, from the first signature to World Champion.
+
 **Backing a driver.** Under My drivers, Trust and contract, you can pay a season of coaching and extra tyres for a driver. Your share of that driver's contracts and prizes is then four points higher for three seasons. Pick well: a driver who disappoints never pays it back. If another agency takes the driver, it pays you half of what is still missing. Possible until round 7, and no longer needed in Grand Prix.
 
 **Reputation.** A number from 0 to 100. Every agency starts with 36 points; good results, drivers in higher classes, their trust, more drivers and a bigger place add to it, poor results and low trust take away. It follows that value slowly, so a name takes seasons to build. Podiums, new contracts and kept promises lift it at once; broken promises and drivers who leave cost it. The better it is, the easier families say yes.

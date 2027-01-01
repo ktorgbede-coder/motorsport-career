@@ -1,11 +1,12 @@
 # Status
 
-Last updated 1 January 2027, 08:31 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
+Last updated 1 January 2027, 09:11 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
+| Goals | Six guided steps in a new career, three targets a season, twenty firsts up to World Champion (pit lane panel; My agency, Goals) |
 | Backing | Pay a season for a driver of yours and get a bigger share for three seasons (My drivers, Trust and contract) |
 | Reputation | Your agency's name from 0 to 100, built from results, level, trust, number of drivers and the place; parts and latest changes on the agency page |
 | Marshals | Two marshals fetch parts that came off: yellow flag, a run in a gap, the part goes behind the barrier; safety car if it cannot wait |

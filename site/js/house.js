@@ -1,4 +1,84 @@
 import {fame} from './bond.js';
+import {rep} from './bond.js';
+// ---- from here: goals.js, with names of its own
+export const {FIRSTS,afterRound,canSwap,check,count,goalView,goals,guide,guideDone,guideOff,newSeason,swap}=(()=>{
+// Goals: the guided first weekend, three targets a season and the firsts of a career. Pure logic; lane.js draws it.
+// c.S.go={g:{step:1}, off:no guide, m:[[key,season,round,name]], s:season of the targets, t:[{k,x,lv,ok,r,n:swaps}], n:{counters of the season}, w:{driver:[class,status,program]}, rk:{driver:[place,of]}, nw:{s,r,L:[what was reached last]}, last:[targets of the season before]}
+const ORD={cadet:0,junior:1,kz2:2,kz:3,nat:4,aur:4,reg:5,end:5,pro:6,oval:6,volt:6,cha:7,gp:8},GIVE=[0,1.5,3,5],SW=3,num=Number.isFinite;
+const rnd=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);return((h^h>>>13)>>>0)/4294967296};
+const rungOf=(a,u)=>{const e=a.e(u);return e.cars?a.c.wc.S.d[u]?.k:a.c.L[e.league].rung},many=(n,w)=>n===1?`one ${w}`:`${['no','one','two','three','four','five','six'][n]||n} ${w}s`;
+const ordn=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+// ---- the firsts. Order = the road of a career
+const FIRSTS={sign:['First driver signed','Somebody trusts you with a career'],pod:['First podium','One of your drivers in the top three'],win:['First win','One of your drivers wins a race'],team:['First kart team seat','A driver who raced alone gets a team'],prog:['First junior program','A Grand Prix team signs one of your drivers'],gear:['First gearbox kart driver','KZ2 or KZ'],title:['First champion','One of your drivers wins a championship'],
+  home:['First own place','Out of the tent'],name:['A good name','Reputation 55'],car:['First car contract','A driver of yours moves from karts to cars'],reg:['Regional cars','A driver of yours steps up to Regional'],pro:['GP Prospect','A driver of yours steps up to GP Prospect'],big:['Ten drivers','A stable people talk about'],cha:['GP Challenger','One step below Grand Prix'],call:['Families ask for you by name','Reputation 72'],
+  gp:['First Grand Prix seat','A driver of yours on the biggest grid of all'],gppod:['First Grand Prix podium','Top three in a Grand Prix'],gpwin:['First Grand Prix win','One of your drivers wins a Grand Prix'],house:['Agency house','The biggest place in the paddock'],world:['World Champion','A driver of yours is Grand Prix World Champion']};
+// ---- the state. A career that is already running gets no guide, and what it has reached is taken over without a date
+function goals(a){const c=a.c,C=c.S;if(C.go)return C.go;const G=C.go={g:{},m:[],n:{},w:{},rk:{},t:[],s:0};if(a.active||C.season>1||C.round>2){G.off=1;old(a,G)}return G}
+function old(a,G){const add=k=>{if(!G.m.some(x=>x[0]===k))G.m.push([k,0,0,''])};for(const u of a.ids){const e=a.e(u),k=rungOf(a,u),here=a.S.m[u].since?.[0]<a.c.S.season;G.w[u]=snap(a,u);add('sign');const P=e.pos.filter(num);if(P.some(p=>p<=3))add('pod');if(P.includes(1))add('win');if(here){if(ORD[k]>=2&&ORD[k]<4)add('gear');if(ORD[k]>=4)add('car');for(const q of['reg','pro','cha','gp'])if(ORD[k]>=ORD[q])add(q);if(!e.cars&&e.status!=='i')add('team');if(e.program!=null)add('prog')}
+  for(const p of P)tally(G,p,rungOf(a,u))}if(size(a))add('home');if(size(a)>3)add('house');if(a.ids.length>=10)add('big');if(a.S){if(rep(a)>=55)add('name');if(rep(a)>=72)add('call')}}
+const snap=(a,u)=>{const e=a.e(u);return[rungOf(a,u),e.cars?'c':e.status,e.program??null]};
+const tally=(G,p)=>{const n=G.n;if(p<=3)n.pod=(n.pod||0)+1;if(p===1)n.win=(n.win||0)+1;if(p<=10)n.ten=(n.ten||0)+1};
+function first(a,k,who=''){const G=a.c.S.go;if(G.m.some(x=>x[0]===k))return;G.m.push([k,a.c.S.season,a.c.S.round,who]);fresh(a,`${FIRSTS[k][0]}${who?': '+who:''}`,1)}
+function fresh(a,text,big){const G=a.c.S.go,s=a.c.S.season,r=a.c.S.round;if(G.nw?.s!==s||G.nw.r!==r)G.nw={s,r,L:[]};G.nw.L.push([text,big?1:0])}
+// something that is counted: a promise kept (bond.js)
+function count(a,k){const G=a.c.S.go;if(G)G.n[k]=(G.n[k]||0)+1}
+// ---- who has moved, and which targets are reached. Called after a round, a signature, a move and in the new season
+function check(a,end){const c=a.c,G=goals(a),S=a.S;if(!S)return G;
+  for(const u of a.ids){const now=snap(a,u),was=G.w[u],n=a.e(u).driver,N=`${n.first} ${n.last}`;if(!was)first(a,'sign',N);else{const o=ORD[was[0]]??0,q=ORD[now[0]]??0;
+      if(q>o){G.n.up=(G.n.up||0)+1;if(q>=2&&q<4)first(a,'gear',N);if(q>=4&&o<4){G.n.car=(G.n.car||0)+1;first(a,'car',N)}for(const k of['reg','pro','cha','gp'])if(now[0]===k)first(a,k,N);if(now[0]==='gp')G.n.gp=(G.n.gp||0)+1}
+      if(was[1]==='i'&&(now[1]==='t'||now[1]==='f')){G.n.team=(G.n.team||0)+1;first(a,'team',N)}if(was[2]==null&&now[2]!=null){G.n.prog=(G.n.prog||0)+1;first(a,'prog',N)}}G.w[u]=now}
+  for(const u in G.w)if(!S.m[u]){delete G.w[u];delete G.rk[u]}
+  const z=size(a);if(z)first(a,'home');if(z>3)first(a,'house');if(a.ids.length>=10)first(a,'big');if(rep(a)>=55)first(a,'name');if(rep(a)>=72)first(a,'call');
+  if(G.s===c.S.season||end)for(const t of G.t)if(!t.ok&&(end||!KIND[t.k].end)&&KIND[t.k].now(a,G,t).ok){t.ok=1;t.r=c.S.round;const nm=KIND[t.k].name(t,a);fame(a,GIVE[t.lv],`Target reached: ${nm}`);if(!end)fresh(a,`Target reached: ${nm}`)}
+  return G}
+// after every round: L = [{u:driver,p:place,of}]
+function afterRound(a,L){const c=a.c,G=goals(a);if(!G.t.length||G.s!==c.S.season)set(a);for(const x of L){const e=a.e(x.u);if(!e||!num(x.p))continue;const k=rungOf(a,x.u),N=`${e.driver.first} ${e.driver.last}`;tally(G,x.p);G.rk[x.u]=[a.rank(e),a.size(e)];if(x.p<=3)first(a,'pod',N);if(x.p===1)first(a,'win',N);if(k==='gp'){if(x.p<=3)first(a,'gppod',N);if(x.p===1)first(a,'gpwin',N)}if(c.over&&G.rk[x.u][0]===1){G.n.title=1;first(a,'title',N);if(k==='gp')first(a,'world',N)}}check(a)}
+// the season has turned and the seats are given out: settle the old targets, set new ones
+function newSeason(a){const G=goals(a);if(!a.S)return;const run=G.t.length>0;check(a,run);if(run){G.last=G.t.map(t=>({k:t.k,x:t.x,lv:t.lv,ok:t.ok?1:0,s:G.s}));fresh(a,`${G.last.filter(t=>t.ok).length} of ${G.last.length} targets reached last season`)}G.n={};set(a)}
+// ---- the targets. lv: how hard, 1 to 3. may: does it make sense today. end: counts on the last day only. now: {ok,f: 0 to 1,say}
+const best=(a,G)=>{let b=null;for(const u of a.ids){const q=G.rk[u];if(q&&(!b||q[0]/q[1]<b[0]/b[1]))b=q}return b},q0=(a,G)=>{const b=best(a,G);return b?b[0]/b[1]:.5},cnt=(k,w)=>(a,G,t)=>{const n=G.n[k]||0;return{ok:n>=t.x,f:n/t.x,say:`${Math.min(n,t.x)} of ${t.x}`}};
+const at=u=>(a,G,t)=>{const b=best(a,G),lim=u(t,b);return b?{ok:b[0]<=lim,f:b[0]<=lim?1:lim/b[0],say:`Now ${ordn(b[0])} of ${b[1]}`}:{ok:false,f:0,say:'No race yet'}},once=(k,w)=>(a,G)=>({ok:!!G.n[k],f:G.n[k]?1:0,say:G.n[k]?'Done':w}),has=(a,f)=>a.ids.some(u=>f(a.e(u),rungOf(a,u))),neu=(a,k)=>!a.c.S.go.m.some(x=>x[0]===k);
+const KIND={
+  ten:{lv:[1],x:(a,G)=>q0(a,G)<.3?4:2,name:t=>`${many(t.x,'top ten finish').replace(/finishs$/,'finishes')}`,now:cnt('ten')},
+  half:{lv:[1],end:1,may:(a,G)=>q0(a,G)>.3,name:()=>'a driver in the better half of a championship',now:at((t,b)=>b?Math.floor(b[1]/2):0)},
+  kept:{lv:[1],x:()=>2,name:t=>`${many(t.x,'promise')} kept`,now:cnt('kept')},
+  trust:{lv:[1],end:1,name:()=>'every driver trusts you: nobody below 45',now:a=>{const L=a.ids.map(u=>a.S.m[u].tr),m=Math.round(Math.min(...L));return{ok:L.length>0&&m>=45,f:L.length?Math.min(1,m/45):0,say:L.length?`Lowest trust now ${m}`:'No driver'}}},
+  three:{lv:[1],may:a=>a.ids.length<3&&a.max>=3,name:()=>'three drivers under contract',now:a=>({ok:a.ids.length>=3,f:a.ids.length/3,say:`${a.ids.length} of 3`})},
+  pod:{lv:[2],x:(a,G)=>q0(a,G)<.12?4:1,may:(a,G)=>q0(a,G)<.75,name:(t,a)=>t.x>1?many(t.x,'podium'):a&&neu(a,'pod')?'your first podium':'a podium',now:cnt('pod')},
+  rk10:{lv:[2],end:1,may:(a,G)=>q0(a,G)<.5,name:()=>'a driver in the top ten of a championship',now:at(()=>10)},
+  team:{lv:[2],may:a=>has(a,e=>!e.cars&&e.status==='i'),name:(t,a)=>a&&neu(a,'team')?'your first kart team seat':'a kart team seat for a driver who races alone',now:once('team','Nobody has signed yet')},
+  up:{lv:[2],end:1,may:a=>has(a,(e,k)=>k!=='gp'),name:()=>'a driver moves up a class for next season',now:once('up','Decided in the winter')},
+  place:{lv:[2],may:a=>size(a)<2,name:(t,a)=>a&&size(a)<SIZE.length-1?`move into ${SIZE[size(a)+(t.ok?0:1)].a}`:'move into a bigger place',x:a=>size(a)+1,now:(a,G,t)=>{const n=SIZE[t.x],ok=size(a)>=t.x;return{ok,f:ok?1:Math.max(0,Math.min(1,a.S.money/n.buy)),say:ok?'Done':`${eur(Math.max(0,a.S.money))} of ${eur(n.buy)}`}}},
+  name:{lv:[2,3],may:a=>rep(a)<80,x:a=>Math.min(90,Math.ceil((rep(a)+6)/5)*5),name:t=>`reputation ${t.x}`,now:(a,G,t)=>({ok:rep(a)>=t.x,f:rep(a)/t.x,say:`Now ${Math.round(rep(a))}`})},
+  win:{lv:[3],x:(a,G)=>q0(a,G)<.08?3:1,may:(a,G)=>q0(a,G)<.5,name:(t,a)=>t.x>1?many(t.x,'win'):a&&neu(a,'win')?'your first win':'a win',now:cnt('win')},
+  rk3:{lv:[3],end:1,may:(a,G)=>q0(a,G)<.3,name:()=>'a driver in the top three of a championship',now:at(()=>3)},
+  title:{lv:[3],end:1,may:(a,G)=>q0(a,G)<.1,name:(t,a)=>a&&neu(a,'title')?'your first champion':'a champion',now:(a,G)=>{const b=best(a,G),ok=!!G.n.title;return{ok,f:ok?1:b?1/b[0]:0,say:ok?'Done':b?`Now ${ordn(b[0])} of ${b[1]}`:'No race yet'}}},
+  prog:{lv:[3],may:a=>has(a,e=>e.program==null&&e.driver.age>=12&&e.driver.age<=18&&!e.cars),name:(t,a)=>a&&neu(a,'prog')?'your first driver in a junior program':'a driver signs with a junior program',now:once('prog','Nobody has signed yet')},
+  car:{lv:[3],end:1,may:a=>has(a,e=>!e.cars&&e.driver.age>=14),name:(t,a)=>a&&neu(a,'car')?'your first car contract':'a karter moves into cars for next season',now:once('car','Decided in the winter')},
+  gp:{lv:[3],end:1,may:a=>has(a,(e,k)=>k==='cha'),name:(t,a)=>a&&neu(a,'gp')?'your first Grand Prix seat':'a Grand Prix seat for next season',now:once('gp','Decided in the winter')}};
+const WANT={gp:3,car:2,prog:1.4,pod:1.6,win:1.4,team:1.5,title:1.3};
+function pick(a,G,lv,n,not){const s=a.c.S.season,L=Object.keys(KIND).filter(k=>KIND[k].lv.includes(lv)&&!not.includes(k)&&(!KIND[k].may||KIND[k].may(a,G))&&!(KIND[k].end&&a.c.over)).map(k=>{const t={k,lv,x:KIND[k].x?.(a,G)};return[t,rnd(`${a.c.S.seed}/${s}/${k}/goal`)*(WANT[k]||1)*(G.last?.some(q=>q.k===k)?.35:1)]}).filter(([t])=>!KIND[t.k].now(a,G,t).ok||KIND[t.k].end).sort((x,y)=>y[1]-x[1]);if(L.length)return L[n%L.length][0];const k=['kept','pod','win'][lv-1];return not.includes(k)?null:{k,lv,x:KIND[k].x(a,G)}}
+function set(a){const G=a.c.S.go,T=[];G.s=a.c.S.season;G.sw=SW;for(const lv of[1,2,3]){const t=pick(a,G,lv,0,T.map(t=>t.k));if(t)T.push(t)}G.t=T}
+// another target in the place of number i, up to three times a season and until round 4
+function swap(a,i){const G=goals(a),t=G.t[i];if(!canSwap(a,t))return false;const not=[...G.t.map(x=>x.k),...(G.no?.s===G.s?G.no.L:[])],n=pick(a,G,t.lv,0,not);if(!n)return false;G.no={s:G.s,L:[...(G.no?.s===G.s?G.no.L:[]),t.k]};G.t[i]=n;G.sw--;a.c.V++;a.c.save();return true}
+const canSwap=(a,t)=>{const G=a.c.S.go;return!!t&&!t.ok&&G.sw>0&&a.c.S.round<4&&!a.c.over};
+// everything the pages show
+function goalView(a){const G=goals(a),c=a.c;if(a.S&&(G.s!==c.S.season||!G.t.length)&&!c.over)set(a);const V=a.S?G.t.map((t,i)=>{const K=KIND[t.k],q=K.now(a,G,t),n=K.name(t,a);return{i,name:n[0].toUpperCase()+n.slice(1),lv:t.lv,ok:!!t.ok,r:t.r,end:!!K.end,say:t.ok?'Reached':q.say,f:t.ok?1:Math.max(0,Math.min(.97,q.f)),swap:canSwap(a,t)}}):[];
+  return{t:V,sw:G.sw||0,season:c.S.season,m:Object.keys(FIRSTS).map(k=>{const x=G.m.find(q=>q[0]===k);return{k,n:FIRSTS[k][0],s:FIRSTS[k][1],on:!!x,season:x?.[1],round:x?.[2],who:x?.[3]}}),nw:G.nw&&G.nw.s===c.S.season&&G.nw.r===c.S.round?G.nw.L:[],last:G.last||null}}
+// ---- the first weekend, step by step: [key, title, text, button, page]
+const STEPS=[['sign','Sign your first driver','Three young drivers want to talk. Look at what they are good at and what they cost, then answer their questions.','Meet them'],
+  ['plan','Plan the days before the race','Coaching and tests make a driver quicker, rest brings energy back. One button fills the empty days for you.','Open the calendar'],
+  ['meet','Live the days','Go through the days one by one. Your driver will want to talk, and your answers move trust and confidence.','Go through the days'],
+  ['race','The race weekend','Qualifying, heats and the final. Watch as much as you like and let the computer run the rest.','Go to the track'],
+  ['read','Read the round report','What the work brought, what it cost, and what only you can decide.','Read it'],
+  ['aim','Look at your targets','Three targets for the season, from safe to bold. Reaching them makes your reputation grow.','See the targets']];
+function guide(a){const G=goals(a),c=a.c;if(G.off||G.g.end)return null;const g=G.g;if(a.active){g.sign=1;if(g.r0==null)g.r0=c.S.season*100+c.S.round}const on=c.S.season*100+c.S.round;
+  if(a.active){const e=a.ids.map(u=>a.S.m[u]),gone=a.locked||on>g.r0;if(gone||e.some(m=>Object.keys(m.plan).length))g.plan=1;if(gone||!a.left)g.meet=1;if(on>g.r0)g.race=1}else if(g.sign&&!g.race)g.sign=0;
+  const i=STEPS.findIndex(s=>!g[s[0]]);if(i<0){g.end=1;return null}const s=STEPS[i];return{i,n:STEPS.length,k:s[0],h:s[1],t:s[2],b:s[3],all:STEPS.map((q,j)=>({h:q[1],on:!!g[q[0]],now:j===i}))}}
+const guideDone=(a,k)=>{const G=goals(a);if(!G.off&&!G.g.end&&!G.g[k]&&(k==='read'?G.g.race:G.g.read)){G.g[k]=1;a.c.save()}};
+function guideOff(a,on){const G=goals(a);G.off=on?0:1;if(on)G.g={};a.c.V++;a.c.save()}
+return{FIRSTS,afterRound,canSwap,check,count,goalView,goals,guide,guideDone,guideOff,newSeason,swap}})();
+// ---- end of goals.js
 // The agency as a business: the place in the paddock (five sizes), the assistants, what both cost, and which drivers come to it. Pure logic like bond.js (a = the Agency).
 // S.hs={z:size 0-4, st:[assistants, index in HIRE], by:{uid:manager}, low:rounds below zero in a row, h:[[season,round,text]]}. A save without it has the tent and nobody, which is what the game was before.
 const cl=(x,a,b)=>x<a?a:x>b?b:x,eur=v=>(v<0?'-':'')+'€'+Math.abs(Math.round(v)).toLocaleString('en-US'),fin=Number.isFinite;
@@ -56,7 +136,7 @@ export const bill=a=>Math.round((SIZE[size(a)].run+staff(a).reduce((s,i)=>s+HIRE
 // saving: the empty days are filled with what costs you nothing
 export const saving=a=>!!H(a)?.save;export function save(a,on){if(!a.S)return;const h=make(a);if(on)h.save=1;else delete h.save;a.c.V++;a.c.save()}
 export const next=a=>SIZE[size(a)+1]||null;
-export function grow(a){const n=next(a),S=a.make();if(!n||S.money<n.buy)return false;const h=make(a);S.money-=n.buy;h.z++;fame(a,3,`You moved into ${n.a}`);for(const u of a.ids)a.move(u,'tr',2,`Your agency moved into ${n.a}`,'hs');note(a,`Moved into ${n.a} for ${eur(n.buy)}`,'good');a.touch();a.c.save();return true}
+export function grow(a){const n=next(a),S=a.make();if(!n||S.money<n.buy)return false;const h=make(a);S.money-=n.buy;h.z++;fame(a,3,`You moved into ${n.a}`);for(const u of a.ids)a.move(u,'tr',2,`Your agency moved into ${n.a}`,'hs');note(a,`Moved into ${n.a} for ${eur(n.buy)}`,'good');a.touch();check(a);a.c.save();return true}
 export function shrink(a,why){const h=H(a);if(!h?.z)return false;const o=SIZE[h.z],v=o.buy/2;h.z--;a.S.money+=v;fame(a,why?-6:-3,`You had to go back to ${SIZE[h.z].a}`);while(h.st.length>SIZE[h.z].desks)fire(a,h.st.at(-1),true);for(const u of a.ids)a.move(u,'tr',why?-5:-2,`Your agency had to go back to ${SIZE[h.z].a}`,'hs');note(a,`${why?'The money had run out: ':''}${o.n} sold for ${eur(v)}, back to ${SIZE[h.z].a}`,'bad');settle(a);a.touch();a.c.save();return true}
 export const canHire=(a,i)=>{if(staff(a).includes(i))return'Works for you';const Z=SIZE[size(a)];return staff(a).length>=Z.desks?Z.desks?`All ${Z.desks} desks are taken`:'A tent has no desk for an assistant':(a.S?.money??0)<HIRE[i].pay/5?'Not enough money for two months of salary':null};
 export function hire(a,i){if(!HIRE[i]||!a.S||canHire(a,i))return false;make(a).st.push(i);note(a,`${HIRE[i].n} works for you now, ${eur(HIRE[i].pay)} a season`,'good');settle(a);a.touch();a.c.save();return true}
