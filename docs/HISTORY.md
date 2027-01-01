@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 1 January 2027 – 08:16: the agency's reputation moves again
+- Found in the review of the game: it stayed between 43 and 50 whatever the player did, because every driver pulled it back to 40 after every round.
+- It now follows what the agency is worth: results, how high its drivers race, their trust, how many there are and the place in the paddock, a twentieth of the way after every round. Podiums, contracts, kept and broken promises and drivers who leave move it at once.
+- The agency page shows the number, its parts and what moved it lately.
+- Simulated careers: growing agencies 70 and 74 after seven seasons, a small one without growth 57 after eight, one that plans nothing 31 to 45.
+
 ## 1 January 2027 – 03:40: marshals fetch the parts that lie on the track
 - The owner asked whether marshals could pick up loose debris.
 - Every part that comes off now belongs to the race: it stays where it lands, drivers steer round it, running over it pushes it on and sometimes costs a tyre.

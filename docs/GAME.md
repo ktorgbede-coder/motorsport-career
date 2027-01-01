@@ -238,6 +238,8 @@ About money: Rent and salaries come off after every round. Below zero for two ro
 
 Your place stands in every paddock: at circuits for cars beside those of the two largest other agencies, in the kart paddocks alone and at most in its third size, because there is no room for more. "Go there in the paddock" on the page My agency shows it. The sums are own choices, tuned in test seasons, not researched figures.
 
+**Reputation.** A number from 0 to 100. Every agency starts with 36 points; good results, drivers in higher classes, their trust, more drivers and a bigger place add to it, poor results and low trust take away. It follows that value slowly, so a name takes seasons to build. Podiums, new contracts and kept promises lift it at once; broken promises and drivers who leave cost it. The better it is, the easier families say yes.
+
 ## The pit lane as the menu
 The game opens on a picture of the pit lane with eight numbered places: watch a race, my drivers, scouts, points and champions, calendar, teams, news and my agency. The next race and what waits for you stand on the right. Every place is also in the line at the top.
 
