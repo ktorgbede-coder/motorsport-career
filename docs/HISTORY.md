@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 1 January 2027 – 03:40: marshals fetch the parts that lie on the track
+- The owner asked whether marshals could pick up loose debris.
+- Every part that comes off now belongs to the race: it stays where it lands, drivers steer round it, running over it pushes it on and sometimes costs a tyre.
+- Two marshals leave the nearest post: one waves the yellow flag, the other waits for a gap, runs out, picks the part up and lays it behind the barrier; several small parts in one trip. Big parts without a gap call the safety car. The TV picture shows some runs.
+- Races: 20 races in all classes, 59 of 63 parts fetched, half of them within 40 s on karts; no marshal on the road closer than 17 m to a moving car. Marshals now cross the road by the time the next car needs, no longer by its present speed.
+
 ## 1 January 2027 – 02:56: real damage for cars and karts
 - The owner asked for a better damage model, cars first and then karts, saw the pictures and approved them; only the flat tyre had to be redone, because it seemed to sink into the road.
 - Cars: a front wing tears, hangs and scrapes or flies off; rear wing and nose can go; wheels bend, hang from their cables or roll away; tyres lose air slowly or burst, and a shredded one leaves the rim; paint is scratched and floors throw sparks. Damage costs grip, load or speed, a limping car gives way, comes in for repairs or retires.

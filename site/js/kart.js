@@ -28,9 +28,15 @@ class Wrecks{
   drop(a){const i=this.pieces.indexOf(a);if(i>=0)this.pieces.splice(i,1);const s=this.by.get(a.k);if(s?.off.get(a.key)===a)s.off.set(a.key,null)}   // null: off the car and no longer on the road either
   ground(z){const b=this.probe;b.x=z.p.x;b.z=z.p.z;b.dist=z.d;b.locate();z.d=b.dist;let y=b.y0;if(Math.abs(b.d)>6&&this.land){const l=this.land(z.p.x,z.p.z);if(Math.abs(l-y)<3)y=l}z.y=y;
     const w=WALLD[b.d>0?0:1][b.fi]+((this.wid||CS.wid)/2)-.25,over=Math.abs(b.d)-w;if(over>0){const n=b.d>0?-1:1,nx=b.tz*n,nz=-b.tx*n,vn=z.v.x*nx+z.v.z*nz;z.p.x+=nx*over;z.p.z+=nz*over;if(vn<0){z.v.x-=nx*vn*1.4;z.v.z-=nz*vn*1.4;z.v.multiplyScalar(.6)}}}
-  move(z,dt){z.age+=dt;if(z.still)return;this.ground(z);const e=this.e_??=new M4(),q=z.q;z.v.y-=9.81*dt;z.p.addScaledVector(z.v,dt);
+  // where a piece ends up is the race's business (race.debris): there it slides, tumbling on the way; a marshal carries it from there (js/marshals.js)
+  move(z,dt){const d=z.deb??=this.race?.karts?.[0]?this.race.debris?.find(d=>d.kart===z.k&&d.key===z.key&&!d.seen):null;if(!d)return this.fall(z,dt);if(d.st==='held'||d.st==='home'||!(dt>0)){z.age+=d.st==='home'?dt:0;return}
+    if(z.n!==d.n||!d.seen){d.seen=1;if(z.n!==undefined&&z.n!==d.n){z.v.y=.8+R()*1.3;z.w.set(R()-.5,R()-.5,R()-.5).multiplyScalar(z.wheel?0:9);z.down=1}z.n=d.n;z.a0=[z.p.x,z.p.z];z.tt=0;z.still=false}
+    z.tt+=dt;const u=cl(z.tt/d.T,0,1),e=1-(1-u)**3,g=3*(1-u)**2/d.T,X=z.a0[0]+(d.x-z.a0[0])*e,Z=z.a0[1]+(d.z-z.a0[1])*e;if(!z.still){z.v.x=(d.x-z.a0[0])*g;z.v.z=(d.z-z.a0[1])*g}this.fall(z,dt);z.age=0;if(!z.still||u<1){z.p.x=X;z.p.z=Z;if(u<1)z.still=false}}
+  // off the road for good? A piece that waits for the marshals stays
+  tidy(z,far){const d=z.deb;if(d?d.st==='gone'?far>60||z.age>6||d.st!=='home'&&!this.by.get(z.k):d.st==='home'&&(z.age>40||z.age>8&&far>60):z.still&&(z.age>90||z.age>25&&far>120))this.drop(z);else if(d?.st==='gone')z.age+=.02}
+  fall(z,dt){z.age+=dt;if(z.still)return;this.ground(z);const e=this.e_??=new M4(),q=z.q;z.v.y-=9.81*dt;z.p.addScaledVector(z.v,dt);
     if(z.wheel){ // a wheel rolls a long way, wobbles, and falls on its side
-      const sp=Math.hypot(z.v.x,z.v.z),ax=new V(1,0,0).applyQuaternion(q),lie=Math.abs(ax.y),foot=z.r*Math.sqrt(Math.max(0,1-lie*lie))+.14*lie,fall=sp<2.2||z.age>14;
+      const sp=Math.hypot(z.v.x,z.v.z),ax=new V(1,0,0).applyQuaternion(q),lie=Math.abs(ax.y),foot=z.r*Math.sqrt(Math.max(0,1-lie*lie))+.14*lie,fall=sp<2.2||z.age>14||z.down;
       if(z.p.y<z.y+foot){z.p.y=z.y+foot;if(z.v.y<0)z.v.y=z.v.y<-.8?-z.v.y*.5:0;const f=Math.exp(-dt*(fall?2.4:Math.abs(z.p.y-z.y)>1?0:.22+.05*z.age));z.v.x*=f;z.v.z*=f}
       z.spin+=(sp/z.r-z.spin)*Math.min(1,dt*3);q.premultiply(new Q4().setFromAxisAngle(ax,z.spin*dt*(z.sg||1)));
       const d=new V(z.v.z,0,-z.v.x);if(!fall&&sp>1){d.normalize();if(d.dot(ax)<0)d.negate();z.sg=new V().crossVectors(ax,UP).dot(z.v)>0?-1:1;q.premultiply(new Q4().slerp(new Q4().setFromUnitVectors(ax,d),Math.min(1,dt*4)))}
@@ -42,14 +48,14 @@ class Wrecks{
   world(z,Wi){const T=new M4().makeTranslation(-z.c.x,-z.c.y,-z.c.z);return Wi.clone().multiply(new M4().compose(z.p,z.q,new V(1,1,1))).multiply(T)}
   turn(p,...r){return new M4().makeTranslation(p.x,p.y,p.z).multiply(new M4().makeRotationFromEuler(new THREE.Euler(...r,'YXZ'))).multiply(new M4().makeTranslation(-p.x,-p.y,-p.z))}
   // what the picture of this car needs: {damage, wheels:[{off,bust,toe,cam,drop}], flat:[4], scuff:[4], loose:[places]} or null for a car in one piece
-  car(k,race,dt,pose){const D=k.dmg;if(!D?.susp||race.parked&&!D.noseOff)return null;let s=this.by.get(k.id);const hit=D.noseOff||D.rw||D.cone||D.left>.02||D.right>.02||D.nose>.02||D.rear>.02||D.susp.some(x=>x>.01)||D.lost.some(x=>x)||D.punc.some(x=>x);
+  car(k,race,dt,pose){this.race=race;const D=k.dmg;if(!D?.susp||race.parked&&!D.noseOff)return null;let s=this.by.get(k.id);const hit=D.noseOff||D.rw||D.cone||D.left>.02||D.right>.02||D.nose>.02||D.rear>.02||D.susp.some(x=>x>.01)||D.lost.some(x=>x)||D.punc.some(x=>x);
     if(!hit){if(s){for(const z of[...s.off.values()])if(z)this.drop(z);this.by.delete(k.id)}return null}if(!s)this.by.set(k.id,s={off:new Map(),t:0,hang:0,fresh:true,age:{}});s.t+=dt;
     const old=s.fresh&&(!dt||race.t-(k.hitAt??race.t)>3);s.fresh=false;
     const W=new M4().compose(new V(pose.x,pose.y,pose.z),new Q4().setFromEuler(new THREE.Euler(-(pose.pitch||0),pose.yaw,pose.roll||0,'YXZ')),new V(1,1,1)),Wi=W.clone().invert(),dm={},wheels=[{},{},{},{}],flat=[9,9,9,9],loose=[],v=Math.abs(k.v),sd=D.side||1,sh=f=>Math.sin(s.t*f+k.id)*Math.min(1,v/40),sy=Math.sin(k.yaw),cy=Math.cos(k.yaw);
-    const fly=(key,names,out,o)=>{if(!s.off.has(key)){if(old||k.y<-50)s.off.set(key,null);else this.throwOff(s,k,key,names,W,out,o)}const z=s.off.get(key);const m=z?this.world(z,Wi):1;if(z)loose.push(z.p);for(const n of names)dm[n]=m},back=key=>{const z=s.off.get(key);if(z)this.drop(z);s.off.delete(key)},scrape=(x,z,n)=>{if(this.fx&&v>9&&dt>0&&R()<dt*n&&!k.b?.grass?.[0])this.fx.sparks(k.x+cy*x+sy*z,k.y+.02,k.z-sy*x+cy*z,sy*k.v*.82,cy*k.v*.82,2+(R()*4|0))};
+    const fly=(key,names,out,o)=>{if(!s.off.has(key)){if(old&&!k.deb?.get(key)||k.y<-50)s.off.set(key,null);else this.throwOff(s,k,key,names,W,out,o)}const z=s.off.get(key);const m=z?this.world(z,Wi):1;if(z)loose.push(z.p);for(const n of names)dm[n]=m},back=key=>{const z=s.off.get(key);if(z)this.drop(z);s.off.delete(key)},scrape=(x,z,n)=>{if(this.fx&&v>9&&dt>0&&R()<dt*n&&!k.b?.grass?.[0])this.fx.sparks(k.x+cy*x+sy*z,k.y+.02,k.z-sy*x+cy*z,sy*k.v*.82,cy*k.v*.82,2+(R()*4|0))};
     const at=this.eye,dist2=q=>at?Math.hypot(q.x-at.x,q.z-at.z):0,fl=sd>0?'fwL':'fwR',fo=sd>0?'fwR':'fwL',fd='fd'+fl[2],fm='fm'+fl[2],ob='fd'+fo[2],om='fm'+fo[2],FB=this.box.fwing,tip=FB?FB[1][0]:.8,fz=FB?(FB[0][2]+FB[1][2])/2:CS.wb+.9;
     // front wing: one side breaks (the flaps go at once or hang for a while, the main plane droops and scrapes), then all of it goes
-    if(D.noseOff===1){s.hang+=v>18?dt:0;const long=(k.id*7+(race.seed|0))%3?4+((k.id*13)%7):0,a=-sd*(.075+.02*sh(31));dm.fwing=this.turn(new V(-sd*.1,.16,fz),.03*sh(23),0,a);dm[fo]=dm.fwing;if(s.hang<long){const m=this.turn(new V(sd*.2,.16,fz),.16+.10*sh(27),-sd*(.20+.05*sh(19)),-sd*(.16+.05*sh(33)));dm[fl]=dm.fwing.clone().multiply(m)}else fly('flap',[fl],sd);scrape(sd*tip*.94,fz,34)}
+    if(D.noseOff===1){s.hang+=v>18?dt:0;const long=(k.id*7+(race.seed|0))%3?4+((k.id*13)%7):0,a=-sd*(.075+.02*sh(31));dm.fwing=this.turn(new V(-sd*.1,.16,fz),.03*sh(23),0,a);dm[fo]=dm.fwing;if(race.debris&&race.litOn?!k.deb?.has('flap'):s.hang<long){const m=this.turn(new V(sd*.2,.16,fz),.16+.10*sh(27),-sd*(.20+.05*sh(19)),-sd*(.16+.05*sh(33)));dm[fl]=dm.fwing.clone().multiply(m)}else fly('flap',[fl],sd);scrape(sd*tip*.94,fz,34)}
     else if(D.noseOff===2){if(!s.off.has('flap')||!s.off.get('flap')){if(s.off.has('flap')&&s.off.get('flap')===null){dm[fl]=1;fly('wing',['fwing',fo],sd)}else fly('wing',['fwing',fl,fo],sd)}else{fly('flap',[fl],sd);fly('wing',['fwing',fo],sd)}}
     else{back('flap');back('wing');s.hang=0}
     if(D.cone)fly('cone',['nose'],-sd*.6);else back('cone');
@@ -57,7 +63,7 @@ class Wrecks{
     // wheels: bent, hanging from their cables, or gone
     for(let w=0;w<4;w++){const r=w<2?CS.rf||.3:CS.rr||.3,L=w%2?-1:1,g=this.hub(w);
       if(D.lost[w]){const o=wheels[w];o.bust=1+((k.id+w)%3);if(!s.at?.[w]){(s.at??=[])[w]=this.dangle(w,g,r,L,k)}
-        if(D.lost[w]===2){const key='w'+w;if(!s.off.has(key)){if(old)s.off.set(key,null);else this.throwOff(s,k,key,[],W,L,{wheel:1,r,c:new V(),h:new V(.15,r,r),at:new M4().makeTranslation(g.x,g.y,g.z),up:1.5+R()*2})}const z=s.off.get(key);o.off=z?Wi.clone().multiply(new M4().compose(z.p,z.q,new V(1,1,1))):new M4().makeScale(0,0,0);if(z)loose.push(z.p)}
+        if(D.lost[w]===2){const key='w'+w;if(!s.off.has(key)){if(old&&!k.deb?.get(key))s.off.set(key,null);else this.throwOff(s,k,key,[],W,L,{wheel:1,r,c:new V(),h:new V(.15,r,r),at:new M4().makeTranslation(g.x,g.y,g.z),up:1.5+R()*2})}const z=s.off.get(key);o.off=z?Wi.clone().multiply(new M4().compose(z.p,z.q,new V(1,1,1))):new M4().makeScale(0,0,0);if(z)loose.push(z.p)}
         else{const j=v>1?.02*Math.sin(s.t*29+w):0;o.off=s.at[w].clone();o.off.elements[13]+=Math.abs(j)}
         scrape(L*(w<2?CS.tf:CS.tr)/2,g.z,60)}
       else{back('w'+w);if(s.at)s.at[w]=null;const u=D.susp[w];if(u>.01){wheels[w].toe=(w<2?-L:L)*u*.20;wheels[w].cam=L*u*.17}}
@@ -68,7 +74,7 @@ class Wrecks{
   dangle(w,g,r,L,k){const h=(k.id*.37+w*.21)%1,front=w<2,lean=L*(.55+.35*h),q=new Q4().setFromEuler(new THREE.Euler(h*5,(front?-L:L)*(.25+.5*h),-lean,'YXZ'));q.setFromEuler(new THREE.Euler(0,(front?-L:L)*(.25+.5*h),-lean,'YXZ')).multiply(new Q4().setFromAxisAngle(new V(1,0,0),h*6));const y=r*Math.cos(lean)+.13*Math.abs(Math.sin(lean));return new M4().compose(new V(g.x+L*(.05+.12*h),y,g.z-(front?.10+.22*h:.06*h)),q,new V(1,1,1))}
   // the skid plate under the floor of the faster cars strikes the bumps at full speed: always at the same places of a track
   strike(race,dt,eye){if(!this.fx||!(dt>0)||CK==='nat'||CK==='reg'||race.wet>.25)return;for(const k of race.karts){if(k.v<66||k.out||!k.b||Math.hypot(k.x-eye.x,k.z-eye.z)>220)continue;const c=Math.floor(k.b.s/14),h=Math.abs(Math.sin(c*91.7)*4375.5)%1;if(h>(CK==='pro'?.05:CK==='cha'?.10:.15)||R()>dt*50)continue;const sy=Math.sin(k.yaw),cy=Math.cos(k.yaw),z=.2+R()*.6,x=(R()-.5)*.5;this.fx.sparks(k.x+cy*x+sy*z,k.y+.02,k.z-sy*x+cy*z,sy*k.v*.7,cy*k.v*.7,3+(R()*6|0))}}
-  update(dt,eye,race){this.eye=eye;if(race)this.strike(race,dt,eye);for(const z of[...this.pieces]){this.move(z,dt);const far=eye?Math.hypot(z.p.x-eye.x,z.p.z-eye.z):0;if(z.still&&(z.age>90||z.age>25&&far>120))this.drop(z)}}
+  update(dt,eye,race){this.eye=eye;if(race)this.strike(race,dt,eye);for(const z of[...this.pieces]){this.move(z,dt);this.tidy(z,eye?Math.hypot(z.p.x-eye.x,z.p.z-eye.z):0)}}
 }
 // The same for karts. box: middle and half size of the panels that can come off: nose, pod0 (left), pod1, tail. Wheels are w0 to w3
 const HUB=w=>new V((w%2?-1:1)*(w<2?.525:.61),w<2?.127:.139,w<2?1.045:0),KR=w=>w<2?.127:.139,NO=[0,1,2,3].map(()=>({toe:0,cam:0,wob:0}));
@@ -76,10 +82,10 @@ class KartWrecks{
   constructor(box){this.box=box;this.by=new Map();this.pieces=[];this.fx=null;this.probe=new Body();this.wid=1.4}
   reset(){this.by.clear();this.pieces.length=0}
   // W: where the kart stands. Returns {wheels:[{toe,cam,wob,x,y,z,off,at}], roll, pitch, drop} or null for a straight kart
-  see(k,race,dt,W){const D=k.dmg;if(!D?.susp)return null;let s=this.by.get(k.id);const hit=D.noseOff>1||D.tail>1||D.pod[0]>1||D.pod[1]>1||D.axle>.03||D.susp.some(x=>x>.02)||D.lost.some(x=>x);
+  see(k,race,dt,W){this.race=race;const D=k.dmg;if(!D?.susp)return null;let s=this.by.get(k.id);const hit=D.noseOff>1||D.tail>1||D.pod[0]>1||D.pod[1]>1||D.axle>.03||D.susp.some(x=>x>.02)||D.lost.some(x=>x);
     if(!hit){if(s){for(const z of[...s.off.values()])if(z)this.drop(z);this.by.delete(k.id)}return null}if(!s)this.by.set(k.id,s={off:new Map(),sag:[0,0,0,0],fresh:true});
     const old=race.parked||s.fresh&&(!dt||race.t-(k.hitAt??race.t)>3);s.fresh=false;const v=Math.abs(k.v),sy=Math.sin(k.yaw),cy=Math.cos(k.yaw),side=D.side||1;
-    const gone=(key,on,out,o)=>{if(on){if(!s.off.has(key)){if(old||k.y<-50)s.off.set(key,null);else this.throwOff(s,k,key,[],W,out,o)}}else if(s.off.has(key)){const z=s.off.get(key);if(z)this.drop(z);s.off.delete(key)}},B=this.box;
+    const gone=(key,on,out,o)=>{if(on){if(!s.off.has(key)){if(old&&!k.deb?.get(key)||k.y<-50)s.off.set(key,null);else this.throwOff(s,k,key,[],W,out,o)}}else if(s.off.has(key)){const z=s.off.get(key);if(z)this.drop(z);s.off.delete(key)}},B=this.box;
     gone('nose',D.noseOff>1,side,{...B.nose,up:2.0});gone('pod0',D.pod[0]>1,1,{...B.pod0,up:1.4});gone('pod1',D.pod[1]>1,-1,{...B.pod1,up:1.4});gone('tail',D.tail>1,side,{...B.tail,up:1.3});
     let roll=0,pitch=0,drop=0;const wheels=NO.map((o,w)=>{const L=w%2?-1:1,u=D.susp[w],r=KR(w),f=w<2,g=HUB(w),lost=D.lost[w];
       gone('w'+w,lost===2,L,{wheel:1,r,c:new V(),h:new V(.1,r,r),at:new M4().makeTranslation(g.x,g.y,g.z),up:1+R()*1.5});
@@ -92,9 +98,9 @@ class KartWrecks{
   // places of the panels lying about: key -> [[driver, matrix], ...]
   panels(key){const L=[];for(const z of this.pieces)if(z.key===key)L.push([z.k,new M4().compose(z.p,z.q,new V(1,1,1)).multiply(new M4().makeTranslation(-z.c.x,-z.c.y,-z.c.z))]);return L}
   wheel(id,w){const z=this.by.get(id)?.off.get('w'+w);return z?new M4().compose(z.p,z.q,new V(1,1,1)):null}
-  update(dt,eye){for(const z of[...this.pieces]){if(dt>0)this.move(z,dt);const far=eye?Math.hypot(z.p.x-eye.x,z.p.z-eye.z):0;if(z.still&&(z.age>90||z.age>25&&far>120))this.drop(z)}}
+  update(dt,eye){for(const z of[...this.pieces]){if(dt>0)this.move(z,dt);this.tidy(z,eye?Math.hypot(z.p.x-eye.x,z.p.z-eye.z):0)}}
 }
-for(const m of['drop','ground','move','throwOff'])KartWrecks.prototype[m]=Wrecks.prototype[m];
+for(const m of['drop','ground','move','fall','tidy','throwOff'])KartWrecks.prototype[m]=Wrecks.prototype[m];
 return{Wrecks,KartWrecks}})();
 // ---- end of wreck.js
 // ---- from here: kz.js, with names of its own

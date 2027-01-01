@@ -41,6 +41,9 @@ A team whose car was held up on a fast lap reports it to the stewards. They look
 
 In qualifying every car stands in its own garage, two per team. Coming back, a driver stops at an angle in front of it, a jack man lifts the nose, four mechanics push the car in and a second jack man lifts the tail. If another run comes, Regional, GP Prospect and GP Challenger cars get new wheels there; National cars have their pressures checked. A signal man in front of the garage holds the car until the lane is free and sends it out. After a race the first three stop below the podium, everybody else lines up behind them in the pit lane. Up to four mechanics work on a car: two change the nose or the wheel, one holds or lifts the car, one waves it in and sends it off.
 
+## Marshals who clear the track
+Parts that come off a car or a kart stay where they land. Drivers steer round them; whoever runs over one pushes it on and can pick up a puncture. Two marshals leave the nearest post: one waves the yellow flag, the other waits at the edge for a gap, runs out, picks the part up and carries it behind the barrier. If a big part lies where everybody drives and no gap comes, the safety car comes out in the car series. The TV picture shows some of these runs.
+
 ## Picking up a stranded driver
 At the National circuits a driver who stops far from the pits (more than about 350 m along the service road) waits behind the barrier until a marshal in orange overalls comes on a scooter, climbs on behind and is taken to the paddock gate. Nearer to the pits the driver walks.
 

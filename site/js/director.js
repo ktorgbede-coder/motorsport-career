@@ -3,7 +3,7 @@
 import {CS} from './carclass.js';import {Vector3} from 'three/webgpu';
 import {CORR0} from './race.js';
 import {track as T,HALF} from './track.js';
-import {LINES,CAR} from './physics.js';
+import {LINES,CAR,WALLD} from './physics.js';
 import {PIT,CORNERS,CROSS,RUN,STREET,RIM} from './surface.js';
 const cl=(x,a,b)=>x<a?a:x>b?b:x,mod=(a,n)=>((a%n)+n)%n,lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>{a=mod(a+Math.PI,2*Math.PI);return a-Math.PI},sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},DEG=Math.PI/180,L=T.L,num=(x,d=0)=>Number.isFinite(x)?x:d;
 const GX=Math.max(200,Math.ceil(Math.max(...T.X.map(Math.abs))/2)*2+44),GZ=Math.max(150,Math.ceil(Math.max(...T.Z)/2)*2+44); // half size of the survey grid
@@ -345,7 +345,7 @@ export class Director{
     if(cur.kind==='drone'||cur.kind==='lead'){const[t]=this.remain(this.q3[cur.kind],k,2);if(t<.4)return this.choose(race)}
     if(this.lost>.7||this.age>this.len||(cur.rigid||cur.kind==='chase')&&(num(k.v)<5||k.incident))return this.choose(race);return null}
   // ------------------------------------------------------------ per frame
-  update(dt,race){dt=cl(num(dt),0,1);this.cut=false;if(this.guest)return this.stay(dt,race);if(!race||!race.karts||!race.karts.length)return;if(this.scene?.on&&race.state==='done'&&this.scene.race===race&&this.afterwards(dt,race))return;if(CAR&&this.aside(dt,race))return;
+  update(dt,race){dt=cl(num(dt),0,1);this.cut=false;if(this.guest)return this.stay(dt,race);if(!race||!race.karts||!race.karts.length)return;if(this.scene?.on&&race.state==='done'&&this.scene.race===race&&this.afterwards(dt,race))return;if(this.aside(dt,race))return;
     let sdt=dt;if(Number.isFinite(race.clock)){if(this.clock!=null&&race.clock>=this.clock)sdt=race.clock-this.clock;else if(this.clock!=null)this.reset();this.clock=race.clock}
     this.held=sdt>0&&sdt<dt*.3?num(this.held)+dt:0; // the graphics introduce the grid and let the clock creep
     if(race!==this.race){if(this.race)this.reset();this.race=race}
@@ -359,9 +359,13 @@ export class Director{
       if(this.force||this.changed||!this.shot||this.shot.kind!==want||want==='heli'&&this.lost>1&&this.age>MIN_SHOT)n={kind:want,name:LABEL[want],type:want,rigid:want!=='chase'&&want!=='heli'}}}
     if(n)this.begin(n,race);this.force=false;this.seen[this.focus.id]=this.now;
     this.film(sdt,race,this.focus)}
+  // a marshal runs out for a piece on the road: from behind the barrier, a little further on
+  fetched(dt,race){const J=(race.jobs||[]).find(J=>J.work==='dash'&&J.wt<1.2&&!J.shown);if(!J)return false;const B=J.crew[1],d=J.d,o={},q={get x(){return B.x},get z(){return B.z},get over(){return J.work==='done'||J.work==='drop'||J.work==='ready'||J.work==='home'&&J.wt>2.2}};let b=null;
+    for(const[f,l]of[[13,2.2],[17,2.6],[-13,2.2],[10,3.4],[22,2.4]]){const S=J.side>0?0:1,i=((Math.floor((d.s+f)/T.ds)%T.N)+T.N)%T.N;T.pos(d.s+f,J.side*(Math.max(WALLD[S][i],HALF+2)+l),o);const y=this.h(o.x,o.z)+2.1;if(T.dist(o.x,o.z)>HALF+3&&this.los(o.x,y,o.z,d.x,this.h(d.x,d.z)+.9,d.z)){b={x:o.x,y,z:o.z};break}}
+    if(!b)return false;J.shown=true;this.away={...b,q,t:0,ph:this.now};this.last.aside=this.now;this.cut=true;return this.aside(dt,race)}
   // a marshal takes a stranded driver on to his scooter (scooter.js): shown for a few seconds if nothing else is going on, once for each ride, and dropped as soon as something happens
-  aside(dt,race){const a=this.away;if(!a){if(this.mode!=='tv'||this.followId!=null||race.state!=='race'||race!==this.race||!this.shot||this.alert||this.age<MIN_SHOT||/^(incident|last lap|finish)$/.test(this.story)&&this.hold>0||race.order[0]?.lap>=race.laps||this.now-num(this.last.inc,-99)<6||this.now-num(this.last.aside,-99)<45)return false;
-      const k=(race.recs||[]).find(k=>k.rec.ride?.st==='board'&&k.rec.ride.t>.3&&k.rec.ride.t<2.4&&!k.rec.ride.shown);if(!k)return false;const q=k.rec.ride,s=Math.sin(q.yaw),c=Math.cos(q.yaw),e=-(q.hand||1);let b=null; // from the side away from the track, a little ahead of them
+  aside(dt,race){const a=this.away;if(!a){if(this.mode!=='tv'||this.followId!=null||race.state!=='race'||race!==this.race||!this.shot||this.alert||this.age<(race.jobs?.some(J=>J.work==='dash'&&!J.shown)?1:MIN_SHOT)||/^(incident|last lap|finish)$/.test(this.story)&&this.hold>0||race.order[0]?.lap>=race.laps||this.now-num(this.last.inc,-99)<6||this.now-num(this.last.aside,-99)<45)return false;
+      const k=(race.recs||[]).find(k=>k.rec.ride?.st==='board'&&k.rec.ride.t>.3&&k.rec.ride.t<2.4&&!k.rec.ride.shown);if(!k)return this.fetched(dt,race);const q=k.rec.ride,s=Math.sin(q.yaw),c=Math.cos(q.yaw),e=-(q.hand||1);let b=null; // from the side away from the track, a little ahead of them
       for(const[f,l]of[[7.5,3.6],[8.5,2.6],[5.5,4.2],[9.5,.8]]){const x=q.x+s*f+c*l*e,z=q.z+c*f-s*l*e,y=this.h(x,z)+1.65;if(T.dist(x,z)>HALF+20&&this.los(x,y,z,q.x,this.h(q.x,q.z)+1.1,q.z)){b={x,y,z};break}}if(!b)return false;q.shown=true;this.away={...b,q,t:0,ph:this.now};this.last.aside=this.now;this.cut=true;return this.aside(dt,race)}
     const q=a.q,first=!a.t;this.events(race);const sdt=race.clock>=this.clock?race.clock-this.clock:0;this.clock=race.clock;this.now+=sdt;a.t+=dt;if(this.alert||this.mode!=='tv'||this.followId!=null||race!==this.race||race.state!=='race'||q.over||q.st==='go'&&q.t>3.2||a.t>12){this.away=null;this.force=true;return false}
     const o=this.o,ty=this.h(q.x,q.z)+.95,e=first?1:1-Math.exp(-dt*3.5);a.x1=first?q.x:a.x1+(q.x-a.x1)*e;a.z1=first?q.z:a.z1+(q.z-a.z1)*e;o.x=a.x;o.y=a.y+this.shake(a.ph+a.t,.7)*.008;o.z=a.z;this.up.set(0,1,0);const D=Math.hypot(a.x1-o.x,a.z1-o.z);this.put(a.x1+this.shake(a.ph+a.t+9,.6)*.012,ty,a.z1,cl(2*Math.atan(1.45/D)/DEG,14,34),.1);

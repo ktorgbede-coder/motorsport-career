@@ -161,7 +161,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),.
     if(this.edge.length&&!this.edge.includes(k)&&this.leftEdge(k)){const m=PIT.join.d-SEP-.7;hi=Math.min(hi,m-Math.max(e1,at(E1,me+v*.8),at(E1,me+v*1.6)));if(b.d>m-.6)urgent=Math.max(urgent,.6)}
     if(lo>hi){const m=(lo+hi)/2;lo=hi=m;cap=Math.min(cap,Math.max(12,v-2))}
     if(this.sc&&!k.ph&&!nPair)want+=this.scWeave(k,me,v);
-    want=cl(want,lo,hi);want=cl(want,-edge-e1,edge-e1);const er=k.errT>0?k.err:0;if(er===2){const w=k.lap<=1&&k.t1n>.6?3.4:1.5;want=cl(dHere-Math.sign(at(K1,me)||1)*.8,-HALF-w-e1,HALF+w-e1)}
+    if(this.debris.length)want=this.dodge(me,v,want);want=cl(want,lo,hi);want=cl(want,-edge-e1,edge-e1);const er=k.errT>0?k.err:0;if(er===2){const w=k.lap<=1&&k.t1n>.6?3.4:1.5;want=cl(dHere-Math.sign(at(K1,me)||1)*.8,-HALF-w-e1,HALF+w-e1)}
     if(qw&&aside&&k.aE!==undefined)k.dv-=e1-k.aE;if(qw)k.aE=aside?e1:undefined;                                                    // out of the way: a place on the road, not an offset to a line that swings across it
     {const w0=urgent>=1?2.6:urgent>0?2.3:qw&&aside?1.7:k.ph===1&&(k.ext||k.mvr.swing)?2.7:k.ph?1.9:nPair?1.8:k.def>0?1.5:1.15,am=(urgent>=1?9:urgent>0||qw&&aside?6:k.ph===1&&(k.ext||k.mvr.swing)?7:4)*cl(v/25,.25,1);let a=cl(w0*w0*(want-k.dv)-2*w0*k.dvv,-am,am);const jm=(urgent>=1?40:18)*ADT;
       k.dva+=cl(a-k.dva,-jm,jm);k.dvv+=k.dva*ADT;k.dvv=cl(k.dvv,-.12*v-.3,.12*v+.3);k.dv+=k.dvv*ADT;const e=(qw&&aside?b.d-e1:dHere)-k.dv;if(Math.abs(e)>1.6){k.dv+=(Math.abs(e)-1.6)*Math.sign(e)*.08;k.dvv*=.95}}

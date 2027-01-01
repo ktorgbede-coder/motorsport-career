@@ -1,11 +1,12 @@
 # Status
 
-Last updated 1 January 2027, 02:56 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
+Last updated 1 January 2027, 03:40 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
+| Marshals | Two marshals fetch parts that came off: yellow flag, a run in a gap, the part goes behind the barrier; safety car if it cannot wait |
 | Damage | Torn wings, flat and shredded tyres, broken wheels, scratched paint and sparks on cars; loose side pods and bumpers, bent axles and lost wheels on karts |
 | Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars, Regional cars, GP Prospect and GP Challenger when a series visits Auerwald, Kingsmere, Serra Alta, Sakurano or Castelnuovo, with a qualifying run from the pit wall (12 minutes National, 20 minutes the others); GP Challenger with qualifying, sprint and feature race; test days of kart factory teams |
 | Paddock visits | Drag to look around, scroll to zoom, click names of places and people, a list of all places, your agency in every paddock (js/whereabouts.js `Look`, js/hud.js) |

@@ -404,3 +404,12 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - A car with `limp` above .3 gives way and is passed like a slow car (js/carbrain.js, `lame`). Repairs: js/pitstop.js, parts nose, wing, wheel, tyre.
 - What is drawn: classes Wrecks (cars) and KartWrecks (karts) in js/kart.js. Pieces fly, bounce off walls and lie on the road; at most 14 (cars). Paint scratches and flat tyres of cars are in js/natcar.js, `sparks` in js/fx.js.
 - Tests: test/cars2/dmg.mjs, limp.mjs; test/damage/krace.mjs, cost.cjs; pictures shot.cjs (cars), kshot.cjs (karts).
+
+## Pieces on the track
+- `race.debris` (js/race.js): one entry for every part that came off: {id, kart, key, x, z, s, d, t0, T, n, w, big, wheel, st}; st is `fly` (still sliding), `lie`, `held`, `home` (behind the barrier) or `gone`. `k.deb` maps the key of a part to its entry. `litter(dt)` (from `score`) reads the damage, creates entries (`shed`, where they end up: `put`), lets cars run over them (`over`: the piece slides on, a small chance of a puncture) and sends marshals.
+- `dodge(me,v,want)` shifts a driver's line round a piece ahead; called by both driver brains.
+- class `Litter` in js/race.js, up to two at a time (`race.jobs`): work `wait`, `come`, `ready`, `dash`, `pick`, `back`, `home`, `drop`, `done`. crew[0] waves the flag, crew[1] fetches. He steps on to the road only when `clearFor` says nobody can arrive in time (cars are taken at full speed for the circuit). The yellow zone stands while a piece on the road is being fetched. A big piece where everybody drives, with no gap for 45 s, asks for the safety car.
+- The drawn piece (Wrecks/KartWrecks `move` in js/kart.js) follows its entry; while it is held, js/marshals.js `litterOf` puts it into the marshal's hands and lays it down behind the barrier. A car mended in the pits takes its old part off the road, because the part is drawn by that car.
+- TV: `fetched` in js/director.js shows a marshal running out, at most every 45 s.
+- Tests: test/damage/litter.mjs (races: fetched, closest car to a marshal on the road), lshot.cjs (a picture of each moment), dirshot.cjs (does the TV picture show it).
+
