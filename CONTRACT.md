@@ -302,6 +302,12 @@ Other agencies: `agencyOf(a,id)` (follows from the driver, or `S.ag.riv` after l
 - Tests: test/agency/seasons.mjs (money over many seasons), broke.mjs and below.mjs (no money), old.mjs (older saves), ui.cjs (pages), place.cjs (the paddock).
 - **Goals (js/house.js, 1 January 2027).** State `S.go` = `{g:{steps done},off,m:[[first,season,round,who]],s,t:[{k,x,lv,ok,r}],n:{counters of the season},rk:{driver:[place,of]},last,sw,nw}`. `FIRSTS` the twenty firsts, `KIND` the targets (`may` when one makes sense, `end` when it counts on the last day only, `now` the progress), `GIVE` the reputation per level, `STEPS` the guide. `afterRound` is called in days.js `settle`, `newSeason` in `newYear`, `check` after signing and growing, `count(a,'kept')` in bond.js. Every level always gets a target: without a fitting one `pick` falls back to a kept promise, a podium or a win. Pages in js/lane.js (`guideBox`, `guideLine`, `goalsBox`, `goalsPage`). Tests: test/agency/goals.mjs, guide.cjs (clicks through the guide).
 
+## Isla Ceniza (js/venues/ceniza.js, dun_land.js; 1 January 2027)
+- dun_land.js draws two coasts: the headland of Dunmarrow and, with `ISLE` (theme `ceniza`), the closed island `ROUND`; sea level -26 there, -118 at Dunmarrow. Sea, cliffs, far land, birds and mirrors come from dun.js; a venue may hand over its own rock as `H.cliffMat`.
+- `lie` is the height beyond the verge: inside the ring (`inRing`) the crater down to -17, outside lava, `CONES`, salt pans, cliffs. Nothing may fall below the sea inside the island, or the water shows through.
+- `vineyard`, `lava`, `cinder`, `laneD` decide what grows and stands where; the ground shader reads them from one map. Vines, stones, rocks and palms are flocks (sakurano_kit.js) with coarse far versions.
+- The ground pictures of the volcano kart track are reused as one stack (`G`).
+
 ## Dunmarrow Head (js/venues/dun.js, dun_land.js)
 - `dun_land.js`: pure plan. `coastD(x,z)` metres to the edge (+ land, - sea), `EDGE` the edge as points with outward normals, `STACKS`, `FIELDS` (fields and walls, cut from rectangles), `LANES`, `lie` the height. The road uses `cave` of monte_land.js.
 - `V.cut(x,z)` (carworld.js): the near land mesh leaves out cells with a corner beyond the edge; `cliffs(H)` lays a strip of turf over the last 30 m and draws the rock from beds (`BEDS`) with gullies and buttresses.

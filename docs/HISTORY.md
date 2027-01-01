@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 1 January 2027 – 10:12: Circuito Isla Ceniza
+- The owner dropped the name Port Selene (too many ports), chose Isla Ceniza from three new layouts for this round and Coolara Ridge for the next one (Ostermoor), and said yes to the pictures.
+- 5.5 km on a volcanic island: up a ridge of lava, once round the rim of a steaming crater 62 m above the sea, down the same ridge, past a white village and through vineyards in black ash. National, Regional, GP Prospect, GP Challenger and Grand Prix.
+- Best laps in test races: National 1:56, Regional 1:50, GP Prospect 1:45, GP Challenger 1:39, Grand Prix 1:25. Tyre cooling set for each series.
+- Coast, sea and cliffs share their code with Dunmarrow; harbour_kit.js went into harbour.js to stay at 512 files.
+- Frame rate on the owner's Mac not measured.
+
 ## 1 January 2027 – 09:11: career goals and a guided first weekend
 - Asked by the owner after the review: a new player had no first steps and no aim.
 - A new career starts with six steps: sign a driver, plan the days, live the days, the race weekend, the round report, the targets. They stand in the panel beside the pit lane and as a yellow line on the page they belong to. "I know my way" switches them off.
