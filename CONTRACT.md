@@ -383,6 +383,8 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - **Cars:** `carry()` sets for each arm `to` (wrist in body space), `roll`, `bend`, `el` (where the elbow should be) and finger poses. Keep the elbow in front of the chest and the wrist inside the halo ring (|x| below .15, y up to about .94), otherwise the sleeve goes through the cockpit side. Check with `node test/hands/clear.cjs <dir> <class> <track>` and `python3 test/hands/clear.py <class>`; about -3 cm for the hand is the normal wheel position.
 - **Karts:** the same names in `Rig.pose`; `RISE` is how far the driver gets up, more puts the thighs through the steering wheel.
 - `Strips` are four shared meshes, no new pictures or files.
+- **Who celebrates how much:** race.js sets `k.cel` (place, or 1 for pole in qualifying) and `k.celN` (how often: winner all lap, pole twice, second and third twice, big climbers once) at the line; `arm()` sets length and pause. `PARTY` is for the winner only.
+- director.js story `winner`: cuts to the rear facing camera (`high` for cars, so the halo does not hide the hands). test/hands/winner.cjs lists gestures per place and the TV pictures after the flag.
 - test/hands/count.cjs runs a race and counts the movements; `bad` must be 0.
 
 ## Hands (js/driver.js `CarRig`, js/ceremony.js `close`/`SD`, js/pitcrew.js, js/pittyres.js; 31 December 2026)

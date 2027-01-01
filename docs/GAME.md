@@ -165,7 +165,7 @@ Karts have the podium of the kart track. National and Regional cars use the deck
 ## Hands
 Drivers of cars hold the wheel with closed fingers and pull the paddle with the forefinger at each gear change. On podiums the fingers close round the trophy, and mechanics hold the gun, the tyre and the jack the way they are made to be held.
 
-Drivers also move on their own: they loosen their hands on a straight, check or wipe the visor, pull off a clear strip, complain about a rival, and celebrate after the flag. National drivers hold their helmets in disbelief, Grand Prix winners show one finger, karters spread both arms or rise from the seat.
+Drivers also move on their own: they loosen their hands on a straight, check or wipe the visor, pull off a clear strip, complain about a rival, and celebrate after the flag. The winner celebrates most: both fists up through the halo, hands on the helmet, one finger; kart winners spread both arms or rise from the seat. Second and third raise a short fist, then a thumb or a wave.
 
 ## Autodromo di Castelnuovo
 

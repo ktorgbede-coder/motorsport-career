@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 1 January 2027 – 00:06: the winner celebrates most
+- The owner asked for it: until now the top three celebrated equally often and equally long.
+- The winner now celebrates for about four seconds, again and again on the slow lap. New in cars: both fists up through the halo. Spreading both arms, rising from the seat, holding the helmet and one finger belong to the winner alone.
+- Second and third raise a short fist once, then give a thumb up or a wave. Somebody who gained eight places or more waves once.
+- TV pictures cut to the winner about a second after the finish, from a camera on the nose looking back, and return to the winner more often afterwards.
+- CONTRACT.md "Driver movements"; test/hands/winner.cjs.
+
 ## 31 December 2026 – 23:41: driver movements
 - The owner asked for more movements for kart and car drivers, made by ourselves. The first version was turned down: arms went through the car's sides, the visor pull looked odd, belt tightening was not wanted.
 - Arms of car drivers now come up in front of the chest and through the halo opening. Checked against the shape of all five car classes.

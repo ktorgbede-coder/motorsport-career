@@ -600,7 +600,8 @@ const gs=this.t-ta,hu=k.hunt&&k.zone===zi&&this.t>8,des=Math.max(k.ran+((hu?.140
   arm(k,dt){const b=k.b;if(k.gesture){k.gT+=dt;const calm=k.gT<k.gL&&!k.spin&&!k.rail&&!k.out&&!k.inTurn;if(!calm&&k.gT<k.gL)k.gT=k.gL;k.gest=k.gT<k.gL?Math.min(1,k.gest+dt/.25):Math.max(0,k.gest-dt/.22);if(k.gT>=k.gL&&k.gest<=0){k.gesture=0;k.gT=0}return}
     if(!k.gQ||k.spin||k.out||k.rail||b.vf<8)return;if(k.gQ===2&&this.t-k.gA>9){k.gQ=0;return}
     if(this.t<k.gC||k.inTurn||this.t-k.gA<.8)return;const v=b.vf,me=b.dist;for(let x=0;x<v*1.7;x+=5)if(Math.abs(at(K1,me+x))>.012)return;
-    k.gesture=k.gQ;k.gT=0;k.gL=k.gQ===2?1.2:k.fin?2.6:1.7;if(k.gQ===2)k.gQ=0;else k.gC=this.t+7+k.i%4}
+    // the lap after the flag belongs to the winner: long celebrations, one soon after the other. Second and third raise an arm twice, somebody who came from far back once
+    const win=k.cel===1;k.gesture=k.gQ;k.gT=0;k.gL=k.gQ===2?1.2:win?(k.celN===99?4.4:3.4):1.8;if(k.gQ===2)k.gQ=0;else{k.celN--;k.gC=this.t+k.gL+(win?k.celN>93?2.2:6:11+k.i%4);if(k.celN<=0)k.gQ=0}}
   // two karts in different lanes: do their lanes run into each other where the one behind catches the other
   meets(k,o,s){const a=at(E0,s),e=at(E1,s),z=at(E2,s),f=x=>x.dv>0?x.lu*(z-e):x.lu*(a-e);return Math.abs(f(k)-f(o))<1.6}
   slip(k,m){if(this.t-(k.slipT??-9)>4)k.race.mistakes++;k.slipT=this.t;k.lapMiss=1;this.mood(k,m)}
@@ -640,7 +641,7 @@ const gs=this.t-ta,hu=k.hunt&&k.zone===zi&&this.t>8,des=Math.max(k.ran+((hu?.140
         k.lapStart=tc;k.lap=lp;
         // the clock beats the distance: when the time is up at the line, the leader gets one more lap
         if(this.limit&&tc>this.limit&&k.pos===1&&!this.done&&lp<this.end){this.end=this.laps=lp;this.limit=0;this.ev('timeup',k.id,null,{laps:lp})}
-        if((lp>this.end||(this.state==='flag'&&lp>1&&!this.live))&&!k.fin&&!k.out&&(lp>this.end||this.done)){k.fin=++this.done;k.ft=tc;k.finD=di;k.stage='in';k.wide=null;this.endMove(k,'lost');k.laps=this.live?lp-2:lp-1;if(k.fin===1){this.state='flag';this.ev('flag',k.id)}if(this.live?k.pos===1:k.fin<4||k.race.gridPos-k.fin>=8){k.gQ=1;k.gA=tc}this.ev('finish',k.id,null,{pos:k.fin})}}}
+        if((lp>this.end||(this.state==='flag'&&lp>1&&!this.live))&&!k.fin&&!k.out&&(lp>this.end||this.done)){k.fin=++this.done;k.ft=tc;k.finD=di;k.stage='in';k.wide=null;this.endMove(k,'lost');k.laps=this.live?lp-2:lp-1;if(k.fin===1){this.state='flag';this.ev('flag',k.id)}if(this.live?k.pos===1:k.fin<4||k.race.gridPos-k.fin>=8){k.gQ=1;k.gA=tc;k.cel=this.live?1:k.fin;k.celN=this.live?2:k.fin===1?99:k.fin<4?2:1}this.ev('finish',k.id,null,{pos:k.fin})}}}
     // a pass counts once it is clear by a metre and a half, so side-by-side karts do not flicker
     if(!this.live)for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=K[i],b=K[j],p=i*n+j,g=a.b.dist-b.b.dist,was=this.ahead[p];if(was?g<-CLR:g>CLR){this.ahead[p]=was?0:1;if(!a.rail&&!b.rail&&!a.fin&&!b.fin&&!a.out&&!b.out){const w=was?b:a,l=was?a:b;const e=l.spin||l.offT>0||l.incT>0;const hf=this.t-this.hitT[p]<4?this.hitF[p]:0;this.ev('overtake',w.id,l.id,e?{mistake:true,clean:false}:{clean:hf<1.2,forceful:hf>=1.2,...(hf?{force:hf}:null)});
         l.lostTo=w;l.lostAt=this.t;w.race.passes++;l.race.passed++;this.mood(w,e?1.5:4);if(!e)this.mood(l,-3)}}}

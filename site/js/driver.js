@@ -84,7 +84,7 @@ export class Rig{
     const elb=d.elb>0?(d.elb-=dt*.7,.6):0,lift=d.el.to(turn*.55+(atk?.35:0)+(off?.7:0)+elb+(1-straight)*.05,dt);
     for(const j of J){const o=j.s>0?0:1,spr=o?d.gr:d.gl,on=cl(spr.to(gm&&(both||hand1===o)?1:0,dt),0,1)*(gm?Math.max(env,.0):1);const sh=chest(j.sh);sh.y+=lift*.012;
       const gp=T1.copy(j.gr).sub(SW).applyAxisAngle(SA,wa).add(SW).clone(),qh=new Qt().setFromAxisAngle(SA,wa*.72);const wr=T2.copy(j.wr).sub(j.gr).applyQuaternion(qh).add(gp).clone();let qhand=qh;
-      if(on>.001){const s=j.s,tt=ph;const tg=T3;if(gm==='pump')tg.set(s*(.30+.03*Math.sin(tt*9)),.86+.13*Math.sin(tt*9.5),.30);else if(gm==='wave')tg.set(s*(.36+.10*Math.sin(tt*8)),.86,.30);else if(gm==='fist')tg.set(s*.40,.66+.05*Math.sin(tt*17),.44+.06*Math.sin(tt*17));
+      if(on>.001){const s=j.s,tt=ph;const tg=T3;if(gm==='pump')tg.set(s*(.30+.03*Math.sin(tt*9)),.86+(k.cel>1?.05*Math.sin(tt*7):.13*Math.sin(tt*9.5)),.30);else if(gm==='wave')tg.set(s*(.36+.10*Math.sin(tt*8)),.86,.30);else if(gm==='fist')tg.set(s*.40,.66+.05*Math.sin(tt*17),.44+.06*Math.sin(tt*17));
         else if(gm==='arms')tg.set(s*(.60+.02*Math.sin(tt*6)),.80+.05*Math.sin(tt*7),.16);
         else if(gm==='stand')tg.set(s*.25,1.34+.07*Math.sin(tt*10),.02);
         else if(gm==='helm')tg.set(HEAD.x+s*.185,HEAD.y+.06,HEAD.z+.075);
@@ -127,12 +127,13 @@ export class CarRig extends Rig{
     // race.js says when somebody raises a hand on the lap after the flag, or complains about a rival
     const rg=k.gest||0;if(k.gesture&&!d.byRace){d.ges=react(d,k,gm0,true);d.gesL=d.gesT=9;d.byRace=1;d.sideH=1}if(d.byRace){if(!k.gesture&&rg<=.01){d.ges=null;d.byRace=0}else d.gesT=Math.max(d.gesT,1)}
     const g=d.ges,t=g?d.gesL-d.gesT:0;if(g){d.gesT-=dt;if(d.gesT<=0)d.ges=null}
-    const env=g?d.byRace?ss(0,1,rg):ss(0,.30,t)*ss(0,.34,d.gesT):0,A=mv.arms,h=d.sideH??1,fs=d.fs??=[[0,0,0,0,0],[0,0,0,0,0]],both=g==='helm'||g==='slam',low=g==='visor'||g==='wipe'||g==='strip';
+    const env=g?d.byRace?ss(0,1,rg):ss(0,.30,t)*ss(0,.34,d.gesT):0,A=mv.arms,h=d.sideH??1,fs=d.fs??=[[0,0,0,0,0],[0,0,0,0,0]],both=g==='helm'||g==='slam'||g==='fists',low=g==='visor'||g==='wipe'||g==='strip';
     for(const q of[0,1]){const s=q?-1:1,a=A[q],me=g&&(both||q===h);let f=FLAT[0];a.rel=false;a.roll=a.bend=0;
       if(me){const u=Math.sin(t*9.2);
         // A raised arm: the head rests and the sides of the cockpit leave 16 cm on each side of the middle, so the elbow comes forward in front of the chest and the forearm rises through the ring of the halo
         
-        if(g==='pump'){const p=Math.sin(t*10.5);a.to.set(s*.095,.895+.045*p,Z-.19+.015*p);a.roll=.5;f=FISTS;mv.nod=-.06*env}
+        if(g==='fists'){const p=Math.sin(t*9.5+q*.5);a.to.set(s*.10,.905+.05*p,Z-.18+.015*p);a.roll=.5;f=FISTS;mv.nod=-.08*env;mv.look=.06*Math.sin(t*4.7)*env}
+        else if(g==='pump'){const p=Math.sin(t*(k.cel>1?7:10.5))*(k.cel>1?.45:1);a.to.set(s*.095,.895+.045*p,Z-.19+.015*p);a.roll=.5;f=FISTS;mv.nod=-.06*env}
         else if(g==='one'){a.to.set(s*.105,.93+.012*Math.sin(t*8),Z-.195);a.roll=1.1;f=ONE;mv.nod=-.05*env}
         else if(g==='wave'||g==='slow'){const w=Math.sin(t*6.2);a.to.set(s*(.095+.022*w),.93,Z-.19);f=FLATS;a.roll=1.57;a.bend=.30*w}
         else if(g==='ask'||g==='throw'){const w=ss(0,.35,t)*(1+.25*Math.sin(t*9));a.to.set(s*(.085+.035*w),.915,Z-.185);f=FLATS;a.roll=-2.4;a.bend=-.3*w;mv.look=-s*.12*env}
@@ -160,7 +161,7 @@ export class CarRig extends Rig{
     const B=carBones(this.seat,this.sk,{steer:wa,nod:nod+(this.mv.nod||0),yaw,lean,arms:this.mv.arms}),o0=d.i*this.W*4,D=this.data;B.bones.forEach((m,b)=>{const e=m.elements,o=o0+b*12;for(let q=0;q<3;q++){D[o+q*4]=e[q];D[o+q*4+1]=e[4+q];D[o+q*4+2]=e[8+q];D[o+q*4+3]=e[12+q]}});d.tip=d.ges==='strip'?(d.tip0??=new V()).copy(this.mv.arms[d.sideH].tip):null;if(this.joints)this.fingers(d,k,dt,B.bones,D,o0);
     // the head's tilt: on top of what the seat gives
     d.head.copy(B.head);if(tilt){Qb.setFromAxisAngle(ZA,-tilt);HMx.makeRotationFromQuaternion(Qb);d.head.multiply(HMx)}}}
-// What a driver does after the flag, one after the other, as on real in-laps: a young F4 winner punches a fist up through the halo and holds the helmet in disbelief, a Grand Prix winner shows one finger, waves and pats the car; kart drivers spread both arms or rise from the seat
+// What the winner does after the flag (second and third: one short fist, then a thumb or a wave), one after the other, as on real in-laps: a young F4 winner punches a fist up through the halo and holds the helmet in disbelief, a Grand Prix winner shows one finger, waves and pats the car; kart drivers spread both arms or rise from the seat
 // the clear strip a driver pulls off the visor: bent over the visor, then in the hand, then away with the air. Four are enough for everybody in sight
 export class Strips{
   constructor(scene){const g=new THREE.PlaneGeometry(.25,.082,14,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=p.getX(i)/.150;p.setXYZ(i,Math.sin(a)*.150,p.getY(i),Math.cos(a)*.150-.150)}g.computeVertexNormals();
@@ -171,10 +172,10 @@ export class Strips{
     const sd=d.sideH?-1:1;o.position.sub(SA0.set(sd*.118,-.01,-.045).applyQuaternion(o.quaternion).multiplyScalar(p));if(t>.90){e.free=true;d.film=d.gesN;const v=k.v||0;e.v.set(Math.sin(k.yaw)*v*.55,1.1+v*.012,Math.cos(k.yaw)*v*.55);e.s=7+Math.random()*9}}
   fly(dt){for(const e of this.L){if(!e.d)continue;if(!e.free){e.age+=dt;if(e.age>.2){e.d=null;e.o.visible=false}continue}e.age+=dt;const a=Math.exp(-dt*3.2);e.v.x*=a;e.v.z*=a;e.v.y=e.v.y*a-dt*2.2;e.o.position.addScaledVector(e.v,dt);e.o.rotateX(dt*e.s);e.o.rotateY(dt*e.s*.6);if(e.age>1.6){e.d=null;e.free=false;e.o.visible=false}}}}
 const SA0=new V(),X0=new V(1,0,0),Qt0=new Qt();
-const PARTY={nat:['pump','helm','one','wave','pat'],reg:['pump','one','helm','wave','pat'],pro:['one','pump','helm','wave','pat'],cha:['pump','one','wave','pat','thumb'],gp:['one','pump','wave','pat','thumb','wave'],kart:['arms','stand','helm','pump','stand'],kz:['stand','arms','pump','stand','wave']};
+const PARTY={nat:['fists','helm','pump','one','fists','wave','pat'],reg:['fists','one','helm','pump','wave','pat'],pro:['fists','one','pump','helm','wave','pat'],cha:['fists','one','pump','wave','fists','pat'],gp:['one','fists','pump','wave','fists','pat'],kart:['arms','stand','helm','pump','arms','stand'],kz:['stand','arms','pump','stand','helm','wave']};
 function react(d,k,what,car){if(what===2)return car?(k.i+(d.cross=(d.cross||0)+1))%3?'ask':'fist':'fist';
-  const n=d.cel=(d.cel??-1)+1,P=k.fin||k.pos;if(P===1){const L=PARTY[car?globalThis.VKR_CLASS:globalThis.VKR_KZ?'kz':'kart']||PARTY.nat;return L[n%L.length]}
-  const L=P<4?car?['thumb','wave','pat','pump']:['pump','thumb','arms','wave']:car?['thumb','wave']:['wave','thumb'];return L[(n+k.i)%L.length]}
+  const P=k.cel||k.fin||k.pos;if(d.celR!==k.race){d.celR=k.race;d.cel=-1}const n=++d.cel;if(P===1){const L=PARTY[car?globalThis.VKR_CLASS:globalThis.VKR_KZ?'kz':'kart']||PARTY.nat;return L[n%L.length]}
+  if(P<4)return n%2?P===2?'thumb':'wave':'pump';return(n+k.i)%2?'thumb':'wave'}
 const RISE=[.19,-.13];
 const ROLL={arms:1.2,helm:-1.4,wave:1.3,thumb:-1,visor:-1.1,wipe:-1.2,slow:1.2};
 const ONE=[-1.2,1.6,-2.6,-2.8,-2.8],WAG=[-1.2,1.5,-2.4,-2.6,-2.6],FLATH=[.5,.9,.8,.8,.7];
