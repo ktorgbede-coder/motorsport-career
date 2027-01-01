@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 1 January 2027 – 02:56: real damage for cars and karts
+- The owner asked for a better damage model, cars first and then karts, saw the pictures and approved them; only the flat tyre had to be redone, because it seemed to sink into the road.
+- Cars: a front wing tears, hangs and scrapes or flies off; rear wing and nose can go; wheels bend, hang from their cables or roll away; tyres lose air slowly or burst, and a shredded one leaves the rim; paint is scratched and floors throw sparks. Damage costs grip, load or speed, a limping car gives way, comes in for repairs or retires.
+- Flat tyre: the rubber between rim and road is pressed together, side walls fold and bulge, the tread lies flat on a long patch.
+- Karts: side pods and bumpers hang on one bracket or come off, axles bend, front wheels fold, rear wheels slide off the axle.
+- Races: 18 car races before and after, cars out 42 to 27, pit stops 19 to 49. Five kart races before and after, karts out 13 to 10.
+
 ## 1 January 2027 – 01:42: a blocked car tries the other side
 - The owner saw an F4 driver, half a second quicker, lift 300 m before turn one because the car ahead was in the middle of the road. Cause: the inside was always tried first, also when the car ahead drifted that way, and the step sideways came too late, so the driver lifted in the middle of it.
 - Cars now pull out earlier, choose the side with more road (`sides` in js/carbrain.js), keep the throttle down while the step sideways is quick enough, and change to the other side up to twice if theirs closes. A driver who is clearly quicker over a lap attacks more often.

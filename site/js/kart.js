@@ -5,6 +5,98 @@ import {canvas,U} from './world.js';import {CK} from './carclass.js';import {GEA
 import {positionViewDirection,length,pow} from 'three/tsl';
 import {MAP,paint,paintSteps,lookOf} from './helmets.js';
 import {normalMap,sqrt} from 'three/tsl';
+import {Body,WALLD} from './physics.js';
+import {CS} from './carclass.js';
+// ---- from here: wreck.js, with names of its own
+const {Wrecks,KartWrecks}=(()=>{
+// Broken cars: what hangs off them, what flies away, sparks, shreds of rubber. Only looks; what the damage costs is in race.js (hurtCar, fix).
+// A part that comes off is the car's own part: its bone gets a place in the world instead of one on the car (NatCars.set takes a Matrix4 per part), so nothing new is drawn.
+
+
+const V=THREE.Vector3,M4=THREE.Matrix4,Q4=THREE.Quaternion,cl=(x,a,b)=>x<a?a:x>b?b:x,R=Math.random,UP=new V(0,1,0),MAX=14;
+const RIM={nat:.18,reg:.18,pro:.18,cha:.25,gp:.25}[CK]||.18;
+class Wrecks{
+  constructor(nat,kit){this.nat=nat;this.kit=kit;this.by=new Map();this.pieces=[];this.fx=null;this.probe=new Body();
+    // middle and half size of every part, from the simple body
+    const B=this.box={},add=(g,bones)=>{const p=g.attributes.position.array,u=g.attributes.ub.array;for(let i=0;i<p.length/3;i++){const n=bones[Math.round(u[i*4+2])],b=B[n]||(B[n]=[[9,9,9],[-9,-9,-9]]);for(let a=0;a<3;a++){const x=p[i*3+a];if(x<b[0][a])b[0][a]=x;if(x>b[1][a])b[1][a]=x}}},L=kit.lod[1]||kit.lod[0];add(L.paint,nat.bones);add(L.hard,nat.bones)}
+  reset(){this.by.clear();this.pieces.length=0}
+  span(names){const lo=[9,9,9],hi=[-9,-9,-9];for(const n of names){const b=this.box[n];if(b)for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],b[0][a]);hi[a]=Math.max(hi[a],b[1][a])}}return{c:new V((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2),h:new V((hi[0]-lo[0])/2,(hi[1]-lo[1])/2,(hi[2]-lo[2])/2)}}
+  // names: the parts that leave together. W: where the car is
+  throwOff(s,k,key,names,W,out,o={}){const{c,h}=o.c?o:this.span(names),p=c.clone().applyMatrix4(o.at?W.clone().multiply(o.at):W),q=new Q4().setFromRotationMatrix(W);if(o.at)q.multiply(new Q4().setFromRotationMatrix(o.at));if(o.at&&o.wheel)p.setFromMatrixPosition(W.clone().multiply(o.at));
+    const sy=Math.sin(k.yaw),cy=Math.cos(k.yaw),v=k.v,x=out*(1+R()*2.5),z={key,k:k.id,names,c,h,p,q,wheel:!!o.wheel,r:o.r||0,v:new V(sy*v*(.72+R()*.2)+cy*x,o.up??1.2+R()*2.2+Math.min(3,v*.03),cy*v*(.72+R()*.2)-sy*x),w:new V(R()-.5,R()-.5,R()-.5).multiplyScalar(o.wheel?2:14),y:k.y,still:false,age:0,d:k.b?.dist??0,spin:o.wheel?v/(o.r||.3):0};
+    if(o.wheel)z.w.set(0,0,0);if(!o.wheel)z.w.x-=6*Math.sign(v);s.off.set(key,z);this.pieces.push(z);if(this.pieces.length>MAX){const a=this.pieces.find(q=>q.still)||this.pieces[0];this.drop(a)}return z}
+  drop(a){const i=this.pieces.indexOf(a);if(i>=0)this.pieces.splice(i,1);const s=this.by.get(a.k);if(s?.off.get(a.key)===a)s.off.set(a.key,null)}   // null: off the car and no longer on the road either
+  ground(z){const b=this.probe;b.x=z.p.x;b.z=z.p.z;b.dist=z.d;b.locate();z.d=b.dist;let y=b.y0;if(Math.abs(b.d)>6&&this.land){const l=this.land(z.p.x,z.p.z);if(Math.abs(l-y)<3)y=l}z.y=y;
+    const w=WALLD[b.d>0?0:1][b.fi]+((this.wid||CS.wid)/2)-.25,over=Math.abs(b.d)-w;if(over>0){const n=b.d>0?-1:1,nx=b.tz*n,nz=-b.tx*n,vn=z.v.x*nx+z.v.z*nz;z.p.x+=nx*over;z.p.z+=nz*over;if(vn<0){z.v.x-=nx*vn*1.4;z.v.z-=nz*vn*1.4;z.v.multiplyScalar(.6)}}}
+  move(z,dt){z.age+=dt;if(z.still)return;this.ground(z);const e=this.e_??=new M4(),q=z.q;z.v.y-=9.81*dt;z.p.addScaledVector(z.v,dt);
+    if(z.wheel){ // a wheel rolls a long way, wobbles, and falls on its side
+      const sp=Math.hypot(z.v.x,z.v.z),ax=new V(1,0,0).applyQuaternion(q),lie=Math.abs(ax.y),foot=z.r*Math.sqrt(Math.max(0,1-lie*lie))+.14*lie,fall=sp<2.2||z.age>14;
+      if(z.p.y<z.y+foot){z.p.y=z.y+foot;if(z.v.y<0)z.v.y=z.v.y<-.8?-z.v.y*.5:0;const f=Math.exp(-dt*(fall?2.4:Math.abs(z.p.y-z.y)>1?0:.22+.05*z.age));z.v.x*=f;z.v.z*=f}
+      z.spin+=(sp/z.r-z.spin)*Math.min(1,dt*3);q.premultiply(new Q4().setFromAxisAngle(ax,z.spin*dt*(z.sg||1)));
+      const d=new V(z.v.z,0,-z.v.x);if(!fall&&sp>1){d.normalize();if(d.dot(ax)<0)d.negate();z.sg=new V().crossVectors(ax,UP).dot(z.v)>0?-1:1;q.premultiply(new Q4().slerp(new Q4().setFromUnitVectors(ax,d),Math.min(1,dt*4)))}
+      else{const t=new V(0,ax.y<0?-1:1,0);q.premultiply(new Q4().slerp(new Q4().setFromUnitVectors(ax,t),Math.min(1,dt*2.6)));if(sp<.06&&lie>.995){z.still=true}}q.normalize();return}
+    const w=z.w.length();if(w>.01)q.premultiply(new Q4().setFromAxisAngle(new V().copy(z.w).divideScalar(w),w*dt)).normalize();const m=e.makeRotationFromQuaternion(q).elements,low=Math.abs(m[1])*z.h.x+Math.abs(m[5])*z.h.y+Math.abs(m[9])*z.h.z;
+    z.v.multiplyScalar(Math.exp(-dt*.35));                                                                                                             // light and wide: the air slows it
+    if(z.p.y<z.y+low){z.p.y=z.y+low;const sp=Math.hypot(z.v.x,z.v.z);if(sp>7&&this.fx&&R()<dt*40)this.fx.sparks(z.p.x,z.y+.02,z.p.z,z.v.x*.8,z.v.z*.8,2);z.v.y=z.v.y<-.7?-z.v.y*.34:0;const f=Math.exp(-dt*(z.v.y?3:2.1));z.v.x*=f;z.v.z*=f;z.w.multiplyScalar(Math.exp(-dt*(z.v.y?3:9)));
+      if(!z.v.y){const a=new V(0,1,0).applyQuaternion(q),t=new V(0,a.y<0?-1:1,0);q.premultiply(new Q4().slerp(new Q4().setFromUnitVectors(a,t),Math.min(1,dt*7))).normalize();if(sp<.05&&Math.abs(a.y)>.999)z.still=true}}}
+  world(z,Wi){const T=new M4().makeTranslation(-z.c.x,-z.c.y,-z.c.z);return Wi.clone().multiply(new M4().compose(z.p,z.q,new V(1,1,1))).multiply(T)}
+  turn(p,...r){return new M4().makeTranslation(p.x,p.y,p.z).multiply(new M4().makeRotationFromEuler(new THREE.Euler(...r,'YXZ'))).multiply(new M4().makeTranslation(-p.x,-p.y,-p.z))}
+  // what the picture of this car needs: {damage, wheels:[{off,bust,toe,cam,drop}], flat:[4], scuff:[4], loose:[places]} or null for a car in one piece
+  car(k,race,dt,pose){const D=k.dmg;if(!D?.susp||race.parked&&!D.noseOff)return null;let s=this.by.get(k.id);const hit=D.noseOff||D.rw||D.cone||D.left>.02||D.right>.02||D.nose>.02||D.rear>.02||D.susp.some(x=>x>.01)||D.lost.some(x=>x)||D.punc.some(x=>x);
+    if(!hit){if(s){for(const z of[...s.off.values()])if(z)this.drop(z);this.by.delete(k.id)}return null}if(!s)this.by.set(k.id,s={off:new Map(),t:0,hang:0,fresh:true,age:{}});s.t+=dt;
+    const old=s.fresh&&(!dt||race.t-(k.hitAt??race.t)>3);s.fresh=false;
+    const W=new M4().compose(new V(pose.x,pose.y,pose.z),new Q4().setFromEuler(new THREE.Euler(-(pose.pitch||0),pose.yaw,pose.roll||0,'YXZ')),new V(1,1,1)),Wi=W.clone().invert(),dm={},wheels=[{},{},{},{}],flat=[9,9,9,9],loose=[],v=Math.abs(k.v),sd=D.side||1,sh=f=>Math.sin(s.t*f+k.id)*Math.min(1,v/40),sy=Math.sin(k.yaw),cy=Math.cos(k.yaw);
+    const fly=(key,names,out,o)=>{if(!s.off.has(key)){if(old||k.y<-50)s.off.set(key,null);else this.throwOff(s,k,key,names,W,out,o)}const z=s.off.get(key);const m=z?this.world(z,Wi):1;if(z)loose.push(z.p);for(const n of names)dm[n]=m},back=key=>{const z=s.off.get(key);if(z)this.drop(z);s.off.delete(key)},scrape=(x,z,n)=>{if(this.fx&&v>9&&dt>0&&R()<dt*n&&!k.b?.grass?.[0])this.fx.sparks(k.x+cy*x+sy*z,k.y+.02,k.z-sy*x+cy*z,sy*k.v*.82,cy*k.v*.82,2+(R()*4|0))};
+    const at=this.eye,dist2=q=>at?Math.hypot(q.x-at.x,q.z-at.z):0,fl=sd>0?'fwL':'fwR',fo=sd>0?'fwR':'fwL',fd='fd'+fl[2],fm='fm'+fl[2],ob='fd'+fo[2],om='fm'+fo[2],FB=this.box.fwing,tip=FB?FB[1][0]:.8,fz=FB?(FB[0][2]+FB[1][2])/2:CS.wb+.9;
+    // front wing: one side breaks (the flaps go at once or hang for a while, the main plane droops and scrapes), then all of it goes
+    if(D.noseOff===1){s.hang+=v>18?dt:0;const long=(k.id*7+(race.seed|0))%3?4+((k.id*13)%7):0,a=-sd*(.075+.02*sh(31));dm.fwing=this.turn(new V(-sd*.1,.16,fz),.03*sh(23),0,a);dm[fo]=dm.fwing;if(s.hang<long){const m=this.turn(new V(sd*.2,.16,fz),.16+.10*sh(27),-sd*(.20+.05*sh(19)),-sd*(.16+.05*sh(33)));dm[fl]=dm.fwing.clone().multiply(m)}else fly('flap',[fl],sd);scrape(sd*tip*.94,fz,34)}
+    else if(D.noseOff===2){if(!s.off.has('flap')||!s.off.get('flap')){if(s.off.has('flap')&&s.off.get('flap')===null){dm[fl]=1;fly('wing',['fwing',fo],sd)}else fly('wing',['fwing',fl,fo],sd)}else{fly('flap',[fl],sd);fly('wing',['fwing',fo],sd)}}
+    else{back('flap');back('wing');s.hang=0}
+    if(D.cone)fly('cone',['nose'],-sd*.6);else back('cone');
+    if(D.rw===1)dm.rwing=this.turn(new V(0,.34,-.5),.10+.03*sh(21),0,(k.id%2?-1:1)*(.17+.03*sh(26)));else if(D.rw===2)fly('rear',['rwing'],k.id%2?1:-1,{up:2.5+R()*2});else back('rear');
+    // wheels: bent, hanging from their cables, or gone
+    for(let w=0;w<4;w++){const r=w<2?CS.rf||.3:CS.rr||.3,L=w%2?-1:1,g=this.hub(w);
+      if(D.lost[w]){const o=wheels[w];o.bust=1+((k.id+w)%3);if(!s.at?.[w]){(s.at??=[])[w]=this.dangle(w,g,r,L,k)}
+        if(D.lost[w]===2){const key='w'+w;if(!s.off.has(key)){if(old)s.off.set(key,null);else this.throwOff(s,k,key,[],W,L,{wheel:1,r,c:new V(),h:new V(.15,r,r),at:new M4().makeTranslation(g.x,g.y,g.z),up:1.5+R()*2})}const z=s.off.get(key);o.off=z?Wi.clone().multiply(new M4().compose(z.p,z.q,new V(1,1,1))):new M4().makeScale(0,0,0);if(z)loose.push(z.p)}
+        else{const j=v>1?.02*Math.sin(s.t*29+w):0;o.off=s.at[w].clone();o.off.elements[13]+=Math.abs(j)}
+        scrape(L*(w<2?CS.tf:CS.tr)/2,g.z,60)}
+      else{back('w'+w);if(s.at)s.at[w]=null;const u=D.susp[w];if(u>.01){wheels[w].toe=(w<2?-L:L)*u*.20;wheels[w].cam=L*u*.17}}
+      const p=D.punc[w];if(p>.02&&!D.lost[w]){const sq=Math.min((r-RIM)*.74,.012+.072*cl((p-.05)/.95,0,1)*(r/.3)),x=D.shred[w];wheels[w].drop=Math.max(0,sq-.040*p*p-.008)+(x>.55?r-RIM-.002-sq-.02:0);flat[w]=x>.55?-(RIM+.002):r-sq;if(p>.9&&v>10&&dt>0&&this.fx&&dist2(k)<160){const lx=L*(w<2?CS.tf:CS.tr)/2,X=k.x+cy*lx+sy*g.z,Z=k.z-sy*lx+cy*g.z;if(R()<dt*(x>.2?26:12))this.fx.born(X,k.y+.06,Z,sy*k.v*.5+(R()-.5),.5+R(),cy*k.v*.5+(R()-.5),.22,1.5,.9,[.42,.42,.43],.20,2.6,0);if(x>.06&&x<.9&&R()<dt*9)this.toss?.(X,k.y+.2,Z,sy*k.v*.55+(R()-.5)*5,1.5+R()*3.5,cy*k.v*.55+(R()-.5)*5);if(x>.55)scrape(lx,g.z,70)}}}
+    return{damage:dm,wheels,flat,scuff:[D.left,D.right,Math.max(D.nose*.8,D.cone),D.rear].map(x=>cl(x*1.15,0,1)),loose}}
+  hub(w){const J=this.kit.joints[['F_upL','F_upR','R_upL','R_upR'][w]],c=J?.c||[0,.3,0];return new V(...c)}
+  // a broken wheel leans against the car on its two cables
+  dangle(w,g,r,L,k){const h=(k.id*.37+w*.21)%1,front=w<2,lean=L*(.55+.35*h),q=new Q4().setFromEuler(new THREE.Euler(h*5,(front?-L:L)*(.25+.5*h),-lean,'YXZ'));q.setFromEuler(new THREE.Euler(0,(front?-L:L)*(.25+.5*h),-lean,'YXZ')).multiply(new Q4().setFromAxisAngle(new V(1,0,0),h*6));const y=r*Math.cos(lean)+.13*Math.abs(Math.sin(lean));return new M4().compose(new V(g.x+L*(.05+.12*h),y,g.z-(front?.10+.22*h:.06*h)),q,new V(1,1,1))}
+  // the skid plate under the floor of the faster cars strikes the bumps at full speed: always at the same places of a track
+  strike(race,dt,eye){if(!this.fx||!(dt>0)||CK==='nat'||CK==='reg'||race.wet>.25)return;for(const k of race.karts){if(k.v<66||k.out||!k.b||Math.hypot(k.x-eye.x,k.z-eye.z)>220)continue;const c=Math.floor(k.b.s/14),h=Math.abs(Math.sin(c*91.7)*4375.5)%1;if(h>(CK==='pro'?.05:CK==='cha'?.10:.15)||R()>dt*50)continue;const sy=Math.sin(k.yaw),cy=Math.cos(k.yaw),z=.2+R()*.6,x=(R()-.5)*.5;this.fx.sparks(k.x+cy*x+sy*z,k.y+.02,k.z-sy*x+cy*z,sy*k.v*.7,cy*k.v*.7,3+(R()*6|0))}}
+  update(dt,eye,race){this.eye=eye;if(race)this.strike(race,dt,eye);for(const z of[...this.pieces]){this.move(z,dt);const far=eye?Math.hypot(z.p.x-eye.x,z.p.z-eye.z):0;if(z.still&&(z.age>90||z.age>25&&far>120))this.drop(z)}}
+}
+// The same for karts. box: middle and half size of the panels that can come off: nose, pod0 (left), pod1, tail. Wheels are w0 to w3
+const HUB=w=>new V((w%2?-1:1)*(w<2?.525:.61),w<2?.127:.139,w<2?1.045:0),KR=w=>w<2?.127:.139,NO=[0,1,2,3].map(()=>({toe:0,cam:0,wob:0}));
+class KartWrecks{
+  constructor(box){this.box=box;this.by=new Map();this.pieces=[];this.fx=null;this.probe=new Body();this.wid=1.4}
+  reset(){this.by.clear();this.pieces.length=0}
+  // W: where the kart stands. Returns {wheels:[{toe,cam,wob,x,y,z,off,at}], roll, pitch, drop} or null for a straight kart
+  see(k,race,dt,W){const D=k.dmg;if(!D?.susp)return null;let s=this.by.get(k.id);const hit=D.noseOff>1||D.tail>1||D.pod[0]>1||D.pod[1]>1||D.axle>.03||D.susp.some(x=>x>.02)||D.lost.some(x=>x);
+    if(!hit){if(s){for(const z of[...s.off.values()])if(z)this.drop(z);this.by.delete(k.id)}return null}if(!s)this.by.set(k.id,s={off:new Map(),sag:[0,0,0,0],fresh:true});
+    const old=race.parked||s.fresh&&(!dt||race.t-(k.hitAt??race.t)>3);s.fresh=false;const v=Math.abs(k.v),sy=Math.sin(k.yaw),cy=Math.cos(k.yaw),side=D.side||1;
+    const gone=(key,on,out,o)=>{if(on){if(!s.off.has(key)){if(old||k.y<-50)s.off.set(key,null);else this.throwOff(s,k,key,[],W,out,o)}}else if(s.off.has(key)){const z=s.off.get(key);if(z)this.drop(z);s.off.delete(key)}},B=this.box;
+    gone('nose',D.noseOff>1,side,{...B.nose,up:2.0});gone('pod0',D.pod[0]>1,1,{...B.pod0,up:1.4});gone('pod1',D.pod[1]>1,-1,{...B.pod1,up:1.4});gone('tail',D.tail>1,side,{...B.tail,up:1.3});
+    let roll=0,pitch=0,drop=0;const wheels=NO.map((o,w)=>{const L=w%2?-1:1,u=D.susp[w],r=KR(w),f=w<2,g=HUB(w),lost=D.lost[w];
+      gone('w'+w,lost===2,L,{wheel:1,r,c:new V(),h:new V(.1,r,r),at:new M4().makeTranslation(g.x,g.y,g.z),up:1+R()*1.5});
+      s.sag[w]+=((lost?1:0)-s.sag[w])*(old&&lost?1:Math.min(1,dt*9));const q=s.sag[w];
+      if(q>.01){roll-=L*q*(f?.035:.05);pitch+=f?q*.025:0;drop+=q*(f?.010:.030);if(lost&&this.fx&&v>6&&dt>0&&R()<dt*55&&!k.b?.grass?.[w]){const x=g.x,z=g.z;this.fx.sparks(k.x+cy*x+sy*z,k.y+.02,k.z-sy*x+cy*z,sy*k.v*.8,cy*k.v*.8,2+(R()*4|0))}}
+      if(lost===2)return{off:true,toe:0,cam:0,wob:0};
+      if(lost){const h=(k.id*.37+w*.21)%1,cam=L*(f?.30+.25*h:.34+.16*h);return{toe:L*(f?.55+.45*h:.10+.25*h),cam,wob:0,stop:1,x:L*(f?.03:.06),z:f?-.05:-.02,y:(f?.054:.061)*q+r*Math.cos(cam)+.07*Math.abs(Math.sin(cam))}}
+      return f?{toe:-L*u*.24,cam:L*u*.11,wob:0}:{toe:0,cam:0,wob:D.axle*.085+u*.05}});
+    return{wheels,roll:cl(roll,-.055,.055),pitch:Math.min(.03,pitch),drop:Math.min(.034,drop)}}
+  // places of the panels lying about: key -> [[driver, matrix], ...]
+  panels(key){const L=[];for(const z of this.pieces)if(z.key===key)L.push([z.k,new M4().compose(z.p,z.q,new V(1,1,1)).multiply(new M4().makeTranslation(-z.c.x,-z.c.y,-z.c.z))]);return L}
+  wheel(id,w){const z=this.by.get(id)?.off.get('w'+w);return z?new M4().compose(z.p,z.q,new V(1,1,1)):null}
+  update(dt,eye){for(const z of[...this.pieces]){if(dt>0)this.move(z,dt);const far=eye?Math.hypot(z.p.x-eye.x,z.p.z-eye.z):0;if(z.still&&(z.age>90||z.age>25&&far>120))this.drop(z)}}
+}
+for(const m of['drop','ground','move','throwOff'])KartWrecks.prototype[m]=Wrecks.prototype[m];
+return{Wrecks,KartWrecks}})();
+// ---- end of wreck.js
 // ---- from here: kz.js, with names of its own
 const {gather,kzMaterial}=(()=>{
 // The KZ kart: reads kz0/kz1.glb into the groups that kart.js draws, and the one material all its hard parts share.
@@ -139,15 +231,20 @@ export function buildKarts(A,scene,drivers,model='kart',{small}={}){const KZ=mod
   const pick=(geo,names)=>{const o=new THREE.BufferGeometry();for(const n of names){const a=geo.attributes[n],r=new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let k=0;k<a.itemSize;k++)r[i*a.itemSize+k]=a.getComponent(i,k);o.setAttribute(n,new THREE.BufferAttribute(r,a.itemSize))}o.setIndex(new THREE.BufferAttribute(new Uint32Array(geo.index.array),1));return o};
   const id=attribute('kid','float'),cell=(t,u)=>{const c=u.clamp(.002,.998),f=varying(id).add(.5).floor();return texture(t,vec2(f.mod(GC).add(c.x),f.div(GC).floor().add(c.y)).div(GC))};
   const liv=CAR?sheet(8,8):small?sheet(416,416):sheet(704,704),hel=new Paints(NK,small?2:undefined),logo=sheet(320,160);
+  // the panels that can come off, cut from the simple body, with their middle and half size
+  const PAN={nose:(x,y)=>y<.5&&(!KZ||y>.25),pod0:(x,y)=>y>=.5&&y<.75&&x<.5,pod1:(x,y)=>y>=.5&&y<.75&&x>=.5,tail:(x,y)=>y>=.75&&x>=.355},PBOX={},panelGeo=n=>{const g=pick(lod[1].body.geometry,['position','normal','uv','color']),u=g.attributes.uv,P=g.attributes.position,I=[],lo=[9,9,9],hi=[-9,-9,-9];for(let i=0;i<g.index.count;i+=3){const t=[0,1,2].map(k=>g.index.array[i+k]);if(!t.every(j=>PAN[n](u.getX(j),u.getY(j))))continue;I.push(...t);for(const j of t)for(let a=0;a<3;a++){const v=P.array[j*3+a];lo[a]=Math.min(lo[a],v);hi[a]=Math.max(hi[a],v)}}g.setIndex(I);PBOX[n]={c:new V(...lo.map((l,a)=>(l+hi[a])/2)),h:new V(...lo.map((l,a)=>(hi[a]-l)/2))};return g},PGEO=CAR?null:Object.fromEntries(Object.keys(PAN).map(n=>[n,panelGeo(n)])),PZ=CAR?[0,1]:[PBOX.pod0.c.z-PBOX.pod0.h.z*.8,PBOX.pod0.c.z+PBOX.pod0.h.z],PX=CAR?1:PBOX.tail.h.x;
   // damage: dm = nose, left pod, right pod, rear (0 to 1), dn = nose state (0 fixed, 1 dropped, 2 gone) and which way it hangs
   const hdat=new Float32Array(NK*16),htex=new THREE.DataTexture(hdat,4,NK,THREE.RGBAFormat,THREE.FloatType);htex.needsUpdate=true;const hl=c=>textureLoad(htex,ivec2(int(c),int(id.add(.5)))),dm=hl(0),dn=hl(1),reg=()=>{const u=uv(),n=KZ?step(u.y,.5).mul(step(.25,u.y)):step(u.y,.5),p=step(.5,u.y).mul(step(u.y,.75)),r=step(.75,u.y).mul(step(.355,u.x));return{n,l:p.mul(step(u.x,.5)),r:p.mul(step(.5,u.x)),b:r}};
   const harm=()=>{const g=reg();return g.n.mul(dm.x).add(g.l.mul(dm.y)).add(g.r.mul(dm.z)).add(g.b.mul(dm.w))};
-  const ax0=hl(2),ax1=hl(3),bend=lone=>Fn(()=>{const g=reg(),p=positionGeometry,h=harm(),wob=sin(p.x.mul(17).add(id.mul(3))).mul(sin(p.z.mul(21).add(p.y.mul(9)))),crush=h.mul(h),o=vec3(0).toVar();
+  const ax0=hl(2),ax1=hl(3),bend=lone=>Fn(()=>{const g=reg(),p=positionGeometry,h=harm(),wob=sin(p.x.mul(17).add(id.mul(3))).mul(sin(p.z.mul(21).add(p.y.mul(9)))),whole=g.l.mul(step(.5,dn.z.mod(4))).add(g.r.mul(step(3.5,dn.z))),crush=h.mul(h).mul(whole.mul(.72).oneMinus()),o=vec3(0).toVar();
     // panels buckle inwards, the more the harder they were hit
     o.addAssign(vec3(g.r.sub(g.l).mul(crush).mul(.075).add(wob.mul(crush).mul(.022)),g.b.add(g.n).mul(crush).mul(wob).mul(.02).sub(g.l.add(g.r).mul(crush).mul(.035).mul(smoothstep(.3,.8,p.z))),g.b.mul(crush).mul(.05).mul(abs(p.x).add(.3)).sub(g.n.mul(crush).mul(.05).mul(p.x.mul(dn.y).mul(1.6).add(.6)))));
     // a dropped nose hangs lower on one side and is pushed back under the front bumper
     const drop=lone?float(0):g.n.mul(step(.5,dn.x));const hang=drop.mul(p.x.mul(dn.y).mul(.16).add(.055));o.addAssign(vec3(drop.mul(dn.y).mul(.03),hang.negate().max(p.y.sub(.012).negate()),drop.mul(-.085).sub(drop.mul(p.y.sub(.05)).mul(.35))));
-    if(!lone)o.assign(mix(o,vec3(0,.2,.9).sub(p),g.n.mul(step(1.5,dn.x))));
+    // a side pod on its last bracket swings out at the front and drags; the rear bumper hangs down on one side
+    const s0=dn.z.mod(4),s1=dn.z.div(4).floor(),h0=g.l.mul(step(.5,s0)),h1=g.r.mul(step(.5,s1)),tp=smoothstep(PZ[0],PZ[1],p.z),hp=h0.add(h1).mul(tp);o.addAssign(vec3(h0.sub(h1).mul(tp).mul(.15),hp.mul(-.05).max(p.y.sub(.014).negate()),hp.mul(-.03)));
+    const ht=g.b.mul(step(.5,dn.w)).mul(p.x.mul(dn.y).div(PX).mul(.5).add(.5).clamp(0,1));o.addAssign(vec3(0,ht.mul(-.16).max(p.y.sub(.014).negate()),ht.mul(-.11)));
+    if(!lone)o.assign(mix(o,vec3(0,.2,.9).sub(p),g.n.mul(step(1.5,dn.x)).add(g.l.mul(step(1.5,s0))).add(g.r.mul(step(1.5,s1))).add(g.b.mul(step(1.5,dn.w))).clamp(0,1)));
     const R=q=>ax0.xyz.mul(q.x).add(ax1.xyz.mul(q.y)).add(cross(ax0.xyz,ax1.xyz).mul(q.z)),d=R(o).mul(step(1e-9,positionLocal.dot(positionLocal))).toVar();positionPrevious.addAssign(d);return positionLocal.add(d)})();
   const mats=[0,1].map(far=>{const C=far?THREE.MeshStandardNodeMaterial:THREE.MeshPhysicalNodeMaterial;
     const bm=new C(),ao=attribute('color','vec4').w,dirt=smoothstep(.42,.80,speck(flat.add(id.mul(.173)),1.1).y.add(smoothstep(.16,.03,pg.y).mul(.2)));
@@ -215,23 +312,24 @@ export function buildKarts(A,scene,drivers,model='kart',{small}={}){const KZ=mod
     s.suit.kr.setXYZ(q,e[0],e[1],e[2]);const o=i*16;for(let c=0;c<3;c++){hdat[o+8+c]=e[c];hdat[o+12+c]=e[4+c]}htex.needsUpdate=true;s.suit.ku.setXYZW(q,e[4],e[5],e[6],i)};
   // what the race says about each kart's damage, turned into what is drawn. key changes whenever something does
   const hurt=Array.from({length:NK},()=>({nose:0,left:0,right:0,rear:0,off:0,side:1}));let lastRace=null,evN=0;
-  const noseGeo=(()=>{const g=share(pick(lod[1].body.geometry,['position','normal','uv','color'])),u=g.attributes.uv,I=[];for(let i=0;i<g.index.count;i+=3)if([0,1,2].every(k=>u.getY(g.index.array[i+k])<.5&&(!KZ||u.getY(g.index.array[i+k])>.25)))I.push(g.index.array[i],g.index.array[i+1],g.index.array[i+2]);g.setIndex(I);return g})();
-  const NL=6,SH=70,lm=mats[1].bm.clone();lm.colorNode=mats[1].bm.colorNode;lm.roughnessNode=mats[1].bm.roughnessNode;lm.aoNode=mats[1].bm.aoNode;lm.positionNode=null;lm.side=THREE.DoubleSide;const loose=make(noseGeo,lm,NL,'body');loose.castShadow=true;
+  const NL=6,SH=70,lm=mats[1].bm.clone();lm.colorNode=mats[1].bm.colorNode;lm.roughnessNode=mats[1].bm.roughnessNode;lm.aoNode=mats[1].bm.aoNode;lm.positionNode=null;lm.side=THREE.DoubleSide;const loose=CAR?{}:Object.fromEntries(Object.keys(PAN).map(n=>{const m=make(share(PGEO[n]),lm,NL,'body');m.castShadow=true;m.visible=false;for(let i=0;i<NL;i++)m.setMatrixAt(i,Z);return[n,m]}));
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute([-.5,0,-.5,.6,.03,-.3,.1,-.02,.6,-.5,0,-.5,.1,-.02,.6,-.7,.04,.2],3));sg.computeVertexNormals();const sm2=new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide,roughness:.45}),shard=new THREE.InstancedMesh(sg,sm2,SH);shard.frustumCulled=false;shard.castShadow=true;shard.receiveShadow=true;shard.setColorAt(0,new THREE.Color(1,1,1));scene.add(shard);
   const bits=[],free={n:0,s:0},toss=(mesh,slot,x,y,z,vx,vy,vz,sz,rest)=>{const b=bits.find(q=>q.mesh===mesh&&q.slot===slot)||(bits.push({mesh,slot}),bits.at(-1));Object.assign(b,{x,y,z,vx,vy,vz,sz,rest,y0:y-.25,q:new THREE.Quaternion().random(),ax:new V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),w:9+Math.random()*12,still:false})};
-  for(let i=0;i<NL;i++)loose.setMatrixAt(i,Z);for(let i=0;i<SH;i++)shard.setMatrixAt(i,Z);for(const s of[S[0],S[1],S[1].cast])for(let q=0;q<(s===S[0]?HI:NK);q++)blank(s,q);
+  for(let i=0;i<SH;i++)shard.setMatrixAt(i,Z);for(const s of[S[0],S[1],S[1].cast])for(let q=0;q<(s===S[0]?HI:NK);q++)blank(s,q);
   const smash=(k,part,level)=>{const c=kartColours(k.drv??k.id),sy=Math.sin(k.yaw),cy=Math.cos(k.yaw),lx=part==='left'?.55:part==='right'?-.55:0,lz=part==='nose'?1.4:part==='rear'?-.2:.5,x=k.x+cy*lx+sy*lz,z=k.z-sy*lx+cy*lz;
     for(let i=0,n=level>1?11:5;i<n;i++){const s=free.s++%SH,r=()=>Math.random()-.5;toss(shard,s,x+r()*.3,k.y+.15,z+r()*.3,sy*k.v*.65+r()*5,1.2+Math.random()*2.6,cy*k.v*.65+r()*5,.035+Math.random()*.085,.008);shard.setColorAt(s,hex(Math.random()<.6?c[0]:Math.random()<.5?c[1]:'#1a1b1e'))}shard.instanceColor.needsUpdate=true};
-  const readDamage=race=>{if(race!==lastRace){lastRace=race;evN=0;bits.length=0;for(let i=0;i<NL;i++)loose.setMatrixAt(i,Z);for(let i=0;i<SH;i++)shard.setMatrixAt(i,Z);loose.instanceMatrix.needsUpdate=shard.instanceMatrix.needsUpdate=true;for(const h of hurt)Object.assign(h,{nose:0,left:0,right:0,rear:0,off:0});for(let i=0;i<NK;i++)hdat.fill(0,i*16,i*16+6);htex.needsUpdate=true}
+  const kw=CAR?null:new KartWrecks(PBOX),wreck=nat?new Wrecks(nat,A.nat):kw;if(nat)wreck.toss=(x,y,z,vx,vy,vz)=>{const s=free.s++%SH;toss(shard,s,x,y,z,vx,vy,vz,.05+Math.random()*.11,.006);shard.setColorAt(s,hex('#0c0c0d'));shard.instanceColor.needsUpdate=true};
+  const readDamage=race=>{if(race!==lastRace){lastRace=race;wreck?.reset();evN=0;bits.length=0;for(let i=0;i<SH;i++)shard.setMatrixAt(i,Z);shard.instanceMatrix.needsUpdate=true;for(const h of hurt)Object.assign(h,{nose:0,left:0,right:0,rear:0,off:0,pod:0,tail:0});for(let i=0;i<NK;i++)hdat.fill(0,i*16,i*16+8);htex.needsUpdate=true}
     for(;evN<race.events.length;evN++){const e=race.events[evN];if(e.type==='damage'){const k=race.karts.find(k=>k.id===e.id);if(k)smash(k,e.part,e.level)}}
-    for(const k of race.karts){const h=hurt[k.id],d=k.dmg;if(!d)continue;const q=v=>Math.round((v||0)*40)/40,n=q(d.nose),l=q(d.left),r=q(d.right),b=q(d.rear),o=d.noseOff||0;if(n!==h.nose||l!==h.left||r!==h.right||b!==h.rear||o!==h.off){if(o===2&&h.off!==2&&!race.parked){const s=free.n++%NL,sy=Math.sin(k.yaw),cy=Math.cos(k.yaw);loose.kid.setX(s,k.id);loose.kid.needsUpdate=true;toss(loose,s,k.x+sy*1.4,k.y+.25,k.z+cy*1.4,sy*k.v*.75+cy*1.5,2.4,cy*k.v*.75-sy*1.5,1,.02)}
-      Object.assign(h,{nose:n,left:l,right:r,rear:b,off:o,side:(k.id*7+(race.seed|0))%2?1:-1});hdat.set([n,l,r,b,o,h.side],k.id*16);htex.needsUpdate=true}}};
-  const fly=dt=>{if(!bits.length||!(dt>0))return;let a=0,b=0;for(const o of bits){if(o.still)continue;o.vy-=9.81*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;const g=o.y0+.02;Q2.setFromAxisAngle(o.ax,o.w*dt);o.q.premultiply(Q2);if(o.y<g+o.rest){o.y=g+o.rest;o.vy=Math.abs(o.vy)>.7?-o.vy*.32:0;const f=Math.exp(-dt*(o.vy?2:5));o.vx*=f;o.vz*=f;o.w*=Math.exp(-dt*7);if(!o.vy){Q2.setFromAxisAngle(E0,Math.atan2(2*(o.q.w*o.q.y+o.q.x*o.q.z),1-2*(o.q.y*o.q.y+o.q.x*o.q.x)));o.q.slerp(Q2,Math.min(1,dt*12))}if(Math.hypot(o.vx,o.vz)<.05&&!o.vy&&o.w<.05)o.still=true}
-      const c=o.mesh===loose?p.set(0,-.10,-1.4).applyQuaternion(o.q).add(hp.set(o.x,o.y+.02,o.z)):p.set(o.x,o.y,o.z);N.compose(c,o.q,hp.setScalar(o.sz));o.mesh.setMatrixAt(o.slot,N);if(o.mesh===loose)a=1;else b=1}if(a)loose.instanceMatrix.needsUpdate=true;if(b)shard.instanceMatrix.needsUpdate=true};const E0=new V(0,1,0),EX=new V(1,0,0);
+    for(const k of race.karts){const h=hurt[k.id],d=k.dmg;if(!d)continue;const q=v=>Math.round((v||0)*40)/40,n=q(d.nose),l=q(d.left),r=q(d.right),b=q(d.rear),o=d.noseOff||0,pp=(d.pod?.[0]||0)+4*(d.pod?.[1]||0),tl=d.tail||0;if(n!==h.nose||l!==h.left||r!==h.right||b!==h.rear||o!==h.off||pp!==h.pod||tl!==h.tail){
+      Object.assign(h,{nose:n,left:l,right:r,rear:b,off:o,pod:pp,tail:tl,side:(k.id*7+(race.seed|0))%2?1:-1});if(!nat)d.side=h.side;hdat.set([n,l,r,b,o,h.side,pp,tl],k.id*16);htex.needsUpdate=true}}};
+  const fly=dt=>{if(!bits.length||!(dt>0))return;let b=0;for(const o of bits){if(o.still)continue;o.vy-=9.81*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;const g=o.y0+.02;Q2.setFromAxisAngle(o.ax,o.w*dt);o.q.premultiply(Q2);if(o.y<g+o.rest){o.y=g+o.rest;o.vy=Math.abs(o.vy)>.7?-o.vy*.32:0;const f=Math.exp(-dt*(o.vy?2:5));o.vx*=f;o.vz*=f;o.w*=Math.exp(-dt*7);if(!o.vy){Q2.setFromAxisAngle(E0,Math.atan2(2*(o.q.w*o.q.y+o.q.x*o.q.z),1-2*(o.q.y*o.q.y+o.q.x*o.q.x)));o.q.slerp(Q2,Math.min(1,dt*12))}if(Math.hypot(o.vx,o.vz)<.05&&!o.vy&&o.w<.05)o.still=true}
+      N.compose(p.set(o.x,o.y,o.z),o.q,hp.setScalar(o.sz));o.mesh.setMatrixAt(o.slot,N);b=1}if(b)shard.instanceMatrix.needsUpdate=true};const E0=new V(0,1,0),EX=new V(1,0,0),sp0=new V();
+  const lay=()=>{for(const n in loose){const m=loose[n],L=kw.panels(n);if(!L.length&&!m.visible)continue;m.visible=L.length>0;L.slice(0,NL).forEach(([id,W],i)=>{m.setMatrixAt(i,W);if(m.kid.getX(i)!==id){m.kid.setX(i,id);m.kid.needsUpdate=true}});m.count=Math.max(1,Math.min(NL,L.length));if(!L.length)m.setMatrixAt(0,Z);m.instanceMatrix.needsUpdate=true}};
   let shown=NK;
   // paint the first field in small steps, so that the browser can hand each picture on before the next one
   let natRace=null;
-  const self={async first(mark=()=>{}){setDrivers(drivers);let i=0;while(ready){work(12);++i%10||mark('painted '+i);await new Promise(r=>setTimeout(r,4))}},K,S,paints:hel,rig,loose,shard,nat,setDrivers,work,update(dt,race,camera,opt={}){PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);fr.setFromProjectionMatrix(PM,camera.coordinateSystem);const tan=Math.tan(camera.fov*Math.PI/360),far=opt.lod??8.5,max=Math.min(HI,opt.max??4);
+  const self={async first(mark=()=>{}){setDrivers(drivers);let i=0;while(ready){work(12);++i%10||mark('painted '+i);await new Promise(r=>setTimeout(r,4))}},K,S,paints:hel,rig,loose,shard,nat,wreck,setDrivers,work,update(dt,race,camera,opt={}){PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);fr.setFromProjectionMatrix(PM,camera.coordinateSystem);const tan=Math.tan(camera.fov*Math.PI/360),far=opt.lod??8.5,max=Math.min(HI,opt.max??4);
     // the nearest few in view get the full model; they keep it until they are clearly further away, so nothing flickers between versions
     const seen=[];race.karts.forEach(k=>{const i=k.id,o=K[i];sph.center.set(k.x,k.y+.4,k.z);const d=Math.hypot(k.x-camera.position.x,k.y-camera.position.y,k.z-camera.position.z)*tan*(o.slot>=0?.78:1);o.want=false;if(fr.intersectsSphere(sph)&&d<far)seen.push([d,o,i]);hel.use(i,Math.min(1,(race.t||0)/1500)*.45+(o.mud=Math.min(.4,(o.mud||0)+(k.wheels?.[0]?.grass&&k.v>4?dt*.10:0))),Math.min(1,(race.t||0)/1800))});seen.sort((a,b)=>a[0]-b[0]);for(let i=0;i<Math.min(max,seen.length);i++)seen[i][1].want=true;
     for(const o of K)if(o.slot>=0&&!o.want){slots[o.slot]=-1;blank(S[0],o.slot);o.slot=-1}
@@ -239,13 +337,13 @@ export function buildKarts(A,scene,drivers,model='kart',{small}={}){const KZ=mod
     // cars of the session before that do not take part in this one: a test has six, the race before it had 28
     if(nat&&race!==natRace){natRace=race;const here=new Set(race.karts.map(k=>k.id));for(let i=0;i<28;i++)if(!here.has(i)&&nat.cars[i]?.on)nat.remove(i)}
     if(race.karts.length<shown)for(let i=race.karts.length;i<shown;i++){blank(S[1],i);blank(S[1].cast,i);if(K[i].slot>=0){slots[K[i].slot]=-1;blank(S[0],K[i].slot);K[i].slot=-1}}shown=race.karts.length;if(!opt.bare)hel.want([...new Set([...(hel.extra||[]),...seen.map(q=>q[2])])]);
-    readDamage(race);fly(dt);work(6);rig.update(dt,race);strips?.fly(dt);
-    for(const k of race.karts){const i=k.id,o=K[i];E.set(-(k.pitch||0)-(o.tip||0),k.yaw||0,k.roll||0,'YXZ');Q.setFromEuler(E);M.compose(p.set(k.x,k.y+(o.up||0),k.z),Q,one);
-      const D=rig.D[i];HM.multiplyMatrices(M,D.head);strips?.take(k,D,M,HM);Q2.setFromAxisAngle(SA,D.wheel);SWm.compose(SW,Q2,one).multiply(SWi).premultiply(M);const fs=(k.steer||0)*1.7;
-      const w=k.wheels||[];for(let q=0;q<4;q++){const L=q%2===0?1:-1,ang=w[q]?.ang||0;if(q<2){E.set(0,fs,0,'YXZ');Q2.setFromEuler(E);E.set(ang,0,0);Q2.multiply(Q3.setFromEuler(E));p.set(L*.525,.127,1.045)}else{E.set(ang,0,0);Q2.setFromEuler(E);p.set(L*.61,.139,0)}if(KZ){const a=L>0?ang:-ang;E.set(0,q<2?fs:0,0);Q2.setFromEuler(E);if(q<2){p.set(L*.14,0,0).applyQuaternion(Q2).add(hp.set(L*PIN.x,PIN.y,PIN.z));UPM[q].compose(hp,Q2,one).premultiply(M)}if(L<0)Q2.multiply(Q3.setFromAxisAngle(E0,Math.PI));Q2.multiply(Q3.setFromAxisAngle(EX,a))}W4[q].compose(p,Q2,one).premultiply(M)}
+    readDamage(race);fly(dt);if(wreck&&!opt.bare){wreck.update(dt,camera.position,race);if(kw)lay()}work(6);rig.update(dt,race);strips?.fly(dt);
+    for(const k of race.karts){const i=k.id,o=K[i];E.set(-(k.pitch||0)-(o.tip||0),k.yaw||0,k.roll||0,'YXZ');Q.setFromEuler(E);M.compose(p.set(k.x,k.y+(o.up||0),k.z),Q,one);const X0=kw&&!opt.bare?kw.see(k,race,dt,M):null;if(X0&&X0.drop){E.set(-(k.pitch||0)-(o.tip||0)+X0.pitch,k.yaw||0,(k.roll||0)+X0.roll,'YXZ');M.compose(p.set(k.x,k.y+(o.up||0)-X0.drop,k.z),Q.setFromEuler(E),one)}
+      const D=rig.D[i];HM.multiplyMatrices(M,D.head);strips?.take(k,D,M,HM);Q2.setFromAxisAngle(SA,D.wheel);SWm.compose(SW,Q2,one).multiply(SWi).premultiply(M);const st=(k.steer||0)*1.7;
+      const w=k.wheels||[];for(let q=0;q<4;q++){const L=q%2===0?1:-1,x=X0?.wheels[q],ang=x?.stop?1:w[q]?.ang||0,fs=st+(x?.toe||0),cm=x?.cam||0;if(x?.off){const m=kw.wheel(i,q);if(m){W4[q].copy(m);if(KZ&&L<0)W4[q].multiply(N.makeRotationY(Math.PI))}else W4[q].copy(Z);if(KZ&&q<2){E.set(0,fs,0,'YXZ');UPM[q].compose(hp.set(L*PIN.x,PIN.y,PIN.z),Q2.setFromEuler(E),one).premultiply(M)}continue}if(q<2){E.set(0,fs,cm,'YXZ');Q2.setFromEuler(E);E.set(ang,0,0);Q2.multiply(Q3.setFromEuler(E));p.set(L*.525,.127,1.045)}else{if(x?.stop){E.set(0,x.toe,cm,'YXZ');Q2.setFromEuler(E);E.set(ang,0,0);Q2.multiply(Q3.setFromEuler(E))}else{E.set(ang,0,0);Q2.setFromEuler(E)}if(x?.wob){E.set(0,0,x.wob);Q2.multiply(Q3.setFromEuler(E))}p.set(L*.61,.139,0)}if(x?.stop){p.x+=x.x;p.z+=x.z;p.y=x.y}if(KZ){const a=L>0?ang:-ang;if(x?.stop)sp0.copy(p);E.set(0,q<2||x?.stop?fs:0,cm,'YXZ');Q2.setFromEuler(E);if(q<2){p.set(L*.14,0,0).applyQuaternion(Q2).add(hp.set(L*PIN.x,PIN.y,PIN.z));UPM[q].compose(hp,Q2,one).premultiply(M)}if(L<0)Q2.multiply(Q3.setFromAxisAngle(E0,Math.PI));Q2.multiply(Q3.setFromAxisAngle(EX,a));if(x?.wob){E.set(0,0,x.wob);Q2.multiply(Q3.setFromEuler(E))}if(x?.stop)p.copy(sp0)}W4[q].compose(p,Q2,one).premultiply(M)}
       if(KZ){AXM.compose(p.set(0,.139,0),Q2.setFromAxisAngle(EX,w[2]?.ang||0),one).premultiply(M);LVM.compose(p.fromArray(LEV),Q2.setFromAxisAngle(EX,D.lever||0),one).premultiply(M)}
       if(nat&&opt.hide===i)nat.display({gear:k.gear,v:Math.abs(k.v),rpm:k.rpm||1800,lap:k.lap,pos:k.pos,time:k.lap>0&&!k.fin?Math.max(0,race.t-k.lapStart):0,last:k.last});
-      if(nat){const w=k.wheels||[],dm=k.dmg||{},u=k.wet??race.wet??0;if(!nat.cars[i].spec&&k.drv)nat.livery(i,specOf(k.drv));if(k.y<-50)nat.remove(i);else nat.set(i,{x:k.x,y:k.y+(o.up||0),z:k.z,yaw:k.yaw,pitch:(k.pitch||0)+(o.tip||0),roll:k.roll,steer:k.steer,belts:!o.empty&&!opt.bare,drs:k.drs||0,wheels:[0,1,2,3].map(q=>({off:self.tyres?.get(i)?.own[q]||undefined,ang:w[q]?.ang||0,travel:cl1((w[q]?.load??1)-1)})),heat:HEAT(k,dt),rain:u>.4?1:0,wet:u,damp:u,tyres:self.tyres?tyresOf(self,k,i):undefined,dirt:.12+.5*Math.min(1,(race.t||0)/900)+(w[0]?.grass||0)*.2,screen:1,damage:self.spare?.has(k.id)?(e=>({nose:e.nose,...(e.whole?{}:{[h01(k.id)?'fwL':'fwR']:1})}))(self.spare.get(k.id)):dm.noseOff===2?{nose:1}:dm.noseOff===1?{[h01(k.id)?'fwL':'fwR']:1}:NONE})}
+      if(nat){const w=k.wheels||[],dm=k.dmg||{},u=k.wet??race.wet??0;if(!nat.cars[i].spec&&k.drv)nat.livery(i,specOf(k.drv));if(k.y<-50)nat.remove(i);else{const P={x:k.x,y:k.y+(o.up||0),z:k.z,yaw:k.yaw,pitch:(k.pitch||0)+(o.tip||0),roll:k.roll},X=opt.bare?null:wreck.car(k,race,dt,P);nat.set(i,{...P,steer:k.steer,belts:!o.empty&&!opt.bare,drs:k.drs||0,flat:X?.flat,scuff:X?.scuff,loose:X?.loose,wheels:[0,1,2,3].map(q=>({...X?.wheels[q],off:self.tyres?.get(i)?.own[q]||X?.wheels[q].off,ang:w[q]?.ang||0,travel:cl1((w[q]?.load??1)-1)})),heat:HEAT(k,dt),rain:u>.4?1:0,wet:u,damp:u,tyres:self.tyres?tyresOf(self,k,i):undefined,dirt:.12+.5*Math.min(1,(race.t||0)/900)+(w[0]?.grass||0)*.2,screen:1,damage:self.spare?.has(k.id)?(e=>({nose:e.nose,...(e.whole?{}:dm.noseOff===2?{fwing:1}:{[(dm.side||1)>0?'fwL':'fwR']:1})}))(self.spare.get(k.id)):X?X.damage:NONE})}}
       const gone=opt.bare||o.empty,hide=gone?'all':opt.hide===i;if(o.slot>=0){put(S[0],o.slot,i,hide);blank(S[1],i)}else put(S[1],i,i,hide);put(S[1].cast,i,i,gone?'all':false)}
     // only as many copies as reach the last kart in the picture (shadows: the last one whose shadow may fall into it); one always stays, so that no shader is built late
     // the shadow map covers 34 m to each side of the subject (from close by its middle lies a quarter of the way to the camera, see main.js): karts outside of it need not be drawn into it
@@ -256,4 +354,4 @@ export function buildKarts(A,scene,drivers,model='kart',{small}={}){const KZ=mod
     // for the smoothing filter a wheel moves with the kart and does not turn, or it looks for the rubber in the wrong place
     for(const s of[S[0],S[1]])for(const k of['F','R']){const o=s[k],P=o?.__previous;if(!P)continue;const A=P.array,B=o.instanceMatrix.array;for(let i=0;i<A.length;i+=16)for(let c=0;c<11;c++)A[i+c]=B[i+c];o.__touch(o.instanceMatrix.version)}},
     // used once while loading: everything on, so the graphics chip has every shader ready before the race
-    warm(on){for(const k of parts)if(!NOPE.has(k))S[0][k].visible=on;nat?.warm?.(on)}};return self}
+    warm(on){for(const k of parts)if(!NOPE.has(k))S[0][k].visible=on;for(const n in loose)loose[n].visible=on;nat?.warm?.(on)}};return self}

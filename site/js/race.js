@@ -236,7 +236,7 @@ export class Race{
     if(CAR)this.plans();this.karts=Q.map((o,p)=>{const a=ent[o.id],s=a.stats,b=new Body();b.place(GRID(p),p%2?-LANE0:LANE0);b.power=1+rn()*.004;if(o.fx)built(b,o.fx);b.mk=CAR?1:KZ?M/Math.max(top?170:175,104+s.weight):165/Math.max(165,113+s.weight);
       const x=k=>(s[k]-78)/20;                                                                      // -1..1 or so
       const k={id:o.id,drv:a,dist:0,s:0,d:0,lap:0,pos:p+1,gap:0,gapAhead:0,last:0,best:0,fin:0,ft:0,x:0,y:0,z:0,yaw:0,pitch:0,roll:0,v:0,slip:0,steer:0,throttle:0,brake:1,rpm:CAR?1800:3500,ax:0,ay:0,leanX:0,
-        wheels:[0,1,2,3].map(()=>({load:1,slide:0,lift:0,ang:0,kerb:0,grass:0})),incident:null,out:null,retired:false,penalty:0,dmg:{nose:0,left:0,right:0,rear:0,steer:0,axle:0,chain:0,noseOff:0},momentum:o.m,tyre:1,
+        wheels:[0,1,2,3].map(()=>({load:1,slide:0,lift:0,ang:0,kerb:0,grass:0})),incident:null,out:null,retired:false,penalty:0,dmg:{nose:0,left:0,right:0,rear:0,steer:0,axle:0,chain:0,noseOff:0,side:1,cone:0,pod:[0,0],tail:0,rw:0,limp:0,susp:[0,0,0,0],lost:[0,0,0,0],punc:[0,0,0,0],leak:[0,0,0,0],shred:[0,0,0,0]},momentum:o.m,tyre:1,
         race:{passes:0,passed:0,attempts:0,cleanPasses:0,defended:0,mistakes:0,contacts:0,caused:0,limits:0,bestLap:0,avgLap:0,gridPos:p+1},
         b,i:p,ri:p,lt:[],wide:null,jam:false,squeeze:0,solid:false,wq:-1,crowd:-1,crowdT:0,sdT:-1,pushed:0,lapDel:0,lv:{nose:0,left:0,right:0,rear:0},park:0,rub:0,seen:new Int32Array(n),
         // what the stats turn into
@@ -345,7 +345,7 @@ export class Race{
   sortRoad(){const O=this.road;for(let i=1;i<O.length;i++){const k=O[i],s=k.b.s;let j=i-1;while(j>=0&&O[j].b.s>s){O[j+1]=O[j];j--}O[j+1]=k}for(let i=0;i<O.length;i++)O[i].ri=i}
   // f: who caused it. The kart behind, unless the one in front was spinning, or the one moving across when they are side by side
   contact(a,b,c){const n=this.karts.length,p=Math.min(a.i,b.i)*n+Math.max(a.i,b.i);const last=this.pairT[p],hx=HIT.x,hz=HIT.z,nx=HIT.nx,nz=HIT.nz;this.pairT[p]=this.t;
-    if(c>.45){this.hurt(a,c,hx,hz,nx,nz);this.hurt(b,c,hx,hz,-nx,-nz)}
+    if(c>.45){this.hurt(a,c,hx,hz,nx,nz,b);this.hurt(b,c,hx,hz,-nx,-nz,a)}
     if(c>this.hitF[p]||this.t-this.hitT[p]>3){this.hitF[p]=c;this.hitT[p]=this.t}if(a.tgt===b)a.hit=Math.max(a.hit,c);if(b.tgt===a)b.hit=Math.max(b.hit,c);if(this.t-last<1.2)return;
     const along=Math.abs(nx*Math.sin(a.b.yaw)+nz*Math.cos(a.b.yaw))>.7,f=a.spin||a.out?a:b.spin||b.out?b:along?(near(a.b.dist-b.b.dist)<0?a:b):a.b.vx*nx+a.b.vz*nz-(a.b.tx*nx+a.b.tz*nz)*a.b.vf>-(b.b.vx*nx+b.b.vz*nz-(b.b.tx*nx+b.b.tz*nz)*b.b.vf)?a:b;
     const e=near(a.b.dist-b.b.dist)<0?a:b;if(c>1.2)f.race.caused++;this.ev('contact',e.id,e===a?b.id:a.id,{by:f.id,force:c,x:(a.b.x+b.b.x)/2,z:(a.b.z+b.b.z)/2});if(this.qs)this.qTouch(a,b,c);
@@ -353,25 +353,50 @@ export class Race{
 
   // ------------------------------------------------------------------------------------------------- damage
   // c: closing speed in m/s, (nx,nz): from this kart towards what it hit
-  hurt(k,c,x,z,nx,nz){const b=k.b,D=k.dmg,R=this.R2,s=Math.sin(b.yaw),q=Math.cos(b.yaw),fw=nx*s+nz*q,le=nx*q-nz*s,lz=(x-b.x)*s+(z-b.z)*q,part=fw>.7?'nose':fw<-.7?'rear':le>0?'left':'right';
-    if(k.out&&k.park)return;const care=1-.12*cl(k.q.exp,-1,1)-.10*cl(k.q.aw,-1,1),e=c*care*(1+(CAR?.10:.35)*this.wet)*(.75+.5*R());
+  hurt(k,c,x,z,nx,nz,o=null){if(CAR)return this.hurtCar(k,c,x,z,nx,nz,o);const b=k.b,D=k.dmg,R=this.R2,s=Math.sin(b.yaw),q=Math.cos(b.yaw),fw=nx*s+nz*q,le=nx*q-nz*s,lz=(x-b.x)*s+(z-b.z)*q,part=fw>.7?'nose':fw<-.7?'rear':le>0?'left':'right';
+    if(k.out&&k.park)return;const lx=(x-b.x)*q-(z-b.z)*s,cor=(part==='nose'||part!=='rear'&&lz>=.5?0:2)+((part==='left'||part==='right'?le:lx)>0?0:1),care=1-.12*cl(k.q.exp,-1,1)-.10*cl(k.q.aw,-1,1),e=c*care*(1+(CAR?.10:.35)*this.wet)*(.75+.5*R());k.cor=cor;k.hitE=e;
     this.wear(k,part,.008*Math.min(e,3)+(e>2?.060*(e-2)**1.35:0),e,x,z);
     if(part==='nose'){
       if(!D.noseOff&&e>2.7&&R()<(e-2.7)*.45){this.noseOff(k,e>7?2:1,e,x,z)}else if(D.noseOff===1&&e>2.6)this.noseOff(k,2,e,x,z)}
-    else if(e>2.4){const h=e-2.4,wheel=lz<0;                                                         // a wheel takes it: steering at the front, axle at the back
+    else if(e>2.4){const h=e-2.4,wheel=lz<0;this.panel(k,part,e,x,z);D.susp[cor]=cl(D.susp[cor]+h*.16*R(),0,1);   // a wheel takes it: steering at the front, axle at the back
       if(part!=='rear'){if(wheel)D.axle=cl(D.axle+h*.10*R(),0,1);else D.steer=cl(D.steer+(part==='left'?-1:1)*h*.12*R(),-1,1)}
       else{D.axle=cl(D.axle+h*.06*R(),0,1);if(R()<h*.05)D.chain=Math.max(D.chain,.15)}
       if(D.axle>=.95||e>5&&R()<.10)this.retire(k,part==='rear'||wheel?'axle':'steering');else if(Math.abs(D.steer)>=.95)this.retire(k,'steering')}
     if(e>9)this.retire(k,'crash');this.fix(k)}
+  // side pods and the rear bumper of a kart: first a bracket goes and the panel hangs and drags, then it is off. State 1 and 2, like the nose
+  panel(k,part,e,x,z){const D=k.dmg,R=this.R2,i=part==='left'?0:1,o=part==='rear'?D.tail:D.pod[i];if(o>1)return;const g=o?(e-2.6)*.45:(e-2.9)*.26+(D[part]>.6?.12:0);if(R()>=g)return;const l=e>6.5||o?2:1;if(part==='rear')D.tail=l;else D.pod[i]=l;D[part]=Math.max(D[part],l>1?.8:.5);k.lv[part]=Math.max(k.lv[part],l);this.ev('damage',k.id,null,{part,off:l,level:l,x,z,force:e})}
+  // A car breaks at one corner or one wing. susp, lost, punc, leak and shred go by wheel: front left, front right, rear left, rear right
+  hurtCar(k,c,x,z,nx,nz,o){const b=k.b,D=k.dmg,R=this.R2,s=Math.sin(b.yaw),q=Math.cos(b.yaw),fw=nx*s+nz*q,le=nx*q-nz*s,lz=(x-b.x)*s+(z-b.z)*q,lx=(x-b.x)*q-(z-b.z)*s,part=fw>.7?'nose':fw<-.7?'rear':le>0?'left':'right',cor=(part==='nose'||part!=='rear'&&lz>=0?0:2)+((part==='left'||part==='right'?le:lx)>0?0:1);
+    if(k.out&&k.park)return;const care=1-.12*cl(k.q.exp,-1,1)-.10*cl(k.q.aw,-1,1),e=c*care*(1+.10*this.wet)*(.75+.5*R());k.cor=cor;k.hitE=e;
+    this.wear(k,part,.008*Math.min(e,3)+(e>2?.060*(e-2)**1.35:0),e,x,z);
+    if(part==='nose'){if(!D.noseOff&&e>2.7&&R()<(e-2.7)*.45){D.side=Math.abs(lx)<.2?R()<.5?1:-1:Math.sign(lx);this.noseOff(k,e>7?2:1,e,x,z)}else if(D.noseOff===1&&e>2.6)this.noseOff(k,2,e,x,z);
+      if(Math.abs(lx)>.5&&e>3.4){D.susp[cor]=cl(D.susp[cor]+(e-3.4)*.12*R(),0,1);D.steer=cl(D.steer+(lx>0?-1:1)*(e-3.4)*.06*R(),-1,1)}}
+    else if(e>2.4){const h=e-2.4,wheel=lz<0,u=R();
+      if(part!=='rear'){if(wheel)D.axle=cl(D.axle+h*.10*u,0,1);else D.steer=cl(D.steer+(part==='left'?-1:1)*h*.12*u,-1,1)}else D.axle=cl(D.axle+h*.06*u,0,1);
+      D.susp[cor]=cl(D.susp[cor]+h*.12*u,0,1);if(part==='rear'&&e>3&&R()<(e-3)*.20)this.wingOff(k,e>6.5||D.rw?2:1,e,x,z)}
+    // the edge of a front wing cuts the tyre ahead; a hard knock against a wheel or the wall can also break the bead
+    if(part!=='nose'&&!D.punc[cor]&&e>1.3&&(o||e>3)&&R()<(part==='rear'||cor>1?.017:.010)*Math.min(4,e-.8))this.puncture(k,cor,R()<.35);
+    if(part!=='nose'&&e>2.4&&(D.axle>=.95||e>5&&R()<.10))this.retire(k,cor>1?'axle':'steering');else if(Math.abs(D.steer)>=.95)this.retire(k,'steering');
+    if(e>9)this.retire(k,'crash');this.fix(k)}
+  // w: which wheel. now: it goes at once, otherwise it loses its air over half a minute or more
+  puncture(k,w,now){const D=k.dmg;if(D.punc[w]||k.fin||this.live&&!this.qs)return;D.punc[w]=now?1:.02;k.race.punct||=k.lap;D.leak[w]=now?0:.010+.022*this.R2();this.ev('puncture',k.id,null,{wheel:w,slow:!now,level:now?2:1,x:k.x,z:k.z});this.fix(k)}
+  wingOff(k,l,e,x,z){const D=k.dmg;if(D.rw>=l)return;D.rw=l;D.rear=Math.max(D.rear,l>1?1:.5);this.ev('damage',k.id,null,{part:'wing',level:l,x,z,force:e})}
+  // the same for a kart: a rear wheel slides off the end of a bent axle, a front stub axle folds away
+  broken(k,why){const D=k.dmg,R=this.R2,e=k.hitE||4,s=D.steer<0?0:1,c=why==='axle'?k.cor>1?k.cor:2+(R()*2|0):why==='steering'?k.cor<2?k.cor:s:k.cor??(R()*4|0),tear=w=>{D.susp[w]=1;D.lost[w]=Math.max(D.lost[w],e>5.5&&R()<(w>1?.5:.22)?2:1)};tear(c);
+    if(why==='crash'){if(R()<.4)tear(c^2);if(c<2||R()<.4){D.noseOff=2;D.nose=1}if(R()<.5)D.pod[c&1]=Math.max(D.pod[c&1],1+(R()*2|0));if(c>1&&R()<.6)D.tail=Math.max(D.tail,1+(R()*2|0))}}
+  // the end of a race for this car: what hangs off it
+  wreckage(k,why){const D=k.dmg,R=this.R2,e=k.hitE||5,c=why==='axle'?k.cor>1?k.cor:2+(R()*2|0):why==='steering'?k.cor<2?k.cor:D.steer<0?0:1:k.cor??(R()*4|0),tear=w=>{D.susp[w]=1;D.lost[w]=Math.max(D.lost[w],e>7&&R()<.32?2:1)};tear(c);
+    if(why==='crash'){if(R()<.45)tear(c^2);if(c<2||R()<.3){if(D.noseOff<2)D.side=c%2?-1:1;D.noseOff=2;D.nose=1;D.cone=R()<.45?1:0}else{D.rw=2;D.rear=1}}}
   wear(k,part,x,e,px,pz){const D=k.dmg,o=D[part];D[part]=cl(o+x,0,1);const l=D[part]>=.75?2:D[part]>=.33?1:0;if(l>k.lv[part]){k.lv[part]=l;this.ev('damage',k.id,null,{part,level:l,x:px,z:pz,force:e})}}
   noseOff(k,l,e,x,z){k.dmg.noseOff=l;k.dmg.nose=Math.max(k.dmg.nose,l>1?1:.5);if(k.lv.nose<l||l===2){k.lv.nose=l;this.ev('damage',k.id,null,{part:'nose',level:l,x,z,force:e})}}
   retire(k,why){if(k.out||k.fin||this.state==='grid')return;if(this.live&&!(CAR&&why==='stuck'&&this.qs&&!k.rail)){k.dmg.axle=Math.min(k.dmg.axle,.8);k.dmg.steer=cl(k.dmg.steer,-.8,.8);k.dmg.chain=Math.min(k.dmg.chain,.5);return}  // bent, but it finishes the session
-    this.endMove(k,'lost');k.out=why;k.retired=true;if(why!=='stuck')k.dmg[why==='steering'?'steer':why==='crash'?'axle':why]=1;this.outs++;k.side0=0;this.ev('retire',k.id,null,{reason:why,lap:k.lap});this.fix(k)}
+    this.endMove(k,'lost');k.out=why;k.retired=true;if(why!=='stuck')k.dmg[why==='steering'?'steer':why==='crash'?'axle':why]=1;this.outs++;k.side0=0;if(/axle|steering|crash/.test(why))CAR?this.wreckage(k,why):this.broken(k,why);this.ev('retire',k.id,null,{reason:why,lap:k.lap});this.fix(k)}
   // what the damage does to the kart
-  fix(k){const D=k.dmg,b=k.b,f=k.fresh??=b.power;b.bend=.016*D.steer;b.gr=1-.045*D.axle;b.wob=D.axle;b.air=1+(D.noseOff===2?.035:D.noseOff?.05:0)+.02*D.nose;b.gf=1-(D.noseOff?.012:0)-.01*Math.abs(D.steer);b.power=f*(1-.5*D.chain);if(CAR)b.wing=1-(D.noseOff===2?.55:D.noseOff?.22:0);k.slow=(CAR&&D.noseOff?.02*D.noseOff:0)+.008*Math.abs(D.steer)+.010*D.axle+(D.noseOff?.003:0)}
+  fix(k){const D=k.dmg,b=k.b,f=k.fresh??=b.power;b.bend=.016*D.steer;b.gr=1-.045*D.axle;b.wob=D.axle;b.air=1+(D.noseOff===2?.035:D.noseOff?.05:0)+.02*D.nose;b.gf=1-(D.noseOff?.012:0)-.01*Math.abs(D.steer);b.power=f*(1-.5*D.chain);if(CAR){b.wing=1-(D.noseOff===2?.55:D.noseOff?.22:0);b.wingR=1-(D.rw===2?.55:D.rw?.14:0);if(D.rw)b.air+=D.rw===2?-.10:.03;let m=0;for(let i=0;i<4;i++){const p=D.punc[i],f=p*p,l=D.lost[i];m=Math.max(m,p>.3?.35+.65*p:0);b.tp[i]=l?.35:1-.34*f-.12*D.shred[i];b.trr[i]=l?.30:.035*f+.05*D.shred[i];b.sink[i]=l?.07:.040*f+.022*D.shred[i]}D.limp=D.rw===2?Math.max(m,.8):m}k.slow=(CAR&&D.noseOff?.02*D.noseOff:0)+.008*Math.abs(D.steer)+.010*D.axle+(D.noseOff?.003:0)+(CAR?.02*D.rw:0);if(!CAR){const u=D.pod[0]+D.pod[1];b.air+=.012*u+.010*D.tail;k.slow+=.0015*u+.001*D.tail;let m=0;for(const x of D.susp)m=Math.max(m,x);b.gr-=.012*Math.max(D.susp[2],D.susp[3]);b.gf-=.010*Math.max(D.susp[0],D.susp[1])}}
   // slow wear: rough ground, big landings, the wall, a chain on its way out
   ageing(k,dt){const b=k.b,D=k.dmg,gw=b.grass[0]+b.grass[1]+b.grass[2]+b.grass[3];if(b.wall>0){const c=b.wall;b.wall=0;if(c>.6){const n=b.d>0?1:-1;this.hurt(k,c*.8,b.x+b.tz*n*.8,b.z-b.tx*n*.8,b.tz*n,-b.tx*n)}}
     if(gw>1&&b.vf>9){this.wear(k,'nose',.012*dt*gw/4*b.vf/15,1,k.x,k.z);if(b.vf>16)D.axle=cl(D.axle+.004*dt,0,1);if(this.R2()<.0004*dt*60)D.steer=cl(D.steer+(this.R2()-.5)*.2,-1,1);this.fix(k)}
+    if(CAR&&!k.out){let ch=0;for(let w=0;w<4;w++){const p=D.punc[w];if(!p)continue;if(p<1){D.punc[w]=Math.min(1,p+D.leak[w]*dt*(p>.6?4:1));if(p<.3&&D.punc[w]>=.3)this.ev('puncture',k.id,null,{wheel:w,slow:true,level:2,x:k.x,z:k.z});ch=1}else if(D.shred[w]<1){D.shred[w]=Math.min(1,D.shred[w]+dt*Math.max(0,b.vf-12)/3200);ch=1}}if(ch&&(k.fixT=(k.fixT||0)+dt)>.25){k.fixT=0;this.fix(k)}}
     if(this.t>k.chainT&&!D.chain&&!k.fin)D.chain=.12;
     if(D.chain&&!k.out&&!k.fin){D.chain=cl(D.chain+dt*(.010+.02*k.b.thr*D.chain),0,1);if(D.chain>=1)this.retire(k,'chain');this.fix(k)}}
   // out of the race: lift, look for the nearer side, roll onto the grass and stop well clear of the track
@@ -658,7 +683,7 @@ const gs=this.t-ta,hu=k.hunt&&k.zone===zi&&this.t>8,des=Math.max(k.ran+((hu?.140
     const rows=(live||!this.result?(live?this.order:classify(this,[]).map(o=>by.get(o.id))).map((k,i)=>({id:k.id,pos:i+1,time:live?w(k.best):k.fin?w(k.ft):0,gap:live?(k.best?w(k.best-f0):0):w(k.gap),penalty:0,out:k.out})):this.result.map(o=>({...o,time:o.fin<999&&!o.out?w(o.total):0}))).map(o=>{const k=by.get(o.id),q=Q.get(o.id),L=k.lt,run=L.length>2?L.slice(1):L,avg=run.length?run.reduce((a,b)=>a+b,0)/run.length:0,D=k.dmg;
       return{id:o.id,uid:k.drv.uid,grid:k.race.gridPos,pos:o.pos,time:o.time,gap:o.gap,qTime:live?w(k.best)||undefined:q?.time,qGap:live?o.gap:q?.gap,laps:L.slice(),best:k.best?w(k.best):undefined,avg:avg?w(avg):undefined,spread:run.length>1?w(Math.sqrt(run.reduce((a,b)=>a+(b-avg)**2,0)/run.length)):undefined,
         passes:k.race.passes,passesTried:Math.max(k.race.attempts,k.race.passes),cleanPasses:k.race.cleanPasses,lost:k.race.passed,held:k.race.defended,contacts:k.race.contacts,caused:k.race.caused,mistakes:k.race.mistakes,limits:k.race.limits,spins:k.stat.spin||0,offs:k.stat.off||0,lockups:k.stat.lock||0,
-        damage:w(Math.max(D.nose,D.left,D.right,D.rear,Math.abs(D.steer),D.axle,D.noseOff?.5*D.noseOff:0))>=.33?w(Math.max(D.nose,D.left,D.right,D.rear,Math.abs(D.steer),D.axle,D.noseOff?.5*D.noseOff:0)):0,parts:{...D},penalty:o.penalty,penalties:this.stewards?this.stewards.decisions.filter(d=>d.id===o.id).map(d=>({seconds:d.seconds,code:d.code,reason:d.reason,lap:d.lap,...(d.served?{served:d.how}:null)})):[],provisional:this.provisional?this.provisional.indexOf(o.id)+1:o.pos,out:o.out||(!live&&this.state==='done'&&!k.fin?'time':null),wet:this.wet}});
+        damage:w(Math.max(D.nose,D.left,D.right,D.rear,Math.abs(D.steer),D.axle,D.noseOff?.5*D.noseOff:0))>=.33?w(Math.max(D.nose,D.left,D.right,D.rear,Math.abs(D.steer),D.axle,D.noseOff?.5*D.noseOff:0)):0,parts:{...D},punct:k.race.punct||0,penalty:o.penalty,penalties:this.stewards?this.stewards.decisions.filter(d=>d.id===o.id).map(d=>({seconds:d.seconds,code:d.code,reason:d.reason,lap:d.lap,...(d.served?{served:d.how}:null)})):[],provisional:this.provisional?this.provisional.indexOf(o.id)+1:o.pos,out:o.out||(!live&&this.state==='done'&&!k.fin?'time':null),wet:this.wet}});
     const M=new Map(),g=(a,b)=>{const x=Math.min(a,b),y=Math.max(a,b),i=x*1000+y;let o=M.get(i);if(!o)M.set(i,o={a:x,b:y,laps:0,passes:[0,0],contacts:0});return o},X={};
     for(const e of this.events){if(e.type==='overtake'&&!e.mistake)g(e.id,e.other).passes[e.id<e.other?0:1]++;else if(e.type==='contact'&&e.force>1.2)g(e.id,e.other).contacts++;else if(e.type==='lap')(X[e.lap]??=[]).push(e)}
     for(const l in X){const C=X[l].sort((a,b)=>a.t-b.t);for(let i=1;i<C.length;i++)if(C[i].t-C[i-1].t<.6)g(C[i].id,C[i-1].id).laps++}

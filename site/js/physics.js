@@ -189,7 +189,7 @@ class Kart{
 // ---- the National car: four wheels on wishbones, springs and dampers, wings, a differential, six gears by paddle -----------
 const M0=M;
 class Car extends Kart{
-  constructor(){super();this.fuel=0;this.wr=[0,0];this.we=(IDLE+100)/RPM;this.drs=0;this.boost=0;this.kl=1;this.kd=1;this.km=0;this.kw=1;this.el=EL?fresh():null;this.pedal=0;this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.wash=0;this.wing=1;this.lock=false;this.te=[0,0,0,0];this.tg=[1,1,1,1]}  // te: heat made by each contact patch since the last look, tg: what tyres.js makes of it
+  constructor(){super();this.fuel=0;this.wr=[0,0];this.we=(IDLE+100)/RPM;this.drs=0;this.boost=0;this.kl=1;this.kd=1;this.km=0;this.kw=1;this.el=EL?fresh():null;this.pedal=0;this.fz=[M*G*CGZ/WB/2,M*G*CGZ/WB/2,M*G*A/WB/2,M*G*A/WB/2];this.wash=0;this.wing=1;this.wingR=1;this.tp=[1,1,1,1];this.trr=[0,0,0,0];this.sink=[0,0,0,0];this.lock=false;this.te=[0,0,0,0];this.tg=[1,1,1,1]}  // te: heat made by each contact patch since the last look, tg: what tyres.js makes of it
   step(wet){
     const M=M0+this.fuel;                                                               // a full tank makes the car lazy: it gets quicker as the race goes on
     const sy=Math.sin(this.yaw),cy=Math.cos(this.yaw),sp=Math.hypot(this.vx,this.vz);
@@ -197,7 +197,7 @@ class Car extends Kart{
     const vf=this.vx*sy+this.vz*cy,vl=this.vx*cy-this.vz*sy,r=this.r;this.vf=vf;this.vl=vl;
     const de=this.steer+this.bend,dL=de*(1+.35*de),dR=de*(1-.35*de),mu0=muRoad(wet)*this.grip*(1+this.km*cl((58-vf)/30,0,1)),FS=M*G*CGZ/WB/2,RS=M*G*A/WB/2,fzs=this.fz,tn=this.tx,tm=this.tz,sinr=sy*tm-cy*tn,cosr=sy*tn+cy*tm;
     // wings: dirty air takes load, more of it at the front; a broken wing takes the rest
-    const q=.5*RHO*CLA*this.kl*vf*vf,dF=q*AF*(1-.55*this.wash*this.kw)*(1-DLF*this.drs)*this.wing,dR_=q*(1-AF)*(1-.25*this.wash*this.kw)*(1-DLB*this.drs);
+    const q=.5*RHO*CLA*this.kl*vf*vf,dF=q*AF*(1-.55*this.wash*this.kw)*(1-DLF*this.drs)*this.wing,dR_=q*(1-AF)*(1-.25*this.wash*this.kw)*(1-DLB*this.drs)*this.wingR;
     // gearbox: the ignition is cut for an instant, the clutch only gets the car off the line
     {const g=this.gear,road=Math.max(0,vf)/RR*RPM;
       if(this.shift>0){this.shift-=H;if(this.shift<=0){this.gear=this.next;this.lock=true;this.we=Math.max(IDLE/RPM,this.wa*GEARS[this.gear])}}
@@ -215,7 +215,7 @@ class Car extends Kart{
     for(let w=0;w<4;w++){const fr=w<2,left=(w&1)===0,xl=(fr?TF:TR)*(left?.5:-.5),zf=fr?A:-CGZ,st=fr?FS:RS,K_=fr?KF:KB,C_=fr?CF:CB;
       const wx=this.x+cy*xl+sy*zf,wz=this.z-sy*xl+cy*zf,al=xl*-sinr+zf*cosr,la=xl*cosr+zf*sinr,d=this.d+la-.5*this.k*al*al,sw=this.s+al;
       surf(sw,mod(this.fi+Math.round(al/DS)),d,wx,wz,this.y0+this.slope*al,wet);
-      const c=st/K_+S.h-(this.hv+this.ph*xl+this.th*zf),cd=-(this.hd+this.pd*xl+this.td*zf);
+      const c=st/K_+S.h-this.sink[w]-(this.hv+this.ph*xl+this.th*zf),cd=-(this.hd+this.pd*xl+this.td*zf);
       let fz=c>0?c*K_+cl(cd,-.9,.9)*C_:0;fz=fz<0?0:fz>18000?18000:fz;fzs[w]=fz;this.lift[w]=c<0?-c:0;this.gh[w]=S.h;this.kerb[w]=S.kerb;this.grass[w]=S.grass;
       Fv+=fz;Mr+=fz*xl;Mp+=fz*zf;
       const pf=vf-r*xl,pl=vl+r*zf,dl=fr?(left?dL:dR):0,sd=fr?Math.sin(dl):0,cd2=fr?Math.cos(dl):1,vlo=pf*cd2+pl*sd,vla=-pf*sd+pl*cd2;
@@ -223,8 +223,8 @@ class Car extends Kart{
       let t=cl(-vla/(den*AP),-9,9);this.sy[w]+=(t-this.sy[w])*Math.min(1,(sp+4)*H/.30);
       const a=this.sy[w],k=cl((om*rad-vlo)/(den*KP),-12,12),s=Math.sqrt(a*a+k*k)+1e-6;
       // the more load, the less grip per newton; the wide rear tyres stand more
-      const mu=mu0*this.tg[w]*(fr?this.gf:this.gr*CS.rg)*S.mu*cl(1.03-CS.load*(fz/st-1),.62,1.12),f=mu*fz*Math.sin(PC*Math.atan(PB*s))/s;
-      const fl=f*k,ft=f*a,rr=-(S.grass?S.rr*.9:.013)*fz*cl(vlo*2,-1,1);this.sl[w]=s;this.te[w]+=f*(a*a*AP+k*k*KP)*den*H*(S.grass?.3:1);
+      const mu=mu0*this.tg[w]*this.tp[w]*(fr?this.gf:this.gr*CS.rg)*S.mu*cl(1.03-CS.load*(fz/st-1),.62,1.12),f=mu*fz*Math.sin(PC*Math.atan(PB*s))/s;
+      const fl=f*k,ft=f*a,rr=-((S.grass?S.rr*.9:.013)+this.trr[w])*fz*cl(vlo*2,-1,1);this.sl[w]=s;this.te[w]+=f*(a*a*AP+k*k*KP)*den*H*(S.grass?.3:1);
       const stiff=f*rad*rad/(den*KP)*H,I=fr?IFW:Iw,b=this.brk*(fr?FB:RB)*H/(I+stiff);let o=om+((fr?0:axT*.5+(left?-tl:tl))-fl*rad)*H/(I+stiff);o=Math.abs(o)<=b?0:o-Math.sign(o)*b;if(fr)this.wf[w]=o;else wr[w-2]=o;this.ang[w]+=o*H;
       const flo=fl+rr,ff=flo*cd2-ft*sd,fs=flo*sd+ft*cd2;Fz+=ff;Fx+=fs;Mz+=fs*zf-ff*xl}
     this.wa=(wr[0]+wr[1])/2;if(this.lock)this.we=Math.max(IDLE/RPM,this.wa*RT);

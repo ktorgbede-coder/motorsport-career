@@ -121,7 +121,7 @@ export function pitWalls({laneOf,rng}){return{
   qWatch(k){const w=k.wall,Q=this.qs,t=this.t,b=k.b,u=((b.dist-CGZ)%L+L)%L/L,p=w.phase,v=Math.max(20,b.vf);if(k.spin||k.out)return;
     if(p==='in'){return}
     // a broken car comes in at once: it is slow, in the way, and the mechanics can mend it
-    if((k.dmg.noseOff||k.dmg.chain||k.dmg.axle>.07||Math.abs(k.dmg.steer)>.06)&&u<.86&&this.t>k.hitT+2){this.mark(k,'broken');this.say(k,'broken');this.qBox(k,b.dist-1000);w.missed=0;return}
+    if((k.dmg.noseOff||k.dmg.limp||k.dmg.chain||k.dmg.axle>.07||Math.abs(k.dmg.steer)>.06)&&u<.86&&this.t>k.hitT+2){this.mark(k,'broken');this.say(k,'broken');this.qBox(k,b.dist-1000);w.missed=0;return}
     if(p==='push'){// a lap that is spoilt early is given up if there is time for another one
       if(w.lost>1.7+.8*(1-w.smart)&&!w.saw){w.saw=1;const back=(1-u)*this.par/.86,ok=u<.45&&!Q.flag&&t+back+4<Q.end;if(ok){this.mark(k,'abort');this.say(k,'abort','wall',w.by);this.qReport(k);w.phase='cool';w.next=null;w.ab=(w.ab||0)+1;w.slow=u;k.stage='out';k.secN=3;k.lapDel=0}else this.say(k,'traffic','driver',w.by)}
       return}
@@ -202,6 +202,9 @@ const RT={
  slow:{Y:['Sorry, that stop was ours. P{p}, go get them back.'],G:['Slow stop. That is on us. P{p}.','Apologies for the stop. P{p}, head down.']},
  out:{Y:['Good stop. P{p}. Easy on the cold tyres for one lap.','You are P{p}. New {t}s, bring them in gently.'],G:['P{p} on exit. Out lap is critical.','Good stop. P{p}. Now push.']},
  dmg:{Y:['We see some damage at the front. How does it feel?','Something is bent. Tell me if it pulls to one side.'],G:['We see front wing damage. Checking the data.','Some load lost at the front. Manageable.']},
+ punc:{Y:['You have a puncture! Slow down and bring it home to the box.','The tyre is flat. Stay off the line, box this lap.'],G:['Puncture, {w}. Box, box. Keep the speed down.','{w} is losing pressure. Box this lap.']},
+ puncd:{d:1,Y:['The car pulls to one side, something is wrong with a tyre!','I think I have a puncture!'],G:['Puncture. {w}.','Something is wrong, {w}. I am losing pressure.']},
+ rwing:{Y:['The rear wing is broken. Careful, it will slide in the fast corners.'],G:['Rear wing damage. Expect less load at the back.','We have lost load at the rear. Mind the fast corners.']},
  dmgd:{d:1,Y:['Something broke! It does not turn!','The front is damaged, I think.'],G:['I have damage. Front end is gone.','Check the front wing. Understeer everywhere.']},
  hitd:{d:1,Y:['{x} drove into me! Did you see that?','What was {x} doing?','{x} just turned in on me!'],G:['{x} has hit me. Look at that.','Contact with {x}. Check the car.','What is {x} doing there?']},
  spind:{d:1,Y:['I spun. Sorry. Sorry!','Lost the rear, I am going again.'],G:['Lost it. My mistake.','Sorry, guys. Carrying on.']},
@@ -221,7 +224,8 @@ const RT={
  pod:{Y:['P{p}! We are on the podium!'],G:['P{p}. Podium. Great job with the tyres.','P{p}. That is a podium, well deserved.']},
  endgood:{Y:['P{p}. {n} places better than the grid. Well done!'],G:['P{p}, from {q}. Strong race.']},endbad:{Y:['P{p}. Not our day. We talk later, come home.'],G:['P{p}. Difficult one. We will look at it.','P{p}. Thanks for keeping at it.']},end:{Y:['P{p}. Good solid race.'],G:['P{p}. Thank you. Pick up some rubber on the way in.','P{p} at the flag. Box when ready.']}};
 export const RADIO=RT;
-const TONE=CK==='gp'?['G']:CK==='cha'?['G','Y']:['Y'],PRI={wind:9,win:9,pod:9,endgood:9,endbad:9,end:9,sc:8,scin:8,go:8,undercut:8,cover:8,wornbox:8,last:8,safety:8,plan:8,fix:8,slow:7,out:7,dmgd:7,dmg:6,hitd:7,spind:7,pass:7,lead:7,lost:6,lastlap:8,five:6,up:6,down:6,same:5,warn:6,blue:6,check:5,half:4,form:4};
+const WHEEL=k=>{const p=k.dmg?.punc||[0],i=p.indexOf(Math.max(...p));return['front left','front right','rear left','rear right'][i]};
+const TONE=CK==='gp'?['G']:CK==='cha'?['G','Y']:['Y'],PRI={wind:9,win:9,pod:9,endgood:9,endbad:9,end:9,sc:8,scin:8,go:8,undercut:8,cover:8,wornbox:8,last:8,safety:8,plan:8,fix:8,slow:7,out:7,punc:9,puncd:8,rwing:8,dmgd:7,dmg:6,hitd:7,spind:7,pass:7,lead:7,lost:6,lastlap:8,five:6,up:6,down:6,same:5,warn:6,blue:6,check:5,half:4,form:4};
 export class RaceTalk{
   constructor(race){this.r=race;this.n=0;this.last=-20;this.box=[];this.used=[];this.at={};this.f=null}
   say(code,v={},key=code,gap=1e9){const t=this.r.t,q=this.at[key];if(q!=null&&t-q<gap*(gap<100?1+.8*(this.cn?.[key]||0):1))return;this.box=this.box.filter(b=>b.key!==key);this.box.push({code,v,key,t,gap,p:PRI[code]||3})}
@@ -232,7 +236,9 @@ export class RaceTalk{
       else if(e.type==='overtake'&&e.other!=null&&t>25){if(me)this.say(r.order[0]===k?'lead':'pass',{x:X},'pos',7);else if(e.other===k.id)this.say('lost',{x:X},'pos',7)}
       else if(e.type==='contact'&&(me||e.other===k.id)&&(e.force||0)>1.5&&e.by!==k.id&&X)this.say('hitd',{x:X},'hit',40);
       else if(!me)continue;
-      else if(e.type==='call'&&e.why==='tyres')this.say({undercut:'undercut',cover:'cover',worn:'wornbox',last:'last',safety:'safety'}[e.reason]||'plan',{t:CMP[e.to]?.name||'New'},'box',5);else if(e.type==='call'&&e.why==='repair')this.say('fix',{},'box',5);
+      else if(e.type==='call'&&e.why==='tyres')this.say({puncture:'punc',undercut:'undercut',cover:'cover',worn:'wornbox',last:'last',safety:'safety'}[e.reason]||'plan',{t:CMP[e.to]?.name||'New',w:WHEEL(k)},'box',5);else if(e.type==='call'&&e.why==='repair')this.say(e.part==='tyre'?'punc':'fix',{w:WHEEL(k)},'box',5);
+      else if(e.type==='puncture')this.say('puncd',{w:['front left','front right','rear left','rear right'][e.wheel]},'puncd',90);
+      else if(e.type==='damage'&&e.part==='wing')this.say('rwing',{},'dmg',60);
       else if(e.type==='pitstop'&&e.slow)this.slow=t;else if(e.type==='pitout'&&e.why==='tyres')this.say(this.slow&&t-this.slow<30?'slow':'out',{t:(k.ty?.c?.name||'tyre').toLowerCase()},'out',10);
       else if(e.type==='damage'&&(e.part==='nose'||e.level>1)){this.say(e.part==='nose'&&hash(k.id+t)<.6?'dmgd':'dmg',{},'dmg',60)}
       else if(e.type==='stall')this.say('stalld',{},'stall',90);else if(e.type==='spin')this.say('spind',{},'spin',20);else if(e.type==='lockup'&&k.ty)this.say('lockd',{},'lock',90);else if(e.type==='limits'&&e.count>1)this.say('warn',{n:e.count},'warn',25)

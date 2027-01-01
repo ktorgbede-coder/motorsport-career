@@ -1,7 +1,7 @@
 // Dust, tyre smoke, spray from wet roads, wheel tracks in the water, and rain.
 // Every puff is written once, when it is born: place, speed, size and life. The graphics card works out where it is now (air drag, weight, wind), so thousands cost next to nothing.
 import {CS,CK} from './carclass.js';import * as THREE from 'three/webgpu';
-import {attribute,vec2,vec3,vec4,float,uv,varying,mix,smoothstep,length,texture,exp,floor,fract,max,min,dot,select,positionGeometry,positionWorld,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,time,uniform,normalize,cross,sin,clamp} from 'three/tsl';
+import {attribute,abs,vec2,vec3,vec4,float,uv,varying,mix,smoothstep,length,texture,exp,floor,fract,max,min,dot,select,positionGeometry,positionWorld,cameraViewMatrix,cameraProjectionMatrix,cameraPosition,time,uniform,normalize,cross,sin,clamp} from 'three/tsl';
 import {U,matte} from './world.js';
 import {track as TRK} from './track.js';
 const CAR=!!globalThis.VKR_CAR||TRK.info?.cls==='car',cl=(x,a,b)=>x<a?a:x>b?b:x,R=Math.random;
@@ -39,6 +39,12 @@ export function buildFX(scene){
    m.opacityNode=vc.a.mul(more).mul(d).mul(near).mul(smoothstep(0,.07,vq.x)).mul(vq.x.oneMinus().pow(1.25)).mul(smoothstep(-.03,.30,wy.sub(vq.w))).clamp(0,.92)}
   const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=5;scene.add(o);
   const born=(x,y,z,vx,vy,vz,s,gr,life,c,al,drag=2.6,kind=0,ago=0,pool=2)=>{const i=pools[pool].next()*4,a=at.pa.array,b=at.pb.array,e=at.pc.array,d=at.pd.array;a[i]=x;a[i+1]=y;a[i+2]=z;a[i+3]=now-ago;b[i]=vx;b[i+1]=vy;b[i+2]=vz;b[i+3]=life;e[i]=c[0];e[i+1]=c[1];e[i+2]=c[2];e[i+3]=al;d[i]=s;d[i+1]=gr*life;d[i+2]=drag;d[i+3]=kind+R()*.98};
+  // ---- sparks: thin glowing lines that jump once or twice and are gone within a second
+  const NS=CAR?420:140,sg=quad(),sa=NS?inst(sg,NS,['sa','sb']):null,sr=NS?ring(NS,sa):null;if(NS){const a=attribute('sa','vec4'),b=attribute('sb','vec4'),age=T.sub(a.w).toVar(),u=age.div(b.w.max(.01)).toVar(),ok=select(u.greaterThanEqual(0).and(u.lessThan(1)),float(1),float(0)),place=t=>{const e=exp(t.mul(-1.5)).oneMinus().div(1.5);return vec3(a.x.add(b.x.mul(e)),a.y.add(abs(b.y.mul(t).sub(t.mul(t).mul(4.9))).mul(exp(t.mul(-2.2)))).add(.008),a.z.add(b.z.mul(e)))},
+     p=place(age),q=place(age.sub(.016).max(0)),d=p.sub(q).toVar(),sd=normalize(cross(d.add(vec3(1e-5,0,0)),cameraPosition.sub(p))),far=length(cameraPosition.sub(p)),wd=max(float(.0055),far.mul(.0011).div(cameraProjectionMatrix[1].y.mul(.5))).mul(ok);const sm=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+     sm.positionNode=mix(q,p,positionGeometry.y.add(.5)).add(sd.mul(positionGeometry.x.mul(wd)));const f=varying(u),y=varying(positionGeometry.xy);sm.colorNode=mix(vec3(9,5.2,2.1),vec3(3.4,.75,.10),f);sm.opacityNode=f.oneMinus().pow(.7).mul(smoothstep(.5,.2,y.x.abs())).mul(y.y.add(.75).clamp(0,1));
+     const so=new THREE.Mesh(sg,sm);so.frustumCulled=false;so.renderOrder=5;scene.add(so)}
+  const sparks=(x,y,z,vx,vz,n=2)=>{if(!NS)return;for(;n>0;n--){const i=sr.next()*4,a=sa.sa.array,b=sa.sb.array,w=.55+.5*R();a[i]=x+(R()-.5)*.12;a[i+1]=y;a[i+2]=z+(R()-.5)*.12;a[i+3]=now-R()*.016;b[i]=vx*w+(R()-.5)*5;b[i+1]=.4+R()*R()*4.5;b[i+2]=vz*w+(R()-.5)*5;b[i+3]=.16+R()*.5}};
   // ---- tracks the tyres press into the water: darker and dull, they fill again within a few seconds
   const M=CAR?1800:900,tg=quad(),ta=inst(tg,M,['ta','tb']),tr_=ring(M,ta),tm=matte({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3},float(.12),float(.12));
   {const A=attribute('ta','vec4'),B=attribute('tb','vec4'),e=positionGeometry.y.add(.5),w=positionGeometry.x,ax=B.xyz.sub(A.xyz),sd=normalize(vec3(ax.z,0,ax.x.negate()).add(vec3(1e-5,0,0))),age=T.sub(A.w),ok=select(age.greaterThanEqual(0).and(age.lessThan(4.5)),float(1),float(0));
@@ -68,8 +74,8 @@ export function buildFX(scene){
     // wheel tracks: a new piece every two metres
     if(!past&&dist<140&&k.b!==undefined){const e=last[k.id]||(last[k.id]={x:k.x,z:k.z,p:null}),m2=Math.hypot(k.x-e.x,k.z-e.z);if(m2>40){e.x=k.x;e.z=k.z;e.p=null}else if(m2>(dist<50?1.6:3.2)){const now_=[1,-1].map(s=>[k.x+cy*s*hw[1],k.y,k.z-sy*s*hw[1]]);if(e.p)for(let i=0;i<2;i++){const u=tr_.next()*4,a=ta.ta.array,b=ta.tb.array;a.set([...e.p[i],now],u);b.set([...now_[i],(CAR?.34:.16)],u)}e.p=now_;e.x=k.x;e.z=k.z}}};
   let mist=0,ground=null;
-  return{set thin(v){thin=v},light,get mist(){return mist},set ground(f){ground=f},reset(){for(const a of[at.pa,ta.ta]){for(let i=3;i<a.array.length;i+=4)a.array[i]=-1e4;a.clearUpdateRanges();a.needsUpdate=true}for(const k in last)delete last[k];first=true},
-    update(dt,race,cam,fwd,wet,still){const on=wet>.05||still===true;for(const r of rains){r.rain.visible=on;r.centre.value.copy(cam).addScaledVector(fwd,r.ahead)}trk.visible=on;now+=dt;T.value=now;for(const r of pools)r.fresh();tr_.fresh();wind.value.set(.35+.35*U.wind.value,0,.25*U.wind.value);
+  return{sparks,born,set thin(v){thin=v},light,get mist(){return mist},set ground(f){ground=f},reset(){for(const a of[at.pa,ta.ta,...(sa?[sa.sa]:[])]){for(let i=3;i<a.array.length;i+=4)a.array[i]=-1e4;a.clearUpdateRanges();a.needsUpdate=true}for(const k in last)delete last[k];first=true},
+    update(dt,race,cam,fwd,wet,still){const on=wet>.05||still===true;for(const r of rains){r.rain.visible=on;r.centre.value.copy(cam).addScaledVector(fwd,r.ahead)}trk.visible=on;now+=dt;T.value=now;for(const r of pools)r.fresh();sr?.fresh();tr_.fresh();wind.value.set(.35+.35*U.wind.value,0,.25*U.wind.value);
       const cut=first||was.distanceTo(cam)>45;was.copy(cam);let mw=0;
       if(dt>0)for(const k of race.karts){const dx=k.x-cam.x,dz=k.z-cam.z,dist=Math.hypot(dx,dz);
         if(wet>.05&&k.v>5){if(dist<420){if(cut&&dist<260)spray(k,1.3,wet,dist,1.3);spray(k,dt,wet,dist,0)}
@@ -84,4 +90,4 @@ export function buildFX(scene){
           if(!rate)return;const lx=(i%2?-1:1)*(CAR?i<2?CS.tf/2:CS.tr/2:i<2?.52:.61),lz=i<2?CAR?CS.wb:1.045:0,x=k.x+sy*lz+cy*lx,z=k.z+cy*lz-sy*lx;for(let n=due(k.id*8+i,rate,dt);n>0;n--)born(x+(R()-.5)*.15,k.y+.05,z+(R()-.5)*.15,sy*k.v*carry+(R()-.5)*1.1,up_*(.5+R()),cy*k.v*carry+(R()-.5)*1.1,sz*(.7+R()*.6),gr,life*(.7+R()*.6),c,al,drag,kind)})}
       // drops bursting on the road in front of a low camera
       if(dt>0&&wet>.05&&ground){const y0=ground(cam.x+fwd.x*6,cam.z+fwd.z*6);if(cam.y-y0<4.5)for(let n=due('spl',620*wet,Math.min(dt,.05));n>0;n--){const r=2+R()*R()*22,a=(R()-.5)*1.5,x=cam.x+(fwd.x*Math.cos(a)-fwd.z*Math.sin(a))*r,z=cam.z+(fwd.z*Math.cos(a)+fwd.x*Math.sin(a))*r;born(x,ground(x,z)-.01,z,0,.5+R()*.5,0,.035,.35,.13+R()*.08,WATER,.55,2,1)}}
-      first=false;mist+=((wet>.05?1-Math.exp(-mw*1.25):0)-mist)*(cut?1:1-Math.exp(-dt*3.5));flush(at,pools);flush(ta,[tr_])}}}
+      first=false;mist+=((wet>.05?1-Math.exp(-mw*1.25):0)-mist)*(cut?1:1-Math.exp(-dt*3.5));flush(at,pools);flush(ta,[tr_]);if(sa)flush(sa,[sr])}}}

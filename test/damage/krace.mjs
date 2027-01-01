@@ -1,0 +1,5 @@
+// node krace.mjs <dir> <kart|kz> <track> <seed> <laps> [wet]: what breaks in one kart race
+const[,,dir,cls,tr,seed=1,laps=12,wet=0]=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=false;globalThis.VKR_KZ=cls==='kz';const D='/home/user/game/'+dir+'/js/',{Race,makeField}=await import(D+'race.js');
+const n=28,r=new Race(+seed,+wet,{entries:makeField(n,+seed),n,laps:+laps,format:{kind:'final',laps:+laps}}),T=Date.now(),c={},why={};let n0=0,nan=0;
+while(r.state!=='done'&&r.t<1500&&Date.now()-T<95e3){r.step(1/30);for(;n0<r.events.length;n0++){const e=r.events[n0];const t=e.type==='damage'?'d-'+e.part+(e.off?'OFF'+e.off:e.level):e.type;if(/^d-|contact|spin|^pass|overtake/.test(t))c[t]=(c[t]||0)+1;if(e.type==='retire')why[e.reason]=(why[e.reason]||0)+1}for(const k of r.karts)if(!(Math.abs(k.x)<1e5))nan++}
+console.log(dir,cls,tr,seed,wet,'t',r.t|0,r.state,'out',Object.values(why).reduce((a,b)=>a+b,0),JSON.stringify(why),JSON.stringify(c),'lost',r.karts.filter(k=>k.dmg.lost.some(x=>x)).length,'bad',nan,((Date.now()-T)/1e3|0)+'s');process.exit(0)

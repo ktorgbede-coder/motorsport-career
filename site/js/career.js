@@ -265,7 +265,8 @@ const SAY={
  kback:[f=>`Started from the back${/spare|shared/.test(f.kt.kart)?' in the spare kart':''}, ${SP.FAULT[f.kt.back]}`],
  kspare:[f=>`Drove the spare kart after ${SP.BROKEN[f.kt.from]}`],
  kpatch:[f=>`Drove a repaired kart after ${SP.BROKEN[f.kt.from]}`],
- dmg:[f=>`Drove part of the race with a damaged kart`,f=>`Carried damage and finished ${P(f.pos)}`],
+ dmg:[f=>`Drove part of the race with a damaged ${globalThis.VKR_CAR?'car':'kart'}`,f=>`Carried damage and finished ${P(f.pos)}`],
+ punct:[f=>`A puncture on lap ${f.punct} cost a stop, ${P(f.pos)} in the end`,f=>`Limped back with a flat tyre on lap ${f.punct}`,f=>`Lost time to a puncture on lap ${f.punct}`],
  rainup:[f=>`Gained ${pl(f.d,'place')} on a wet track`,f=>`Went from ${P(f.grid)} to ${P(f.pos)} in the wet`,f=>`Wet race, ${pl(f.d,'place')} gained`],
  raingood:[f=>`${Cap(ord(f.avgRank))} quickest on average in the wet`,f=>`Found speed on the wet track, ${ord(f.avgRank)} on race pace`],
  rainbad:[f=>`In the wet, ${s2(f.avgGap)} a lap off the quickest`,f=>`Struggled in the rain, ${ord(f.avgRank)} of ${f.n} on pace`],
@@ -298,7 +299,7 @@ Object.assign(SAY,{ // a whole meeting: m has q (group place), qo (overall), h (
  mdown:[m=>`Started the heats ${ord(m.h[0].pos)} and ended them ${ord(m.h.at(-1).pos)}`,m=>`Results dropped off: ${ord(m.h[0].pos)} in the first heat, ${ord(m.h.at(-1).pos)} in the last`],
  mq:[m=>`${Cap(ord(m.q))} of group ${m.group} in qualifying, ${m.qGap?s2(m.qGap)+' off the best':'the best lap'}`,m=>`Qualified ${ord(m.q)} in group ${m.group} with ${mt(m.qTime)}`,m=>`Qualifying: ${ord(m.q)} in group ${m.group}`],
  mqtop:[m=>`Fastest in group ${m.group} qualifying, ${mt(m.qTime)}`,m=>`Best lap of group ${m.group} in qualifying`]});
-const GOOD='mwins meven mgain mrank mpass mheld mclean mup mqtop polewin win podium gained passes ratio wall defend flap qlast quick better steady strong clean cleanpass rainup raingood qpole qclose'.split(' '),BAD='muneven mpen mloss mmiss mout mstuck mlost mbump mspin mdnf mdown lostpl out stuck waited passed slow worse single ragged fade bumps spin off lock pen qdel qtraf qnone dmg rainbad qslow'.split(' ');
+const GOOD='mwins meven mgain mrank mpass mheld mclean mup mqtop polewin win podium gained passes ratio wall defend flap qlast quick better steady strong clean cleanpass rainup raingood qpole qclose'.split(' '),BAD='muneven mpen mloss mmiss mout mstuck mlost mbump mspin mdnf mdown lostpl out stuck waited passed slow worse single ragged fade bumps spin off lock pen qdel qtraf qnone dmg punct rainbad qslow'.split(' ');
 // take the wording used least so far, then make sure nobody else has the same set
 const writer=seed=>{const used={};return(f,keys,seen)=>{const R=hash(`${seed}/${f.id}`);let p=keys.map((k,i)=>{const u=used[k]||(used[k]=SAY[k].map(()=>0));let b=0,bs=1e9;for(let j=0;j<u.length;j++){const v=u[j]*100+((R>>>i)+j*7)%u.length;if(v<bs){bs=v;b=j}}return b});
   const sig=p=>keys.map((k,i)=>k+p[i]).sort().join();let c=0;while(seen.has(sig(p))&&c++<200){let q=c;p=p.map((v,i)=>{const m=SAY[keys[i]].length,x=q%m;q=Math.floor(q/m);return x})}seen.add(sig(p));keys.forEach((k,i)=>used[k][p[i]]++);
@@ -337,7 +338,7 @@ export function evaluate(session,rows){const lg=session.league,hs=ST.HARSH[lg?.r
       if(f.bestRank===1)a(5.5,'lap','flap');else if(f.bestRank<=k3&&R-f.bestRank>=n*.3)a(4.8,'lap','single')}
     if(f.spreadRank&&!f.out){if(f.spreadRank<=k3&&f.range<1.5)a(4.3-f.spreadRank*.1,'even','steady');else if(f.spreadRank>n-k3&&f.spread>ms*1.3)a(4.1,'even','ragged')}
     if(fin(f.fade)&&!f.out){if(f.fade<-.08&&f.fade<mf-.1)a(4.6,'even','strong');else if(f.fade>.12&&f.fade>mf+.12)a(4.7,'even','fade')}
-    if(f.spins)a(4+3*hs,'trouble','spin');if(f.offs)a(5.9,'trouble','off');if(f.lockups>1)a(3.9,'lock','lock');if(f.penalty)a(9.5,'pen','pen');else if(!f.out&&f.prov>f.pos)a(3.8,'pen','gift');if(f.damage>0&&!f.out)a(3.4,'dmg','dmg');if(c>=3&&c>=mc+2)a(5.7,'touch','bumps');else if(c===0&&!f.out)a(2.4,'touch','clean');
+    if(f.spins)a(4+3*hs,'trouble','spin');if(f.offs)a(5.9,'trouble','off');if(f.lockups>1)a(3.9,'lock','lock');if(f.penalty)a(9.5,'pen','pen');else if(!f.out&&f.prov>f.pos)a(3.8,'pen','gift');if(f.punct&&!f.out)a(7.6,'dmg','punct');else if(f.damage>0&&!f.out)a(3.4,'dmg','dmg');if(c>=3&&c>=mc+2)a(5.7,'touch','bumps');else if(c===0&&!f.out)a(2.4,'touch','clean');
     N.sort((x,y)=>y[0]-x[0]);const fam=new Set(),keys=[];for(const[w,fm,k]of N){if(fam.has(fm)||keys.length>=4||keys.length>=3&&w<4||keys.length>=2&&w<2.4||k==='clean'&&keys.includes('cleanpass'))continue;fam.add(fm);keys.push(k)}
     if(keys.length<2&&f.grid&&!keys.includes('held0'))keys.push('held0');
     later(out,f,'notes',keys,sigs);return Object.assign(out,{points:pts,grade,progress})});

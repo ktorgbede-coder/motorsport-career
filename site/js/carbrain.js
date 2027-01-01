@@ -65,7 +65,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),.
     if(!k.fm)k.fm=1;const push=k.att||this.t<30||k.lap>=this.end-2;{const c=Math.abs(kA)>.004||Math.abs(at(K1,me))>.004,x=cl((v-24)/26,0,1),w=!push?FOL[2]*k.fm*(c?1:.8):c?FOL[0]+(FOL[1]-FOL[0])*x:k.ph?.13:zn<v*1.9||!(k.hunt&&k.zone===zi)?FOL[0]+.03:.14;k.fd=this.live?.27:(k.fd??w)+cl(w-(k.fd??w),-.30*ADT,.07*ADT)}
     // ---- who is around
     let A=null,ag=1e9,B=null,bg=1e9,lo=-99,hi=99,cap=199,capT=199,capA=0,urgent=0,wild=false,tow=0,wash=0,nPair=0,ease=0,fl=null,flg=1e9;
-    const O=this.road,nk=O.length,tk=++k.look,mu0=1-.30*wet,BR=11.5*mu0,slowly=home||this.live&&k.stage==='out',room0=SEP+.12*wet,ahead=20+v*3.2,back=slowly?qw?-300:-160:-(LEN+8);
+    const O=this.road,nk=O.length,tk=++k.look,mu0=1-.30*wet,BR=11.5*mu0,lame=k.dmg.limp>.3&&!this.live,slowly=home||this.live&&k.stage==='out'||lame,room0=SEP+.12*wet,ahead=20+v*3.2,back=slowly?qw?-300:-160:-(LEN+8);
     for(let dir=1;dir>-2;dir-=2)for(let e=1;e<nk;e++){const o=O[(k.ri+dir*e+nk)%nk],oi=o.i,c=o.b,ds=near(c.dist-me);if(dir>0?ds>ahead||ds<-LEN:ds<back||ds>LEN)break;if(k.seen[oi]===tk)continue;k.seen[oi]=tk;if(o.rail)continue;
       const dq=b.d-c.d,aq=Math.abs(dq),rv=v-c.vf,lost=Math.abs(c.d)>HALF+1.8,od=c.d-at(E1,c.dist),gp=ds-LEN;
       if(slowly&&ds<2&&-ds<flg&&!o.fin&&!o.out&&(!this.live||o.stage==='fly'||qw&&(home||qw.phase==='cool')&&o.stage==='out'&&o.wall.phase!=='cool'&&c.vf>v+2)&&c.vf>12){flg=-ds;fl=o}if(ds<-(LEN+8))continue;
@@ -81,7 +81,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),.
       if(gp>-.5&&ds<75&&aq<2){const x=(1-ds/80)*(1-aq*aq/4.6);tow=Math.max(tow,G_[0]*x);wash=Math.max(wash,G_[1]*(CS.air||1)*x*(1-ds/90))}
       if(ds>0){if(ds<ag&&!(ds<LEN&&aq>1.35)&&(aq<4||gp>3)){ag=ds;A=o}}else if(-ds<bg){bg=-ds;B=o}
       // ---- a push lap, and a car on a slow lap ahead: it goes to one side, I plan my way past it early and leave the ideal line only as far as I must
-      const quick=qw&&k.stage==='fly',slowO=quick&&o.stage!=='fly'&&ds>0;let pass=false;
+      const quick=qw&&k.stage==='fly',slowO=quick&&o.stage!=='fly'&&ds>0||!qw&&!lame&&o.dmg.limp>.3&&!o.out&&ds>0;let pass=false;
       const rq=slowO?Math.max(rv,Math.min(9,.7*(.93*this.V[ix]-c.vf)),1):1;if(slowO&&rq>1.5&&gp<rq*3+8){const t0=cl(gp/rq,Lp/v,3),t1=t0+cl(2*LEN/rq,.2,.9);let a=99,z=-99;for(let w=0;w<4;w++){const x=at(E1,me+v*(t0+(t1-t0)*w/3));a=Math.min(a,x);z=Math.max(z,x)}
         const cd=o.asd?c.d+cl(o.asd*(HALF-.4)-c.d,-1,1)*Math.min(Math.abs(o.asd*(HALF-.4)-c.d),Math.max(0,gp/rq-.6)*2.2):c.d+c.vl*.5,sv=gp<8&&aq>1.9?Math.sign(dq):o.asd?-o.asd:cd>0?-1:1,t=cd+sv*(SEP+.65);if(Math.abs(t)<EDGE+.3){if(sv>0)lo=Math.max(lo,t-(gp<v*.35?Math.min(a,e1):a));else hi=Math.min(hi,t-(gp<v*.35?Math.max(z,e1):z));urgent=Math.max(urgent,gp<rq*1.5?1:.6);const sep=sv*dq,tm=gp/rq,sh=sv>0?t-a-k.dv:z+k.dv-t;pass=sep>2.2&&sv*(b.vl-c.vl)>-1.2||gp>rq*1.1+3||o.asd&&Math.abs(c.d-cd)<.9&&sh<2.6*Math.max(0,tm-.2)+.25}}
       // ---- side by side: decided once, kept until one of the two is clearly clear
@@ -121,7 +121,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),.
       const s=-k.side,w=A.b.d+s*SEP,sep=k.side*(b.d-A.b.d),shut=Math.abs(A.b.d+k.side*SEP)>EDGE+.35||sep<1.5&&k.side*(A.b.vl+(wrap(A.b.yaw-Math.atan2(A.b.tx,A.b.tz)))*A.b.vf)>.45||sep<1.35&&this.t-k.mvr.t>1.5;
       if(shut&&Math.abs(w)<EDGE+.2&&!O.some(o=>{if(o===k||o===A||o.rail)return false;const x=near(o.b.dist-me);return x>-LEN-2-Math.max(0,o.b.vf-v)*1.2&&x<ag+LEN+3&&Math.abs(o.b.d-w)<2.3})){k.side=s;k.ext=s!==Z.s;k.mvr.out=k.ext;k.mvr.sw=(k.mvr.sw||0)+1;k.mvr.swT=this.t}}
     if(k.ph)this.move(k,zn,zi,v,off);
-    else if(A&&racing&&!A.fin&&!A.out&&this.t>9&&(zi!==k.zDone||nb>v*1.5)&&k.cool<=0&&off<-.3&&!wild&&k.errT<=0&&nPair<2&&!(this.scHold(k)||this.yellowAt(b.s,zn))){
+    else if(A&&racing&&!A.fin&&!A.out&&!lame&&!(A.dmg.limp>.3)&&this.t>9&&(zi!==k.zDone||nb>v*1.5)&&k.cool<=0&&off<-.3&&!wild&&k.errT<=0&&nPair<2&&!(this.scHold(k)||this.yellowAt(b.s,zn))){
       const back=k.lostTo===A&&this.t-k.lostAt<14,g=ag-LEN;
       if(k.zone!==zi){k.zone=zi;k.zRoll=(R()+R()-1)*cl(1.3-.6*q.ovt-.3*q.exp,.2,3);k.zN=R();k.zO=R()<cl(.20+OUTS*(.28*outer(Z,this.V)+.08*q.ag+.09*q.ovt+.05*m5+.12*wet)+(A.def>0?.35+.2*q.ovt:0),.01,.75);k.hunt=R()<cl((push?.92:.22)+.15*q.ag+.10*q.ovt+.10*m5+(back?.25:0)+(k.rel&&k.rel[A.i]?.25*k.rel[A.i].h:0)-.22*Z.hard+(k.last>0&&A.last>0&&k.lap>2?cl((A.last-k.last-.1)*.9,0,.5):0),.05,.95)}
       const kx=Math.max(Math.abs(kA),Math.abs(at(K1,me)),zn>v*1.4?Math.abs(at(K1,me+v*.9)):0),calm=kx<.006,rv=v-A.b.vf,TT=zn/Math.max(15,.5*(v+W.V[Z.i]));
@@ -186,6 +186,7 @@ export function carBrain({ADT,PIT}){return{...(CS.drs||CS.boost?helps(ADT):{}),.
     const vAt=s=>{const p1=at(P[1].V,s);if(dd>h1){const t=cl((dd-h1)/Math.max(1,h2-h1),0,1);return p1+(at(P[2].V,s)-p1)*t}const t=cl((h1-dd)/Math.max(1,h1-h0),0,1);return p1+(at(P[0].V,s)-p1)*t};
     const airy=1-.5*b.wash*.45*AERO*v*v/(G+AERO*v*v);                                                                    // what the lost load costs in this corner
     const vNow=vAt(me+look-late);let vt=Math.min(vNow,vAt(me+look*.4)*1.035)*f*(b.km||b.kl!==1?1+b.km*.45*cl((58-v)/30,0,1)+(b.kl-1)*.42*cl((v-30)/30,0,1):1)*(Math.abs(kA)>.004?airy:1),ff=cl((vAt(me+look-late+4)-vNow)/4*v,-19*mu0,0);
+    if(k.dmg.limp)vt=Math.min(vt*(1-.24*k.dmg.limp),64-20*k.dmg.limp);
     const free=vt;if(home){const g=((PIT.leave.s-me)%L+L)%L,late=me-k.finD>400;vt=Math.min(vt*(aside?qw?.74:.7:qw?.93:.78),Math.max(qw&&!this.qs.flag?52:30,56-(this.t-(qw?qw.inT:k.ft))*2.5));if(late&&g<260)vt=Math.min(vt,Math.sqrt(15.5*15.5+2*3.2*g));ff=Math.max(ff,qw?-9:-4);
       if(late&&g<400){let sg=1e9,sv=0;const z=this.inn[this.inn.length-1];if(z&&z.l<90){sg=g+z.l;sv=z.rv}for(const o of K)if(o!==k&&(o.fin||o.stage==='in')&&!o.rail&&!o.park&&!o.out&&o.b.dist-o.finD>400){const go=((PIT.leave.s-o.b.dist)%L+L)%L,x=g-go;if((x>0||x===0&&o.i<k.i)&&x<sg&&go<400){sg=x;sv=o.b.vf}}
         cap=Math.min(cap,Math.sqrt(Math.max(0,sv)**2+2*3.5*Math.max(0,sg-9)))}}

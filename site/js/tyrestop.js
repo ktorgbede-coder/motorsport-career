@@ -29,6 +29,6 @@ export const tyreStops=({rng})=>({
       if(go){const c={why:'tyres',to:P.to,t:this.t,lap:k.lap,reason:why};if(must)k.calls.unshift(c);else k.calls.push(c);P.lap=k.lap;this.ev('call',k.id,null,{why:'tyres',to:P.to,reason:why})}}},
   // the car is in the lane: how long will it stand? Six people, four wheels; now and then a nut does not want to come off
   tyreWork(k,S,w){const R=this.Rt,q=k.crew??.5,at=[0,1,2,3].map(()=>GP?1.62-.3*q+R()*.42+(1-q)*R()*.35:2.55-.55*q+R()*.75+(1-q)*R()*.6),u=R();S.slow=-1;if(u<.055+.05*(1-q)){S.slow=R()*4|0;at[S.slow]+=2.4+R()*(u<.016?9:3.6)}S.corner=at;S.to=w.to;S.from=k.ty.key;S.len=Math.max(S.why==='tyres'?0:S.len,Math.max(...at)+(GP?.55:.85))},
-  newTyres(k){const S=k.stop;if(!S||!S.to)return;k.oldTy=k.ty;fit(k,{wet:this.wet,care:k.careT,cmp:S.to});k.ty.lap0=k.lap;if(k.plan){const P=k.plan;if(P.list){P.ok=P.ok||S.to!==S.from;P.n++;const x=P.list[P.n];if(x)Object.assign(P,x);else P.done=true}else P.done=true}k.lastPit=k.lap;(k.used||(k.used=[])).push([S.from,S.to,k.lap]);k.joinT=this.t},
+  newTyres(k){const S=k.stop;if(!S||!S.to)return;const D=k.dmg;if(Math.max(...D.punc)){for(const a of[D.punc,D.leak,D.shred])a.fill(0);this.fix(k)}k.oldTy=k.ty;fit(k,{wet:this.wet,care:k.careT,cmp:S.to});k.ty.lap0=k.lap;if(k.plan){const P=k.plan;if(P.list){P.ok=P.ok||S.to!==S.from;P.n++;const x=P.list[P.n];if(x)Object.assign(P,x);else P.done=true}else P.done=true}k.lastPit=k.lap;(k.used||(k.used=[])).push([S.from,S.to,k.lap]);k.joinT=this.t},
   boxOf(k){return PIT.box(k.bay2)}
 });

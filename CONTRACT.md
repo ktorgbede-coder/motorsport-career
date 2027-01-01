@@ -397,3 +397,10 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 
 ## Passing on a straight (cars)
 `k.mvr.swing` is the run out of the tow. `sides(k,A,Z,v)` orders the two sides: the inside of the next bend counts for something, but where the car ahead will be in a second and a half counts more. While `out_` holds (the step sideways will be done before the gap is) the follower does not lift. If the lane closes, `k.side` flips, at most twice per attempt (`k.mvr.sw`). Check with test/cars2/duel.mjs and tow.mjs.
+
+## Damage
+- `k.dmg` in js/race.js, for cars and karts: nose, left, right, rear, steer, axle, chain (0 to 1), noseOff (1 hanging, 2 off), side. By wheel (front left, front right, rear left, rear right): susp (0 to 1), lost (1 hanging, 2 off). Cars only: cone, rw (rear wing 1, 2), punc, leak, shred, limp. Karts only: pod [left, right] and tail (rear bumper), 1 hanging, 2 off.
+- `hurt` (karts) and `hurtCar` decide what a hit breaks, `panel` (karts), `wingOff`, `puncture` (cars), `broken` (karts) and `wreckage` (cars) at retirement. `fix` turns it into grip, drag, power and rolling resistance.
+- A car with `limp` above .3 gives way and is passed like a slow car (js/carbrain.js, `lame`). Repairs: js/pitstop.js, parts nose, wing, wheel, tyre.
+- What is drawn: classes Wrecks (cars) and KartWrecks (karts) in js/kart.js. Pieces fly, bounce off walls and lie on the road; at most 14 (cars). Paint scratches and flat tyres of cars are in js/natcar.js, `sparks` in js/fx.js.
+- Tests: test/cars2/dmg.mjs, limp.mjs; test/damage/krace.mjs, cost.cjs; pictures shot.cjs (cars), kshot.cjs (karts).

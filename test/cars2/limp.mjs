@@ -1,0 +1,5 @@
+// node limp.mjs <dir> <class> <track> <seed>: one car in the middle of the pack gets a puncture on lap 2. Who runs into it, how does it get home?
+const[,,dir,cls,tr,seed=1,laps=6]=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=true;globalThis.VKR_CLASS=cls;const D='/home/user/game/'+dir+'/js/',{Race,makeField}=await import(D+'race.js');
+const n=20,r=new Race(+seed,0,{entries:makeField(n,+seed),n,laps:+laps,format:{kind:'final',laps:+laps,limit:7200,...(cls==='gp'||cls==='cha'?{stops:1}:{})}});let k=null,e0=0,p0=0,T=Date.now();
+while(r.state!=='done'&&r.t<1500&&Date.now()-T<8e4){r.step(1/30);if(!k&&r.t>110){k=r.order[8];p0=k.pos;e0=r.events.length;r.puncture(k,2,true)}}
+const E=r.events.slice(e0),me=E.filter(e=>e.type==='contact'&&(e.id===k.id||e.other===k.id));console.log(dir,cls,tr,seed,'car',k.id,'P'+p0,'->',k.fin?'P'+k.fin:k.out||'running','lap',k.lap,'its contacts',me.length,me.map(e=>e.force.toFixed(1)).join(' '),'| all contacts',E.filter(e=>e.type==='contact').length,'out',r.karts.filter(k=>k.out).length,'stops',E.filter(e=>/pitin|pitstop|pitout|puncture/.test(e.type)&&e.id===k.id).map(e=>e.type+'@'+(e.t|0)).join(' '));process.exit(0)
