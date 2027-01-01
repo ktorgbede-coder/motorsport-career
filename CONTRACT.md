@@ -194,6 +194,7 @@ main.js writes `vkr.load` = [circuit, step, heap MB, seconds, tries] while loadi
 
 ## Profiles of drivers in cars (js/carsheet.js, 26 December)
 - `sheet(c,id)` is pure: abilities (`carRacer`), place of each ability in the class, scouts' words (`carTalk` in scouttalk.js), karting years (`kartLine` in carday.js). `grid(c,class,group)` keeps a whole field until the career changes; above National cars speed is shifted so that the class averages about 78.
+- `carPool(c,class)` lists a class for the scouting board: `grade` 1 to 10, `want` (a program other than the own one rates them highly), `fresh` (first season here); kept until the round changes. `page` draws it with `m.board`, `compare` the shortlist. `m.star` holds kart and car drivers in one list; a kart driver who moves up keeps the star under the car id.
 - `page(menu,M,paint)` draws Prospects when a car category is chosen; `menu.see(id)` opens it for any driver in cars.
 - Tests in test/cars: sheet.mjs `<save>`, sheetpic.cjs `<dir> <save> <out>`.
 

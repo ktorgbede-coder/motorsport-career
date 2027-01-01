@@ -109,7 +109,7 @@ After rounds 4 and 9 a junior program invites six karters aged 13 to 16 to Auerw
 
 ## Profiles of drivers in cars
 
-Pick a car category on the left and open Prospects, or click a name in a result, a news item or the search. The page shows the standings and, beside them, one driver: helmet, places in every round, driving style, twelve abilities against the average of the class, how well the change from karts went, three scouts in their own words, and the seasons before, karting included. Above National cars the figures compare drivers of the same class only.
+Pick a car category on the left and open Prospects, or click a name in a result, a news item or the search. The page shows a board of age against grade (or, with "Show as a list", the standings), with filters for age, strength and situation and a shortlist side by side. The grade comes from the results of the season and the abilities, both against the class. Beside it stands one driver: helmet, places in every round, driving style, twelve abilities against the average of the class, how well the change from karts went, three scouts in their own words, and the seasons before, karting included. Above National cars the figures compare drivers of the same class only.
 
 ## The menu during a race
 

@@ -2,6 +2,11 @@
 
 Times are New York time.
 
+## 31 December 2026 – 19:13: scouting page for cars
+- The Scouts page of every car class now works like the one for karts: a sentence of filters, a board of age against grade, and a shortlist side by side. The standings table stays behind "Show as a list".
+- Yellow marks a driver whom a junior program other than the driver's own rates highly; in Grand Prix it marks a contract that ends this season.
+- The reports of the engineer and the junior team stay beside the board. js/carsheet.js (`carPool`, `page`, `compare`), js/menu.js.
+
 ## 31 December 2026 – 19:01: champions of the car series
 - The owner saw only karts on the champions page. It now opens with Grand Prix, GP Challenger, GP Prospect, Regional and National cars and the other car series, each with its first three; karting follows. Works for past seasons too.
 - The short list under Points also names the National champions, and at the end of a season the champions of that season instead of the one before.
