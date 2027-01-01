@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 1 January 2027 – 11:37: Coolara Ridge
+- The owner chose the name and the layout ("use coolara Ridge for the next track") and said yes to the pictures. It takes the place of Ostermoor, which was never drawn.
+- 5.4 km and 18 corners in red earth country: up onto a ridge, along it, down through two creek bends, past a homestead with a wind pump. Gum trees, sandstone cliffs, kangaroos, cockatoos. National, Regional, GP Prospect, GP Challenger and Grand Prix.
+- Best laps in test races: National 1:54, Regional 1:48, GP Prospect 1:43, GP Challenger 1:38, Grand Prix 1:25. The last corner of the ridge bend was eased after crashes. A wet National start can end in a pile-up on lap one.
+- arena_cast.js went into arena_meet.js to stay at 512 files.
+
 ## 1 January 2027 – 11:30: birds, clapping, and families that run out of money
 - Asked by the owner: the birds never stopped, clapping sounded like falling water, "Who pays" left out the agency, and families should be able to run out of money.
 - Birds sing only while a session is running, every 14 to 46 seconds, and wind, rain and murmur fade behind a menu or a pause. Clapping is now 36 people, each with their own beat and pitch. Measured, not heard.

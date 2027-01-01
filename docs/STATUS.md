@@ -1,6 +1,6 @@
 # Status
 
-Last updated 1 January 2027, 11:30 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
+Last updated 1 January 2027, 11:37 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
 
 ## Live
 
@@ -14,7 +14,7 @@ Last updated 1 January 2027, 11:30 New York time. `main` holds what is live, `ne
 | Damage | Torn wings, flat and shredded tyres, broken wheels, scratched paint and sparks on cars; loose side pods and bumpers, bent axles and lost wheels on karts |
 | Watching | Qualifying, heats and finals in every junior league, KZ2 and KZ, several leagues in one weekend; National cars, Regional cars, GP Prospect and GP Challenger when a series visits Auerwald, Kingsmere, Serra Alta, Sakurano or Castelnuovo, with a qualifying run from the pit wall (12 minutes National, 20 minutes the others); GP Challenger with qualifying, sprint and feature race; test days of kart factory teams |
 | Paddock visits | Drag to look around, scroll to zoom, click names of places and people, a list of all places, your agency in every paddock (js/whereabouts.js `Look`, js/hud.js) |
-| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta, Red Mesa, Lac Vernier, Montefiore, Dunmarrow, Isla Ceniza, Sakurano, Castelnuovo, Qasr Marin (cars) |
+| Circuits | Valdoro, Karrvik, Porto Brisa, Sorrel Flats, Akamori (junior karts); Ostervelde Ring, Monte Sarra, Vaubrun, Port Halcyon (gearbox karts); Auerwald, Kingsmere, Serra Alta, Red Mesa, Lac Vernier, Montefiore, Dunmarrow, Isla Ceniza, Coolara Ridge, Sakurano, Castelnuovo, Qasr Marin (cars) |
 | Spare karts | Faults before the start, spare karts by size of team, repairs, missed sessions; on the grid sheet, in the report and in the team offers (js/spares.js) |
 | Starts | Rolling start with formation lap for junior karts, four lights and standing start for KZ2 and KZ. National cars drive a formation lap with weaving and a burnout, take their places and start on five lights |
 | Single-seaters | Four classes with their own car, physics, tyres and sound: National, Regional (turbo engine, overtaking button), GP Prospect (V6, rear wing that opens, three tyre compounds), GP Challenger (turbo V6, 18 inch wheels, ground-effect floor, bare metal halo, tyre stops). js/carclass.js, facts in cars2/SPEC.md |
@@ -24,6 +24,7 @@ Last updated 1 January 2027, 11:30 New York time. `main` holds what is live, `ne
 | Lac Vernier | 4.8 km between a Swiss lake and vineyards, with a viaduct over its own road; National, Regional and GP Prospect (js/venues/vernier*.js) |
 | Montefiore | 4.98 km in a marble quarry above Carrara, 46 m down to its floor; National, Regional and GP Prospect (js/venues/monte.js, monte_land.js) |
 | Isla Ceniza | 5.5 km on a volcanic island with a crater, 65 m of climb; all five car series (js/venues/ceniza.js) |
+| Coolara Ridge | 5.4 km in Australian red earth country, a ridge and a creek; all five car series (js/venues/coolara.js) |
 | Dunmarrow | 5.2 km on an Irish headland above sea cliffs; National, Regional and GP Prospect (js/venues/dun.js, dun_land.js) |
 | Menu | Opens on the pit lane with eight places (js/lane.js) |
 | Your agency | Five sizes, twelve assistants, rent and salaries, up to 40 drivers; stands in the paddock of the car circuits (js/house.js, js/agencyhouse.js) |
@@ -56,7 +57,6 @@ Rounds at circuits that are not drawn yet are calculated by the computer.
 | Item | State |
 |---|---|
 | Port Aurelle, Lagoa Alta, Valmont Park (GP Challenger, later Grand Prix) | Not drawn yet; a layout is shown before each is built |
-| Coolara Ridge (takes the place of Ostermoor) | Layout chosen on 1 January, being built; pictures before it goes in |
 | Harbour Point | On hold until the owner says to start again: a card with three layouts for each, then the building, pictures before it goes in |
 
 ## Planned
