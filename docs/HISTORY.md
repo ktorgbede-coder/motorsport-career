@@ -2,6 +2,11 @@
 
 Times are New York time.
 
+## 1 January 2027 – 22:44: a fresh career at once, driver panel buttons, new bodies in every paddock
+- "Delete and start again" shows the new career at once. `reset()` in js/career.js had not filled the newer fields of a save, so the menu stopped half way and only a browser restart helped (`fit`, test/reset.mjs, test/anew.cjs).
+- Driver panel over a race: "Full profile" and "Team page" at the top, for karts too; the name and the team can be clicked. Both open the menu (`pGo` in js/hud.js, `crew`, `peekTeam` in js/menu.js, test/panel.cjs).
+- People close to the camera in every paddock and Grand Prix garage have the bodies and faces of the podium, sitting ones too (`cast` in js/marshals.js, up to 16 on a visit, 6 during a race; before only at Vaubrun). In the garages the lamps light them (js/roomshine.js). Test test/pad_people.cjs.
+
 ## 1 January 2027 – 20:25: thirty helmet designs and twelve printed uniforms
 - Asked by the owner ("some more helmet designs and team uniforms, some absolute fire work that graphic designers would even be like wow"). They saw pictures and said "put it in".
 - Ten new helmet painters with three designs each: Kaze Ink, Aquila Atelier, Noctis, Mercury Works, Prisma Nord, Studio Krach, Northside Cans, Loom & Warp, Titan Panel Co and Moire House (`LOUD` in js/specials.js). AI drivers choose among all painters near their standing, not only the three dearest.

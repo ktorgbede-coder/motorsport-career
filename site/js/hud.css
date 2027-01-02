@@ -317,3 +317,5 @@
 .hud .scr-t{grid-template-columns:minmax(0,1fr)}.scr-m{grid-template-rows:minmax(0,1fr);overflow:hidden;position:relative}.scr-m canvas{min-height:0;min-width:0;max-height:100%}.scr-m li{white-space:nowrap}
 @media(max-width:760px) and (orientation:portrait){.scr-on .callout{top:calc(var(--edge) + 31em)}}
 .hud .settings,.settings.panel{z-index:9}
+
+.p-go{display:flex;gap:.6em;padding:.55em .8em .55em 1em;border-bottom:1px solid var(--line)}.p-go[hidden]{display:none}.hud .p-go button{flex:1;height:2.3em;border-radius:3px;background:var(--plate);color:#111;font-weight:700}.hud .p-go button:hover{filter:brightness(1.1)}.p-who.lk b,.p-who.lk .p-team{cursor:pointer}.p-who.lk .p-ovr b{cursor:default}.p-who.lk>div:not(.p-ovr)>b:hover,.p-who.lk .p-team:hover{text-decoration:underline}

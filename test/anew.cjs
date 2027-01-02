@@ -1,0 +1,7 @@
+// node anew.cjs <dir> : "Delete and start again" must show the new career at once, without restarting the browser
+const {chromium}=require('playwright');(async()=>{const d=process.argv[2],b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:900,height:560}});p.on('pageerror',e=>console.log('ERR',e.message.slice(0,200)));const url=`http://localhost:8124/${d}/index.html?gl&q=low&px=.5`;let loads=0;p.on('load',()=>loads++);
+await p.goto(url);await p.waitForFunction('window.__ready||window.__err',null,{timeout:200000});
+const see=()=>p.evaluate(()=>{const c=__g.hud.career;return{season:c.S.season,round:c.S.round,seed:c.S.seed,mine:c.ag.S?.length??null,money:c.ag.cash??null,track:localStorage.getItem("vkr.track"),menu:document.body.innerText.replace(/\s+/g,' ').slice(0,420)}});
+await p.evaluate(()=>{const c=__g.hud.career,s=c.ag.scouts?.()[0];if(s)c.ag.sign(s.uid);c.S.round=4;c.save()});console.log('old',await see());
+await p.evaluate(()=>{window.__old=1;__g.hud.anew()});await p.waitForTimeout(3000);await p.waitForFunction('window.__ready',null,{timeout:200000});await p.waitForTimeout(1500);const a=await see();console.log('after',loads,'loads',a,'same page',await p.evaluate('!!window.__old'));
+if(process.argv[3]){await p.reload();await p.waitForFunction('window.__ready',null,{timeout:200000});console.log('browser restarted',await see())}await p.screenshot({path:`/tmp/w/anew_${d}.png`});await b.close()})().catch(e=>{console.log('X',e.message.slice(0,300));process.exit(1)})

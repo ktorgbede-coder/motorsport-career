@@ -464,3 +464,6 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - build/people/body2.py: `ease` raises the muscle from neck to shoulder, `arms` spreads the arm weights, `collar` follows the cloth and leans forward with the neck. Run it with an output path, copy to models/people_body.glb, then build/pack_models.py; the picture `_n.webp` goes with it.
 - js/people.js `make`: the neck leans like the collar (`c_`) and the nape rises in one sweep. `this.bare` keeps the old neck for the gala (gowns).
 - build/people/hairpic.py makes a/human_hair.webp: strands of equal strength, no painted highlights.
+
+## People close to the camera
+`cast({scene,W,h,walkers,n})` in js/marshals.js replaces the nearest baked figures of js/crowd.js (`W.crowd.folk`) with `Crew` bodies on every circuit. main.js calls `update(dt,camera,warm,{max,near,hi})`: 6 within 12.5 m in a race, 16 within 17 m on a visit, none during ceremonies. Figures of a squad carry `p.lod`; only those whose group hangs in the scene take part. `roomShine()` lights them inside Grand Prix garages.
