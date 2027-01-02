@@ -14,7 +14,7 @@
 //   cars.point(i,'eye'|'cam_onboard'|part, vector)                             world position of the eye point, onboard camera or a part's turning point
 //   kit.seat                                                                   hip, recline, wheel centre and axis, grip points, ankles, eye: what a seated driver needs (see driver.js)
 import {again,model} from './pack.js';
-import {CS} from './carclass.js';import {roomShine} from './roomshine.js';import * as THREE from 'three/webgpu';
+import {CS} from './carclass.js';import {roomShine,roomCar} from './roomshine.js';import * as THREE from 'three/webgpu';
 import {attribute,texture,textureLoad,float,vec2,vec3,vec4,int,ivec2,mix,step,smoothstep,positionGeometry,normalGeometry,positionLocal,normalLocal,positionPrevious,normalMap,normalView,varying,sqrt,dot,max,min,abs,Fn,floor,fract,sin,cos,normalize,transformNormalToView,fwidth,exp2,uniform,mx_noise_float,positionView,cameraViewMatrix,normalWorld,length,pow} from 'three/tsl';
 import {paintLivery} from './natlivery.js';export {specOf} from './natlivery.js';
 const V=THREE.Vector3,M4=THREE.Matrix4,Q4=THREE.Quaternion;
@@ -86,7 +86,7 @@ export class NatCars{
     m.metalnessNode=flake.mul(.34).mul(dust.oneMinus());m.roughnessNode=mix(mix(mix(float(.55),float(.42),gloss),.8,dust),.72,max(sc,deep));m.aoNode=ao;
     const damp=A.w,peel=fine?texture(K.detail,mt.mul(2.4)).depth(int(0)).rg.sub(.5):vec2(0);m.clearcoatNode=mix(gloss.mul(.92).add(.08),.15,dust).mul(max(sc,deep).oneMinus());let ccr=mix(float(.18),float(.095),gloss).add(grit.x.sub(.45).max(0).mul(.10)).add(dust.mul(.3));
     if(fine){const d1=beads(mt,.0085,.75),d2=beads(mt.add(.0031),.0036,.6),w=d1.xy.add(d2.xy.mul(d1.z.oneMinus())).mul(damp),nm=k=>normalMap(vec3(k.mul(.5).add(.5),float(1)));m.clearcoatNormalNode=normalMap(vec3(peel.mul(.10).add(w.mul(vec2(.62,-.62))).add(.5),float(1)));m.normalNode=normalMap(vec3(fl.add(.5),float(1)));ccr=mix(ccr,float(.06),damp)}
-    m.clearcoatRoughnessNode=ccr;return m}
+    m.clearcoatRoughnessNode=ccr;return roomCar(m,ccr)}
   hardMaterial(){const K=this.kit,m=new THREE.MeshPhysicalNodeMaterial(),ub=attribute('ub','vec4'),pc=attribute('pc','vec4'),pr=attribute('pr','vec4'),T_=k=>textureLoad(this.tab,ivec2(int(NB*3+k),int(attribute('cid','float').add(.5)))),pg=positionGeometry;   // WebGPU lets only 15 values pass from the corners to the pixels: everything of the car goes in two
     const A0=T_(0),B0=T_(1),AB=varying(vec4(A0.y,A0.z,A0.w,B0.y)),lampOn=AB.y,screen=AB.x,damp=AB.z,dirt=AB.w,hot=mix(B0.z,B0.w,step(BI.R_whL-.5,ub.z).mul(step(ub.z,BI.R_whR+.5))),code=floor(floor(B0.x.add(.5)).div(exp2(ub.z.add(.5).floor().sub(BI.F_whL).clamp(0,3).mul(3)))).mod(8),TH=varying(vec2(code,hot));m.side=THREE.DoubleSide;m.positionNode=this.place();   // thin sheets (floor, seat, disc bells) show both faces
     const ly=pr.w.add(100.5).floor().sub(100),is=k=>step(abs(ly.sub(k)),.5),IX=n=>K.layers.indexOf(n),ao=pr.y,uv=ub.xy,sticker=is(-1).max(is(22)),tread=is(-2),glow=step(19.5,ly),tyre=tread.max(is(-1).mul(step(uv.y,.196)));
@@ -104,7 +104,7 @@ export class NatCars{
     m.clearcoatNode=max(pr.z.mul(dust.oneMinus()),damp.mul(tyre.mul(.7).add(.3)).mul(mix(float(1),smoothstep(.22,.46,tr.b),tread.mul(wetT))));m.clearcoatRoughnessNode=mix(float(.08).add(g.abs().mul(.08)),.03,damp);m.clearcoatNormalNode=normalView;
     // glows: brake discs from dark red to orange, rain light made of small lamps, dash display
     const front=step(pg.x.abs(),1),h=TH.y,rr=length(pg.yz).mul(.139/K.disc),band=smoothstep(.085,.112,rr).mul(smoothstep(.141,.128,rr)),hh=h.mul(band.mul(.72).add(.28)),fire=vec3(hh.pow(2.2).mul(7),hh.pow(4).mul(2.6),hh.pow(7).mul(.5));
-    const lamp=smoothstep(.46,.12,length(fract(uv.mul(1)).sub(.5))),led=vec3(1,.012,.008).mul(lamp.mul(lampOn).mul(26).add(lampOn.mul(1.6)));const rs=roomShine();m.emissiveNode=(rs?m.colorNode.mul(rs):vec3(0)).add(fire.mul(is(21))).add(led.mul(is(20))).add(st.rgb.mul(is(22)).mul(1.15).mul(screen));return m}
+    const lamp=smoothstep(.46,.12,length(fract(uv.mul(1)).sub(.5))),led=vec3(1,.012,.008).mul(lamp.mul(lampOn).mul(26).add(lampOn.mul(1.6)));const rs=roomShine();m.emissiveNode=(rs?m.colorNode.mul(rs):vec3(0)).add(fire.mul(is(21))).add(led.mul(is(20))).add(st.rgb.mul(is(22)).mul(1.15).mul(screen));return roomCar(m,m.roughnessNode)}
 
   livery(i,spec){const c=this.cars[i];if(!c)return;spec=spec?.col?.length>=3?spec:{...PLAIN,...spec,col:PLAIN.col};c.spec=spec;if(this.many){const p=this.pad??=(()=>{const c=document.createElement('canvas');c.width=c.height=this.cell;return c.getContext('2d')})();this.kit.paint(p,this.cell,this.kit,spec);const g=this.many.image.getContext('2d'),x=(i%this.GC)*this.cell,y=Math.floor(i/this.GC)*this.cell;g.clearRect(x,y,this.cell,this.cell);g.drawImage(p.canvas,x,y);this.many.needsUpdate=true}
     if(c.slot>=0)this.dress(c.slot,i)}

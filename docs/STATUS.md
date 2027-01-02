@@ -1,6 +1,6 @@
 # Status
 
-Last updated 1 January 2027, 22:44 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
+Last updated 2 January 2027, 01:07 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
 
 ## Live
 
@@ -34,6 +34,7 @@ Last updated 1 January 2027, 22:44 New York time. `main` holds what is live, `ne
 | Qasr Marin | Desert circuit at night and dusk round a floodlit fort, with a palace paddock (js/venues/qasr*.js); GP Challenger only, later Grand Prix |
 | Grand Prix weekend | Ten teams with two cars each at Auerwald, Kingsmere, Sakurano, Castelnuovo and Qasr Marin: qualifying in three knockout parts (18, 15 and 13 minutes, five cars out after each of the first two), a race over 305 km or two hours, three compounds with two to be used, tyre blankets, one or two stops (js/carday.js, js/tyrestop.js) |
 | Grand Prix car | Hybrid V6 with battery and electric drive, overtake mode, wings that open on every straight (js/energy.js, js/carpush.js, js/carclass.js); six choices of the engineers per team and season, visible on the car and felt on track (js/gpconcept.js); ten liveries with invented sponsors (js/gpteams.js); own engine sound |
+| Pit garages | Three sets with light worked out beforehand: workshop (National, Regional), panels and lamp frames (GP Prospect, GP Challenger), Grand Prix with number, flag and driver name above each car (js/gpgarage.js, js/teamgarage.js, js/roomshine.js, build/garage) |
 | Grand Prix garages and paddock | 18.5 m for each team with a bay per car, engineers' desks between them and guests behind; six-seat stands on the pit wall; ten two-storey team houses of about 420 m2 (js/gpgarage.js, js/gphouse.js, js/gppaddock.js) |
 | Safety car | In all car classes: field behind it, pit stops, restart (js/safety.js, js/safetycar.js); own coupe model, source build/safecar |
 | Racing | Fights hardest in the first and the last two laps, damage, stewards with time penalties, retirements with marshals, podium, awards after the last kart event |

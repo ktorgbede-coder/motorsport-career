@@ -2,6 +2,14 @@
 
 Times are New York time.
 
+## 2 January 2027 – 01:07: new pit garages for every car class
+- Asked by the owner ("as high quality as possibly, ultra ultra realistic", driver names on top "only ... for the f1 series"). They saw pictures and chose "Put them in".
+- Grand Prix (js/gpgarage.js): a board with number, flag and name above each car and at the gantry, the team name in the middle, engineers' island, hanging lamp frames, power rails, cooling fans, racks with spare noses and wings.
+- New js/teamgarage.js: a workshop set for National and Regional and a richer set for GP Prospect and GP Challenger, in the colours and with the partners of the team.
+- Light and shadow of every lamp are worked out beforehand with Cycles (build/garage, a/garage_*_bin.json, js/roomshine.js); cars and people cast a soft shade on the floor.
+- Fixed on the way: mechanics close to the camera wore another team's colours, sponsor names on the Grand Prix front wing were mirrored, rain fell inside the garages.
+- To stay at 512 files: tender.js went into spares.js, chop.js and join.js into skyfile.js, energy.js into carclass.js.
+
 ## 1 January 2027 – 22:44: a fresh career at once, driver panel buttons, new bodies in every paddock
 - "Delete and start again" shows the new career at once. `reset()` in js/career.js had not filled the newer fields of a save, so the menu stopped half way and only a browser restart helped (`fit`, test/reset.mjs, test/anew.cjs).
 - Driver panel over a race: "Full profile" and "Team page" at the top, for karts too; the name and the team can be clicked. Both open the menu (`pGo` in js/hud.js, `crew`, `peekTeam` in js/menu.js, test/panel.cjs).

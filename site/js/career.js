@@ -3,7 +3,7 @@
 import * as TM from './teams.js';import * as SP from './spares.js';
 import * as RC from './race.js';
 import {TRACKS,current} from './tracks.js';
-import {tender,KZFIELD,WORLD,WORLDNAME} from './tender.js';
+import {tender,KZFIELD,WORLD,WORLDNAME} from './spares.js';
 import {Agency} from './days.js';import * as BO from './bond.js';
 import {GPTEAMS,placeOf,Authority,since,ownFrom,qasrFrom,gpFrom} from './authority.js';import {install as installCars} from './carday.js';import {install as installPaint} from './paintshop.js';import {install as installSeat} from './seatday.js';import {install as installFactory} from './factoryday.js';import {install as installSteps} from './stepday.js';import {install as installResume} from './resume.js';
 import * as FAM from "./families.js";import {woman as WMN} from "./series.js";FAM.women(WMN);import * as AD from './adapt.js';import * as SCT from './scouting.js';import * as BK from './scoutbook.js';

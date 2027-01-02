@@ -1,6 +1,6 @@
 // Podium ceremonies: the moment in the servicing park after a heat, the podium after a final, the award evening after the last round.
 // Part 1: people. A skeleton of 50 bones per person, 30 of them in the fingers, walking with planted feet, hands that hold what they hold.
-import {roomShine} from './roomshine.js';import {glb} from './pack.js';
+import {roomShine,dim} from './roomshine.js';import {glb} from './pack.js';
 import * as THREE from 'three/webgpu';
 import {Fn,attribute,texture,textureLoad,ivec2,int,float,vec2,vec3,vec4,mix,smoothstep,step,dot,abs,max,min,sin,cos,fract,floor,length,varying,uniform,positionGeometry,positionLocal,positionPrevious,normalLocal,normalGeometry,normalWorld,normalView,positionWorld,transformNormalToView,varyingProperty,time,uv,normalize,cross,cameraViewMatrix,dFdx,dFdy} from 'three/tsl';
 import * as LV from './livery.js';import * as PP from './people.js';import {canvas,BRANDS,U} from './world.js';import {track as T} from './track.js';import {current} from './tracks.js';import PITS from './pitdata.js';
@@ -219,7 +219,7 @@ export class Crew{
     // shade in the folds; on skin it is warm, light passes through a little
     const occ=mix(vec3(mix(.30,1,mk.w)),mix(vec3(.62,.36,.30),vec3(1),mk.w),isSkin),wv=fract(pg.x.mul(610)).sub(.5).abs().mul(fract(pg.y.mul(610)).sub(.5).abs()).mul(.5).add(.94);m.colorNode=col.mul(occ).mul(mix(wv,float(1),isSkin)).mul(mix(1,.72,U.wet.mul(kd(0,0))));
     m.roughnessNode=mix(mix(float(.80),.52,isSkin),.62,kd(2,2)).sub(U.wet.mul(.18));m.aoNode=mk.w;
-    const wr=dot(normalWorld,this.fillDir).mul(.5).add(.5);m.emissiveNode=col.mul(occ).mul(wr.mul(wr).mul(this.fill).add(isSkin.mul(.035)).add(roomShine()??0)).mul(mix(vec3(1),vec3(1.1,.9,.82),isSkin));
+    const wr=dot(normalWorld,this.fillDir).mul(.5).add(.5);m.emissiveNode=col.mul(occ).mul(wr.mul(wr).mul(this.fill).add(isSkin.mul(.035)).add(roomShine()??0)).mul(mix(vec3(1),vec3(1.1,.9,.82),isSkin));dim(m);
     const fx=this.folds?[0,1,2].map(q=>varyingProperty('vec3','fold'+q)):null;m.positionNode=Fn(()=>{const P0=vec4(pg,1).toVar(),o=vec3(0).toVar(),pv=vec3(0).toVar(),nn=vec3(0).toVar(),rr=fx?[0,1,2].map(()=>vec3(0).toVar()):null;
       // the same body for every age and sex: girth round the bones, width of shoulders and hips
       const bd=textureLoad(this.ptex,ivec2(int(9),int(row.add(.5)))).toVar(),sg=pg.x.sign(),wt=(a,b)=>['x','y','z'].reduce((q,c)=>q.add(step(a-.5,si[c]).mul(step(si[c],b+.5)).mul(sw[c])),float(0)),wa=wt(5,6).add(wt(12,13)).add(wt(50,51)).clamp(0,1).toVar(),wh=wt(7,10).add(wt(14,17)).add(wt(26,49)).clamp(0,1),wl=wt(18,23).clamp(0,1).toVar(),

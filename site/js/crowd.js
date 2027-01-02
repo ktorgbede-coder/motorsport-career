@@ -1,6 +1,6 @@
 // Spectators, mechanics and marshals. a/people.glb (build/crowd.py) holds bodies in different poses and heads that go on any of them; here they are dressed, mixed and
 // baked into a few meshes with levels of detail. One picture, drawn once at load, holds the prints, seams, trousers and faces. Heads follow the karts.
-import * as THREE from 'three/webgpu';import {roomShine} from './roomshine.js';
+import * as THREE from 'three/webgpu';import {roomShine,dim} from './roomshine.js';
 import {Fn,normalWorldGeometry,step,vec2,vec3,texture,attribute,positionLocal,positionWorld,normalLocal,modelWorldMatrix,mix,smoothstep,sin,cos,abs,max,atan,length,time,vec4,select,int} from 'three/tsl';import {uniform} from './shared.js';
 const S=2048,CW=400,CH=250,CO=5,rad=Math.PI/180;
 const look=uniform(new THREE.Vector3(0,0,-60)),joy=uniform(.35);
@@ -91,7 +91,7 @@ export function crowd({A,R:R0,scene,std,shadeOf,U,look:cl,brands:BR,FONT,team:tc
         if(made>KEEP){let q=null,f=0;for(const e of LAZY)if(e.g&&e!==c){const d=Math.hypot(e.x-x,e.z-z);if(d>f){f=d;q=e}}if(q&&f>q.lod.levels[1].distance*2.2)drop0(q)}return}
       if(performance.now()>end)return}};
   const build=()=>{if(!G||!list.length)return 0;const at=paint(BR,FONT);mat=std({roughness:.85});const an=attribute('an','vec4'),hv=attribute('hv','vec4'),pu=attribute('pu','vec4'),pc=attribute('pc','vec4');
-    const k=texture(at,pu.xy),own=tcol?select(pu.w.lessThan(.9),tcol.element(int(pu.w.mul(64).sub(.5).clamp(0,27))).mul(.9),pc.xyz.mul(pc.xyz)):pc.xyz.mul(pc.xyz),raw=own.mul(k.a.oneMinus()).add(k.rgb.mul(.86)),base=raw.mul(.965).add(vec3(.017,.018,.020));mat.emissiveNode=base.mul(pc.w).mul(shadeOf(positionWorld.xz).mul(.6).add(.4)).mul(U.hazeCol.mul(.5).add(vec3(.52,.49,.43).mul(U.hazeCol.g))).mul(normalWorldGeometry.y.mul(-.25).add(.75)).mul(mix(.42,.22,U.wet));{const rs=roomShine();if(rs)mat.emissiveNode=mat.emissiveNode.add(base.mul(pc.w).mul(rs).mul(1.1))}mat.colorNode=base.mul(pc.w).mul(shadeOf(positionWorld.xz)).mul(mix(1,.72,U.wet));mat.roughnessNode=mix(pu.z,pu.z.mul(.62),U.wet);
+    const k=texture(at,pu.xy),own=tcol?select(pu.w.lessThan(.9),tcol.element(int(pu.w.mul(64).sub(.5).clamp(0,27))).mul(.9),pc.xyz.mul(pc.xyz)):pc.xyz.mul(pc.xyz),raw=own.mul(k.a.oneMinus()).add(k.rgb.mul(.86)),base=raw.mul(.965).add(vec3(.017,.018,.020));mat.emissiveNode=base.mul(pc.w).mul(shadeOf(positionWorld.xz).mul(.6).add(.4)).mul(U.hazeCol.mul(.5).add(vec3(.52,.49,.43).mul(U.hazeCol.g))).mul(normalWorldGeometry.y.mul(-.25).add(.75)).mul(mix(.42,.22,U.wet));{const rs=roomShine();if(rs)mat.emissiveNode=mat.emissiveNode.add(base.mul(pc.w).mul(rs).mul(1.1));dim(mat)}mat.colorNode=base.mul(pc.w).mul(shadeOf(positionWorld.xz)).mul(mix(1,.72,U.wet));mat.roughnessNode=mix(pu.z,pu.z.mul(.62),U.wet);
     // breathing and shifting weight, arms that wave or clap, and heads that follow the karts
     mat.positionNode=Fn(()=>{const p=positionLocal.toVar(),t=time,h=an.x.mul(40),lx=cos(hv.z),lz=sin(hv.z).negate();
       const c=modelWorldMatrix.mul(vec4(hv.x,0,hv.y,1)).xz,d=look.xz.sub(c),r=length(d),raw=atan(d.x,d.y).sub(hv.z),a0=atan(sin(raw),cos(raw)),fol=a0.clamp(-1.15,1.15).mul(smoothstep(2.6,1.9,abs(a0))).mul(smoothstep(70,45,r)),idle=sin(t.mul(.37).add(h)).mul(.16).add(sin(t.mul(.83).add(h.mul(2.3))).mul(.07)),a=fol.add(idle).mul(hv.w),s=sin(a),q=cos(a);

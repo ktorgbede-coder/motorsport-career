@@ -1,0 +1,26 @@
+<!DOCTYPE html><meta charset=utf-8><script>const DIR=new URLSearchParams(location.search).get("dir")||"car54";document.write(`<base href="/${DIR}/">`)</script><style>body{margin:0;background:#000}</style>
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:ital,wght@0,600;0,800;0,900;1,800;1,900&display=swap">
+<script>document.write('<script type="importmap">'+JSON.stringify({imports:{"three/webgpu":`/${DIR}/lib/three.webgpu.js`,"three/tsl":`/${DIR}/lib/three.tsl.js`,"three":`/${DIR}/lib/three.webgpu.js`}})+'<'+'/script>')</script>
+<script type="module">
+try{
+const Q=new URLSearchParams(location.search),cls=Q.get('class')||'gp';globalThis.VKR_CAR=true;globalThis.VKR_CLASS=cls;globalThis.VKR_TRACK='qasrmarin';globalThis.__kits=[];
+const THREE=await import('three/webgpu'),T=await import('three/tsl'),D='/'+DIR;
+const {mergeGeometries}=await import(D+'/lib/utils/BufferGeometryUtils.js');
+const GT=await import(D+'/js/gpteams.js');await GT.loadFonts();await document.fonts.load('900 40px "Saira Semi Condensed"').catch(()=>{});
+const W=innerWidth,H=innerHeight,r=new THREE.WebGPURenderer({antialias:true,forceWebGL:Q.has('gl')});document.body.append(r.domElement);r.setSize(W,H);r.toneMapping=THREE.AgXToneMapping;r.toneMappingExposure=+(Q.get('exp')||.8);await r.init();
+const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(50,W/H,.05,300);s.background=new THREE.Color(.35,.42,.55);
+{const e=new THREE.Scene(),sp=new THREE.Mesh(new THREE.SphereGeometry(50,32,24),new THREE.MeshBasicMaterial({side:THREE.BackSide,vertexColors:true})),P=sp.geometry.attributes.position,C=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){const y=P.getY(i)/50,k=y>0?[.55+.25*(1-y),.72+.2*(1-y),1.05]:[.34,.32,.28];C.set(k,i*3)}sp.geometry.setAttribute('color',new THREE.BufferAttribute(C,3));e.add(sp);s.environment=new THREE.PMREMGenerator(r).fromScene(e).texture;s.environmentIntensity=.8}
+const sun=new THREE.DirectionalLight(0xfff1dc,3);sun.position.set(-4,7,6);s.add(sun);
+const tx=await new THREE.TextureLoader().loadAsync(D+'/a/nz.png');tx.wrapS=tx.wrapT=THREE.RepeatWrapping;
+const U={wet:T.uniform(0),lamp:T.uniform(+(Q.get('lamp')||0)),sun:T.uniform(new THREE.Vector3(0,1,0)),hazeCol:T.uniform(new THREE.Color(.7,.78,.9))};
+const canvas=(w,h,f,o={})=>{const e=document.createElement('canvas');e.width=w;e.height=h;f(e.getContext('2d'),w,h);const t=new THREE.CanvasTexture(e);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const tcol=T.uniformArray(Array.from({length:28},(_,i)=>{const L=GT.LOOK[(i>>1)%10];return new THREE.Color(i%2?L.b:L.a)})),teamC=v=>T.select(v.x.lessThan(-.5),tcol.element(T.int(v.x.negate().sub(.5))).mul(v.y),v.xyz);
+const h=()=>0,K={U,std:o=>new THREE.MeshStandardNodeMaterial(o),scene:s,W:{low:[]},h,nz:(p,q)=>T.texture(tx,p.div(q)).rgb.mul(2.45).sub(1.225),mergeGeometries,canvas,tcol,teamC,R:Math.random,V:{},Txy:T};
+if(!Q.has('old')){const RS=await import(D+'/js/roomshine.js');K.A={room:await RS.loadRoom(cls==='gp'?'gp':cls==='pro'||cls==='cha'?'pro':'club',D+'/a/').catch(e=>(console.warn('no room',e),null))};if(Q.has('rk'))K.roomK=+Q.get('rk')}const PR=await import(D+'/js/surface.js'),{nose}=await import(D+'/js/pitgear.js');
+if(cls==='gp'){const {build}=await import(D+'/js/gpgarage.js');await build(K,{ZF:-84,YS:PR.FLOOR2,nose});K.W.gpDrivers(Array.from({length:10},(_,i)=>[{num:7+i,first:'Kofi',last:'Mensah',nation:'GHA'},{num:44+i,first:'Sofia',last:'Lindqvist',nation:'SWE'}]))}
+else{const {build}=await import(D+'/js/teamgarage.js');build(K,{ZF:-84,YS:PR.FLOOR2,G0:-104,NB:28,nose});K.W.clubNames(Array.from({length:14},(_,i)=>{const L=GT.LOOK[i%10];return[['VALCOURT RACING','BRUNO MOTORSPORT','NORTHLINE','TEAM ISARDO'][i%4],L.a,L.b]}));K.gpSee=K.clubSee}
+{const g=new THREE.Mesh(new THREE.PlaneGeometry(400,60),new THREE.MeshStandardMaterial({color:0x2a2b2e,roughness:.9}));g.rotation.x=-Math.PI/2;g.position.set(0,-.05,-54);s.add(g)}
+globalThis.K=K;globalThis.S=s;globalThis.TH=THREE;
+globalThis.shot=async(x,y,z,a,b,d,f=50)=>{c.fov=f;c.updateProjectionMatrix();const X=Q.get('x')?+Q.get('x'):cls==='gp'?PR.GPT.x0+PR.GPT.w*2.5:-104+13.2*2.5;c.position.set(X+x,y,-84+z);c.lookAt(X+a,b,-84+d);c.updateMatrixWorld();K.gpSee?.(c);for(let i=0;i<3;i++)await r.renderAsync(s,c)};
+globalThis.ready=1}catch(e){globalThis.fail=e.stack}
+</script>

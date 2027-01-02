@@ -1,7 +1,7 @@
 // Kart physics: rigid chassis on four sprung tyres, live rear axle, centrifugal clutch, contact. No rendering, no randomness.
 // Signs: yaw, steer, roll-rate and lateral values are + to the driver's LEFT. pitch + = nose up, roll + = left side up
 // (three.js: rotation.set(-pitch, yaw, roll, 'YXZ')).
-import {track as T,HALF} from './track.js';import {current} from './tracks.js';import {CS} from './carclass.js';import {EL,CAP,EXTRA,HARV,CLIP,PART,EFF,LAPMAX,allowed,balance,fresh} from './energy.js';
+import {track as T,HALF} from './track.js';import {current} from './tracks.js';import {CS} from './carclass.js';import {EL,CAP,EXTRA,HARV,CLIP,PART,EFF,LAPMAX,allowed,balance,fresh} from './carclass.js';
 import {KERB,GRAVEL,GRAVEL1,TARMAC,WALLD as WALLS,height,land,RUN,OUT0} from './surface.js';
 export const HZ=240,H=1/HZ,G=9.81;
 // Two machines: the direct-drive junior kart, and the KZ gearbox kart (six speeds, front brakes). A circuit belongs to one of them (cls in tracks.js), so they are constants here.

@@ -1,5 +1,5 @@
 // The page of the World Circuit Racing Authority: rulings, licence rules and the tables of the car classes. Drawn into the paddock screen (report.js) with the data of authority.js.
-import {sinceLine,seasons,rivals} from './resume.js';import {teamViews,TITLE} from './carsheet.js';import {CLASSES,COUNCIL,WEIGHT,placeOf} from './authority.js';import {COL} from './carday.js';import {LOOK} from './gpteams.js';import {window_} from './days.js';import {shift} from './tender.js';import {GP,onLoan} from './grandprix.js';import {SERIES,SER,ROLES,WORKS} from './series.js';
+import {sinceLine,seasons,rivals} from './resume.js';import {teamViews,TITLE} from './carsheet.js';import {CLASSES,COUNCIL,WEIGHT,placeOf} from './authority.js';import {COL} from './carday.js';import {LOOK} from './gpteams.js';import {window_} from './days.js';import {shift} from './spares.js';import {GP,onLoan} from './grandprix.js';import {SERIES,SER,ROLES,WORKS} from './series.js';
 const el=(tag,cls,text,at)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(at)for(const k in at)e.setAttribute(k,at[k]);return e};
 const MARK={results:'Results',test:'Test',clean:'Clean driving',mature:'Maturity'};
 // ---- the drivers of the car classes as rows of the table in report.js ("Cars")

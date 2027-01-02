@@ -467,3 +467,10 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 
 ## People close to the camera
 `cast({scene,W,h,walkers,n})` in js/marshals.js replaces the nearest baked figures of js/crowd.js (`W.crowd.folk`) with `Crew` bodies on every circuit. main.js calls `update(dt,camera,warm,{max,near,hi})`: 6 within 12.5 m in a race, 16 within 17 m on a visit, none during ceremonies. Figures of a squad carry `p.lod`; only those whose group hangs in the scene take part. `roomShine()` lights them inside Grand Prix garages.
+
+## Pit garages (2 January 2027)
+- `js/gpgarage.js` (gp) and `js/teamgarage.js` (`SET` 'club' for nat/reg, 'pro' for pro/cha) build the rooms. `W.gpDrivers(L)` paints the driver boards (`L[garage]=[left,right]`, Grand Prix only), `W.clubNames(list)` the signs of the other classes.
+- `js/roomshine.js`: `loadRoom(set)` reads `a/garage_<set>_bin.json`, `seat()` gives a geometry its place on the light map, `roomLight()` the light. "garage light does not fit" in the console means the rooms changed: export with test/garage/export.js, then build/garage/bake.py and pack.py.
+- `H.shade` is the shade on the floor: `people(feet)` once, `men(W.pitMen)` and `cars(race)` every picture. The positions are in a small float texture.
+- Rain is hidden in the box of the garages (js/fx.js, `dry`).
+- Test with real teams: test/live_page.cjs, then `restartTest` with `career.carSession('gp0-Q')`.

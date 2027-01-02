@@ -3,7 +3,7 @@
 // race.js calls carBrain() once and puts these methods on Race when the circuit belongs to cars. Sizes in metres, speeds in m/s.
 import {track as T,HALF} from './track.js';
 import {KERB,STREET,HAVEN} from './surface.js';
-import {CS} from './carclass.js';import {live as wearOn,PAIR,STINT} from './tyres.js';import {lacks,meter,NC} from './newcar.js';import {helps} from './carpush.js';import {plans} from './energy.js';
+import {CS} from './carclass.js';import {live as wearOn,PAIR,STINT} from './tyres.js';import {lacks,meter,NC} from './newcar.js';import {helps} from './carpush.js';import {plans} from './carclass.js';
 import {WALLD,LINES,muRoad,AERO,RR,H,G,CGZ,WB,AP,BRK,foot} from './physics.js';
 const RAINY=9;      // metres earlier on the brakes in the rain, GP Challenger only: heavy and fast, it ran wide in the braking zones of Sakurano and lost most laps
 const COLD=120,DIG=.40;   // COLD: metres earlier on the brakes per share of grip that cold tyres lack. DIG: throttle to crawl out of gravel: less than this only just matches its drag

@@ -101,7 +101,7 @@ export function paintTeam(c,size,kit,s){const CH=kit.charts,S=kit.scale,L=LOOK[s
   // ---- front wing: main plane, flaps, tips, names on the plane
   const[w1,w2,w3]=L.wing;for(const n of['fwL','fwR'])inn(n,(g,w,h)=>{const m=M[n],q=x=>n==='fwL'?x:-x,at=(z,x)=>[m[2]*x+m[4],m[1]*z+m[5]],bar=(z0,z1,u0,u1,col)=>{const f=u=>-.155*Math.max(0,(u-.10)/.77)**1.25,o=[];for(let i=0;i<=8;i++){const u=u0+(u1-u0)*i/8;o.push(at(z0+f(Math.max(.12,u)),q(u)))}for(let i=8;i>=0;i--){const u=u0+(u1-u0)*i/8;o.push(at(z1+f(Math.max(.12,u)),q(u)))}area(g,o,col)};
     g.fillStyle=w1;g.fillRect(0,0,w,h);bar(3.815,3,-.02,.92,w2);bar(3.625,3,-.02,.92,w3);bar(4.2,3,.835,.92,w3);
-    const wr=(z,x,key,H,W,col)=>{g.save();g.translate(...at(z-.155*((x-.10)/.77)**1.25,q(x)));g.rotate((n==='fwL'?1:-1)*.17);mark(g,key,H*S,W*S,col);g.restore()};wr(3.735,.56,L.rows[2],.030,.26,on(w2));wr(3.935,.50,L.small[2],.024,.22,on(w1))});
+    const wr=(z,x,key,H,W,col)=>{g.save();g.translate(...at(z-.155*((x-.10)/.77)**1.25,q(x)));g.rotate((n==='fwL'?1:-1)*.17);g.scale(1,-1);/* read from the front of the car */mark(g,key,H*S,W*S,col);g.restore()};wr(3.735,.56,L.rows[2],.030,.26,on(w2));wr(3.935,.50,L.small[2],.024,.22,on(w1))});
   // end plates of the front wing
   for(const n of['epL','epR'])inn(n,(g,w,h)=>{g.fillStyle=L.wing[1];g.fillRect(0,0,w,h);const f=n==='epL'?x=>x:x=>w-x;area(g,[[f(0),0],[f(w*.16),0],[f(w*.30),h],[f(0),h]],w1);area(g,[[f(w*.16),0],[f(w*.19),0],[f(w*.33),h],[f(w*.30),h]],w3)});
   // ---- rear wing: the biggest sign on the car, read from behind and from above
