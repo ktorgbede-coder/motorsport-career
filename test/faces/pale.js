@@ -1,0 +1,1 @@
+(()=>[['Omar','Alami','MAR',41],['Jan','Visser','NED',34],['Emma','Novak','CZE',17],['Oliver','Smith','GBR',13],['Lucas','Silva','BRA',16],['Saga','Lind','SWE',14]].map(([first,last,nation,age],i)=>({o:{drv:{first,last,nation,age}},mood:[0,1.1,0,.5,0,0][i],ang:12,t:first+' '+age})))()

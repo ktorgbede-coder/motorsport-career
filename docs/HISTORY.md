@@ -2,6 +2,13 @@
 
 Times are New York time.
 
+## 1 January 2027 – 19:12: new faces and hair
+- Asked by the owner ("we should swarm this task ultra ultra realism", then "some of these faces look like aliens", then "the only one that looks good is Omar and Kofi, keep improving"). They said yes to the fourth set of pictures.
+- Head width, jaw and eye height follow age and sex. Before, all heads were brought to one height, which left the young ones far too wide with low eyes.
+- Skin: new colour and relief pictures, pores, freckles, moles, uneven blood, light that spreads under the surface, natural shadow in hollows, an undertone for everybody, deeper colour for lighter skin.
+- Eyes with a cornea and veins, lids that follow the eye, lashes, new teeth, smiles that lift the cheeks. Hair is made of strands with soft roots at the line.
+- Guests of the gala keep their old necks and hair. Shader fix: podiums are turned, so the eyes use the model view matrix.
+
 ## 1 January 2027 – 15:02: necks, shoulders and hair
 - Asked by the owner ("fixing how there necks look ... better body models"). They said yes to the before and after pictures.
 - The neck runs into sloping shoulders, the collar follows the neck and sits lower in front, raised arms no longer tear the suit at the shoulder, the painted light is gone from the hair pictures (it looked like a knitted cap), the hairline is soft and the skin has a little more life.

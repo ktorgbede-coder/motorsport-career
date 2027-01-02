@@ -1,0 +1,4 @@
+(()=>{const O={first:'Oliver',last:'S',nation:'GBR',age:13},J={first:'Joao',last:'S',nation:'ITA',age:24};
+const S=[[.55,'mouth-corner-puller'],[.35,'mouth-retraction'],[.45,'!mouth-laugh-lines-in'],[.28,'eye-@-slit'],[.45,'!@-cheek-trans-up'],[.15,'!@-cheek-volume-incr'],[.12,'nose-@-dilatation']];
+const T={a:[[.55,'mouth-elevation'],[.25,'mouth-retraction']],b:[[.35,'mouth-elevation'],[.45,'mouth-upward-retraction'],[.15,'mouth-retraction']],c:[[.5,'mouth-parling'],[.3,'mouth-upward-retraction'],[.3,'mouth-retraction']],d:[[.7,'mouth-upward-retraction'],[.3,'mouth-retraction'],[.15,'mouth-open']]};
+return [['a',.5,0],['a',.95,0],...Object.keys(T).map(k=>[k,1,1])].flatMap(([k,s,t])=>[O,J].map(d=>({o:{drv:d},expr:{smile:s,teeth:t,open:t?0:-.05},ex:{smile:S,teeth:T[k]},ang:12,hy:1.59,t:k+' '+s})))})()

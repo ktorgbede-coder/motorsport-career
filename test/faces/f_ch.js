@@ -1,0 +1,1 @@
+(()=>{const A=[['Kofi','Mensah','GHA',13],['Omar','Alami','MAR',41],['Diego','Ruiz','ESP',26]].map(([first,last,nation,age])=>({o:{drv:{first,last,nation,age}},ang:5,mood:.3,hy:1.51}));return [...A,...A.map(a=>({...a,ang:60,hy:1.53}))]})()

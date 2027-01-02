@@ -1,0 +1,1 @@
+(()=>{const N=[['Lena','Weber','GER',12],['Oliver','Smith','GBR',14],['Kofi','Mensah','GHA',15],['Joao','Silva','ITA',24],['Sofia','Conti','ITA',28],['Ravi','Nair','IND',45]];return N.flatMap(([first,last,nation,age],i)=>[{o:{drv:{first,last,nation,age}},hy:1.635,ang:[15,-20,5,30,-10,0][i],t:first+' '+age}])})()

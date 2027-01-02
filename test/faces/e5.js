@@ -1,0 +1,1 @@
+(()=>{const N=[['Mila','Weber','GER',12],['Marco','Rossi','ITA',12],['Oliver','Smith','GBR',14],['Ravi','Nair','IND',15],['Felix','Braun','GER',22],['Kofi','Mensah','GHA',15],['Amina','Diop','SEN',20],['Kenji','Mori','JPN',18]];return N.map(([first,last,nation,age],i)=>({o:{drv:{first,last,nation,age}},ang:[12,-15,8,25][i%4],mood:[0,1.1,.9,.6][i%4],hy:1.595,t:first+' '+age}))})()

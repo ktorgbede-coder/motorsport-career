@@ -1,0 +1,1 @@
+(()=>['short01','short02','short04','afro','pony','braid','long'].flatMap((h,i)=>[0,1].map(q=>({o:{drv:q?{first:'Oliver',last:'S',nation:'GBR',age:15}:{first:'Joao',last:'S',nation:'ITA',age:24}},hs:h,t:h,ang:25,gene:g=>{g.hs=window.PP.HAIR.indexOf(h)}}))).sort((a,b)=>0))()

@@ -64,7 +64,7 @@ def ex(*L):
         if n[0]=='!':o=o+w*mh.target(n[1:]);continue
         for m in([n.replace('@',s) for s in('left','right')] if '@' in n else [n]):o=o+w*sum(mh.target(f'expression/units/{r}/{m}') for r in RACE)/3
     return o
-EX=dict(blink=[(1,'eye-@-closure')],smile=[(.78,'mouth-corner-puller'),(.12,'!mouth/mouth-angles-up'),(.16,'mouth-compression'),(.34,'eye-@-slit'),(.12,'nose-@-dilatation'),(.55,'!cheek/l-cheek-trans-up'),(.55,'!cheek/r-cheek-trans-up'),(.22,'!cheek/l-cheek-volume-incr'),(.22,'!cheek/r-cheek-volume-incr')],teeth=[(.42,'mouth-part-later'),(.30,'mouth-upward-retraction')],open=[(1,'mouth-open')],up=[(1,'eyebrows-@-up')],frown=[(1,'eyebrows-@-down')],sad=[(1,'eyebrows-@-inner-up'),(.8,'mouth-depression')],press=[(1,'mouth-compression'),(.5,'eye-@-slit')])
+EX=dict(blink=[(1,'eye-@-closure')],smile=[(.72,'mouth-corner-puller'),(.42,'mouth-retraction'),(.42,'!mouth/mouth-laugh-lines-in'),(.42,'eye-@-slit'),(.62,'!cheek/l-cheek-trans-up'),(.62,'!cheek/r-cheek-trans-up'),(.34,'!cheek/l-cheek-volume-incr'),(.34,'!cheek/r-cheek-volume-incr'),(.12,'nose-@-dilatation')],teeth=[(.55,'mouth-elevation'),(.25,'mouth-retraction')],open=[(1,'mouth-open')],up=[(1,'eyebrows-@-up')],frown=[(1,'eyebrows-@-down')],sad=[(1,'eyebrows-@-inner-up'),(.8,'mouth-depression')],press=[(1,'mouth-compression'),(.5,'eye-@-slit')])
 for k,l in EX.items():add(k,ex(*l),'e')
 print('shapes',len(T))
 # ---- refine once (Catmull-Clark): every fine point is a fixed mix of base points

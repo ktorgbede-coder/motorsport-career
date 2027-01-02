@@ -1,0 +1,1 @@
+[['Mila','Weber','GER',12,15],['Mila','Weber','GER',12,-30],['Ines','Costa','POR',15,15],['Saga','Lind','SWE',17,35]].map(([first,last,nation,age,ang])=>({o:{drv:{first,last,nation,age}},mood:.8,ang,gene:g=>{g.hs=6}}))

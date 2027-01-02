@@ -1,0 +1,1 @@
+[['Lena','Weber','GER',12],['Hana','Sato','JPN',14],['Ines','Costa','POR',15],['Kofi','Mensah','GHA',13],['Tom','Baker','AUS',19],['Sofia','Conti','ITA',28]].map(([first,last,nation,age],i)=>({o:{drv:{first,last,nation,age}},mood:[.5,.3,.5,.4,.3,.5][i],hy:1.615,ang:[20,-15,15,-20,15,-20][i],t:first+' '+age}))

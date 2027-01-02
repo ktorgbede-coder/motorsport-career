@@ -1,0 +1,1 @@
+[['Ravi','Nair','IND',15,15],['Lucas','Silva','BRA',16,-25],['Omar','Alami','MAR',41,40],['Oliver','Smith','GBR',13,0]].map(([first,last,nation,age,ang])=>({o:{drv:{first,last,nation,age}},mood:.6,ang,gene:g=>{g.hs=1}}))

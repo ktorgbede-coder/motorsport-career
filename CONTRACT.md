@@ -61,6 +61,9 @@ Checks: `bash test/world/check.sh <track>` (clearances and cameras, node, 20 s) 
 - Optional in a venue: `textures` conc_c/conc_n (scanned concrete for the bridge), `look.wetSun` (0..1: how much of the sun's own mirror image wet ground shows; default 1).
 - A ground shader may use 16 pictures in all and valley's is close to that: check in WebGPU that a new one still compiles.
 
+## Faces (js/people.js)
+`fit(P,g)` sets head width, jaw width and eye height by age and sex after the shapes are mixed; the numbers are Claude's choice. `KID`, `GROWN` are small shared shapes: keep them small, many shape changes at once make a face look fake. `tone` and `under` give skin colour and undertone. The palette is 13 columns wide (10 and 11 eye lids, 12 skin). Shaders on people use `modelViewMatrix`, because podiums are turned. Pictures: build/people/skin2.py, then skinao.py (shadow, fades out on the neck); hair: hair2.py; expressions: `EX` in head.py through expr_patch.py. Close-up bench: test/faces/run.sh `<out.jpg> <folder> <list.js> [cols]`; sizes: test/faces/measure.cjs.
+
 ## People (js/crowd.js)
 `W.crowd.P(pose,x,y,z,facing,{near,crew:0-3,marshal:1,top,leg,cap})` adds a person before `build()`; world.js decides where they stand. Bodies `b_<pose>0-2` and heads `h_<head>0-2` are in a/people.glb, made by build/crowd.py. Prints, trousers and faces are painted once into one 2048 px picture. The baked meshes keep the attribute names `pc` and `an` (js/marshals.js looks for them). `build()` also adds whole figures `<pose>0/1` in the older form for js/ceremony.js. A venue sets shirt colours with `look.crowd` as before.
 

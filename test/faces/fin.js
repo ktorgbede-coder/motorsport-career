@@ -1,0 +1,1 @@
+[['Mila','Weber','GER',12],['Marco','Rossi','ITA',12],['Oliver','Smith','GBR',14],['Ravi','Nair','IND',15],['Felix','Braun','GER',22]].map(([first,last,nation,age],i)=>({o:{drv:{first,last,nation,age}},mood:[.3,1.15,1.15,1.15,1.15][i],ang:[15,-15,10,-20,20][i],t:first+' '+age}))

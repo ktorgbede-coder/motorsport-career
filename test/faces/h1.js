@@ -1,0 +1,1 @@
+(()=>{const S=[['short01',0],['short01',1],['afro',0],['afro',1]];const m=window.crew.heads.hairMat;if(location.hash!=='#x')m.visible=window.HV??false;return S.map(([h,q])=>({o:{drv:q?{first:'Oliver',last:'S',nation:'GBR',age:15}:{first:'Joao',last:'S',nation:'ITA',age:24}},hs:h,t:h,hy:1.66,ang:10,gene:g=>{g.hs=window.PP.HAIR.indexOf(h)}}))})()

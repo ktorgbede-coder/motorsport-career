@@ -1,0 +1,1 @@
+(()=>{window.FOV=7;const N=[['Oliver','Smith','GBR',14],['Kofi','Mensah','GHA',15],['Joao','Silva','ITA',24],['Freya','Lind','SWE',26],['Lena','Weber','GER',12],['Ravi','Nair','IND',45]];return N.flatMap(([first,last,nation,age],i)=>[{o:{drv:{first,last,nation,age}},hy:1.627,ang:[0,0,0,0,25,-20][i],mood:[0,0,0,0,.7,.7][i],t:first+' '+age}])})()

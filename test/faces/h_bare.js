@@ -1,0 +1,2 @@
+(()=>{const P=window.PP,C=window.crew;P.Faces.open=1;const F=new P.Faces(C.n,C.tex,C.W,null).attach(window.s);P.Faces.open=0;while(!F.ready)F.fillIn(C.heads.h);const o=C.heads.set.bind(C.heads),sh=C.heads.show.bind(C.heads);C.heads.set=(i,g)=>{o(i,g);F.set(i,{...g})};C.heads.show=L=>{const r=sh(L);for(const p of C.heads.parts)p.m.visible=false;F.show(L);return r};
+return [['Marco','ITA'],['Lena','GER'],['Kofi','GHA'],['Yui','JPN']].map(([f,n])=>({o:{drv:{first:f,last:'Xa',nation:n,age:24}},t:f+' gala',ang:20}))})()
