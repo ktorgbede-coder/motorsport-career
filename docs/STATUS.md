@@ -1,12 +1,13 @@
 # Status
 
-Last updated 2 January 2027, 03:09 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
+Last updated 2 January 2027, 04:02 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
 | Grand Prix passing | Real pace gaps, tyres that count, attacks that are started to be finished; 41 to 169 passes depending on the circuit |
+| Passing in F4 to GP Challenger | Attackers keep their own lane beside the other car; a quarter fewer lifts well before the corner |
 | Helmets and uniforms | Ten more helmet painters with thirty designs; printed team uniforms for drivers and crews in every class |
 | Family money | Families can miss rounds or end the season when the money runs out; pay a round for your own driver (My drivers, Trust and contract). "Who pays" shows what your agency puts in |
 | Goals | Six guided steps in a new career, three targets a season, twenty firsts up to World Champion (pit lane panel; My agency, Goals) |

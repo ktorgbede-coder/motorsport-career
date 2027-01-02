@@ -477,5 +477,6 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 
 ## Grand Prix passing (2 January 2027)
 - Only the class with these fields in js/carclass.js behaves this way (GPX): `tow` slipstream, `gap` speed per point of `raw`, `sure` metres still missing at the brakes, `calm` seconds before hitting back (times the square of the swaps, up to 30), `late` seconds before the brakes, `juice` joules needed, `doubt` metres of caution.
+- `lane` (own lane in an attack): 2 = Grand Prix rule (absolute place beside the leader), 1 = National to GP Challenger (relative to the racing line, side change only with room), `lb` looks ahead on the Castelnuovo bank. Measure the lower classes with `test/cars2/lowpass.mjs <dir> <nat|reg|pro|cha> <track> <seed> <laps>`.
 - `raw` on a race entry (js/carday.js): ability before it is cut at 99. Missing `raw` counts as the field's average.
 - Measure with `test/cars2/gppass.mjs <track> 0 <seed> <dir> [laps]`: full race with the career's field. `makeField` drivers are kart level, never judge Grand Prix racing with them.

@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 2 January 2027 – 04:02: attacks in F4, Regional, GP Prospect and GP Challenger
+- Asked by the owner ("yes were needed"). The cars had the same fault as the Grand Prix cars: after moving out they swung back to a fixed offset from the racing line, ended up behind the other car and braked.
+- Now the attacker keeps his own lane beside the car he attacks, changes side only when there is room for it, and on the Castelnuovo bank looks at where the leader will be (`lane:1`, `lb:1` in js/carclass.js; js/carbrain.js).
+- Twelve short races per version on six circuits (test/cars2/lowpass.mjs): attacks with a lift or brake well before the corner fell from 31 to 23 a race; passes per lap 7.0 to 6.4, one attack in three succeeds as before, contacts 15 to 17. Grand Prix (`lane:2`) gives the same race as before, move for move.
+- The speed page names the cause of each stop in the picture (`hitch` lines in the console, js/bench.js) and takes a class: `#meter-valmont-gp`, `-cha`, `-pro`, `-reg`, `-nat`.
+
 ## 2 January 2027 – 03:09: Grand Prix passes that mean something
 - Asked by the owner ("whats your proposal for fixing grand prix passing?"), approved with "yes". Grand Prix class only; short races in National, GP Prospect and GP Challenger give the same result as before.
 - Pace: ability used to stop at 99, now the part above counts too (`raw` in js/carday.js, `GPX.gap`), so the best and the last car are really apart.
