@@ -323,13 +323,14 @@ async function cast({scene,W,h,walkers,n=6}){const cr=W.crowd;if(!cr?.folk)retur
       eye.copy(cam.position);const inside=max>0&&eye.y<h(eye.x,eye.z)+6.5,cut=eye.distanceTo(was)>3;was.copy(eye);
       if(!inside){if(men.some(m=>m.p)){men.forEach(leave);for(const p of meshes())p.m.visible=false;for(const o of[cups,phones,clips,papers])o.visible=false}
         // while nobody needs them, work out the faces of those who stand near the fixed cameras
-        if(!primed&&(tick++&3)===0){if(crew.heads.ready){primed=true;const l=[],f=cr.folk.filter(ok);for(const[x,z]of pads()){const n=f.filter(p=>!p.group).map(p=>[Math.hypot(p.x-x,p.z-z),p]).filter(e=>e[0]<8).sort((a,b)=>a[0]-b[0]).slice(0,8);for(const e of n)if(!l.includes(e[1]))l.push(e[1])}crew.soon_=l.slice(0,36).map(p=>crew.geneOf(looks(p)))}else crew.heads_()}else if(primed&&crew.soon_?.length&&(tick++&15)===0)crew.heads_();return}
+        if(!primed&&(tick++&3)===0){if(crew.heads.ready){primed=true;const l=[],f=cr.folk.filter(ok);for(const[x,z]of pads()){const n=f.filter(p=>!p.group).map(p=>[Math.hypot(p.x-x,p.z-z),p]).filter(e=>e[0]<8).sort((a,b)=>a[0]-b[0]).slice(0,8);for(const e of n)if(!l.includes(e[1]))l.push(e[1])}crew.soon_=l.slice(0,36).map(p=>crew.geneOf(looks(p)))}else crew.heads_()}else if(primed&&crew.soon_?.length&&(tick++&1)===0)crew.heads_(1,2);return}
       const zoom=Math.tan(cam.fov*Math.PI/360),z_=Math.min(1.25,zoom/.42);PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(PM,cam.coordinateSystem);
       const see=(x,y,z)=>{sph.center.set(x,y+.9,z);return fr.intersectsSphere(sph)};
       if(cut||(tick++&7)===0){const L=[];for(const p of cr.folk){if(!p.group&&(Math.abs(p.x-eye.x)>OFF*2||Math.abs(p.z-eye.z)>OFF*2)||!ok(p))continue;const o=where(p),d=Math.hypot(o.x-eye.x,o.z-eye.z,eye.y-1.5-(p.group?h(o.x,o.z):p.y))*z_;if(d>OFF)continue;const y=p.group?h(o.x,o.z):p.y,v=see(o.x,y,o.z),mine=men.some(m=>m.p===p);if(d>NEAR&&!mine||!v&&!mine)continue;L.push([d+(v?0:9)-(mine?2.2:0),p])}
         L.sort((a,b)=>a[0]-b[0]);const want=L.slice(0,max).map(e=>e[1]);for(const m of men)if(m.p&&!want.includes(m.p))leave(m);
         for(const p of want)if(!men.some(m=>m.p===p)){const m=men.find(m=>!m.p);if(!m)break;m.p=p;m.used=p;m.o=looks(p);m.a.scale=m.o.scale;crew.dress(m.a,m.o);m.a.on=false}
-        if(cut&&crew.heads.ready)for(let i=0;i<max&&crew.todo.length;i++)crew.heads_()}
+        crew.todo=crew.todo.filter(a=>men[a.i].p); // only who is wanted now
+        if(cut&&crew.heads.ready)crew.heads_(1,6)}
       if(!men.some(m=>m.p)){if(!crew.heads.ready&&(tick&3)===0)crew.heads_();for(const p of meshes())p.m.visible=false;for(const o of[cups,phones,clips,papers])o.visible=false;live=0;return}
       for(const m of men){const p=m.p;if(!p)continue;if(p.dead){leave(m);continue}if(!m.in){if(crew.heads.ready&&crew.heads.g[m.a.i])enter(m,p);continue}
         const o=where(p);if(p.group){m.follow(o.x,o.z,o.r,o.v,dt,2.4,9,false);}else if(m.sit){m.a.twist=Math.sin(m.a.t*.31+m.a.seed)*.12}else{const ty=p.r;m.follow(o.x,o.z,ty,0,dt,1,6,false);m.turn=(m.turn||0)-dt;const f=mates(p);if(f.length&&m.turn<0){m.turn=2+m.a.R()*5;m.who=f[Math.floor(m.a.R()*f.length)]}m.a.twist=Math.sin(m.a.t*.31+m.a.seed)*.10}

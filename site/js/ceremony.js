@@ -180,9 +180,14 @@ export class Crew{
     a.gene=g;a.flip=0;const key=this.heads.key(g);this.todo=this.todo.filter(x=>x!==a);if(a.key!==key||!this.heads.g[a.i]){a.key=key;this.heads.g[a.i]=null;if(!a.k.helm)this.todo.push(a)}else this.heads.look(a.i,g)}
   // the heads arrive when they are first needed: one small step per call, first the pictures and shapes, then n faces of the cast, then the list of people expected soon
   async load(){return this.ld??=PP.loadHuman().then(h=>{this.human=h;return true}).catch(e=>{this.ld=null;console.warn(e);return false})}
-  heads_(n=1){const h=this.human;if(!h)return;if(h.next())return;if(!this.heads.ready){this.heads.fillIn(h);return}if(!this.todo.length){while(this.soon_?.length)if(this.heads.prime(this.soon_.shift()))break;return}this.todo.sort((a,b)=>(b.on?1:0)-(a.on?1:0));while(n-->0&&this.todo.length){const a=this.todo.shift();if(a.gene){this.heads.set(a.i,a.gene);const o=(a.i*this.PW+6)*4;this.heads.colours(a.i,this.pal.slice(o,o+3),this.pal.slice(o+4,o+7))}}}
+  // with ms the work on a face stops when the time is up and goes on at the next call, so that a race never waits for it
+  heads_(n=1,ms=0){const h=this.human;if(!h)return;if(h.next())return;const H=this.heads;if(!H.ready){H.fillIn(h);return}if(ms&&!H.bare){const t=performance.now(),left=()=>ms-(performance.now()-t);
+      if(!this.todo.length){while(this.soon_?.length&&left()>0){if(!H.work(this.soon_[0],left()))return;this.soon_.shift()}return}
+      const o=a=>(a.on?2:0)+(a.gene&&H.kept.has(H.key(a.gene))?1:0);this.todo.sort((a,b)=>o(b)-o(a));while(this.todo.length&&left()>0){const a=this.todo[0];if(a.gene&&!H.work(a.gene,left()))return;this.todo.shift();this.wear_(a)}return}
+    if(!this.todo.length){while(this.soon_?.length)if(this.heads.prime(this.soon_.shift()))break;return}this.todo.sort((a,b)=>(b.on?1:0)-(a.on?1:0));while(n-->0&&this.todo.length){this.wear_(this.todo.shift())}}
+  wear_(a){if(a.gene){this.heads.set(a.i,a.gene);const o=(a.i*this.PW+6)*4;this.heads.colours(a.i,this.pal.slice(o,o+3),this.pal.slice(o+4,o+7))}}
   // all people on stage now, within ms if possible; whoever is left borrows a face for the moment
-  finish(ms=300){const t=performance.now(),l=()=>performance.now()-t;if(!this.human)return;while(!this.heads.ready&&l()<ms*4)this.heads_();while(!this.settled&&l()<ms)this.heads_()}
+  finish(ms=300){const t=performance.now(),l=()=>performance.now()-t;if(!this.human)return;while(!this.heads.ready&&l()<ms*4)this.heads_();while(!this.settled&&l()<ms)this.heads_(1,ms-l())}
   get settled(){return!!this.heads.ready&&!this.todo.some(a=>a.on&&!a.k.helm)}
   // the place of a print on the sheet (1 to 16), 0 when there is none. A place is taken back when nobody wears it any more
   print(a,d,crew){if(!d?.gear||d.gear.level===0)return 0;const k=(crew?'crew|'+d.gear.team:LV.key(d));a.suit=k;const old=this.worn.get(k);if(old)return old;const used=new Set(this.A.map(x=>x.suit));for(const q of[...this.worn.keys()])if(!used.has(q))this.worn.delete(q);const no=new Set(this.worn.values());let n=1;while(n<=16&&no.has(n))n++;if(n>16)return 0;this.worn.set(k,n);LV.suitArt(this.suits.image.getContext('2d'),(n-1)%4*this.SP,Math.floor((n-1)/4)*this.SP,this.SP,d,crew);this.suits.needsUpdate=true;return n}
@@ -191,7 +196,7 @@ export class Crew{
   bone(row,A,b,q,a,to){const o=(row*this.W+b*3)*4,d=this.data,k=A.scale,cy=Math.cos(A.yaw),sy=Math.sin(A.yaw),r=A.root,x=q.x,y=q.y,z=q.z,w=q.w;
     let a0=1-2*(y*y+z*z),a1=2*(x*y-z*w),a2=2*(x*z+y*w),b0=2*(x*y+z*w),b1=1-2*(x*x+z*z),b2=2*(y*z-x*w),c0=2*(x*z-y*w),c1=2*(y*z+x*w),c2=1-2*(x*x+y*y);if(b===3){const f=A.hs;a0*=f;a1*=f;a2*=f;b0*=f;b1*=f;b2*=f;c0*=f;c1*=f;c2*=f}const tx=to.x-(a0*a.x+a1*a.y+a2*a.z),ty=to.y-(b0*a.x+b1*a.y+b2*a.z),tz=to.z-(c0*a.x+c1*a.y+c2*a.z);
     d[o]=k*(cy*a0+sy*c0);d[o+1]=k*(cy*a1+sy*c1);d[o+2]=k*(cy*a2+sy*c2);d[o+3]=k*(cy*tx+sy*tz)+r.x;d[o+4]=k*b0;d[o+5]=k*b1;d[o+6]=k*b2;d[o+7]=k*ty+r.y;d[o+8]=k*(-sy*a0+cy*c0);d[o+9]=k*(-sy*a1+cy*c1);d[o+10]=k*(-sy*a2+cy*c2);d[o+11]=k*(-sy*tx+cy*tz)+r.z}
-  update(dt){this.heads.fill.value=this.fill.value;this.heads_();const h=this.W*4*this.n;this.data.copyWithin(h,0,h);for(const a of this.A)a.update(dt);for(const a of this.A)if(a.fresh&&a.on){a.fresh=0;this.data.copyWithin(h+a.i*this.W*4,a.i*this.W*4,(a.i+1)*this.W*4)}this.tex.needsUpdate=this.ptex.needsUpdate=true} // fresh: just appeared, so it has no motion yet
+  update(dt){this.heads.fill.value=this.fill.value;this.heads_(1,2.5);const h=this.W*4*this.n;this.data.copyWithin(h,0,h);for(const a of this.A)a.update(dt);for(const a of this.A)if(a.fresh&&a.on){a.fresh=0;this.data.copyWithin(h+a.i*this.W*4,a.i*this.W*4,(a.i+1)*this.W*4)}this.tex.needsUpdate=this.ptex.needsUpdate=true} // fresh: just appeared, so it has no motion yet
   // who is drawn, and how finely. eyePos and tan in the space of the stage
   list(eye,tan,hiMax=9,sees){const S=this.A.filter(a=>a.on&&a.root&&(a.k.helm||this.heads.g[a.i]));for(const a of S)a.out=sees?sees(a):0;for(const a of S)a.d=eye.distanceTo(a.root)*tan;const V9=S.filter(a=>!a.out&&!a.k.helm).sort((a,b)=>a.d-b.d+((b.lead||0)-(a.lead||0))*1.2);V9.forEach((a,i)=>a.rank=i);const led=V9.some(a=>a.lead);const H=S.filter(a=>a.d<(a.hi?1.8:1.6)&&!a.lo&&!a.out&&(a.lead||!led)).sort((a,b)=>a.d-b.d+((b.lead||0)-(a.lead||0))*1.2).slice(0,hiMax);for(const a of S)a.hi=H.includes(a);let tris=0;
     for(const p of this.parts){let c=0;for(const a of S){if(p.sh?a.out>1||a.rank>10:a.out||(p.lod===0)!==a.hi)continue;p.ar.array[c++]=a.i}p.g.instanceCount=c;p.m.visible=c>0;p.ar.needsUpdate=true;tris+=c*p.tris}
@@ -362,7 +367,7 @@ export class Ceremony{
   // called every frame while people race: when the flag is out the human files are fetched and the faces of the podium, its staff and the front row are worked out, one a frame
   near(race){if(!this.crew||this.on||!race)return;if(this.race_!==race){this.race_=race;this.pr=0}if(race.state!=='flag'&&race.state!=='done')return;const c=this.crew;c.load();if(!c.human)return;
     const n=(race.order||[]).filter(k=>k.ft).length;if(c.heads.ready&&(!this.pr||n>=3&&this.pr<2)){this.pr=n>=3?2:1;c.soon_=[...race.order.slice(0,3).map(k=>this.drvO(k.drv)),...STAFF,...this.fanO(11)].map(o=>c.geneOf(o))}
-    c.todo.length=0;c.heads_()}
+    c.todo.length=0;c.heads_(1,2.5)}
   shot(t,name,f){this.shots.push({t,name,f})}
   cue(t,f){this.C.push([t,f])}
   // ---- after a heat: servicing park, helmets under the arm

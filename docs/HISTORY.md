@@ -2,6 +2,12 @@
 
 Times are New York time.
 
+## 2 January 2027 – 05:14: no more short stops when people come near the camera
+- On the owner's Mac the picture stood still for 50 to 110 ms now and then. The speed page now says which part of a picture took the time; it was always the people, never the graphics card: when somebody new came near the camera, the whole face was worked out in one picture (30 to 86 ms).
+- Now a face is worked out in some 70 small steps, 2.5 ms per picture at most (`Faces.work`, `making` in js/people.js; `Crew.heads_(n,ms)` in js/ceremony.js). Somebody at the edge shows the simple body for a few pictures longer. Five faces compared with the old way: byte for byte the same.
+- The shapes of heads and hair (once per race, about 70 ms) are made in steps too. Nobody works on faces of people who already left the picture.
+- Still to do: measure again on the owner's Mac.
+
 ## 2 January 2027 – 04:55: live commentary
 - Asked by the owner (event detection, audio-only commentary, memory, replaceable writers and voices); they said "Yes" to starting with these four. Team politics and the shows before and after the race come later.
 - Two commentators, sound only. One calls the race, the other explains and remembers. The engines go down while they speak. Silent in qualifying, tests and at more than 1.5 times speed.

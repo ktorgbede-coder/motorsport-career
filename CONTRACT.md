@@ -488,3 +488,7 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - Sockets: `WRITERS[key]()` needs `has(key)` and `compose(key,names,options)`; `VOICES[key](sound)` needs `ready`, `play(lines)` (length in seconds, 0 if it cannot) and `stop()`. Setting: Commentary, saved as `vkr.voice` (recorded, browser, off).
 - a/voice.mp3: 24 kbit mono, no bit reservoir, every clip a whole number of 72-byte frames; order: phrases of the book, then every surname in three tones (shouted, inside a sentence, end of a sentence). A new surname in js/families.js or js/career.js needs a new recording; until then lines with that name are not spoken.
 - Test: `test/cars2/talk.mjs <dir> <class> <track> <seed> <laps>` prints a whole race (SEASONS, ROUNDS, WET in the environment).
+
+## Nothing in a race may take long in one picture
+- Work that lasts more than about 3 ms is a generator with `yield`s and gets a budget per picture. Faces: `Faces.work(g,ms)` returns true when ready; `Crew.heads_(n,ms)` with ms works within the budget, without ms it finishes at once (loading screen, ceremonies with `finish(ms)`).
+- `#meter-<track>` names the slow part of each stop: `[karts 86 render 3]` is the time per part (`globalThis.__raw`), then the slowest passes, data sent, memory.
