@@ -28,7 +28,7 @@ const icon=n=>{const s=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true',class
 import {TASKS} from './seatday.js';import {CK,CS,isCar,classOf} from './carclass.js';import {TODAY,CMP} from './tyres.js';import {STOPS,tyreName} from './tyrestop.js';import {PRESSES} from './carpush.js';import {factoryRadio} from './factorypage.js';import {RaceTalk} from './pitwall.js';
 import {CLASSES} from './authority.js';
 import {SERIES} from './series.js';
-import {constructors} from './grandprix.js';
+import {constructors,insideBox} from './grandprix.js';
 // ---- from here: galaday.js, with names of its own
 const {gala}=(()=>{
 // The season gala: which prizes are given, in which order, and to whom. Only words and names; js/gala.js plays the evening on the stage.
@@ -329,6 +329,8 @@ export class HUD{
         else if(e.type==='formation')this.note('move','Formation lap','Cold tyres: drivers weave to warm them',null,7);
         else if(e.type==='boost'&&k===f&&!race.live&&this.queue.length<1)this.note('move','Overtaking boost',e.kind==='attack'?`${k.drv.last} presses the button to attack`:`${k.drv.last} presses the button to defend`,`${e.left} left`,3);
         else if(e.type==='call'&&!race.live)this.pitCall(race,k,e,f);
+        else if(e.type==='order'&&o)this.note('stw','Team orders',e.kind==='swap'?`${k.drv.team?.name||'The team'} asks ${k.drv.last} to let ${o.drv.last} past`:`${k.drv.team?.name||'The team'} asks ${k.drv.last} to stay behind ${o.drv.last}`,'',5);
+        else if(e.type==='orderback'&&!e.yes&&o)this.note('inc','Team orders',e.kind==='swap'?`${k.drv.last} does not move over for ${o.drv.last}`:`${k.drv.last} keeps racing ${o.drv.last}`,'',5);
         else if(e.type==='puncture'&&!race.live&&k&&(e.slow!==true||e.level>1)&&(k.pos<=12||k===f))this.note('inc','Puncture',`${this.name(k)}: the ${['front left','front right','rear left','rear right'][e.wheel]} tyre is flat`,'',4.2);
         else if(e.type==='debris'&&!race.live&&this.queue.length<2&&race.t-(this.debT??-99)>25){this.debT=race.t;this.note('inc','Yellow flag',`${{flap:'Part of a front wing',wing:'A front wing',cone:'A nose',rear:'A rear wing',nose:'A front fairing',pod0:'A side pod',pod1:'A side pod',tail:'A rear bumper'}[e.key]||'A wheel'} is on the track. The marshals fetch it`,'',4.2)}
         else if(e.type==='damage'&&e.part==='wing'&&e.level>1&&!race.live&&k&&!k.out)this.note('inc','Damage',`${this.name(k)} has lost the rear wing`,'',4.2);
@@ -427,7 +429,7 @@ export class HUD{
     if(!u){const w=two?null:this.career?.wc?.S?.d[a.drv.uid],key=w?a.drv.uid+'/'+this.career.V:null;if(this.carU!==key){this.carU=key;this.pDeal.replaceChildren();if(w)this.pDeal.append(this.carBrief(a.drv.uid,w))}}else this.carU=null;
     this.t10=0;this.profileLive(this.race)}
   // how long in this class, the last three seasons and the drivers this one has a history with
-  sinceTo(D,id){const c=this.career;D.append(sinceLine(c,id),seasons(c,id,3));if(c.relationships(id,1).length)D.append(el('b','rvt','Rivals and respect'),rivals(c,id,u=>this.menu?.see(u,true),2,1))}
+  sinceTo(D,id){const c=this.career;D.append(sinceLine(c,id),seasons(c,id,3));{const b=insideBox(c,id,u=>this.menu?.see(u,true));if(b)D.append(el('b','rvt','Inside the team'),b)}if(c.relationships(id,1).length)D.append(el('b','rvt','Rivals and respect'),rivals(c,id,u=>this.menu?.see(u,true),2,1))}
   // a driver of the car world: team, program, place in the championship, and the way to the full page
   carBrief(id,d){const c=this.career,D=el('div','p-deal'),x=c.wc.table(d.k,d.g),i=x.findIndex(q=>q.id===id),P=(t,b)=>{const p=el('p');p.append(el('b','',b+' '),t);D.append(p)};{const tm=c.wc.team(d),M=this.race.karts.filter(k=>k.drv.uid!==id&&k.drv.team?.name===this.race.karts.find(q=>q.drv.uid===id)?.drv.team?.name);P(tm,'Team');if(M.length)P(M.map(k=>`${k.drv.first} ${k.drv.last}`).join(', '),M.length>1?'Team mates':'Team mate')}P(d.pr!=null?c.programs[d.pr].name:'None','Junior program');P(d.p.length?`${i+1}${(i+1)%100>10&&(i+1)%100<14?'th':['th','st','nd','rd'][(i+1)%10]||'th'} with ${x[i].pts} points`:'First round of the season','Championship');D.append(el('b','rvt',TITLE(d)),teamViews(c,id,1,true));this.sinceTo(D,id);if(this.canVisit('car/'+id))D.append(this.btn('Visit the team','link',()=>this.visit('car/'+id,c.wc.team(d)),{title:'A look at the garage and the truck of the team'}));return D}
   duel(r,x,y,d){set(r.a,x);set(r.b,y);cls(r.a,'best',d>0);cls(r.b,'best',d<0);cls(r.a,'less',d<0);cls(r.b,'less',d>0)}

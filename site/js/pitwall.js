@@ -220,12 +220,20 @@ const RT={
  five:{Y:['Five laps to go. Keep it clean.','Five more. You can do this.'],G:['Five laps remaining.','Five to go. Everything you have left.']},
  lastlap:{Y:['Last lap! Everything now!','Last lap. Bring it home.'],G:['Last lap.','Final lap. Nothing silly.']},
  best:{Y:['Your best lap so far, {t}.','{t}! More of those.'],G:['{t}. Good lap.','Personal best, {t}.']},
+ ordg:{Y:['{x} is quicker behind you. Please let {x} through, on the next straight.'],G:['{x} is faster than you. Can you confirm you understood that message?','We need to swap the cars. Let {x} by, please. On the straight.','Let {x} past. That is an instruction.','Team order: {x} goes ahead. Lift where it is safe.']},
+ ordt:{Y:['We swap the cars. Stay close to {x}, you will get the place.'],G:['{x} has been told to let you by. Stay close.','We are swapping the cars. Be ready on the next straight.','{x} will give you the place. Use it.']},
+ ordh:{Y:['Stay where you are, please. Bring both cars home.'],G:['Hold position behind {x}. Both cars home, please.','No more racing with {x} today. Hold station.','Positions are frozen. Keep the gap to {x}.']},
+ ordq:{Y:['{x} has been told to stay behind you. Just bring it home.'],G:['{x} holds position behind you. Manage the car.','No threat from {x}. Team order.']},
+ ordy:{d:1,Y:['Okay. I do it.','Understood. But we talk about this later.'],G:['Understood.','Copy. I am not happy about it.','Yes. I heard you.','Fine. We speak after the race.']},
+ ordn:{d:1,Y:['No! I am the one in front!','Why? I did nothing wrong. No.'],G:['No. Tell {x} to overtake me.','Say again? I cannot hear you.','I am not slow. I stay where I am.','Ask me again after the race. No.']},
+ ordx:{Y:['{x} does not want to move. You have to do it yourself.'],G:['{x} is not moving over. You are on your own.','Negative from {x}. Race as you like.']},
+ ordz:{Y:['Thank you. That was big of you.'],G:['Thank you for that. We will not forget it.','Appreciated. Now push, {x} is no concern of yours.','Good teamwork. Thank you.']},
  win:{Y:['P1! P1! You have won it!','You did it! You won the race!'],G:['P1. Brilliant drive. Thank you.','That is the win. Superb job all day.']},wind:{d:1,Y:['Yes! YES! Thank you, everybody!'],G:['Yes, everybody! What a car today!']},
  pod:{Y:['P{p}! We are on the podium!'],G:['P{p}. Podium. Great job with the tyres.','P{p}. That is a podium, well deserved.']},
  endgood:{Y:['P{p}. {n} places better than the grid. Well done!'],G:['P{p}, from {q}. Strong race.']},endbad:{Y:['P{p}. Not our day. We talk later, come home.'],G:['P{p}. Difficult one. We will look at it.','P{p}. Thanks for keeping at it.']},end:{Y:['P{p}. Good solid race.'],G:['P{p}. Thank you. Pick up some rubber on the way in.','P{p} at the flag. Box when ready.']}};
 export const RADIO=RT;
 const WHEEL=k=>{const p=k.dmg?.punc||[0],i=p.indexOf(Math.max(...p));return['front left','front right','rear left','rear right'][i]};
-const TONE=CK==='gp'?['G']:CK==='cha'?['G','Y']:['Y'],PRI={wind:9,win:9,pod:9,endgood:9,endbad:9,end:9,sc:8,scin:8,go:8,undercut:8,cover:8,wornbox:8,last:8,safety:8,plan:8,fix:8,slow:7,out:7,punc:9,puncd:8,rwing:8,dmgd:7,dmg:6,hitd:7,spind:7,pass:7,lead:7,lost:6,lastlap:8,five:6,up:6,down:6,same:5,warn:6,blue:6,check:5,half:4,form:4};
+const TONE=CK==='gp'?['G']:CK==='cha'?['G','Y']:['Y'],PRI={ordg:8,ordt:8,ordh:8,ordq:5,ordy:8,ordn:8,ordx:7,ordz:7,wind:9,win:9,pod:9,endgood:9,endbad:9,end:9,sc:8,scin:8,go:8,undercut:8,cover:8,wornbox:8,last:8,safety:8,plan:8,fix:8,slow:7,out:7,punc:9,puncd:8,rwing:8,dmgd:7,dmg:6,hitd:7,spind:7,pass:7,lead:7,lost:6,lastlap:8,five:6,up:6,down:6,same:5,warn:6,blue:6,check:5,half:4,form:4};
 export class RaceTalk{
   constructor(race){this.r=race;this.n=0;this.last=-20;this.box=[];this.used=[];this.at={};this.f=null}
   say(code,v={},key=code,gap=1e9){const t=this.r.t,q=this.at[key];if(q!=null&&t-q<gap*(gap<100?1+.8*(this.cn?.[key]||0):1))return;this.box=this.box.filter(b=>b.key!==key);this.box.push({code,v,key,t,gap,p:PRI[code]||3})}
@@ -237,6 +245,7 @@ export class RaceTalk{
       else if(e.type==='contact'&&(me||e.other===k.id)&&(e.force||0)>1.5&&e.by!==k.id&&X)this.say('hitd',{x:X},'hit',40);
       else if(!me)continue;
       else if(e.type==='call'&&e.why==='tyres')this.say({puncture:'punc',undercut:'undercut',cover:'cover',worn:'wornbox',last:'last',safety:'safety'}[e.reason]||'plan',{t:CMP[e.to]?.name||'New',w:WHEEL(k)},'box',5);else if(e.type==='call'&&e.why==='repair')this.say(e.part==='tyre'?'punc':'fix',{w:WHEEL(k)},'box',5);
+      else if(e.type==='order'&&X)this.say(me?e.kind==='swap'?'ordg':'ordh':e.kind==='swap'?'ordt':'ordq',{x:X},'ord',5);else if(e.type==='orderback'&&X){if(me)this.say(e.yes?'ordy':'ordn',{x:X},'orda',5);else if(!e.yes&&e.kind==='swap')this.say('ordx',{x:X},'orda',5)}else if(e.type==='gaveway'&&me&&X)this.say('ordz',{x:X},'orda',5);
       else if(e.type==='puncture')this.say('puncd',{w:['front left','front right','rear left','rear right'][e.wheel]},'puncd',90);
       else if(e.type==='damage'&&e.part==='wing')this.say('rwing',{},'dmg',60);
       else if(e.type==='pitstop'&&e.slow)this.slow=t;else if(e.type==='pitout'&&e.why==='tyres')this.say(this.slow&&t-this.slow<30?'slow':'out',{t:(k.ty?.c?.name||'tyre').toLowerCase()},'out',10);

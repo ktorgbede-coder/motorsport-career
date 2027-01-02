@@ -489,6 +489,12 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - a/voice.mp3: 24 kbit mono, no bit reservoir, every clip a whole number of 72-byte frames; order: phrases of the book, then every surname in three tones (shouted, inside a sentence, end of a sentence). A new surname in js/families.js or js/career.js needs a new recording; until then lines with that name are not spoken.
 - Test: `test/cars2/talk.mjs <dir> <class> <track> <seed> <laps>` prints a whole race (SEASONS, ROUNDS, WET in the environment).
 
+## Team politics (2 January 2027)
+- Everything is in js/grandprix.js below "team politics" (the game may hold 512 files, so it has no file of its own). State `wc.S.pol={s,t,b,n}`: t per team "gp0/3" [number one, since round, orders this season, equal treatment promised, round of the last order], b per driver [trust 0-100, warnings, round, team], n the list for the pages (180 at most).
+- `politics(w,r)` after every round; `simOrders` changes places of a race nobody watched; `wallPlan` goes into the session as `pol`; `Wall2` gives the orders in a watched race (events `order`, `orderback`, `gaveway`); `seenRace` writes them into the day (`od`) and `seenOrders` into the career.
+- A car with `k.give=<id>` lets that car past on the straights, one with `k.stay=<id>` does not attack it (js/carbrain.js). A race without `pol` must stay identical: compare the print of `node orders.mjs <dir> 3 5 off`.
+- `ORDERS` is how much a class uses them. Tests: test/cars2/politics.mjs, orders.mjs, polui.cjs.
+
 ## Nothing in a race may take long in one picture
 - Work that lasts more than about 3 ms is a generator with `yield`s and gets a budget per picture. Faces: `Faces.work(g,ms)` returns true when ready; `Crew.heads_(n,ms)` with ms works within the budget, without ms it finishes at once (loading screen, ceremonies with `finish(ms)`).
 - `#meter-<track>` names the slow part of each stop: `[karts 86 render 3]` is the time per part (`globalThis.__raw`), then the slowest passes, data sent, memory.

@@ -1,4 +1,4 @@
-# key [hot]  | one line of commentary per row. {a} {b}: drivers ( ! = shouted, , = flowing ). >> = the second commentator answers.
+# key [hot]  | one line of commentary per row. {a,} {b,}: drivers ( ! = shouted, , = flowing ). >> = the second commentator answers.
 @start hot
 Lights out! And away we go!
 Lights out! We're racing!
@@ -254,6 +254,41 @@ Across the line! {a!} Wins!
 @m_rival
 >> There's no love lost between these two.
 >> These two are proper rivals. You could feel it on the grid this morning.
+@tmorder
+Team orders! {a,} has just been told to move over. >> That's never a nice message to get. Let's see what happens now.
+The pit wall wants to swap the two cars. {a!} Has to give up the place. >> They think the car behind is quicker. The numbers say yes. The heart says no.
+{a,} is being asked to let {b,} go by. >> And now we wait. You can almost hear the silence on the radio.
+@orderhold
+Hold position, says the pit wall. No more fighting between these two. >> They want both cars home. I understand it. I don't have to like it.
+{a,} has been told to stay behind {b,} >> That'll be a long drive to the flag.
+@orderok
+{a,} moves over, and there goes {b,}
+And there's the swap, just as the team wanted. >> Very professional. But there'll be a conversation about that tonight.
+{a,} lifts, and the place is gone. >> The team will remember that. At least, that's what they always say.
+@orderno
+{a,} is not moving over! >> Well, well. The team boss won't enjoy that.
+The order was clear, and so is the answer. {a,} stays in front! >> I've seen friendships end over less than that.
+No way through! {a,} Stays in front of {b,}  >> There's going to be a very long meeting after this.
+@orderbroke
+{a,} was told to hold position, and has no intention of doing it! >> You don't tell a racing driver to stop racing. Good luck to the pit wall.
+@m_one
+>> Same team, but only one of them is the number one. Keep an ear on the radio.
+>> One of these two gets the new parts first. The other one knows it, believe me.
+@m_order
+>> There was an order between these two not long ago, and it was ignored. I don't think they've had dinner together since.
+>> They share a garage, but they don't share much else at the moment.
+@h_warned
+>> There's pressure here. The team has had a serious word about the results.
+>> The boss wants more, and has said so out loud. Every place counts today.
+@h_last
+>> This could be one of the last chances to keep that seat.
+>> The team has started to make phone calls. That tells you everything.
+@h_one
+>> The whole team works around this car now. Number one, no discussion.
+@h_two
+>> Officially there's no number two in that team. Ask the mechanics, and they'll smile at you.
+@h_loved
+>> The team boss wouldn't swap this driver for anybody. You can hear it every time they speak.
 @m_mates
 >> And they drive for the same team. Somebody on that pit wall is holding their breath.
 >> Team mates. The one rule is don't touch each other. Let's see.

@@ -2,6 +2,15 @@
 
 Times are New York time.
 
+## 2 January 2027 – 05:48: team politics in the car classes
+- Asked by the owner on 2 January ("Dynamic rivalries and team politics", answered "Yes" to the plan). Team principals now have a way of running a team (round its faster driver, by the points, or fair to both) and trust each driver more or less. Expected and real places, the team mate and team orders move that trust.
+- Number one: from round three a team in GP Prospect, GP Challenger and Grand Prix may put one driver first. In 12 tested seasons 4 to 9 of 10 Grand Prix teams had one. Equal treatment comes back when the other one leads on points.
+- Team orders in the race: let the team mate past, or hold position. The driver follows or refuses; the car really lifts on the next straight. Rare on purpose: one in five tested Grand Prix races (30 to 52 laps). Without orders a race is the same as before to the last digit.
+- Seats at risk: warning, last warning, out at the end of the season. The number of drivers who leave Grand Prix stays the same (2.79 a season in 14 tested seasons, before and after).
+- The agent: what to do about orders (follow, refuse, the driver decides), ask for equal treatment, ask to be put first, complain about an order, ask what has to get better, praise the team. One talk per race weekend; it can fail and cost trust.
+- To see on the driver pages (My drivers, Trust and contract; Scouts; the panel in the race), on the team pages and under News, "In the garages". New radio messages, 39 new recorded lines for the commentators.
+- Team politics have no orders in National and Regional cars, and nothing in karts.
+
 ## 2 January 2027 – 05:14: no more short stops when people come near the camera
 - On the owner's Mac the picture stood still for 50 to 110 ms now and then. The speed page now says which part of a picture took the time; it was always the people, never the graphics card: when somebody new came near the camera, the whole face was worked out in one picture (30 to 86 ms).
 - Now a face is worked out in some 70 small steps, 2.5 ms per picture at most (`Faces.work`, `making` in js/people.js; `Crew.heads_(n,ms)` in js/ceremony.js). Somebody at the edge shows the simple body for a few pictures longer. Five faces compared with the old way: byte for byte the same.

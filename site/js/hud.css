@@ -319,3 +319,6 @@
 .hud .settings,.settings.panel{z-index:9}
 
 .p-go{display:flex;gap:.6em;padding:.55em .8em .55em 1em;border-bottom:1px solid var(--line)}.p-go[hidden]{display:none}.hud .p-go button{flex:1;height:2.3em;border-radius:3px;background:var(--plate);color:#111;font-weight:700}.hud .p-go button:hover{filter:brightness(1.1)}.p-who.lk b,.p-who.lk .p-team{cursor:pointer}.p-who.lk .p-ovr b{cursor:default}.p-who.lk>div:not(.p-ovr)>b:hover,.p-who.lk .p-team:hover{text-decoration:underline}
+
+/* inside the team: boss, trust, number one, orders (grandprix.js) */
+.gpl{max-width:900px}.gpl p{margin:6px 0 0;line-height:1.4}.gplt{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin:10px 0 0;max-width:460px}.gplt i{height:8px;background:#ffffff2a;position:relative}.gplt i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:#5fd08a}.gplt.lo i::after,.gpl .gplw::before{background:#e5484d}.gpl .gplw{font-weight:700}.gpl ul{margin:8px 0 0;padding-left:18px;line-height:1.4}.gpls{color:var(--dim)}

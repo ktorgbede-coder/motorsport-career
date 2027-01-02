@@ -7,6 +7,7 @@ Last updated 2 January 2027, 04:55 New York time. `main` holds what is live, `ne
 | Area | What you can do |
 |---|---|
 | Grand Prix passing | Real pace gaps, tyres that count, attacks that are started to be finished; 41 to 169 passes depending on the circuit |
+| Team politics | Number one drivers, team orders that can be refused, seats at risk, talks with the team principal. Cars only |
 | Live commentary | Two voices, sound only, in every race; they know rivals, champions, rookies and winning runs. Setting: Commentary |
 | Passing in F4 to GP Challenger | Attackers keep their own lane beside the other car; a quarter fewer lifts well before the corner |
 | Helmets and uniforms | Ten more helmet painters with thirty designs; printed team uniforms for drivers and crews in every class |

@@ -264,5 +264,9 @@ Points, "All champions" lists the first three of every series of a season: the s
 ## When a family runs out of money
 A family without a team pays for the season itself. Sponsors, your backing and sometimes luck fill the gap; an engine failure or lost work opens it. With too little money a driver stays at home for single rounds, or the season ends early. For your own drivers the pit lane panel tells you before the round, and you can pay that round yourself. After two rounds at home and with no help, a family may give up at the end of the season.
 
+## Inside the team
+In the car classes every team has a principal with a way of working and an opinion about each driver. Good results against the strength of the car, and beating the team mate, raise the trust; refused orders cost it. A team may name a number one. In GP Prospect, GP Challenger and Grand Prix the pit wall may then ask the other driver to move over or to hold position, and the driver may say no. Two warnings and still no results, and the seat is gone at the end of the season.
+For your own drivers, My drivers, Trust and contract shows all of it. There you choose what the driver does with an order, and once per race weekend you can talk to the principal: for equal treatment, for the first place in the team, against an order, or about what has to get better. It can fail.
+
 ## Commentary
 Two commentators speak during every race, sound only. The first calls what happens, the second explains it and remembers: who crashed with whom, who fought for a title, who is new in the class, who won last time. They follow the whole race and pay more attention to the front, to your drivers and to the driver you watch. They say nothing in qualifying and tests. Settings, Commentary: On, Browser voice or Off.

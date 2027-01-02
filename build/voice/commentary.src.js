@@ -53,11 +53,12 @@ export const factsOf=(c,race,k)=>{const u=k.drv.uid,s=race.session;if(!c||!u||!s
   if(run>1)o.push('h_streak2');else if(run===1)o.push('h_won');if(past[0]?.champion)o.push('h_champ');if(now.some(r=>r.place&&r.place===s.place&&r.pos===1))o.push('h_here');if(R.rookie&&R.total>1)o.push('h_rookie');
   if(now.length>3&&!now.some(r=>r.pos<=3))o.push('h_dry');if(now.length>2&&!wins&&now.filter(r=>r.pos<=3).length>1)o.push('h_near');
   if(k.drv.mine||c.ag?.has?.(u))o.push('h_mine');if((a?.driver?.potential||d?.pot||0)>=88&&(k.drv.age||99)<21)o.push('h_talent');if(a?.program!=null)o.push('h_junior');
+  const I=c.wc?.inside?.(u);if(I?.warn>1)o.push('h_last');else if(I?.warn)o.push('h_warned');if(I?.one==='me')o.push('h_one');else if(I?.one)o.push('h_two');if(I?.trust>80)o.push('h_loved');
   const ages=s.entries.map(e=>e.age||0).sort((x,y)=>x-y),age=k.drv.age;if(age&&age>=ages[ages.length-1]&&age>ages[ages.length>>1]+2)o.push('h_old');if(age&&age<=ages[0]&&age<ages[ages.length>>1]-1)o.push('h_young');
   if(race.wet>.3&&(k.drv.stats?.wet||0)>=88)o.push('h_wet');if(!past[0]?.champion&&past.some(r=>r.champion))o.push('h_title');if(R.here>3)o.push('h_years');if(globalThis.VKR_CAR&&past.some(r=>r.kind==='kart'&&!r.away&&r.pos&&r.pos<6))o.push('h_kart');
   for(const[q,f]of[['overtaking','h_pass'],['defending','h_def'],['tyres','h_tyre']]){const v=k.drv.stats?.[q]||0;if(v>=70&&s.entries.filter(e=>(e.stats?.[q]||0)>=v).length<3)o.push(f)}
   o.noWin=!wins&&!past.some(x=>x.wins&&x.at===R.rows[0].at);return o};
-export const betweenOf=(c,a,b)=>{const u=a.drv.uid,w=b.drv.uid;if(a.drv.team?.name&&a.drv.team.name===b.drv.team?.name&&globalThis.VKR_CAR)return'm_mates';if(!c||!u||!w)return null;
+export const betweenOf=(c,a,b)=>{const u=a.drv.uid,w=b.drv.uid;if(a.drv.team?.name&&a.drv.team.name===b.drv.team?.name&&globalThis.VKR_CAR){const i=c?.wc?.inside?.(u);return i?.sour?'m_order':i?.one?'m_one':'m_mates'}if(!c||!u||!w)return null;
   const k=u<w?u+'|'+w:w+'|'+u,r=c.R?.get?.(k),q=c.wc?.S?.rl?.[k];if(!r&&!q)return null;const H=q?q[5]:r.hist||[],heat=q?q[0]:r.heat||0,has=k=>H.find(h=>h[3]===k);
   for(const k of['gone','title','win','swaps','hits'])if(has(k))return'm_'+k;if(heat>=35)return'm_rival';if(has('reunion')&&globalThis.VKR_CAR)return'm_reunion';return has('clean')?'m_clean':null};
 
@@ -80,9 +81,12 @@ export class Director{constructor(sound,o={}){this.s=sound;this.o=o;this.kind={v
   hear(r){const E=r.events,K=this.K;if(r.state!==this.st){if(this.st==='grid'||this.st==='roll'||this.st==='form')if(r.state==='race'){this.go=this.t;this.q=[];this.say('start',{},100);if(r.karts.length>9)this.say('turn1',{},62,{wait:3,span:7})}this.st=r.state}
     for(;this.i<E.length;this.i++){const e=E[this.i],a=K.get(e.id),b=K.get(e.other),x={a:a&&a.drv.last,b:b&&b.drv.last},w=a?this.weight(a):0;
       switch(e.type){
-      case'overtake':{if(!a||!b||r.state!=='race')break;this.changes.push([this.t,a.id,b.id]);const early=this.t-(this.go??-99)<22;if(a.pos===1){this.say(early?'steal':'lead',x,early?93:96,{more:this.between(a,b)||1});break}if(early){if(a.pos<4&&w>10)this.say('pass',x,38+w*.3,{solo:true,span:3});break}
+      case'overtake':{if(!a||!b||r.state!=='race')break;this.changes.push([this.t,a.id,b.id]);const early=this.t-(this.go??-99)<22;if(b.give===a.id)break;if(a.pos===1){this.say(early?'steal':'lead',x,early?93:96,{more:this.between(a,b)||1});break}if(early){if(a.pos<4&&w>10)this.say('pass',x,38+w*.3,{solo:true,span:3});break}
         if(b.out||b.spin||b.stop||a.stop)break;const back=this.changes.some(c=>c[1]===b.id&&c[2]===a.id&&this.t-c[0]<25),key=back?'back':a.pos===3?'podium':e.mistake?'gift':e.forceful?'force':this.how(a,b);
         this.say(key,x,(a.pos===3?64:40)+w+(back?8:0),{more:back?null:this.between(a,b)||(w>12?1:null)});break}
+      case'order':if(a&&b)this.say(e.kind==='swap'?'tmorder':'orderhold',x,66+w*.3,{wait:1.5,span:12});break;
+      case'orderback':if(a&&b&&!e.yes)this.say(e.kind==='swap'?'orderno':'orderbroke',x,74+w*.3,{wait:3,span:12});break;
+      case'gaveway':if(a&&b)this.say('orderok',x,70+w*.3,{span:9});break;
       case'contact':if(b&&e.force>2.6&&w+this.weight(b)>12&&this.cool('hit'+Math.min(e.id,e.other),20))this.say('contact',x,46+w*.6,{more:this.between(a,b)});break;
       case'spin':this.say('spin',x,52+w);break;
       case'off':if(w>6&&this.cool('off'+e.id,40))this.say('off',x,30+w*.8);break;

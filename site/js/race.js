@@ -6,7 +6,7 @@ import {track as T,HALF} from './track.js';
 import {KERBS,PIT,POSTS,BIG,RUN,STREET} from './surface.js';import {carBrain,LEN as CLEN} from './carbrain.js';import {formUp} from './formup.js';import {Ride} from './scooter.js';
 import {pitRace,bend} from './pitstop.js';import {pitWalls,NATIONAL} from './pitwall.js';import {fit,TY,STINT} from './tyres.js';import {tyreStops} from './tyrestop.js';import {safety} from './safety.js';
 import {decide,classify} from './stewards.js';import {styleOf,slipsOf,rungOfKey} from './style.js';
-import {choose,fxOf,model} from './gpconcept.js';import {LOOK as GPL} from './gpteams.js';
+import {choose,fxOf,model} from './gpconcept.js';import {Wall2} from './grandprix.js';import {LOOK as GPL} from './gpteams.js';
 import {charge,banked,Body,collide,HIT,LINES,WALLD,groundOff,profile,muRoad,H,M,G,CGZ,WB,AP,BRK,GEARS,KZ,CAR,RF,RR} from './physics.js';
 // ---- from here: blocked.js, with names of its own
 const {blocking}=(()=>{
@@ -300,6 +300,7 @@ export class Race{
     this.order=this.karts.slice();this.ahead=new Int8Array(n*n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)this.ahead[i*n+j]=i<j?1:0; // indexed by grid slot
     this.road=this.karts.slice();this.hitT=new Float32Array(n*n).fill(-99);this.hitF=new Float32Array(n*n);this.outs=0;this.inn=[];this.secB=[0,0,0];this.pit=live?{green:false}:null;this.pw=0;this.look=0;this.told={};this.edge=[];this.E1=E1;this.files=0;if(CAR){for(const k of this.karts){k.calls=[];k.call=k.stop=null;k.fixing=0}this.garages()}this.haz=[];this.zones=[];this.recs=[];this.debris=[];this.jobs=[];this.R4=rng(seed*8269+41);this.posts=POSTS.map(()=>null);this.R3=rng(seed*4513+29);this.result=null;this.provisional=null;this.stewards=null;this.R2=rng(seed*6007+5);
     // what happened between two drivers in earlier races: heat 0..1, respect 0..1
+    if(CAR&&o0.pol?.length)this.pol=new Wall2(this,o0.pol,this.seed);
     if(o0.relations)for(const a of this.karts){a.rel=null;for(const b of this.karts){if(a===b)continue;const u=a.drv.uid,w=b.drv.uid,x=o0.relations[u<w?u+'|'+w:w+'|'+u]||o0.relations[Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id)];if(x&&(x.heat||x.respect))(a.rel??=[])[b.i]={h:cl((x.heat||0)/100,0,1),r:cl((x.respect||0)/100,0,1)}}}
     // a chain sometimes gives up on its own, more often in the rain
     for(const k of this.karts){const q=k.q,p=this.R2(),x=(live?0:.036)*Math.exp(.8*q.ag-.45*(k.drv.stats.consistency-78)/20-.45*q.exp),b=k.b;k.lane0=b.d;k.laneX=0;k.wideP=Math.min(HALF===4.5&&!PRECISE?9:.3,.17*Math.exp(1.7*Math.min(q.ag,.8)-.35*(k.drv.stats.consistency-78)/20-.2*q.exp))*(live?.35:1)*(1-.3*wet);
@@ -717,7 +718,7 @@ const gs=this.t-ta,hu=k.hunt&&k.zone===zi&&this.t>8,des=Math.max(k.ran+((hu?.140
   score(){const K=this.karts,n=K.length,dt=STEP*H;if(this.state==='grid')return;for(const k of this.recs)if(k.rec.tick(this,dt))k.rec.work='done';this.litter(dt);if(this.state==='done'){for(const k of K){k.incT-=dt;k.hitT-=dt;if(!k.rail){k.inTurn=Math.abs(at(K1,k.b.dist+k.b.vf*.35))>.012||Math.abs(at(K1,k.b.dist))>.012;this.arm(k,dt)}else if(k.gesture)k.gesture=k.gest=0}return}
     // yellow flags: a kart that has spun or stopped on the road, seen from well before it
     this.haz.length=0;if(this.t>12)for(const k of K)if(k.park?k.solid:Math.abs(k.b.d)<HALF+1.4&&(k.spin>.25||k.b.vf<4.5||k.out&&k.b.vf<11))this.haz.push(k.b.s);
-    if(CAR){this.pitWall();this.scTick(dt)}if(this.qs)this.qTick(dt);
+    if(CAR){this.pitWall();this.scTick(dt);this.pol&&this.pol.tick(dt)}if(this.qs)this.qTick(dt);
     for(const k of K){if(k.rail&&k.rail!=='thru'){k.incT-=dt;k.hitT-=dt;k.gesture=k.gest=0;continue}const di=k.b.dist-CGZ;if(!k.rail)this.ageing(k,dt);k.incT-=dt;k.hitT-=dt;k.inTurn=Math.abs(at(K1,k.b.dist+k.b.vf*.35))>.012||Math.abs(at(K1,k.b.dist))>.012;if(!k.rail)this.arm(k,dt);if(!k.fin)k.momentum+=(50-k.momentum)*dt*.0014;
       while(k.tq*GAPQ<=di&&k.tq<k.times.length)k.times[k.tq++]=this.t;
       const lp=Math.max(0,Math.floor(di/L)+1);

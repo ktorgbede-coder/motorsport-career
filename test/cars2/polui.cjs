@@ -1,0 +1,8 @@
+// pictures of every page that shows team politics. node polui.cjs <dir> <out>
+const{chromium}=require('playwright');const[,,dir='car59',out='/tmp/w/pol']=process.argv;(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:1280,height:800}});p.on('pageerror',e=>console.log('ERR',e.message.slice(0,300)));p.on('console',m=>/error|warning/.test(m.type())&&console.log('C',m.text().slice(0,200)));
+await p.goto(`http://localhost:8124/${dir}/index.html?manual&nojoin&q=low&px=.5&seed=5&track=serraalta&class=gp&w=day&gl`);await p.waitForFunction('window.__ready||window.__err',null,{timeout:400000});
+const id=await p.evaluate(()=>{__g.hud.begin(false);const M=window.M=__g.hud.menu,c=M.c,a=c.ag;a.make();a.S.money=9e6;a.S.hs={z:4,st:[],by:{},low:0,h:[]};a.S.rep=90;for(let i=0;i<4;i++)c.playRound();const t=c.wc.S.pol.t,two=c.wc.field('gp').filter(([u,d])=>t['gp0/'+d.t]?.[0]&&t['gp0/'+d.t][0]!==u).map(x=>x[0]);for(const u of two)a.sign(u);c.playRound();M.open('home');return a.ids});console.log(id);
+const shot=async(n,f)=>{await p.evaluate(f).catch(e=>console.log(n,e.message.slice(0,300)));await p.waitForTimeout(500);await p.evaluate(()=>{const E=[...M.sh.querySelectorAll('.gpl,h2,h3')].find(e=>/Inside the team|In the garages/.test(e.textContent));E?.scrollIntoView({block:'center'});const s=E?.closest('[class]')});await p.waitForTimeout(250);await p.screenshot({path:`${out}_${n}.png`});console.log(n)};
+await shot('driver',()=>{M.s.tab='trust';M.go('drivers',{me:M.c.ag.ids[0]})});await shot('reply',()=>{const b=M.sh.querySelectorAll('.gpla .btn')[0];b.click()});
+
+await b.close()})().catch(e=>{console.log('X',e.message.slice(0,500));process.exit(1)})
