@@ -1,3 +1,4 @@
+import{Director}from'./commentary.js';
 // Race sound. Everything is synthesised: no audio files.
 //
 //  1. Banks: a small physical model of a 125 cc two-stroke (cylinder blowdown -> expansion chamber waveguide ->
@@ -590,22 +591,18 @@ function banks(){
 }
 
 const NONE={},chainOf=c=>c&&typeof c==='object'?chainOf(c.slip??c.slipping??0):typeof c==='string'?/slip/i.test(c)?1:0:c===true?1:num(c);
-const BUS=.55,START='Lights out! And away we go!',WINS=['varga','brandt','mensah','ferrante','lindqvist','diallo','marchand','takeda','whitlock','reyes','keller','nair','odowd','novak'];
-const norm=t=>String(t).normalize('NFD').replace(/[^a-zA-Z ]/g,'').toLowerCase().trim();
-let CLIPS=null; // compressed bytes, fetched once
-const clips=()=>CLIPS||(CLIPS=Promise.all(['start','win'].map(n=>fetch(new URL(`../a/voice_${n}.mp3`,import.meta.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null))));
-let VOICE;const pickVoice=S=>{if(VOICE)return VOICE;const L=(S.getVoices()||[]).filter(v=>/^en/i.test(v.lang)),score=v=>(/premium|enhanced|siri|natural/i.test(v.name)?40:0)+(/daniel|arthur|oliver|serena|google uk english male/i.test(v.name)?30:0)+(/en.gb/i.test(v.lang)?8:0)+(v.localService?4:0)-(/eloquence|compact|albert|bad news|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|good news|fred|junior|ralph/i.test(v.name)?60:0);return VOICE=L.sort((a,b)=>score(b)-score(a))[0]||null};
+const BUS=.55;
 const cl=(x,a,b)=>x<a?a:x>b?b:x,num=(x,d=0)=>Number.isFinite(x)?x:d;
 const MODE={tv:0,chase:1,onboard:2,helmet:3,heli:4};
 
 export class Sound{
   static force={worker:'',host:''};                 // tests can force a fallback
-  constructor(){this.on=true;this.vol=1;this.ctx=null;this.ready=null;this.post=null;this.host='';this.race=null;this.ei=0;this.pp=null;this.cam=null;this.ms=0;this.testTime=null;this.wh=[];this.line=null;this.bk=banks();clips();try{const S=globalThis.speechSynthesis;S?.getVoices();S?.addEventListener?.('voiceschanged',()=>{VOICE=undefined},{once:true})}catch{}}
+  constructor(){this.on=true;this.vol=1;this.ctx=null;this.ready=null;this.post=null;this.host='';this.race=null;this.ei=0;this.pp=null;this.cam=null;this.ms=0;this.testTime=null;this.wh=[];this.com=new Director(this,Sound.talk||{});try{const v=localStorage.getItem('vkr.voice');if(v)this.com.kind.voice=v}catch{}this.bk=banks()}
   // Call from a click. Resolves when the audio path is up (engines fade in once the banks are rendered).
   start(ctx){
     if(this.ready){this.ctx.resume?.().catch(()=>{});return this.ready}
     const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!ctx&&!AC)return this.ready=Promise.resolve(false);
-    const c=this.ctx=ctx||new AC({latencyHint:'interactive'});
+    const c=this.ctx=ctx||new AC({latencyHint:'interactive'});this.com.warm();
     if(!ctx){c.resume?.().catch(()=>{});this._vis=()=>{if(document.visibilityState==='hidden')c.suspend().catch(()=>{});else if(this.on)c.resume().catch(()=>{})};document.addEventListener('visibilitychange',this._vis);addEventListener('pointerdown',this._vis)}
     return this.ready=this._graph(c).then(()=>true).catch(e=>{console.warn('sound off:',e);return false})}
   async _graph(c){
@@ -630,7 +627,7 @@ export class Sound{
     const glue=k(c.createDynamicsCompressor(),{threshold:-21,knee:14,ratio:2.6,attack:.012,release:.22}),lim=k(c.createDynamicsCompressor(),{threshold:-5,knee:3,ratio:20,attack:.001,release:.09});
     const trim=k(c.createGain(),{gain:Sound.LEVEL}),clip=c.createWaveShaper(),cu=new Float32Array(4097);for(let i=0;i<4097;i++){const x=(i-2048)/2048*2,a=Math.abs(x);cu[i]=Math.sign(x)*(a<.75?a:.75+.21*Math.tanh((a-.75)/.21))}clip.curve=cu;const pre=k(c.createGain(),{gain:.5});N.push(clip);
     const out=this.out=k(c.createGain(),{gain:this.on?this.vol*this.vol:0});
-    dry[0].connect(bus,dry[1]);send[0].connect(cv,send[1]);cv.connect(bus);bus.connect(low);low.connect(air);air.connect(glue);glue.connect(lim);lim.connect(trim);trim.connect(pre);this.vbus=trim;clips().then(async b=>{const d=await Promise.all(b.map(x=>x?c.decodeAudioData(x.slice(0)).catch(()=>null):null));this.clips={start:d[0],win:d[1]};this.clipsReady=true});pre.connect(clip);clip.connect(out);out.connect(c.destination);
+    dry[0].connect(bus,dry[1]);send[0].connect(cv,send[1]);cv.connect(bus);bus.connect(low);low.connect(air);air.connect(glue);glue.connect(lim);lim.connect(trim);trim.connect(pre);this.vbus=trim;pre.connect(clip);clip.connect(out);out.connect(c.destination);
     // banks: hand over what exists, then the rest as it arrives. They are copied, so a second Sound can reuse them.
     for(const m of this.bk.list)this.post(m);this.bk.subs.add(this._sub=m=>this.post(m));this.post({k:'on',v:this.on?1:0})}
   // the bell of the small screens: something has happened to a driver of the viewer in another race
@@ -643,10 +640,10 @@ export class Sound{
   _ev(e,o){this.post({k:'e',e,t:this.testTime||0,...o})}
   update(dt,q){
     if(!this.post||!q||!q.race)return;const T0=performance.now(),{race,director:dir,camPos:c,camFwd:f,camUp:u,W}=q,K=race.karts||[],n=Math.min(KN,K.length);dt=num(dt);
-    if(!(dt>0)){if(this.line&&(this.still=(this.still||0)+1)>2)this.hush();return} // paused: the core fades the karts out by itself
-    this.still=0;
+    if(!(dt>0)){this.com.update(race,0);return} // paused: the core fades the karts out by itself
+    this.com.update(race,dt/(q.speed||1),{speed:q.speed});
     let cut=!!(dir&&dir.cut)||!this.cam;
-    if(race!==this.race){if(this.race)this.hush();if(this.cerOn){this.cerOn=false;this._ev('cer',{c:'clear'})}this.race=race;this.rubs=this.ch0=this.cht=this.dead=null;this.ei=Math.max(0,num(race.t)>1?(race.events||[]).length:0);this.pp=null;this.wh=[];this.st=race.state;this.ord=null;cut=true;this.gone=race.state&&race.state!=='grid'}
+    if(race!==this.race){if(this.cerOn){this.cerOn=false;this._ev('cer',{c:'clear'})}this.race=race;this.rubs=this.ch0=this.cht=this.dead=null;this.ei=Math.max(0,num(race.t)>1?(race.events||[]).length:0);this.pp=null;this.wh=[];this.st=race.state;this.ord=null;cut=true;this.gone=race.state&&race.state!=='grid'}
     const F=new Float32Array(HEAD+n*KF),fo=dir&&dir.focus,foc=fo?K.indexOf(fo):-1;
     const mode=MODE[dir&&dir.mode]??0;if(mode!==this.mode&&this.mode!==undefined)cut=true;this.mode=mode;
     // camera, with velocity from its own motion
@@ -685,8 +682,8 @@ export class Sound{
       if(!near&&u.t>.10){L.splice(q,1);continue}
       const g=u.a*cl(.45+rv*.25,0,1.15)*(1-cl((u.t-.3)/.2,0,1));if(g>F[A+16]){F[A+16]=g;F[A+17]=rv}if(g*.6>F[B+16]){F[B+16]=g*.6;F[B+17]=rv}}}
   _events(race,K){
-    if(this.st==='grid'&&race.state==='race'&&!this.gone){this.gone=true;if(race.announce!==false)this.say(START,.12);this._ev('cheer',{a:.22,d:1.4})}
-    if((race.state==='flag'||race.state==='done')&&this.st==='race'){this._ev('cheer',{a:.42,d:4});const w=K.find(k=>k.pos===1);if(race.announce!==false&&w&&w.drv&&w.drv.last)this.say(w.drv.last+' takes the win!',1.1)}
+    if(this.st==='grid'&&race.state==='race'&&!this.gone){this.gone=true;this._ev('cheer',{a:.22,d:1.4})}
+    if((race.state==='flag'||race.state==='done')&&this.st==='race'){this._ev('cheer',{a:.42,d:4});}
     this.st=race.state;
     const E=race.events;if(!E)return;if(this.ei>E.length)this.ei=0;let b=0,c=0;
     for(;this.ei<E.length;this.ei++){const e=E[this.ei],i=K.findIndex(k=>k.id===e.id),p=i>=0?K[i].pos:9;
@@ -702,21 +699,11 @@ export class Sound{
   // ---- podium ceremony: e = {t, type, ...}, see js/ceremony.js. Engines stay off after it until a new race starts.
   ceremony(e){if(!this.post||!e)return;const c=e.type;if(c==='start')this.cerOn=true;this._ev('cer',{c,p:num(e.place),a:cl(num(e.level,.6),0,1)})}
 
-  // ---- commentator. say(text, delay s) plays a recorded line if there is one, otherwise the browser's own voice.
-  // A new line replaces the old one; mute, pause and restart cancel it. Engines dip while it speaks.
-  say(text,delay=0){
-    this.hush();if(!this.ctx||!this.on||!text)return false;const c=this.ctx,now=(this.testTime||c.currentTime)+delay,k=norm(text);
-    const w=/^(\S+) takes the win$/.exec(k),i=w?WINS.indexOf(w[1]):-1,buf=k===norm(START)?this.clips?.start:i>=0?this.clips?.win:null;
-    if(buf){const off=i>=0?i*1.9:0,len=i>=0?1.9:buf.duration,s=c.createBufferSource(),g=c.createGain();s.buffer=buf;g.gain.value=.62;s.connect(g);g.connect(this.vbus);s.start(now,off,len);this._duck(now,len);this.line={s,g};s.onended=()=>{g.disconnect();if(this.line?.s===s)this.line=null};return true}
-    if(this.ctx.startRendering)return false;
-    if(!this.robot)return false; // no recording: say nothing rather than switch to the browser's own voice
-    const S=globalThis.speechSynthesis;if(!S||typeof SpeechSynthesisUtterance!=='function')return false;
-    this.line={tm:setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(text),v=pickVoice(S);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=1.2;u.pitch=1.12;u.volume=cl(Sound.LEVEL*1.2*this.vol,0,1);
-        this._duck(c.currentTime,4);u.onend=u.onerror=()=>{if(this.line?.u===u){this.line=null;this._duck(c.currentTime,0)}};this.line={u};S.speak(u)}catch{this.line=null}},delay*1000)};return true}
-  hush(){const l=this.line;if(!l)return;this.line=null;const t=this.testTime||this.ctx.currentTime;if(l.s){l.g.gain.setTargetAtTime(0,t,.015);try{l.s.stop(t+.1)}catch{}}if(l.tm)clearTimeout(l.tm);if(l.u)try{globalThis.speechSynthesis.cancel()}catch{}this._duck(t,0)}
-  _duck(t,len){const g=this.bus?.gain;if(!g)return;g.cancelScheduledValues(t);if(len)g.setTargetAtTime(BUS*.52,t,.05);g.setTargetAtTime(BUS,t+len,.25)}
+  // ---- commentators: js/commentary.js decides and speaks, through vbus. Engines dip while somebody talks.
+  hush(){this.com.quiet()}
+  _duck(t,len){const g=this.bus?.gain;if(!g)return;g.cancelScheduledValues(t);if(len)g.setTargetAtTime(BUS*.46,t,.07);g.setTargetAtTime(BUS,t+len,.25)}
 }
 Sound.LEVEL=.72;
 // optional: call early (no click needed) so the banks are ready before the first sound is wanted
-export const prepare=()=>{clips();return banks()};
+export const prepare=()=>banks();
 export{makeDSP};

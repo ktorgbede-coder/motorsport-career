@@ -1,0 +1,8 @@
+// talk.mjs dir class track seed laps : everything the commentators say in a whole race of the career, without sound
+const[,,dir,cls,tr,seed=5,lp=12]=process.argv;globalThis.VKR_TRACK=tr;globalThis.VKR_CAR=true;globalThis.VKR_CLASS=cls;const D='/home/user/game/'+dir+'/js/',{Race}=await import(D+'race.js'),{Career}=await import(D+'career.js'),{Director,VOICES}=await import(D+'commentary.js'),{track:T}=await import(D+'track.js');
+const c=new Career({store:null,seed:seed*17+200});const more=+(process.env.SEASONS||0);for(let y=0;y<more;y++){while(!c.over)c.playRound();c.rollover()}for(let i=0;i<+(process.env.ROUNDS||0);i++)c.playRound();
+const S=c.carSession(cls+'0-R')||c.carSession(cls+'0-R1'),E=S.entries.slice(0,28);const r=new Race(+seed,+(process.env.WET||0),{...S,entries:E,grid:undefined,track:undefined,n:E.length,laps:+lp,format:{kind:'final',laps:+lp}});
+VOICES.recorded=()=>({ready:true,play:L=>L.reduce((n,l)=>n+l.bits.reduce((m,b)=>m+(b.name?.75:b.text.length*.058),0)+.2,0),stop(){}});
+const d=new Director({on:true},{log:true,career:()=>c,focus:()=>r.order[0].id,track:()=>({turn:s=>{for(let q=0;q<260;q+=6){const k=T.at(s+q,T.K);if(Math.abs(k)>.008)return Math.sign(k)}return 0}})});
+let n=0,talk=0;const t0=Date.now();let cpu=0;while((r.state!=='done'||n++<900)&&r.t<4000&&Date.now()-t0<100000){if(r.state!=='done')r.step(1/30);const a=performance.now();d.update(r,1/30);cpu=Math.max(cpu,performance.now()-a);if(d.busy>d.t)talk++}
+for(const l of d.log)console.log(l.join(' | '));const txt=d.log.map(l=>l[2]);console.log(d.log.length,'lines in',Math.round(d.t),'s, speaking',Math.round(talk/30/d.t*100)+'%, same line twice',txt.length-new Set(txt).size,'worst ms',cpu.toFixed(2));process.exit(0)

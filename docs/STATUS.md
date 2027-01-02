@@ -1,12 +1,13 @@
 # Status
 
-Last updated 2 January 2027, 04:02 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
+Last updated 2 January 2027, 04:55 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files and about 237 of 256 MB, 512 files are allowed: join small files before adding any.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
 | Grand Prix passing | Real pace gaps, tyres that count, attacks that are started to be finished; 41 to 169 passes depending on the circuit |
+| Live commentary | Two voices, sound only, in every race; they know rivals, champions, rookies and winning runs. Setting: Commentary |
 | Passing in F4 to GP Challenger | Attackers keep their own lane beside the other car; a quarter fewer lifts well before the corner |
 | Helmets and uniforms | Ten more helmet painters with thirty designs; printed team uniforms for drivers and crews in every class |
 | Family money | Families can miss rounds or end the season when the money runs out; pay a round for your own driver (My drivers, Trust and contract). "Who pays" shows what your agency puts in |

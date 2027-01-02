@@ -1,0 +1,338 @@
+# key [hot]  | one line of commentary per row. {a} {b}: drivers ( ! = shouted, , = flowing ). >> = the second commentator answers.
+@start hot
+Lights out! And away we go!
+Lights out! We're racing!
+Off go the lights, and off they go!
+@turn1 hot
+Here comes the first corner, and nobody wants to lift!
+Into turn one, and there's not much room!
+Down they go to the first corner, side by side!
+The whole field squeezes into turn one!
+@lead1 hot
+{a!} Leads them through the opening corners!
+{a!} Comes out in front!
+Clean through the first corners, and it's {a!}
+{a!} In the lead, and already trying to get away!
+@steal hot
+{a!} Takes the lead on the opening lap! >> What a launch. That was all about the first few metres.
+Pole position counts for nothing here! {a!} Has the lead!
+{a!} Has stolen it at the start! >> Brave, and perfectly judged.
+@lead hot
+{a!} Takes the lead!
+{a!} We have a new leader!
+For the lead! {a!} Through!
+{a!} Hits the front! >> That has been coming for a few laps.
+{a!} Takes the lead from {b!}
+There it is! The change for the lead! {a!}
+{b,} can't hold on! {a!} Leads!
+@in hot
+{a!} Brakes later than {b!} And it pays off!
+Inside line, late brakes, job done! {a!}
+{a!} Throws it down the inside!
+{a!} Up the inside! Done!
+{a!} Dives down the inside! >> Late on the brakes, and it still made the corner. Lovely.
+{a!} Finds the gap on the inside of {b!}
+Down the inside goes {a!}
+{a!} Straight past {b!} >> The other car simply had no answer there.
+{b,} leaves the door open, and in goes {a!}
+{a!} That's how you do it! >> Set up a whole corner earlier. Very clever driving.
+@out hot
+{a!} Hangs on round the outside of {b!}
+The long way round for {a!} And it sticks! >> Most drivers wouldn't even try that.
+{a!} Round the outside! What a move!
+Round the outside of {b!} It's {a!} >> You need real courage to hang it out there.
+{a!} Takes the long way round, and it works!
+Oh, that is brave! {a!} Around the outside!
+{a!} All the way round the outside! >> That only works if you trust the driver next to you.
+@pass
+Good work from {a,} That's another one done.
+{a,} moves up a place at the expense of {b,}
+{b,} can't keep {a,} behind any longer. >> It was only a matter of time.
+{a,} picks the right moment, and {b,} drops back.
+{a,} squeezes past {b,}
+{a,} gets by {b,} and sets off after the next one.
+{a,} finds a way past {b,}
+And there goes {a,} past {b,}
+{b,} loses out to {a,}
+{a,} makes it stick.
+Another place gained by {a,}
+{a,} is through. >> Simple, clean, no fuss.
+{b,} has to give way to {a,}
+@force hot
+{a!} Forces the way through! >> The stewards will want another look at that.
+They touch! But {a!} Gets the place! >> That was firm. Maybe a bit too firm.
+{a!} Elbows out there! {b!} Is not happy!
+@gift
+{b,} makes a mistake, and {a,} says thank you very much.
+A small error from {b,} and that's all {a,} needed.
+{b,} runs wide! {a,} picks up the place. >> That's the pressure telling.
+@back hot
+{b!} Had it for a moment, but {a!} Wants it back!
+Now it's {a!} Again! What a fight!
+{b!} Lost it, and now {a!} Takes it straight back!
+And back comes {a!} >> These two are not finished with each other yet.
+It's changed again! {a!} Back in front!
+{a!} Answers straight away!
+@podium hot
+{a!} Is up into the podium places!
+{a!} Into third! >> And that means a trophy, if it stays like this.
+That move puts {a!} On the podium!
+@battle
+{b,} wants this place, and {a,} doesn't want to give it up.
+This is the one to watch right now. {a,} ahead of {b,}
+Less than a second between {a,} and {b,}
+{b,} has caught {a,} and now comes the hard part. >> Catching is one thing. Passing is another.
+{a,} checks the mirrors, and there is {b,}
+{a,} and {b,} could be covered by one umbrella.
+{b,} tries to get into the slipstream of {a,}
+Look at this fight! {a,} and {b,} nose to tail.
+{b,} is right behind {a,} now. >> You can see the nose twitching left and right. Something is going to happen.
+There's nothing between {a,} and {b,}
+{b,} fills the mirrors of {a,}
+Keep an eye on this one. {b,} is hunting down {a,}
+{a,} under pressure. {b,} is all over the back of that car.
+{b,} has been sitting behind {a,} for a while. How much longer?
+@battlelead
+First against second! {a,} with {b,} right there.
+{b,} is not letting {a,} get away. >> The one in front has clean air. The one behind has the better view.
+Will {b,} have a go for the lead? {a,} is waiting for it.
+{a,} can't shake off {b,}
+The lead is under threat! {b,} is filling the mirrors of {a,}
+The fight for the lead is on! {b,} is right behind {a,}
+{a,} leads, but only just. {b,} is within striking distance.
+It's closing up at the front! {a,} and {b,} first and second.
+{b,} can smell the lead now. >> The leader has to be perfect from here.
+@train
+We have a queue forming, and {a,} is at the head of it.
+Look how many are stuck behind {a,} >> Nobody wants to be the first one to try, because you can lose two places doing it.
+{a,} is holding up a whole line of cars.
+@hold
+{b,} tries, but {a,} shuts the door. >> Good defending. Fair, but firm.
+Not this time! {a,} stays ahead.
+{a,} holds on! {b,} will have to think of something else.
+{b,} looks left, looks right, but there's no way past {a,}
+@contact hot
+Contact! That's {a!} And {b!}
+Oh! They've come together! {a!} And {b!}
+That's contact between {a!} And {b!} >> Hard to say who was at fault. Nobody wanted to give way.
+@spin hot
+{a!} Round it goes! >> Just a touch too much throttle on the way out.
+{a!} Is in a spin!
+Big trouble for {a!} Facing the wrong way!
+{a!} Loses the back end!
+@off
+{a,} is off the road!
+{a,} goes wide, and that will cost time. >> A tiny mistake. At this speed there is no such thing as a tiny mistake.
+Too much speed from {a,} and it's out across the run off.
+{a,} takes to the grass!
+@lockup
+{a,} locks a wheel there. >> You'll feel that flat spot in the steering for the rest of the race.
+Smoke from the tyres of {a,} Far too late on the brakes.
+@retire hot
+{a!} Is out of the race!
+That's the end of the day for {a!} >> What a shame. All that work, and it's over in a second.
+{a!} Is climbing out. Race over.
+Oh no. {a!} Can go no further.
+@retirelead hot
+The leader is out! {a!} Is out! >> You have to feel for the whole team. That was theirs to lose.
+@puncture hot
+{a!} Has a puncture! >> It's a long way back to the pits on three tyres.
+Look at that tyre! {a!} Is in trouble!
+@damage
+{a,} has lost part of the front wing. >> That car will push wide in every corner now.
+There's damage on the car of {a,}
+@yellow
+Yellow flags are out. >> No overtaking through there. Everybody has to slow down.
+Yellow flags, and the marshals are on their way.
+@clear
+The track is clear again.
+Green flags. Everybody can push again.
+@safety hot
+Safety car! The safety car is out! >> And there goes every gap they built. The whole field will close up.
+It's the safety car! >> Some people on the pit wall will be very happy, and some will not.
+@behind
+Still behind the safety car. >> Weaving, braking, anything to keep some heat in the tyres.
+The field is all together now. >> Somebody worked very hard for that gap, and it's gone.
+We're waiting for the track to be cleared. >> Good moment to take a breath. It won't be quiet for long.
+@safetyin
+The safety car comes in at the end of this lap. >> Watch the tyres now. They'll be cold, and the first corner will be a lottery.
+Lights off on the safety car. We're about to go again.
+@restart hot
+And we're racing again!
+Green flag! Go, go, go!
+@fastest
+Fastest lap of the race, and it belongs to {a,}
+{a,} has just set the fastest lap.
+Nobody has gone quicker than that. Fastest lap, {a,} >> And look how calm the hands were.
+@pitin
+{a,} comes into the pits.
+{a,} turns in for fresh tyres. >> The first lap out of the pits will decide if that was the right call.
+Into the pit lane comes {a,}
+@pitfast
+A very quick stop for {a,}
+@pitslow
+That's a slow stop for {a,} >> A wheel didn't want to go on. Those seconds are so hard to win back.
+@penalty
+The stewards have made a decision. A time penalty for {a,}
+Penalty for {a,} >> I think that's fair. You can't do that and expect to get away with it.
+@jump
+{a,} moved too early at the start. That will be a penalty.
+@limits
+{a,} has been warned about track limits. >> One more, and it gets expensive.
+@gap
+{a,} leads by a comfortable margin now.
+{a,} is quietly driving away from everybody. >> That's the thing with a good leader. It looks boring, and it's incredibly hard.
+At the front, {a,} has this under control.
+@order
+Let me take you through the order. {a,} leads, {b,} is second, and {c,} is third.
+So, at the front it's {a,} then {b,} then {c,}
+{a,} from {b,} and {c,} in the top three.
+@charge
+Where did {a,} come from? So many places made up already!
+{a,} keeps picking them off, one by one. >> Started a long way back, and didn't get the memo.
+What a drive this is from {a,} >> That's the sort of race that team bosses write down.
+@slide
+It's all going the wrong way for {a,} today.
+{a,} has lost one place after another. >> Those tyres look finished to me.
+@rain
+It's wet, it's slippery, and nobody knows where the grip is. >> Look for a line nobody else is using. That's where the grip will be.
+The spray is so bad that they're driving almost blind back there.
+@tyres
+The tyres are starting to go off now. >> From here it's about patience. Slide the car once, and you pay for it for three laps.
+Watch the tyre wear. Some of them have taken far too much out of the tyres.
+@half
+We're at half distance.
+Halfway there. >> And this race is a long way from being decided.
+@togo10
+Ten laps to go.
+@togo5
+Five laps to go. Now it counts.
+Five to go! >> If you have something left, this is the moment to use it.
+@togo3
+Three laps to go!
+@togo2
+Two laps to go!
+@last hot
+This is the last lap!
+Final lap! {a!} Leads! >> Just bring it home now. Nothing clever.
+Last time round! {a!} Can almost see the flag!
+@win hot
+{a!} Takes the win!
+{a!} Wins it!
+And the winner is {a!}
+Across the line! {a!} Wins!
+@wincolor
+>> Great drive. Calm when it mattered, and quick when it counted.
+>> That win was built lap by lap. Wonderful to watch.
+>> Nobody else really had an answer today.
+>> You could see how much that one meant.
+@winclose
+>> What a finish! You could have thrown a blanket over them.
+@wincharge
+>> From that far back on the grid! I did not see that one coming.
+@second
+{a,} is second, and {b,} completes the podium.
+{a,} and {b,} join the winner on the podium.
+# ---- what the commentators remember
+@m_gone
+>> These two have history. One of them ended the other's race before, and nobody has forgotten it.
+>> I wouldn't expect any presents here. The last big accident between these two was not a friendly one.
+@m_title
+>> These two fought for a championship once. It never really stopped.
+@m_hits
+>> Every time these two meet, somebody loses a piece of bodywork.
+>> They've touched before. More than once. Keep watching.
+@m_swaps
+>> They always do this. Put these two next to each other, and they swap places all afternoon.
+>> I remember another race where they passed each other again and again.
+@m_win
+>> There's a score to settle here. One of them took a win from the other right at the end.
+@m_clean
+>> What I like is the respect. They have raced wheel to wheel before, and never left a mark.
+@m_reunion
+>> They've known each other since they were kids in karts. And here they are again.
+@m_rival
+>> There's no love lost between these two.
+>> These two are proper rivals. You could feel it on the grid this morning.
+@m_mates
+>> And they drive for the same team. Somebody on that pit wall is holding their breath.
+>> Team mates. The one rule is don't touch each other. Let's see.
+@m_family
+>> Same surname, same family. Imagine dinner at home tonight.
+@h_rookie
+>> First year in this class. Everything is new, and it still looks natural.
+>> And this is a first season at this level. You wouldn't know it.
+>> Still a rookie in this class, remember. Still learning these cars.
+@h_champ
+>> That's a champion you're watching. Last season's title says enough.
+@h_leadpts
+>> The championship leader, don't forget. Every one of these points matters.
+>> And that's the points leader, so the others will be looking at the scoreboard tonight.
+@h_won
+>> Won the last time out as well. This is turning into a habit.
+@h_streak
+>> Another one! That's a winning run, and nobody seems able to stop it.
+@h_first
+>> And I think that's a first win in this series! You never forget that one.
+@h_here
+>> Has won here before. Some drivers just have a circuit.
+@h_old
+>> One of the most experienced drivers out there. That helps on a day like this.
+@h_young
+>> And so young! It's easy to forget that when you watch a drive like this.
+@h_junior
+>> Backed by a Grand Prix team's junior program, so the right people are watching.
+@h_dry
+>> No podium yet this season. This could change a few things.
+@h_talent
+>> Remember the name. I really think there's a big future there.
+@h_wet
+>> And always strong in the rain. It was no surprise to see that.
+@p_title
+>> The title race is wide open. There's hardly anything between the top two in the points.
+>> Look at the championship. The top two are almost level on points, and both know it.
+@p_final
+>> It's the last round of the season. There's no next time. Everything gets decided today.
+@p_early
+>> It's early in the season, so nobody really knows where they stand yet.
+@h_title
+>> Has won a championship before, on the way up. That experience doesn't go away.
+@h_near
+>> So close to a win so often this season. It has to happen at some point.
+@h_mine
+>> That's one of the drivers people keep asking me about in the paddock.
+>> Well managed, that career. Always in the right place at the right time.
+@h_years
+>> Has been in this class for a good few years now. Knows every trick.
+@h_kart
+>> I remember this one in karts. Exactly the same style, just a bigger machine.
+>> You can still see the karting years in that driving.
+@h_pass
+>> One of the best overtakers out there. If there's a gap, it will be used.
+@h_def
+>> And so hard to pass. You need to do it twice before it's done.
+@h_tyre
+>> Very kind to the tyres, too. That often pays off late in the race.
+# ---- opening words
+@hello_kart
+Welcome to trackside. The engines are running, and it's time to go karting.
+Hello and welcome. It's race day, and the grid is full.
+@hello_nat
+Hello and welcome. Young drivers, real cars, and a lot to prove. This is where it starts.
+@hello_reg
+Welcome back. Quicker cars, bigger names, and no place to hide.
+@hello_pro
+Good afternoon. We're on a Grand Prix weekend now, and the whole paddock is watching.
+@hello_cha
+Hello, everybody. One step below the very top, and every one of these drivers wants that step.
+@hello_gp
+Good afternoon, and welcome. This is the Grand Prix.
+It's Grand Prix day! The best drivers in the world, and nowhere to hide.
+@pole
+Starting from the front today, {a,} >> Clean air and a clear view. All you have to do is not waste it.
+On pole position, {a,} with {b,} alongside.
+@form
+They're on the formation lap. >> Getting heat into the tyres and the brakes. It looks slow, but it matters.
+@grid
+The grid is forming up. Nearly time.
+Watch the lights.

@@ -480,3 +480,11 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - `lane` (own lane in an attack): 2 = Grand Prix rule (absolute place beside the leader), 1 = National to GP Challenger (relative to the racing line, side change only with room), `lb` looks ahead on the Castelnuovo bank. Measure the lower classes with `test/cars2/lowpass.mjs <dir> <nat|reg|pro|cha> <track> <seed> <laps>`.
 - `raw` on a race entry (js/carday.js): ability before it is cut at 99. Missing `raw` counts as the field's average.
 - Measure with `test/cars2/gppass.mjs <track> 0 <seed> <dir> [laps]`: full race with the career's field. `makeField` drivers are kart level, never judge Grand Prix racing with them.
+
+## Live commentary (2 January 2027)
+- js/commentary.js is MADE: edit build/voice/commentary.src.js and build/voice/book.txt, then `build/voice/draft.sh <dir>` (lines only, for tests) or phrases.mjs, render.py, names.py, make.py (with sound: a/voice.mp3 and the clip table).
+- `Director` (one per `Sound`, `snd.com`) reads `race.events` and the gaps, gives every moment a score and a time it stays worth saying, and speaks the best one. Score 86 and more may interrupt. It is silent in qualifying, tests, first days, at more than 1.5 times speed and when `race.announce===false`.
+- book.txt: `@key [hot]`, one line per row, `{a!}` shouted name, `{a,}` name inside a sentence (the end of a sentence is found by itself), `>>` second commentator. Rows with car words are left out for karts. A statement about a driver must be true: `factsOf` and `betweenOf` read the career (`resume`, `history`, `R`, `wc.S.rl`).
+- Sockets: `WRITERS[key]()` needs `has(key)` and `compose(key,names,options)`; `VOICES[key](sound)` needs `ready`, `play(lines)` (length in seconds, 0 if it cannot) and `stop()`. Setting: Commentary, saved as `vkr.voice` (recorded, browser, off).
+- a/voice.mp3: 24 kbit mono, no bit reservoir, every clip a whole number of 72-byte frames; order: phrases of the book, then every surname in three tones (shouted, inside a sentence, end of a sentence). A new surname in js/families.js or js/career.js needs a new recording; until then lines with that name are not spoken.
+- Test: `test/cars2/talk.mjs <dir> <class> <track> <seed> <laps>` prints a whole race (SEASONS, ROUNDS, WET in the environment).

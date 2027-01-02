@@ -2,6 +2,16 @@
 
 Times are New York time.
 
+## 2 January 2027 – 04:55: live commentary
+- Asked by the owner (event detection, audio-only commentary, memory, replaceable writers and voices); they said "Yes" to starting with these four. Team politics and the shows before and after the race come later.
+- Two commentators, sound only. One calls the race, the other explains and remembers. The engines go down while they speak. Silent in qualifying, tests and at more than 1.5 times speed.
+- The director (js/commentary.js) ranks every event and looks for fights, queues, drives through the field and quiet moments. Big moments may interrupt.
+- Memory: accidents, title fights and place swaps between two drivers, family, team mates, rookies, last season's champion, points leader, winning runs, first wins, kart years. All of it is read from the career, nothing is made up.
+- Voice: Kokoro-82M, recorded in advance with build/voice: 353 lines and every surname of the game (2,347) in three tones, joined into sentences. Live speech on the viewer's computer was not used: in the container one second of speech took 0.7 seconds on a whole processor core, which a race cannot spare. A speech recogniser understood the joined lines.
+- The game was at its size limit (256 MB). The 41 models are now deflated (js/pack.js, build/pack_models.py): 37 MB less, byte for byte the same models, and faster to load.
+- Setting "Commentary": On, Browser voice, Off. New writers and voices plug into `WRITERS` and `VOICES`.
+- Tests: test/cars2/talk.mjs prints everything said in a race; test/cars2/voicecheck.mjs finds surnames without a recording.
+
 ## 2 January 2027 – 04:02: attacks in F4, Regional, GP Prospect and GP Challenger
 - Asked by the owner ("yes were needed"). The cars had the same fault as the Grand Prix cars: after moving out they swung back to a fixed offset from the racing line, ended up behind the other car and braked.
 - Now the attacker keeps his own lane beside the car he attacks, changes side only when there is room for it, and on the Castelnuovo bank looks at where the leader will be (`lane:1`, `lb:1` in js/carclass.js; js/carbrain.js).
