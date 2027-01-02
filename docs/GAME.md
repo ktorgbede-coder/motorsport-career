@@ -87,8 +87,11 @@ In car races a safety car may come out after a crash: the field closes up, nobod
 
 **Movements:** the head turns toward the point the driver reaches about a second later, as measured with a Formula 3 driver by [Land and Tatler](https://discovery.dundee.ac.uk/en/publications/steering-with-the-head-the-visual-strategy-of-a-racing-driver/). The body leans outwards gradually and sits back under braking.
 
+## Uniforms
+Everybody who drives for a team wears its printed uniform: twelve designs, chosen by the team, with sponsors, name and number. Pit crews wear a calmer version, drivers without a team plain cloth.
+
 ## Helmets
-A driver keeps two colours and one motif for life. Children draw their own helmet; six studios offer designs as a driver rises, from €380 to several thousand. For your own drivers you order in My drivers, the agency pays at once and the new helmet is worn from the next session on.
+A driver keeps two colours and one motif for life. Children draw their own helmet; eighteen studios offer designs as a driver rises, from €380 to several thousand. For your own drivers you order in My drivers, the agency pays at once and the new helmet is worn from the next session on.
 
 Helmets for one weekend: the race at home, the 50th or 100th start, the first race as champion, the last race of the year and Sakurano. They are rare in the lower classes and common in Grand Prix. Your own driver shows you the designs in My drivers; you order one or say no. It costs €950 in National up to €8,500 in Grand Prix.
 

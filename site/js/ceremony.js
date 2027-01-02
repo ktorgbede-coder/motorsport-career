@@ -2,7 +2,7 @@
 // Part 1: people. A skeleton of 50 bones per person, 30 of them in the fingers, walking with planted feet, hands that hold what they hold.
 import {glb} from './pack.js';
 import * as THREE from 'three/webgpu';
-import {Fn,attribute,texture,textureLoad,ivec2,int,float,vec2,vec3,vec4,mix,smoothstep,step,dot,abs,max,min,sin,cos,fract,floor,length,varying,uniform,positionGeometry,positionLocal,positionPrevious,normalLocal,normalGeometry,normalWorld,normalView,positionWorld,transformNormalToView,varyingProperty,time,uv,normalize,cross,cameraViewMatrix} from 'three/tsl';
+import {Fn,attribute,texture,textureLoad,ivec2,int,float,vec2,vec3,vec4,mix,smoothstep,step,dot,abs,max,min,sin,cos,fract,floor,length,varying,uniform,positionGeometry,positionLocal,positionPrevious,normalLocal,normalGeometry,normalWorld,normalView,positionWorld,transformNormalToView,varyingProperty,time,uv,normalize,cross,cameraViewMatrix,dFdx,dFdy} from 'three/tsl';
 import * as LV from './livery.js';import * as PP from './people.js';import {canvas,BRANDS,U} from './world.js';import {track as T} from './track.js';import {current} from './tracks.js';import PITS from './pitdata.js';
 const V=THREE.Vector3,Qt=THREE.Quaternion,PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>a-2*PI*Math.round(a/(2*PI)),v3=(x=0,y=0,z=0)=>new V(x,y,z);
 export const NB=52,MAXA=36;
@@ -164,12 +164,12 @@ for(const j of SK){const p=j.d2.clone().applyAxisAngle(j.zc,.3);j.cd=p.sub(j.d2)
 
 export class Crew{
   constructor(E_,root,n=MAXA){this.n=n;const W=this.W=NB*3;this.data=new Float32Array(W*n*2*4);this.tex=new THREE.DataTexture(this.data,W,n*2,THREE.RGBAFormat,THREE.FloatType);this.PW=10;this.pal=new Float32Array(this.PW*n*4);this.ptex=new THREE.DataTexture(this.pal,this.PW,n,THREE.RGBAFormat,THREE.FloatType);this.A=[];this.root=root;
-    this.logo=canvas(1024,1024,()=>{});this.logo.anisotropy=8;this.folds=E_.folds;this.shMat=this.material(.006);this.mat=this.material();this.parts=[];
+    this.logo=canvas(1024,1024,()=>{});this.logo.anisotropy=8;/* printed suits: 16 places on a sheet, one for each design in use */const SP=this.SP=root.userData?.suitPx||256;this.suits=canvas(SP*4,SP*4,()=>{});this.suits.flipY=false;this.suits.anisotropy=4;this.worn=new Map();this.folds=E_.folds;this.shMat=this.material(.006);this.mat=this.material();this.parts=[];
     this.heads=new PP.Faces(n,this.tex,W,U.wet).attach(root);this.todo=[];for(const lod of[0,1])for(const k of['body'])for(const sh of lod?[0,1]:[0]){const L=E_.lod[lod],g=new THREE.InstancedBufferGeometry();for(const a in L.at)g.setAttribute(a,L.at[a]);const ix=sh?L.g.shade:L.g[k];g.setIndex(ix);const ar=new THREE.InstancedBufferAttribute(new Float32Array(n),1);ar.setUsage(THREE.DynamicDrawUsage);g.setAttribute('ar',ar);g.instanceCount=0;const m=new THREE.Mesh(g,sh?this.shMat:this.mat);m.frustumCulled=false;m.receiveShadow=!sh;m.castShadow=!!sh;if(sh)m.layers.set(1);root.add(m);this.parts.push({m,g,ar,k,lod,sh,tris:ix.length/3})}}
   add(o){const a=new Actor(this,this.A.length,o);natural(a);this.A.push(a);this.dress(a,o);return a}
   // colours: driver suits come from the same tables as in the kart
   dress(a,o){const P=(c,rgb,w=0)=>{const q=new THREE.Color(rgb);this.pal.set([q.r,q.g,q.b,w],(a.i*this.PW+c)*4)},R=rng(Math.floor((o.seed||a.i*37+5)));R();a.o=o;a.k={cap:o.cap!==false,helm:!!o.helmet};
-    this.who(a,o);P(4,o.skin??a.gene.skinTone);P(5,a.gene.hair);
+    this.who(a,o);P(4,o.skin??a.gene.skinTone);a.suit=null;P(5,a.gene.hair,o.drv?this.print(a,o.drv,0):o.team?.gear?this.print(a,o.team,1):0);
     if(o.drv){const u=LV.suitOf(o.drv);P(0,u.s[0],0);P(1,u.s[1],o.gloves?1:0);P(2,u.s[2]);P(3,u.ink,1);P(6,o.capA??u.cap[0]);P(7,o.capB??u.cap[1],a.k.cap&&!a.k.helm?1:0);this.pal[(a.i*this.PW+9)*4]=0;this.badge(a.i,o.drv)}
     else{P(0,o.top??'#1b2436',1);P(1,o.leg??'#22252b',o.gloves?1:0);P(2,o.accent??'#c8102e');P(3,'#ffffff',o.badge?1:0);this.pal[(a.i*this.PW+9)*4]=o.bands?1:0;P(6,o.capA??o.top??'#1b2436');P(7,o.capB??o.accent??'#c8102e',a.k.cap?1:0);if(o.badge)this.badge(a.i,null,o.badge)}
     if(this.heads.g[a.i]){const q=(a.i*this.PW+6)*4;this.heads.colours(a.i,this.pal.slice(q,q+3),this.pal.slice(q+4,q+7))}this.ptex.needsUpdate=true}
@@ -184,6 +184,8 @@ export class Crew{
   // all people on stage now, within ms if possible; whoever is left borrows a face for the moment
   finish(ms=300){const t=performance.now(),l=()=>performance.now()-t;if(!this.human)return;while(!this.heads.ready&&l()<ms*4)this.heads_();while(!this.settled&&l()<ms)this.heads_()}
   get settled(){return!!this.heads.ready&&!this.todo.some(a=>a.on&&!a.k.helm)}
+  // the place of a print on the sheet (1 to 16), 0 when there is none. A place is taken back when nobody wears it any more
+  print(a,d,crew){if(!d?.gear||d.gear.level===0)return 0;const k=(crew?'crew|'+d.gear.team:LV.key(d));a.suit=k;const old=this.worn.get(k);if(old)return old;const used=new Set(this.A.map(x=>x.suit));for(const q of[...this.worn.keys()])if(!used.has(q))this.worn.delete(q);const no=new Set(this.worn.values());let n=1;while(n<=16&&no.has(n))n++;if(n>16)return 0;this.worn.set(k,n);LV.suitArt(this.suits.image.getContext('2d'),(n-1)%4*this.SP,Math.floor((n-1)/4)*this.SP,this.SP,d,crew);this.suits.needsUpdate=true;return n}
   badge(i,d,text){const c=this.logo.image.getContext('2d'),x=i%4*256,y=Math.floor(i/4)*128;if(d)LV.print(c,x,y,256,128,d);else{c.save();c.clearRect(x,y,256,128);c.beginPath();c.rect(x,y,256,128);c.clip();c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.font=`900 italic 40px ${FONT}`;c.fillText(text,x+128,y+66,235);c.restore()}this.logo.needsUpdate=true}
   eye(i,x,y,l,s){this.heads.mood(i,s,l,x,y,this.A[i].face)}
   bone(row,A,b,q,a,to){const o=(row*this.W+b*3)*4,d=this.data,k=A.scale,cy=Math.cos(A.yaw),sy=Math.sin(A.yaw),r=A.root,x=q.x,y=q.y,z=q.z,w=q.w;
@@ -203,13 +205,14 @@ export class Crew{
     const m2=max(arm.mul(bx_(uu,.045,9)),max(lg0.mul(bx_(o,.036,9)),tr0.mul(bx_(q.x,.112,9)))),m3=max(arm.mul(max(bx_(uu,.044,.078),bx_(ff,.170,.192))),max(max(lg0.mul(bx_(o,.021,.035)),tr0.mul(bx_(q.x,.100,.112))),bx_(q.x,.078,.132).mul(bx_(q.y,1.385,9)).mul(step(uu,.045)))),m4=max(max(arm.mul(bx_(ff,.196,9)),bx_(q.y,-9,.150)),max(bx_(q.y,.980,1.020).mul(arm.oneMinus()),max(this.folds?step(uv().x,-.5).max(bx_(q.y,1.452,9).mul(step(length(pg.xz.add(vec2(0,.008))),.058))):bx_(q.y,1.452,9),bx_(q.x,-9,.0022).mul(bx_(q.y,1.02,1.46)).mul(step(0,ng.z)).mul(.7))));
     let s=mix(mix(mix(p0.rgb.mul(.8),p1.rgb.mul(.8),m2),p2.rgb.mul(.8),m3),dk,m4);
     const cu=vec2(pg.x.div(.205).add(.5),pg.y.sub(1.262).div(.098).add(.5)),bu=vec2(pg.x.div(-.25).add(.5),pg.y.sub(1.315).div(.118).add(.5)),inn=u=>step(0,u.x).mul(step(u.x,1)).mul(step(0,u.y)).mul(step(u.y,1)),lg=max(logoAt(cu).mul(inn(cu)).mul(step(.1,ng.z)),logoAt(bu).mul(inn(bu)).mul(step(ng.z,-.1)));
-    s=mix(s,p3.rgb.mul(.8),lg.mul(civ.oneMinus()));
+    {const SP=this.SP,t=hr.w.add(.5).floor(),on=step(.5,t),bk=step(ng.z,0),lod=max(length(dFdx(pg)),length(dFdy(pg))).mul(SP*.82).max(.5).log2().max(0),u=LV.suitUV({q,x:pg.x,arm,leg:lg0,back:bk,torso:vec2(pg.x,float(1.455).sub(pg.y).div(.5)),J:SK[0]}),n=t.sub(1),a=texture(this.suits,vec2(n.mod(4),n.div(4).floor()).add(u).div(4)).level(lod);
+      s=mix(mix(s,p3.rgb.mul(.8),lg.mul(civ.oneMinus()).mul(on.oneMinus())),mix(a.rgb.mul(.8),dk,m4.mul(smoothstep(.80,.95,a.a))),on);this.hasArt=on;this.artOf=s}
     {const ln=(x,a)=>smoothstep(.0017,.0005,abs(x.sub(a))),st=(x,a,y)=>smoothstep(.0010,.0004,abs(abs(x.sub(a)).sub(.0042))).mul(step(.42,fract(y.mul(290)))),se=(x,a,y)=>vec2(ln(x,a),st(x,a,y)),ad=(a,b)=>a.max(b),v2=(k,q)=>q.mul(k),at_=arm.oneMinus(),side=bx_(q.y,1.02,1.385).mul(at_),lgs=lg0,E2=ad(ad(ad(v2(arm,se(uu,.045,pg.z)),v2(arm,se(uu,.078,pg.z))),ad(v2(side,se(q.x,.100,pg.y)),v2(side,se(q.x,.112,pg.y)))),ad(v2(lgs,se(o,.036,pg.y)),ad(v2(arm,se(ff,.170,pg.z)),v2(at_,ad(se(pg.y,1.021,pg.x),se(pg.y,.979,pg.x)))))).mul(step(0,uv().x));s=s.mul(E2.x.mul(-.62).add(1)).mul(E2.y.mul(-.20).add(1))}
     // ordinary clothes for the people who run the show: jacket, trousers, zip, and a small badge on the chest
     const bd=vec2(pg.x.sub(.085).div(.085).add(.5),pg.y.sub(1.30).div(.043).add(.5));let cv=mix(p0.rgb,p1.rgb,smoothstep(.968,.962,pg.y).mul(step(abs(pg.x),.27)));cv=mix(cv,vec3(.02),smoothstep(.0045,.003,abs(pg.x)).mul(step(.97,pg.y)).mul(step(0,ng.z)));cv=mix(cv,p2.rgb,(this.folds?step(uv().x,-.5):smoothstep(1.4445,1.4475,pg.y)).add(smoothstep(.006,.004,abs(pg.y.sub(.985))).mul(step(abs(pg.x),.27))).clamp(0,1));cv=mix(cv,p3.rgb,logoAt(bd).mul(inn(bd)).mul(step(.1,ng.z)).mul(p3.w));
     // reflecting bands on the overalls of the marshals: silver between two yellow edges
     const bn=(x,c)=>smoothstep(.0345,.0335,abs(x.sub(c))),bm=(x,c)=>smoothstep(.0235,.0225,abs(x.sub(c))),tb=arm.oneMinus().mul(step(1.0,q.y)),ll=arm.oneMinus().mul(step(q.y,.9)),bo=f=>max(tb.mul(max(f(q.y,1.075),f(q.y,1.205))),max(ll.mul(max(f(q.y,.30),f(q.y,.42))),arm.mul(max(f(uu,.185),f(ff,.115)))));cv=mix(mix(cv,vec3(.62,.66,.04),bo(bn).mul(hv)),vec3(.60,.61,.62),bo(bm).mul(hv));
-    s=mix(s,cv.mul(.85),civ);
+    s=mix(s,cv.mul(.85),civ.mul(this.hasArt.oneMinus()));
     // glove or bare hand, boots
     const glove=dk.mul(1.5),nail=mk.x,hand=mix(sk.rgb.mul(vec3(1.02,.93,.9)),glove,p1.w),boot=mix(mix(mix(dk,p1.rgb.mul(.8),e(mk.y).mul(civ.oneMinus())),vec3(.03),e(mk.x)),vec3(.32),e(mk.z).mul(.8));
     let col=mix(s,hand,kd(1,1));col=mix(col,boot,kd(2,2));const isSkin=kd(1,1).mul(p1.w.oneMinus());
@@ -269,7 +272,7 @@ export class Ceremony{
   async build(){return this.ready??=(async()=>{const E_=await loadBody();if(CAR)this.CU=await import('./podium2cups.js');this.make(E_);return this})()}
   make(E_){const W=this.world,S=this.root=new THREE.Group();S.rotation.y=CAR?0:PI/2;let y=-99;for(const a of[-2.3,-.4,1.8])for(const b of[-4.4,0,4.4])y=Math.max(y,W.h(X0+a,Z0-b));this.Y0=CAR?DK.y+.012-D:y+.015;S.position.set(X0,this.Y0,Z0);S.updateMatrixWorld(true);S.visible=false;this.inv=S.matrixWorld.clone().invert();this.scene.add(S);
     this.floor=(x,z)=>(CAR?W.h(X0+x,Z0+z):W.h(X0+z,Z0-x))-this.Y0;this.level=(x,z)=>{if(CAR){if(Math.abs(x)>5.5||z<-1.55||z>2.7)return this.floor(x,z);let h=0;for(const b of BL)if(Math.abs(x-b.x)<BW/2+.02)h=Math.max(h,z>-.62&&z<.62?b.h:z<=-.62&&z>-1.0?b.h*.5:0);return D+h}if(!this.podium.visible)return this.floor(x,z);const ax=Math.abs(x);if(z<-2.12||z>1.72||ax>4.55)return this.floor(x,z);if(ax>4.18)return .10;if(ax>3.8)return .20;let h=0;if(this.tiers){for(const r of this.tiers)if(z>=r[0]&&z<r[1]&&ax<3.7)h=r[2]}else BL.forEach(b=>{if(Math.abs(x-b.x)<=BW/2+.03){if(z>-.47&&z<.52)h=b.h;else if(z<=-.47)for(let k=1,n=Math.round(b.h/.17);k<n;k++)if(z>-.47-.34*k&&z<=-.47-.34*(k-1))h=Math.max(h,b.h-.17*k)}});return D+h};
-    this.crew=new Crew(E_,S);this.lamp=U.lamp||uniform(0);
+    S.userData.suitPx=512;this.crew=new Crew(E_,S);this.lamp=U.lamp||uniform(0);
     const std=o=>new THREE.MeshStandardNodeMaterial(o),vc=attribute('vc','vec4'),lit=c=>c.mul(this.lamp.mul(.30)).mul(dot(normalWorld,vec3(1,.35,0)).mul(.5).add(.5));
     const hard=this.hard=std();hard.colorNode=vc.rgb;hard.roughnessNode=mix(vc.w,vc.w.mul(.45),U.wet.mul(step(.5,normalWorld.y)));hard.metalnessNode=attribute('vm','float');hard.emissiveNode=lit(vc.rgb).mul(attribute('vm','float').oneMinus());
     const c=this.sheet=canvas(AW,AH,()=>{}),art=this.art=std({roughness:.55,side:THREE.DoubleSide});art.colorNode=texture(c).rgb.mul(.85);art.emissiveNode=lit(texture(c).rgb).mul(1.6);c.anisotropy=16;

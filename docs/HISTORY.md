@@ -2,6 +2,11 @@
 
 Times are New York time.
 
+## 1 January 2027 – 20:25: thirty helmet designs and twelve printed uniforms
+- Asked by the owner ("some more helmet designs and team uniforms, some absolute fire work that graphic designers would even be like wow"). They saw pictures and said "put it in".
+- Ten new helmet painters with three designs each: Kaze Ink, Aquila Atelier, Noctis, Mercury Works, Prisma Nord, Studio Krach, Northside Cans, Loom & Warp, Titan Panel Co and Moire House (`LOUD` in js/specials.js). AI drivers choose among all painters near their standing, not only the three dearest.
+- Team uniforms are printed: twelve designs with sponsors, name, flag and number on chest, back, sleeves and legs (`suitArt`, `suitUV` in js/livery.js). Grand Prix teams use their own colours and sponsors. Crews wear a calmer version. Drivers without a team stay plain.
+
 ## 1 January 2027 – 19:12: new faces and hair
 - Asked by the owner ("we should swarm this task ultra ultra realism", then "some of these faces look like aliens", then "the only one that looks good is Omar and Kofi, keep improving"). They said yes to the fourth set of pictures.
 - Head width, jaw and eye height follow age and sex. Before, all heads were brought to one height, which left the young ones far too wide with low eyes.

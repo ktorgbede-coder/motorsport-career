@@ -1,11 +1,12 @@
 # Status
 
-Last updated 1 January 2027, 19:12 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
+Last updated 1 January 2027, 20:25 New York time. `main` holds what is live, `new-tracks` what is being built. The live game holds 512 files, 512 are allowed: join small files before adding any.
 
 ## Live
 
 | Area | What you can do |
 |---|---|
+| Helmets and uniforms | Ten more helmet painters with thirty designs; printed team uniforms for drivers and crews in every class |
 | Family money | Families can miss rounds or end the season when the money runs out; pay a round for your own driver (My drivers, Trust and contract). "Who pays" shows what your agency puts in |
 | Goals | Six guided steps in a new career, three targets a season, twenty firsts up to World Champion (pit lane panel; My agency, Goals) |
 | Backing | Pay a season for a driver of yours and get a bigger share for three seasons (My drivers, Trust and contract) |

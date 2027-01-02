@@ -53,7 +53,7 @@ export const Show=Base=>class extends Base{
     const T0=15.2,pr=this.staff({...SO[0],top:'#e8e9ea',leg:'#1f232b',accent:'#ff5a1f',badge:'',capA:'#111',capB:'#111'});pr.place(6.0,2.1,-.30);this.host=pr;this.micA=pr;this.mode(pr,1,'mic');this.gaze(pr);pr.busy=true;this.cue(T0-.2,()=>{this.mic.visible=true;this.act(0,null)});
     // those who hand over the trophies, and the man of the winning team
     const OX=[[-7.35,.35],[-8.1,-.75],[-8.75,-1.75],[-7.1,-1.3]],OFF=[1,2,3,4].map((k,i)=>{const o=this.staff({...SO[k],top:['#1a2030','#24262c','#1a2030','#3a2630'][i],leg:'#1c1f26',accent:'#e8e9ea',badge:'',scale:[1.02,.95,1.0,.96][i]});o.place(...OX[i],.55+i*.1);o.busy=true;o.look=()=>A[0].toWorld(v3(0,1.5,0));this.arms(o,'behind','behind');return o});this.off=OFF;
-    const[ta,tb]=colsOf(P[0]),rep=this.rep=this.staff({seed:81,cap:false,age:44,top:ta,leg:'#1a1c21',accent:tb,badge:teamOf(P[0]).split(' ')[0].toUpperCase().slice(0,12)});rep.on=false;rep.busy=true;const ALL=[...A,rep];
+    const[ta,tb]=colsOf(P[0]),rep=this.rep=this.staff({team:(P[0].driver||P[0]).gear?.level>0?(P[0].driver||P[0]):null,seed:81,cap:false,age:44,top:ta,leg:'#1a1c21',accent:tb,badge:teamOf(P[0]).split(' ')[0].toUpperCase().slice(0,12)});rep.on=false;rep.busy=true;const ALL=[...A,rep];
     // into the tunnel while the crowd is on the picture
     this.cue(T0,()=>{A.forEach((a,i)=>{a.free=a.sitting=null;a.mode={};a.arch=a.lean=0;a.busy=false;a.on=false;this.cap(a,true);a.helmet=null})});
     const px=(PORT[0]+PORT[1])/2,go=[26.0,21.6,17.4],sp=[1.62,1.60,1.55];A.forEach((a,i)=>{this.cue(go[i]-.9,()=>{this.act(3-i,P[i]);this.caption={kind:'call',place:i+1,...P[i]};this.say('call',this.caption);this.mode(pr,0,'show');pr.look=()=>v3(px,1.6,-4);pr.goal=.5});

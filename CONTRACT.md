@@ -132,6 +132,12 @@ A circuit belongs to one machine: `cls:'kz'` in tracks.js. physics.js then expor
 - `js/ceremony.js` puts the stage on the permanent podium when the circuit is `cls:'car'`. `world.dressGarages(list)` paints 14 garages.
 - Tests: test/cars/pit.mjs `<seed> [force]`, test/cars/quali.mjs `<seed> [race]`, pictures with test/cars/look.cjs.
 
+## Printed uniforms and loud helmets
+- js/livery.js: `suitArt(c,x,y,size,driver,crew,seated)` prints one square sheet (front, back, arms, legs); `suitUV()` finds the place on it from the rest position. `suitNo(d)` = `gear.design` or a hash of the team name, `DESIGNS` = 12. Level 0 prints nothing. `seated` turns the words on the legs.
+- js/kart.js draws it from the `logo` sheet (384 px a driver, 256 on phones), js/ceremony.js from a 4 x 4 atlas (`print`, `hr.w` = place; `o.team={gear}` gives crews the calm print).
+- js/specials.js `LOUD`: ten painters with three designs each, entries in `STUDIOS` (js/helmets.js). `art.half` keeps a motif on its side of the crown, ops `many`, `dots`, `fog`, `sh`. `designOf` picks among studios with `min` at least standing - 1 (- 2 from standing 6).
+- Test pictures: test/suits_pics.cjs.
+
 ## Helmets and gala (in work in car1/)
 - js/helmets.js draws (designOf, offers, paint, portrait), js/helmetmap.js is the unfolded shell, js/paintshop.js is mixed into Career: helm(uid), helmets(uid), setHelm(uid,key); saved as S.hl[uid]=[key,season,round]. Test: test/lead/paint.mjs, page: test/cars/hats.cjs.
 - js/galaday.js: gala(career) gives {season,acts:[{act,title,top:[{uid,name,driver,team,nation,age,points,wins,mine}],text,...}]} between the last race and the new season, null otherwise. The last act has last:true. Test: test/lead/galaday.mjs.

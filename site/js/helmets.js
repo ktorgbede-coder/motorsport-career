@@ -5,7 +5,7 @@
 //   portrait(canvas, driver, design)   a flat picture for the menu
 //   lookOf(driver, design)      visor coating, metal and flake for the 3D materials
 // A driver keeps two colours and one motif for life; every studio draws them in its own hand.
-import MAP from './helmetmap.js';import {SPECIAL,EVENTS} from './specials.js';export{MAP};
+import MAP from './helmetmap.js';import {SPECIAL,EVENTS,LOUD} from './specials.js';export{MAP};
 const D=Math.PI/180,F='"Saira Semi Condensed","Arial Narrow",Impact,sans-serif',PLAIN='Arial,"Helvetica Neue",sans-serif',HAND='"Marker Felt","Chalkboard SE","Comic Sans MS","Comic Neue",Arial,sans-serif',SERIF='Georgia,"Times New Roman",serif',DK='#101216',WH='#f7f6f1';
 const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},hexOf=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join(''),mix=(a,b,t)=>{const p=rgb(a),q=rgb(b);return hexOf(p.map((v,i)=>v+(q[i]-v)*t))},lin=v=>(v/=255)<.04045?v/12.92:((v+.055)/1.055)**2.4,lum=h=>{const[r,g,b]=rgb(h);return lin(r)*.2126+lin(g)*.7152+lin(b)*.0722};
 const ratio=(a,b)=>{const p=lum(a)+.05,q=lum(b)+.05;return p>q?p/q:q/p},on=h=>ratio(h,DK)>ratio(h,WH)*1.15?DK:'#ffffff',apart=(h,bg,m=1.6)=>ratio(h,bg)>=m?h:on(bg);
@@ -34,8 +34,8 @@ const stripXY=(b,a,c)=>{const o=MAP.off[c==='crown'?2:3],t=Math.sign(b)*bil(MAP.
 function strip(P,c,closed){const Q=[];let last=null;for(const d of P){let[b,a]=ba(d);if(last!=null){while(a-last>180)a-=360;while(a-last<-180)a+=360}last=a;Q.push([b,a])}
   if(closed){let e=Q[0][1];const l=Q.at(-1)[1];while(e-l>180)e-=360;while(e-l<-180)e+=360;const w=e-Q[0][1];if(Math.abs(w)>180){let s=0;for(const q of Q)s+=q[0];const p=s>0?90:-90;Q.push([Q[0][0],e],[p,e],[p,Q[0][1]])}}
   let lo=1e9,hi=-1e9;for(const q of Q){lo=Math.min(lo,q[1]);hi=Math.max(hi,q[1])}const C=CHART[c],R=[];for(const k of[-360,0,360])if(hi+k>C.lo&&lo+k<C.hi&&Q.some(q=>Math.abs(q[0])<36))R.push(Q.map(q=>stripXY(q[0],q[1]+k,c)));return R}
-const chartProj=c=>{const C=CHART[c];return C.side?{side:C.side,runs(P){let n=0;for(const d of P)if(d[0]*C.side>.36)n++;return n?[P.map(d=>sideXY(d,C.side))]:[]},at(d,u){if(d[0]*C.side<.30)return null;const p=sideXY(d,C.side),e=.02,q=sideXY(nrm([d[0]+u[0]*e,d[1]+u[1]*e,d[2]+u[2]*e]),C.side);return{p,r:Math.atan2(q[0]-p[0],-(q[1]-p[1]))}}}
-  :{side:0,runs:(P,cl_)=>strip(P,c,cl_),at(d,u){if(Math.abs(d[0])>.80)return null;const[b,a]=ba(d);if(a<C.lo-14||a>C.hi+8)return null;const p=stripXY(b,a,c),e=.02,[b2,a2]=ba(nrm([d[0]+u[0]*e,d[1]+u[1]*e,d[2]+u[2]*e])),q=stripXY(b2,a2-a>180?a2-360:a2-a<-180?a2+360:a2,c);return{p,r:Math.atan2(q[0]-p[0],-(q[1]-p[1]))}}}};
+const chartProj=c=>{const C=CHART[c];return C.side?{side:C.side,flat:d=>sideXY(d,C.side),runs(P){let n=0;for(const d of P)if(d[0]*C.side>.36)n++;return n?[P.map(d=>sideXY(d,C.side))]:[]},at(d,u){if(d[0]*C.side<.30)return null;const p=sideXY(d,C.side),e=.02,q=sideXY(nrm([d[0]+u[0]*e,d[1]+u[1]*e,d[2]+u[2]*e]),C.side);return{p,r:Math.atan2(q[0]-p[0],-(q[1]-p[1]))}}}
+  :{side:0,mid:MAP.off[c==='crown'?2:3][1],flat:d=>{const[b,a]=ba(d);return stripXY(b,a,c)},runs:(P,cl_)=>strip(P,c,cl_),at(d,u){if(Math.abs(d[0])>.80)return null;const[b,a]=ba(d);if(a<C.lo-14||a>C.hi+8)return null;const p=stripXY(b,a,c),e=.02,[b2,a2]=ba(nrm([d[0]+u[0]*e,d[1]+u[1]*e,d[2]+u[2]*e])),q=stripXY(b2,a2-a>180?a2-360:a2-a<-180?a2+360:a2,c);return{p,r:Math.atan2(q[0]-p[0],-(q[1]-p[1]))}}}};
 const PROJ=Object.fromEntries(Object.keys(CHART).map(c=>[c,chartProj(c)]));
 
 // ================================================================ a design is a list of shapes; the finish (0 dull, .33 clear coat, .62 flake, 1 chrome) goes with every shape
@@ -44,6 +44,11 @@ class Art{
   constructor(base,fin=GLOSS){this.base=base;this.fin=fin;this.ops=[]}
   poly(P,col,o={}){this.ops.push({k:'p',P,col,...o});return this}
   ink(P,col,w,o={}){this.ops.push({k:'l',P,col,w,...o});return this} // w in metres
+  // many small pieces in one colour (fast): lists of places, or [middle, radius]
+  many(L,col,o={}){this.ops.push({k:'m',L,col,...o});return this}
+  dots(L,col,o={}){return this.many(L.map(([c,r])=>{const u=nrm(crs(c,Math.abs(c[1])>.9?[0,0,1]:[0,1,0])),v=crs(c,u),n=r>.003?12:7,P=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI;P.push(nrm(c.map((q,j)=>q+(u[j]*Math.cos(a)+v[j]*Math.sin(a))*r/.14)))}return P}),col,o)}
+  // a soft cloud of spray: middle, radius in metres, colour, strength
+  fog(c,r,col,al,o={}){this.ops.push({k:'f',c:nrm(c),r,col,alpha:al,...o});return this}
   text(s,c,u,h,col,o={}){if(s)this.ops.push({k:'t',s:String(s),c:nrm(c),u:nrm(u),h,col,...o});return this}
   dot(c,r,col,o={}){const u=nrm(crs(c,Math.abs(c[1])>.9?[0,0,1]:[0,1,0])),v=crs(c,u),P=[];for(let i=0;i<20;i++){const a=i/20*2*Math.PI;P.push(nrm(c.map((q,j)=>q+(u[j]*Math.cos(a)+v[j]*Math.sin(a))*r/.14)))}return this.poly(P,col,o)}
   // both sides alike: f(g, s) with s(a,b) = place on that side
@@ -77,20 +82,25 @@ const GLYPH={
 const EVEN=new Set(['star','fox','crown','clover','bear','flame','hills']); // look the same from both sides
 
 // ---------------------------------------------------------------- drawing the list: once for each chart, or once for the flat picture
-function replay(c,ops,pr,z,mask){for(const o of ops){if(o.side&&pr.side&&o.side!==pr.side)continue;
+function replay(c,ops,pr,z,mask,half){if(half&&!pr.side){const x=mask||c,y=pr.mid*z;/* each side stays on its own half of the crown */let run=[],at=0;const go=()=>{if(!run.length)return;if(!at)replay(c,run,pr,z,mask);else{x.save();x.beginPath();x.rect(0,at>0?y-.6:0,c.canvas.width,at>0?c.canvas.height:y+.6);x.clip();replay(c,run,pr,z,mask);x.restore()}run=[]};for(const o of ops){const g=o.side||0;if(g!==at){go();at=g}run.push(o)}go();return}
+  for(const o of ops){if(o.side&&pr.side&&o.side!==pr.side)continue;
     if(o.k==='t'){if(!pr.at(o.c,o.u))continue;const h=o.h*MAP.px/.70*z,x=mask||c,r=nrm(crs(o.u,o.c)),u=crs(o.c,r),R=radius(o.c);x.save();x.font=`${o.w||900} ${o.it||''}${h.toFixed(1)}px ${o.f||F}`;x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';
       // letter by letter along the curve of the shell, so that a word stays whole where two charts meet
       const all=x.measureText(o.s).width,k=Math.min(1,o.max?o.max*MAP.px*z/all:1),L=[];for(let i=0;i<o.s.length;i++){const ch=o.s[i],w=x.measureText(ch).width,m=(x.measureText(o.s.slice(0,i+1)).width-w/2-all/2)*k/(MAP.px*z*R),q=pr.at(nrm(o.c.map((v,j)=>v*Math.cos(m)+r[j]*Math.sin(m))),u);if(q&&ch!==' ')L.push([ch,q])}
       const each=f=>{for(const[ch,q]of L){x.save();x.translate(q.p[0]*z,q.p[1]*z);x.rotate(q.r);x.scale(k,1);f(ch);x.restore()}},y=h*.35,go=()=>{if(o.out)each(ch=>x.strokeText(ch,0,y));if(!mask)x.fillStyle=o.col;each(ch=>x.fillText(ch,0,y))};x.lineWidth=h*(o.ow||.16);
-      if(mask){x.fillStyle=x.strokeStyle='#000';x.globalCompositeOperation='destination-out';go();x.globalCompositeOperation='lighter';x.fillStyle=x.strokeStyle=`rgba(0,0,0,${.752+.248*(o.fin??GLOSS)})`;go();x.globalCompositeOperation='source-over'}else{x.strokeStyle=o.out||o.col;go()}x.restore();continue}
+      if(mask){x.fillStyle=x.strokeStyle='#000';x.globalCompositeOperation='destination-out';go();x.globalCompositeOperation='lighter';x.fillStyle=x.strokeStyle=`rgba(0,0,0,${.752+.248*(o.fin??GLOSS)})`;go();x.globalCompositeOperation='source-over'}else{x.strokeStyle=o.out||o.col;if(o.grad){const G=x.createLinearGradient(0,-h*.35,0,h*.40);G.addColorStop(.15,o.grad[0]);G.addColorStop(.95,o.grad[1]);o.col=G}go()}x.restore();continue}
+    if(o.k==='f'){if(mask)continue;if(pr.side?o.c[0]*pr.side<.1:Math.abs(o.c[0])>.93)continue;const q=pr.flat(o.c),R=o.r*MAP.px*z,G=c.createRadialGradient(q[0]*z,q[1]*z,0,q[0]*z,q[1]*z,R),h=rgb(o.col).join();for(const[t,a]of[[0,1],[.25,.86],[.5,.5],[.75,.16],[1,0]])G.addColorStop(t,`rgba(${h},${a*o.alpha})`);c.fillStyle=G;c.fillRect(q[0]*z-R,q[1]*z-R,2*R,2*R);continue}
+    if(o.k==='m'){if(mask&&(o.alpha||o.thin))continue;const x=mask||c;x.beginPath();for(const P of o.L)for(const R of pr.runs(P,true)){let n=0;for(const p of R)n++?x.lineTo(p[0]*z,p[1]*z):x.moveTo(p[0]*z,p[1]*z);x.closePath()}
+      if(mask){x.fillStyle='#000';x.globalCompositeOperation='destination-out';x.fill();x.globalCompositeOperation='lighter';x.fillStyle=`rgba(0,0,0,${.752+.248*(o.fin??GLOSS)})`;x.fill();x.globalCompositeOperation='source-over'}else{x.globalAlpha=o.alpha||1;x.fillStyle=o.col;x.fill();x.globalAlpha=1}continue}
     for(const R of pr.runs(o.P,o.k==='p')){const x=mask||c;x.beginPath();for(const p of R)x.lineTo(p[0]*z,p[1]*z);let st=o.col;
-      if(!mask&&o.to){const g0=pr.runs([o.from[0],o.from[1]],false)[0]||null;if(g0){const G=c.createLinearGradient(g0[0][0]*z,g0[0][1]*z,g0[1][0]*z,g0[1][1]*z);G.addColorStop(0,o.col);G.addColorStop(1,o.to);st=G}}
+      if(!mask&&o.from){const g0=pr.runs([o.from[0],o.from[1]],false)[0]||null;if(g0){const G=c.createLinearGradient(g0[0][0]*z,g0[0][1]*z,g0[1][0]*z,g0[1][1]*z);G.addColorStop(0,o.col);G.addColorStop(1,o.to);st=G}}
+      if(!mask&&o.g&&o.side){const[q0,q1]=o.g.map(p=>pr.flat(S(p[0],p[1],pr.side||o.side))),G=c.createLinearGradient(q0[0]*z,q0[1]*z,q1[0]*z,q1[1]*z);G.addColorStop(0,o.col);G.addColorStop(1,o.to);st=G}if(!mask&&o.sh){x.save();x.shadowColor=`rgba(0,0,0,${o.sh[1]})`;x.shadowBlur=o.sh[0]*MAP.px*z;x.fillStyle=o.col;x.fill();x.restore()}
       const go=()=>{if(o.k==='p'){x.closePath();x.fill();if(!mask&&!o.alpha){x.lineWidth=1;x.lineJoin='round';x.stroke()}}else{x.lineWidth=o.w*MAP.px*z;x.lineCap=o.cap||'round';x.lineJoin='round';x.stroke()}};if(mask){if(o.alpha||o.thin)continue;x.fillStyle=x.strokeStyle='#000';x.globalCompositeOperation='destination-out';go();x.globalCompositeOperation='lighter';x.fillStyle=x.strokeStyle=`rgba(0,0,0,${.752+.248*(o.fin??GLOSS)})`;go();x.globalCompositeOperation='source-over'}else{x.globalAlpha=o.alpha||1;x.fillStyle=x.strokeStyle=st;go();x.globalAlpha=1}}}}
 const masks={},maskOf=(w,h,tag)=>masks[w+'x'+h+tag]??=(()=>{const c=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});return c.getContext('2d')})();
 // the whole sheet at once, or in about ten short steps (a generator) so that no frame waits for it; `tag` keeps two jobs under way apart
 export function paint(c,w,h,driver,design){for(const _ of paintSteps(c,w,h,driver,design));return c}
 export function*paintSteps(c,w,h,driver,design=designOf(driver),tag=''){const art=draw(driver,design),z=w/MAP.w;c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle=art.base;c.fillRect(0,0,w,h);const m=maskOf(w,h,tag);m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='copy';m.fillStyle=`rgba(0,0,0,${.752+.248*art.fin})`;m.fillRect(0,0,w,h);m.globalCompositeOperation='source-over';yield;
-  for(const k in CHART){const R=CHART[k].rect;for(const x of[c,m]){x.save();x.beginPath();x.rect(R[0]*z,R[1]*z,R[2]*z,R[3]*z);x.clip();for(let i=0;i<art.ops.length;i+=220){if(i)yield;replay(c,art.ops.slice(i,i+220),PROJ[k],z,x===m?m:undefined)}x.restore();yield}}
+  for(const k in CHART){const R=CHART[k].rect;for(const x of[c,m]){x.save();x.beginPath();x.rect(R[0]*z,R[1]*z,R[2]*z,R[3]*z);x.clip();for(let i=0;i<art.ops.length;i+=220){if(i)yield;replay(c,art.ops.slice(i,i+220),PROJ[k],z,x===m?m:undefined,art.half)}x.restore();yield}}
   // the printed strip on the visor
   const[x0,y0,W,H]=MAP.strip,s=art.strip;c.save();c.beginPath();c.rect((x0-8)*z,(y0-3)*z,(W+16)*z,(H+8)*z);c.clip();c.fillStyle=s.bg;c.fillRect(0,(y0-3)*z,w,(H+8)*z);if(s.edge){c.fillStyle=s.edge;c.fillRect(0,(y0+H-6)*z,w,16*z)}c.translate((x0+W/2)*z,(y0+H*.47)*z);c.textAlign='center';c.textBaseline='middle';c.font=`900 ${34*z}px ${F}`;c.fillStyle=s.ink;if(s.t)c.fillText(s.t,0,2*z,420*z);if(s.s){c.font=`800 ${25*z}px ${F}`;for(const g of[-1,1])c.fillText(s.s,g*338*z,2*z,220*z)}c.restore();
   // scratches of a helmet that has seen some years
@@ -119,13 +129,23 @@ export const STUDIOS={
   nove:{name:'Nove Tecnica',min:3,price:1900,hand:'matt ground, fine technical lines and one bright accent'},
   aurum:{name:'Aurum Works',min:4,price:3200,hand:'deep metallic colour with chrome leaf'},
   halden:{name:'Halden Aerograph',min:6,price:4600,hand:'pearl colour laid on in clouds, the motif as a ghost in the clear coat, hair-thin double lines'},
+  krach:{name:'Studio Krach',min:2,price:950,hand:'printed like a comic: dots, bursts and plates that do not quite meet'},
+  cans:{name:'Northside Cans',min:2,price:1000,hand:'spray paint, the name as a piece on a wall, with drips'},
+  moire:{name:'Moire House',min:2,price:1150,hand:'a flat pattern that will not stay flat'},
+  loom:{name:'Loom & Warp',min:2,price:1250,hand:'bands of small geometry, painted as if they were woven'},
+  titan:{name:'Titan Panel Co',min:3,price:1800,hand:'plates, bolts, warning marks and vents that glow'},
+  kaze:{name:'Kaze Ink',min:4,price:3000,hand:'ink pictures in layers with gold outlines: scales, the wave, chrysanthemums'},
+  aquila:{name:'Aquila Atelier',min:4,price:3400,hand:'wings folded back from the visor, every feather shaded by hand'},
+  noctis:{name:'Noctis',min:5,price:3900,hand:'black, with gold in the cracks, light along cut edges or a map of stars'},
+  mercury:{name:'Mercury Works',min:5,price:4300,hand:'colour that looks poured and stirred once, with metal seams'},
+  prisma:{name:'Prisma Nord',min:6,price:5200,hand:'light through a prism: shards, folded ribbons and crystal over chrome'},
   quill:{name:'Maison Quill',min:7,price:8800,hand:'chrome under glass colours, contour lines cut in by hand and a crest of its own'}};
 const KEYS=Object.keys(STUDIOS);
 const parse=k=>{const[studio,v]=String(k).split(':');return studio==='own'||STUDIOS[studio]?{studio:studio==='own'?null:studio,v:+v||0}:null};
 const make=(d,k)=>{const p=parse(k),c=coreOf(d);return{key:k,studio:p.studio,v:p.v,motif:c.motif,col:c.col}};
 export function designOf(d){const w=d.one;if(w&&SPECIAL[w.k]){const c=coreOf(d);return{key:`x:${w.k}:${w.v||0}:${w.n||0}:${w.track||''}`,studio:null,special:w.k,name:EVENTS[w.k].name,v:w.v||0,motif:c.motif,col:c.col,one:w}}if(d.helm&&parse(d.helm))return make(d,d.helm);const c=coreOf(d),s=statusOf(d),R=rng(c.seed+91);const taste=R(),loyal=R(),age=d.age??14;
   // young drivers and those without money keep their own drawing longer; later one studio, a new version every second year
-  const L=KEYS.filter(k=>STUDIOS[k].min<=s),own=s===0||!L.length||taste<(age<13?.75:age<15?.45:age<18?.22:.08)*(s>2?.55:1);if(own)return make(d,'own:'+(c.seed>>>11)%3);const best=L.slice(-3),k=best[Math.floor(loyal*best.length)];return make(d,`${k}:${((c.seed>>>5)+(age>>1))%6}`)}
+  const L=KEYS.filter(k=>STUDIOS[k].min<=s),own=s===0||!L.length||taste<(age<13?.75:age<15?.45:age<18?.22:.08)*(s>2?.55:1);if(own)return make(d,'own:'+(c.seed>>>11)%3);const best=L.filter(k=>STUDIOS[k].min>=(s>5?s-2:s-1)),k=best[Math.floor(loyal*best.length)];return make(d,`${k}:${((c.seed>>>5)+(age>>1))%6}`)}
 export function offers(d,season=1){const c=coreOf(d),s=statusOf(d),R=rng(hash(idOf(d)+'/'+season+'/offers')),first=d.first||'The driver',o=[{key:'own:'+(c.seed>>>11)%3,studio:null,name:'Own drawing',text:`${first} drew it. ${OWNSAY[(c.seed>>>11)%3](c.motif)}`,price:120}];
   const L=KEYS.filter(k=>STUDIOS[k].min<=s);for(const k of L){if(L.length>4&&R()<.25)continue;const q=STUDIOS[k],v=Math.floor(R()*6);o.push({key:`${k}:${v}`,studio:k,name:q.name,text:`${q.hand[0].toUpperCase()+q.hand.slice(1)}. Keeps the colours and ${SAY[c.motif]}.`,price:Math.round(q.price*(1+.18*Math.max(0,s-q.min))/10)*10})}return o}
 export function lookOf(d,design=designOf(d)){const c=coreOf(d),s=statusOf(d),h=c.seed>>>3,C=[['#c6922e','#3c7fc4'],['#2f62d8','#8a3fd0'],['#c43a1e','#d8b02c'],['#9fb2c6','#4a6a92'],['#26a18c','#4650c8'],['#8d949c','#3c4048']][h%6];const bright=[.05,.18,.42,.62,.72,.78,.78,.86][s];
@@ -137,7 +157,7 @@ function colourAt(art,d,side){const c=Math.abs(d[0])>.55?(d[0]>0?'L':'R'):ba(d)[
 // every word stands out from what lies under it: other ink if the contrast is poor, an outline where it runs over two grounds
 function legible(art){for(const o of art.ops){if(o.k!=='t'||o.raw)continue;const r=nrm(crs(o.u,o.c)),w=Math.min(o.max||1,o.s.length*o.h*.62)*.42/.142,g=[-1,0,1].map(k=>colourAt(art,nrm(o.c.map((v,j)=>v+r[j]*w*k)),o.side));if(o.out){if(ratio(o.col,o.out)<2.4)o.col=on(o.out);continue}const worst=c=>Math.min(...g.map(x=>ratio(c,x)));if(worst(o.col)>=3)continue;const t=[DK,'#ffffff'].sort((a,b)=>worst(b)-worst(a))[0];if(worst(t)>=2.6)o.col=t;else{o.out=on(o.col)===DK?DK:'#ffffff';if(ratio(o.col,o.out)<2.4)o.col=on(o.out);o.ow=.20}}}
 function draw(d,q){const g=d.gear,L=g?g.level:2,s=statusOf(d),[a,b,k]=q.col,seed=coreOf(d).seed,R=rng(seed+q.v*977+hash(q.studio||'own')),num=String(d.num??''),last=String(d.last||'').toUpperCase(),ini=((d.first||' ')[0]+(d.last||' ')[0]).toUpperCase(),flag=(FLAG[d.nation]||'#ffffff #c8102e #14161c').split(' ');
-  const X={d:q.one?{...d,one:q.one}:d,q,a,b,k,R,num,last,ini,flag,L,s,motif:q.motif,v:q.v,first:String(d.first||'').toUpperCase()},art=q.special?SPECIAL[q.special](X,TOOLS):(q.studio?STUDIO[q.studio]:OWN)(X);
+  const X={d:q.one?{...d,one:q.one}:d,q,a,b,k,R,num,last,ini,flag,L,s,motif:q.motif,v:q.v,first:String(d.first||'').toUpperCase()},art=q.special?SPECIAL[q.special](X,TOOLS):(q.studio?STUDIO[q.studio]||LOUD[q.studio]:OWN)(X,TOOLS);
   const sp=g?.sponsor||[],team=L>1?short(g?.team):'',up=[0,1,0];X.on=art.on||on(art.base);
   // program band over the visor
   const P=g?.badge;if(P){const z=apart(P.b,P.a,2.6),e=on(P.a),sh=short(P.short||P.name,10),band=(o,col)=>{const V=[];for(let p=-74;p<=74;p+=4)V.push(A(p,35+o-Math.abs(p)*.10));for(let p=74;p>=-74;p-=4)V.push(A(p,25.6-o-Math.abs(p)*.10));art.poly(V,col)};band(1.1,e);band(0,P.a);for(const p of[-46,0,46])art.text(sh,A(p,30.3-Math.abs(p)*.10),up,.0125,z,{max:.07})}
@@ -145,7 +165,7 @@ function draw(d,q){const g=d.gear,L=g?g.level:2,s=statusOf(d),[a,b,k]=q.col,seed
   const chin=team||short(sp[0]);if(art.chin!==0){const bg=art.chin||art.base;art.text(chin||(art.named?'':last),A(0,-36.5),up,.0150,on(bg),{max:.105,out:art.chinOut||0})}
   // nape: the flag and, if the design has none yet, the number
   if(!art.noFlag)art.both((G,S_)=>{flag.forEach((f,i)=>{const a0=-.60-i*.052;art.poly(line([[a0,-.305],[a0-.052,-.30],[a0-.064,-.36],[a0-.012,-.365],[a0,-.305]],4).map(p=>S(p[0],p[1],G)),f,{side:G})})});
-  if(sp[1]||sp[0]&&team)art.both(G=>art.text(short(team?sp[0]:sp[1]),S(X.na>.15?-.34:.52,X.na>.15?-.41:-.43,G),up,.0100,X.on,{side:G,max:X.na>.15?.055:.050}));
+  if(!art.quiet&&(sp[1]||sp[0]&&team))art.both(G=>art.text(short(team?sp[0]:sp[1]),S(X.na>.15?-.34:.52,X.na>.15?-.41:-.43,G),up,.0100,X.on,{side:G,max:X.na>.15?.055:.050}));
   legible(art);art.wear=g?g.wear??0:.05;const main=short(sp[0])||team||last;art.strip={bg:art.stripBg||DK,ink:art.stripInk||on(art.stripBg||DK),edge:art.stripEdge,t:L===0?(d.first||last).toUpperCase():main,s:L===0?'':main===last?num:last};
   if(L===0){for(const o of art.ops)if((o.fin??GLOSS)>=GLOSS)o.fin=.20;art.fin=Math.min(art.fin,.20)}return art}
 // name on the side, under the visor or behind it
