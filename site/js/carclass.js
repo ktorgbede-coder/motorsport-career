@@ -29,6 +29,7 @@ const GPX={key:'gp',name:'Grand Prix car',model:'gpcar',wb:3.40,m:768,cgz:1.56,c
 // plan: how far drivers spread over the road on the way to the first corner, err: how much more often a braking zone goes wrong on cold tyres, gap: distance they keep in the pack. Measured with test/cars2/starts.mjs
 NAT.open={loop:.0016,late:.13,spin:.20,bog:.11,stall:.007,sd:.10,plan:1,err:4.6,gap:.55};REG.open={loop:.0012,late:.11,spin:.17,bog:.10,stall:.006,sd:.09,plan:1,err:4,gap:.65};PRO.open={loop:.0008,late:.09,spin:.14,bog:.08,stall:.006,sd:.075,plan:.95,err:3.8,gap:.85};CHA.open={loop:.0004,late:.08,spin:.11,bog:.07,stall:.006,sd:.056,plan:.75,err:1.9,gap:1.1};GPX.open={loop:.0002,late:.06,spin:.10,bog:.07,stall:.003,sd:.052,plan:.6,err:1.4,gap:1.15};
 NAT.slips=1.15;REG.slips=1.05;PRO.slips=.95;PRO.passBrake=.6;PRO.close=1.6;NAT.fol=[.24,.31,.42];REG.fol=[.25,.32,.44];PRO.fol=[.26,.35,.48];CHA.fol=[.28,.38,.60];GPX.fol=[.28,.40,.62];CHA.air=.8;GPX.air=.55;NAT.far=1;REG.far=1.5;PRO.far=2;CHA.far=5;GPX.far=14;PRO.yld=.015;CHA.yld=.03;GPX.yld=.04;PRO.mrg=.5;CHA.mrg=1;GPX.mrg=1.3;
+GPX.tow=.54;GPX.ty.fade=.34;GPX.gap=.0008;GPX.sure=.8;GPX.calm=40;GPX.late=5.5;GPX.juice=4e6*.16;GPX.doubt=1.5; // the Grand Prix class: shorter slipstream, tyres that lose pace with every lap, and how much faster a better driver in a better car is (speed per point, `raw` in carday.js)
 NAT.dz=0;REG.dz=.10;PRO.dz=.12;CHA.dz=.23;GPX.dz=.47; // the cockpit of the longer classes lies this much further forward
 export const CARS={nat:NAT,reg:REG,pro:PRO,cha:CHA,gp:GPX};
 const ask=()=>{if(globalThis.VKR_CLASS)return globalThis.VKR_CLASS;let k=null;try{if(/^#show-(qasrmarin|castelnuovo)$/.test(location.hash))return'cha';k=new URLSearchParams(location.search).get('class')||localStorage.getItem('vkr.class')}catch{}return k};
@@ -53,8 +54,8 @@ export function plans(ADT){return{
   // use: 0..1 share of the allowed power that goes to the wheels, below 0 the motor charges against the engine
   manage(k,A,ag,B,bg,th,br,v,lapPos){const b=k.b,e=b.el;if(!e)return;const lap=Math.floor(Math.max(0,b.dist)/this.LL);
     if(lap!==e.lap){e.lap=lap;e.back=0;e.over=!this.live&&!k.fin&&k.lap>=1&&A&&!A.out&&this.wet<.5&&ag/Math.max(20,v)<1?1:0;e.bonus=e.over?EXTRA:0}
-    const quick=this.qs&&k.stage==='fly',slow=k.fin||k.stage==='out'||k.stage==='in'||k.stage==='cool'||this.lap0,full=e.soc/CAP,push=!this.live&&(k.ph>0||k.run||B&&bg<v*.3&&B.b.vf>v-1);
-    let cut=this.W.cut;if(quick)cut=60+44*Math.max(0,full-.9*(1-lapPos)*.75+.12);else cut+=(full-.52)*(full<.52?46:26)+(push?9:0)+(e.over&&(push||A&&ag<v*1.1)?14:0)+(k.att?4:-4)*(k.lap>=1?1:0);   // an attack is paid with energy saved in the laps before
+    const quick=this.qs&&k.stage==='fly',slow=k.fin||k.stage==='out'||k.stage==='in'||k.stage==='cool'||this.lap0,full=e.soc/CAP,push=!this.live&&(k.ph>0||k.run&&full>.4||B&&bg<v*.3&&B.b.vf>v-1);
+    let cut=this.W.cut;if(quick)cut=60+44*Math.max(0,full-.9*(1-lapPos)*.75+.12);else cut+=(full-.52)*(full<.52?46:26)+(push?9:0)+(e.over&&push?14:A&&ag<v*1.1&&full>.5?14:0)+(k.att?4:-4)*(k.lap>=1?1:0);   // an attack is paid with energy saved in the laps before
     let u=slow?0:cl((cut-v)/3,0,1);if(v<12||br>.02||full<.03)u=0;
     if(!slow&&!quick&&u===0&&th>.98&&v>55&&full<(push?.10:.30)&&e.back<LAPMAX)u=-1;if(slow&&th>.5&&v>30&&full<.98)u=-.6;                         // charge on the straight
     e.use+=(u-e.use)*Math.min(1,ADT/.12)}

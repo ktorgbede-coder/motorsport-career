@@ -265,9 +265,10 @@ export class Race{
     
     {const T=o0.tender;this.TG=T?1+T.grip*2:1;this.TF=T?T.grip+T.power*.5:0;this.TW=T?T.wear:1}this.r=rng(seed*7919+13);this.wet=wet=cl(+wet||0,0,1);this.seed=seed;this.t=0;this.clock=0;this.tick=0;this.acc=0;this.state='grid';this.lightsOn=0;this.done=0;this.events=[];this.out=6+this.r()*.5;if(!CAR&&!this.live)this.out=5+this.r()*2;const RE=o0.resume;this.rolling=ROLL&&!this.live&&!RE;if(this.rolling)this.out=1e9;
     const W=weatherData(wet);this.W=W;this.RT=this.end*W.wetT;this.P=W.P;this.V=W.V;const R=this.r,rn=()=>(R()+R()+R()-1.5)*.8;                      // rn: bell-shaped, about -1..1
+    const RAWM=ent.reduce((a,d)=>a+(d.raw??0),0)/ent.length;   // the middle of the field: abilities stop at 99, `raw` goes on
     // qualifying: one flying lap each
     let Q=ent.map((d,i)=>{const s=d.stats,m=cl((career?.[i]??career?.[d.uid])?.momentum??d.momentum??s.momentum??50,0,100);
-      const c=.0085*(s.qualifying-80)/20+.0022*((s.braking+s.cornering+s.traction)/3-80)/20+.007*wet*(s.wet-78)/20+.0015*(s.experience-75)/20+.0012*(m-50)/50+rn()*(.0056+.003*wet);
+      const c=(CS.gap&&d.raw!=null?CS.gap*.8*(d.raw-RAWM):0)+.0085*(s.qualifying-80)/20+.0022*((s.braking+s.cornering+s.traction)/3-80)/20+.007*wet*(s.wet-78)/20+.0015*(s.experience-75)/20+.0012*(m-50)/50+rn()*(.0056+.003*wet);
       return{id:i,time:W.wetT*(1-c),m}}).sort((a,b)=>a.time-b.time).slice(0,count);
     if(o0.grid)Q=o0.grid.map(i=>Q.find(q=>q.id===i)).filter(Boolean);
     this.quali=o0.grid||live?[]:Q.map(q=>({id:q.id,time:Math.round(q.time*1000)/1000,gap:Math.round((q.time-Q[0].time)*1000)/1000}));
@@ -281,7 +282,7 @@ export class Race{
         race:{passes:0,passed:0,attempts:0,cleanPasses:0,defended:0,mistakes:0,contacts:0,caused:0,limits:0,bestLap:0,avgLap:0,gridPos:p+1},
         b,i:p,ri:p,lt:[],wide:null,jam:false,squeeze:0,solid:false,wq:-1,crowd:-1,crowdT:0,sdT:-1,pushed:0,lapDel:0,lv:{nose:0,left:0,right:0,rear:0},park:0,rub:0,seen:new Int32Array(n),
         // what the stats turn into
-        q:{f:live?.970+.0062*x('qualifying')+.004*wet*x('wet')+rn()*.0030+PREP*cl(a.prep||0,-.7,1):.966+.0040*x('racePace')+.004*wet*x('wet')+rn()*.0016+PREP*cl(a.prep||0,-.7,1),late:.75*x('braking'),bk:(top?1.02:1)+.02*x('braking'),mid:(.0045+.0025*PRECISE)*x('cornering'),thr:cl(.22-.19*x('traction'),0,.52),nz:(.0028-.0021*x('consistency'))*(1+.6*NARROW+.35*PRECISE),nl:cl((.12-.07*x('consistency')-.05*x('cornering'))*(1+.35*NARROW+.5*PRECISE),.02,.3),brave:NARROW*(s.aggression-68)/25,steady:NARROW*.0016*x('consistency'),
+        q:{f:(CS.gap&&a.raw!=null?CS.gap*cl(a.raw-RAWM,-9,9):0)+(live?.970+.0062*x('qualifying')+.004*wet*x('wet')+rn()*.0030+PREP*cl(a.prep||0,-.7,1):.966+.0040*x('racePace')+.004*wet*x('wet')+rn()*.0016+PREP*cl(a.prep||0,-.7,1)),late:.75*x('braking'),bk:(top?1.02:1)+.02*x('braking'),mid:(.0045+.0025*PRECISE)*x('cornering'),thr:cl(.22-.19*x('traction'),0,.52),nz:(.0028-.0021*x('consistency'))*(1+.6*NARROW+.35*PRECISE),nl:cl((.12-.07*x('consistency')-.05*x('cornering'))*(1+.35*NARROW+.5*PRECISE),.02,.3),brave:NARROW*(s.aggression-68)/25,steady:NARROW*.0016*x('consistency'),
           fade:.0060*(1-1.1*x('tyres')),tire:cl(.0035*(1-1.5*x('fitness')),0,.012),warm:cl(.007*(1-1.3*x('adaptability')),.0005,.018),warmT:cl(45*(1-.6*x('adaptability')),14,90),
           err:cl(1-.55*x('experience')-(.45*NARROW+.35*PRECISE)*x('consistency'),.25,2.2)*(1-.25*wet*x('wet'))*(CAR?1:slipsOf(a.age,rungOfKey(o0.league))),comp:cl(1-.9*x('composure'),.1,2.4),ovt:x('overtaking'),def:x('defending'),aw:x('awareness'),ag:(s.aggression-68)/25,exp:x('experience')},
         react:live?0:cl(.215-.075*x('starts')+R()*.13,.09,.6)+(R()<.05-.03*x('starts')?.22:0),launch:cl(.86+.10*x('starts')+rn()*.05,.55,1),
@@ -732,7 +733,7 @@ const gs=this.t-ta,hu=k.hunt&&k.zone===zi&&this.t>8,des=Math.max(k.ran+((hu?.140
         if((lp>this.end||(this.state==='flag'&&lp>1&&!this.live))&&!k.fin&&!k.out&&(lp>this.end||this.done)){k.fin=++this.done;k.ft=tc;k.finD=di;k.stage='in';k.wide=null;this.endMove(k,'lost');k.laps=this.live?lp-2:lp-1;if(k.fin===1){this.state='flag';this.ev('flag',k.id)}if(this.live?k.pos===1:k.fin<4||k.race.gridPos-k.fin>=8){k.gQ=1;k.gA=tc;k.cel=this.live?1:k.fin;k.celN=this.live?2:k.fin===1?99:k.fin<4?2:1}this.ev('finish',k.id,null,{pos:k.fin})}}}
     // a pass counts once it is clear by a metre and a half, so side-by-side karts do not flicker
     if(!this.live)for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=K[i],b=K[j],p=i*n+j,g=a.b.dist-b.b.dist,was=this.ahead[p];if(was?g<-CLR:g>CLR){this.ahead[p]=was?0:1;if(!a.rail&&!b.rail&&!a.fin&&!b.fin&&!a.out&&!b.out){const w=was?b:a,l=was?a:b;const e=l.spin||l.offT>0||l.incT>0;const hf=this.t-this.hitT[p]<4?this.hitF[p]:0;this.ev('overtake',w.id,l.id,e?{mistake:true,clean:false}:{clean:hf<1.2,forceful:hf>=1.2,...(hf?{force:hf}:null)});
-        l.lostTo=w;l.lostAt=this.t;w.race.passes++;l.race.passed++;this.mood(w,e?1.5:4);if(!e)this.mood(l,-3)}}}
+        l.lostTo=w;l.lostAt=this.t;{const m=l.duel||(l.duel=new Map());m.set(w.id,(m.get(w.id)||0)+1)}w.race.passes++;l.race.passed++;this.mood(w,e?1.5:4);if(!e)this.mood(l,-3)}}}
     if(this.live){this.order.sort(this.qs?this.qSort:(a,b)=>(a.best||999)-(b.best||999)||b.b.dist-a.b.dist);const f=this.order[0].best;this.order.forEach((k,i)=>{k.pos=i+1;k.gap=k.best?k.best-f:0;k.gapAhead=i&&k.best?k.best-this.order[i-1].best:0});
       if(this.done+this.outs>=n&&this.state!=='done'){this.state='done';this.quali=this.order.map(k=>({id:k.id,time:Math.round(k.best*1000)/1000,gap:Math.round(k.gap*1000)/1000}))}return}
     this.order.sort((a,b)=>(a.fin||99)-(b.fin||99)||(a.fin?0:(a.out?1:0)-(b.out?1:0)||b.b.dist-a.b.dist));

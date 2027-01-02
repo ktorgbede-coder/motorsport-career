@@ -474,3 +474,8 @@ Training: every gain must be recorded with `learnt(m,ms,kind,ability,points)`. O
 - `H.shade` is the shade on the floor: `people(feet)` once, `men(W.pitMen)` and `cars(race)` every picture. The positions are in a small float texture.
 - Rain is hidden in the box of the garages (js/fx.js, `dry`).
 - Test with real teams: test/live_page.cjs, then `restartTest` with `career.carSession('gp0-Q')`.
+
+## Grand Prix passing (2 January 2027)
+- Only the class with these fields in js/carclass.js behaves this way (GPX): `tow` slipstream, `gap` speed per point of `raw`, `sure` metres still missing at the brakes, `calm` seconds before hitting back (times the square of the swaps, up to 30), `late` seconds before the brakes, `juice` joules needed, `doubt` metres of caution.
+- `raw` on a race entry (js/carday.js): ability before it is cut at 99. Missing `raw` counts as the field's average.
+- Measure with `test/cars2/gppass.mjs <track> 0 <seed> <dir> [laps]`: full race with the career's field. `makeField` drivers are kart level, never judge Grand Prix racing with them.

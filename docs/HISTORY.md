@@ -2,6 +2,14 @@
 
 Times are New York time.
 
+## 2 January 2027 – 03:09: Grand Prix passes that mean something
+- Asked by the owner ("whats your proposal for fixing grand prix passing?"), approved with "yes". Grand Prix class only; short races in National, GP Prospect and GP Challenger give the same result as before.
+- Pace: ability used to stop at 99, now the part above counts too (`raw` in js/carday.js, `GPX.gap`), so the best and the last car are really apart.
+- Slipstream a little shorter (`GPX.tow` .54 instead of .58). Worn tyres cost pace every lap (`GPX.ty.fade`).
+- Attacks: a driver starts one only with charge in the battery and when it can be finished before the brakes; he picks the side the other car is moving away from and keeps his own lane beside it. Before, he drifted back, braked at 300 km/h and gave up.
+- After being passed he waits before hitting back, longer each time the same two swap (`settled` in js/carbrain.js). The battery is saved for real attacks.
+- Nine full races on eight circuits (test/cars2/gppass.mjs), passes from lap 2 without pits: Qasr Marin 41, Coolara 56, Valmont 61, Auerwald 64, Ceniza 72, Kingsmere 115 and 123, Castelnuovo 160, Sakurano 169; average 96 (real seasons 99 and 108). About a third of the attacks succeed (before: a fifth), one pass in six comes from fresher tyres (before: under one in a hundred). One pair of cars in nine swaps more than three times, most often at Sakurano.
+
 ## 2 January 2027 – 01:07: new pit garages for every car class
 - Asked by the owner ("as high quality as possibly, ultra ultra realistic", driver names on top "only ... for the f1 series"). They saw pictures and chose "Put them in".
 - Grand Prix (js/gpgarage.js): a board with number, flag and name above each car and at the gantry, the team name in the middle, engineers' island, hanging lamp frames, power rails, cooling fans, racks with spare noses and wings.
